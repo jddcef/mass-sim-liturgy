@@ -263,6 +263,7 @@ function hintWorldPoint(){
 function updateDirectionArrow(){
   const arrow=$('dirArrow');
   if(!arrow)return;
+  if(typeof MassTrailer!=='undefined'&&MassTrailer.isActive()){arrow.hidden=true;return;}
   const point=hintWorldPoint();
   if(!point){arrow.hidden=true;return;}
   camera3d.updateMatrixWorld();
@@ -407,6 +408,7 @@ function ensureHighlightScene(){
 // Draws the highlighted frame. Returns false when it drew nothing, otherwise the share of the faded
 // church still visible (the realistic post-processing fades the labels drawn after it by the same share).
 function gameRender(){
+  if(typeof MassTrailer!=='undefined'&&MassTrailer.isActive())return false;
   if(!gameView.highlightOn||typeof game==='undefined'||game.phase==='setup')return false;
   const fade=highlightFade(gameView.touchedAt==null?NaN:(performance.now()-gameView.touchedAt)/1000);
   if(fade<=0)return false;

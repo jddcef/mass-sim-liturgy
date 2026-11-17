@@ -91,7 +91,7 @@ The repository is `jddcef/mass-sim-liturgy`, renamed from
 and pull requests; do not commit directly to `main`. Consult the Magisterium MCP
 server for liturgical or Catholic questions and clarifications.
 
-**Next decision number: R246.**
+**Next decision number: R250.**
 
 | Round | PR | Content |
 |---|---|---|
@@ -119,6 +119,7 @@ server for liturgical or Catholic questions and clarifications.
 | 36 | [#29](https://github.com/jddcef/mass-sim-liturgy/pull/29) (not yet merged) | Visual MG02 cupboard/furnishing preparation board; MG06 illustrated bounded pre-Mass inspection with correct scenes; directly visible Mini-games entry and exact prior-context return (R226-R228). |
 | 37 | [#30](https://github.com/jddcef/mass-sim-liturgy/pull/30) (not yet merged) | Ultra, Realistic and Cinematic detail levels: detailed materials, church reflections and glow; candlelight, light shafts and hand-written HDR post-processing; supersampling. Offline, with WebGL 1 and shader fallbacks; Auto unchanged (R229-R234). |
 | 38 | [#30](https://github.com/jddcef/mass-sim-liturgy/pull/30) (not yet merged) | Add Simple, Natural, Detailed and Lifelike people tiers with deterministic variation, procedural vestments and hair, skinned figures, hand props and two-bone arm IK; Auto follows graphics Detail while an optional override remains independent. Offline and progressively more expensive (R235-R238). |
+| 41 | (this PR) | Real-time 3D cinematic trailer (`mass-trailer.js`) with *Full Trailer* (14 shots) and two curated reels (*The Order of Mass*, *Through the Liturgical Year*), silent Attract Mode and *Peek at church* on game setup, *Play this celebration*, and independent audio/caption toggles (R246-R249). |
 | 40 | (this PR) | Highlight fade cleared by camera/scene input and restored after 5 s idle; sanctuary lamp mountings (hanging, wall bracket, stand, tabernacle), four styles with per-game Auto, placement by the layout editor; optional chancel arch with side walls and open front corners (R242-R245). |
 | 39 | [#30](https://github.com/jddcef/mass-sim-liturgy/pull/30) (merged) | Detail-based 20/50/75/100% congregation budgets, no hidden-member animation or scene traversal, Blocks as the cheapest People tier and Low's Auto choice, and a one-click measured recommendation for both settings with exact game-clock/view restoration and explicit apply (R239-R241). |
 | merge | #23 | Merge latest main, preserving Corpus Christi, completion milestones and Practice room; integrate Corpus choices into the contextual menu (R224) |
@@ -136,6 +137,15 @@ server for liturgical or Catholic questions and clarifications.
 | 14 | #10 | Rite registry; lay-led Adoration and Exposition and Benediction with the Priest (R104–R110) |
 | 13 | local, not published | Generic prepared-shell parish profiles and maintainer editor: local library/draft, plan and 3D route preview, full-profile JSON export/import, seating/target integration and simple exterior; future user patch workflow reserved |
 | 15 | local, not published | Parish source intake: agent runbook, `parishes/` manifest and spec formats, Street View screening, draft profiles, offline bulk reviewer (R111–R114) |
+
+Round 41 was exercised in headless Chrome/Edge via CDP through `file://` on both
+`mass-game.html` (1280x840 and 390x844) and `mass-3d.html`. Checks cover
+Attract Mode behind the setup sheet, *Peek at church*, *Full Trailer* (14 shots),
+*The Order of Mass* (9 shots) and *Through the Liturgical Year* (5 shots) reels,
+prop/vestment swaps (crib, mitre, cope, humeral veil, monstrance), caption and
+music toggles, *Play this celebration* preset selection, mid-game open/close
+with FOV (`45`) restoration, zero console errors and zero external requests.
+All 29 CI-listed syntax checks and all six Node test suites pass.
 
 Round 40 was exercised in Edge through `file://`. All four lamp mountings and
 styles were rendered on both open and chancel sanctuaries, and screenshots were

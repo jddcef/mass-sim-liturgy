@@ -23,6 +23,11 @@ for(const html of ['mass-animation.html','mass-3d.html','mass-game.html']){
       assert.ok(names.indexOf('mass-parishes.js')<names.indexOf('mass-features.js'));
       assert.ok(names.indexOf('mass-parish-editor.js')>names.indexOf('mass-materials.js'));
       assert.ok(names.indexOf('mass-parish-editor.js')<names.indexOf('mass-3d.js'));
+      assert.ok(names.indexOf('mass-trailer.js')>names.indexOf('mass-3d.js'),html+' loads mass-trailer.js after mass-3d.js');
+      assert.ok(names.includes('mass-rite-exposition.js'),html+' loads Exposition rite for trailer');
+      assert.ok(names.includes('mass-game-icons.js'),html+' loads GameIcons for trailer');
+      assert.ok(names.includes('mass-game-logic.js'),html+' loads TRAILER_SHOTS for trailer');
+      assert.ok(names.includes('mass-game-audio.js'),html+' loads GameAudio for trailer');
       for(const script of scripts){
         assert.ok(!/type\s*=\s*["']module/.test(script[1]+script[3]),'classic scripts only');
         assert.ok(!/^https?:/.test(script[2]),'scripts stay local');
@@ -39,9 +44,11 @@ for(const html of ['mass-animation.html','mass-3d.html','mass-game.html']){
     }
     assert.ok(!/\bfetch\s*\(|TextureLoader|https?:\/\//.test(read('mass-materials.js')),'materials need no network or local file fetch');
     assert.ok(!/\bfetch\s*\(|Loader\b|https?:\/\/|XMLHttpRequest/.test(read('mass-realism.js')),'realistic rendering needs no network or local file fetch');
+    assert.ok(!/\bfetch\s*\(|Loader\b|https?:\/\/|XMLHttpRequest/.test(read('mass-trailer.js')),'trailer controller needs no network or local file fetch');
     assert.ok(!/\bfetch\s*\(|Loader\b|https?:\/\//.test(read('mass-people.js')),'people models need no network or local file fetch');
     assert.ok(read('.github/workflows/checks.yml').includes('node --check mass-materials.js'));
     assert.ok(read('.github/workflows/checks.yml').includes('node --check mass-realism.js'));
+    assert.ok(read('.github/workflows/checks.yml').includes('node --check mass-trailer.js'));
     for(const file of ['mass-parishes.js','mass-parish-editor.js']){
       assert.ok(read('.github/workflows/checks.yml').includes('node --check '+file));
     }
@@ -188,4 +195,18 @@ console.log('Validated director export, local assets and '+Object.keys(audio.cli
   for(const src of ['parish-intake.js','parishes/review-index.js','parish-review.js'])assert.ok(review.includes('src="'+src+'"'));
   assert.doesNotMatch(read('parish-review.js'),/innerHTML|fetch\(/);
   console.log('Validated parish intake formats, rule checks, draft conversion and review round trip.');
+}
+// Every spoken voice cue in TRAILER_SHOTS maps cleanly to an existing static clip.
+{
+  const audio=JSON.parse(read('audio/audio-manifest.json'));
+  const tctx=vm.createContext({});
+  for(const f of ['mass-rite.js','mass-scenarios.js','mass-parishes.js','mass-game-logic.js']){
+    vm.runInContext(read(f),tctx);
+  }
+  const clean=t=>t.replace(/^\((?:quietly|low voice)\)\s*/i,'').replace(/\([^)]*\)/g,'').replace(/[✠…♪]/g,' ').replace(/\s+/g,' ').trim();
+  for(const shot of vm.runInContext('TRAILER_SHOTS',tctx)){
+    if(!shot.voice)continue;
+    const key=JSON.stringify(['en',shot.voice.role,clean(shot.voice.text)]);
+    assert.ok(audio.clips[key],'trailer voice clip exists for '+shot.id+': '+key);
+  }
 }

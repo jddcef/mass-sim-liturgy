@@ -39,9 +39,14 @@ const PracticeRoom=(()=>{
   }
   function open(){
     if(opened)return;
+    const wasAttract=typeof MassTrailer!=='undefined'&&MassTrailer.isAttract();
+    if(typeof MassTrailer!=='undefined'){
+      if(MassTrailer.isFull())MassTrailer.close();
+      MassTrailer.stopAttract();
+    }
     saved={focus:document.activeElement,position:camera3d.position.clone(),target:controls.target.clone(),
       mode:cameraMode,cameraSelect:byId('camera').value,follow:followPosition,fov:camera3d.fov,enabled:controls.enabled,
-      damping:controls.enableDamping,
+      damping:controls.enableDamping,wasAttract,
       parent:renderer.domElement.parentNode,next:renderer.domElement.nextSibling,
       setupHidden:byId('gameSetup').hidden,playing:playing3d,started:performance.now()};
     pauseGameTasks();
@@ -79,6 +84,9 @@ const PracticeRoom=(()=>{
     for(const key of Object.keys(game.kneel||{}))game.kneel[key]+=elapsed/1000;
     resumeGameTasks();
     if(saved.playing)setPlaying(true);
+    if(saved.wasAttract&&!saved.setupHidden&&typeof game!=='undefined'&&game.phase==='setup'&&typeof MassTrailer!=='undefined'){
+      MassTrailer.startAttract();
+    }
     if(saved.focus?.isConnected)saved.focus.focus();
   }
   function start(id,mode='standard'){

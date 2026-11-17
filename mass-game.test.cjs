@@ -2066,4 +2066,46 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
   assert.ok(!cues.some(c=>c.part==='recessional'),'silent departure on Good Friday');
   setup('P',{});assert.equal(STEPS[0].key,0);
 }
+
+// ---- cinematic trailer reels, shot choreography and interpolation ----
+{
+  const reels=G('TRAILER_REELS'),shots=G('TRAILER_SHOTS');
+  const forReel=G('trailerShotsForReel'),interp=G('interpolateTrailerShot');
+  const icons=G('GameIcons').PATHS,presets=G('GAME_PRESETS');
+  for(const name of ['film','pause','skipNext','skipPrev','captions','eye','sing','bell','speak']){
+    assert.ok(icons[name],'trailer icon '+name+' exists');
+  }
+  same(Object.keys(reels).sort(),['full','mass','year']);
+  assert.equal(forReel('full').length,shots.length);
+  assert.equal(forReel('mass').length,9);
+  assert.equal(forReel('year').length,5);
+  assert.equal(forReel('unknown').length,shots.length,'unknown reel falls back to full');
+  assert.equal(new Set(shots.map(s=>s.id)).size,shots.length,'trailer shot ids are unique');
+  for(const shot of shots){
+    assert.ok(reels[shot.reel],'valid reel for '+shot.id);
+    assert.ok(presets[shot.preset],'valid preset for '+shot.id);
+    assert.ok(shot.duration>0&&shot.uStart>=0&&shot.uStart<shot.uEnd&&shot.uEnd<=1,'valid range for '+shot.id);
+    assert.ok(Array.isArray(shot.camFrom)&&shot.camFrom.length===3&&shot.camFrom.every(Number.isFinite));
+    assert.ok(Array.isArray(shot.camTo)&&shot.camTo.length===3&&shot.camTo.every(Number.isFinite));
+    assert.ok(shot.fovFrom>=18&&shot.fovFrom<=65&&shot.fovTo>=18&&shot.fovTo<=65);
+    const sc=G('buildScenario')(shot.scenario);
+    const step=STEPS.find(s=>s.key===shot.stepKey);
+    assert.ok(step,shot.id+' references an existing step key: '+shot.stepKey);
+    if(shot.target.role)assert.ok(sc.visible.has(shot.target.role),shot.id+' target role visible');
+    else if(shot.target.prop)assert.ok(['host','chalice','monstrance'].includes(shot.target.prop));
+    else assert.ok(Array.isArray(shot.target.point)&&shot.target.point.length===2);
+    if(shot.sfx)for(const cue of shot.sfx)assert.ok(cue.at>=0&&cue.at<=1&&['sacristyBell','thurible','bell'].includes(cue.type));
+    if(shot.voice)assert.ok(cueRoleOk(shot.voice.role)&&shot.voice.at>=0&&shot.voice.at<=1);
+    const atStart=interp(shot,0),atMid=interp(shot,.5),atEnd=interp(shot,1);
+    assert.ok(Math.abs(atStart.u-shot.uStart)<1e-9&&Math.abs(atEnd.u-shot.uEnd)<1e-9);
+    for(let i=0;i<3;i++){
+      assert.ok(Math.abs(atStart.camOffset[i]-shot.camFrom[i])<1e-9,'starts at camFrom');
+      assert.ok(Math.abs(atEnd.camOffset[i]-shot.camTo[i])<1e-9,'ends at camTo');
+    }
+    assert.equal(atStart.fade,1);assert.equal(atMid.fade,0);assert.equal(atEnd.fade,1);
+    assert.ok(Math.abs(interp(shot,-1).progress)<1e-9&&Math.abs(interp(shot,2).progress-1)<1e-9);
+  }
+  function cueRoleOk(r){return ['P','D','L','L2','Ps','E','ppl'].includes(r);}
+  setup('P',{});
+}
 console.log('mass-game tests passed');

@@ -185,6 +185,16 @@ Results depend on the viewport, display frame-rate limits and current
 antialiasing. Recheck after a reload if antialiasing changes, and lower detail
 if a different view is slower. Hiding the tab or resizing cancels the check.
 
+On the setup screen, a silent live 3D attract loop previews liturgical scenes
+behind the panel. Click **Peek at church** to fold the setup sheet away and
+step through scenes (**Next scene**, **Watch full trailer**, **Back to setup**),
+or click **Watch trailer** (on the setup card or in the header) to open the
+real-time 3D trailer overlay. Switch between **Full Trailer** (14 shots) and
+two curated reels — **The Order of Mass** (9 shots) and **Through the Liturgical
+Year** (5 shots) — scrub the segmented timeline, toggle Organ music, Bells &
+thurible effects, Spoken voice clips and Titles & captions independently, or
+click **Play this celebration** to jump straight into that scene's game preset.
+
 This is an illustrative teaching aid, not a substitute for the approved Missal,
 ceremonial training or local custom. Prayer texts are short paraphrases.
 
@@ -220,6 +230,10 @@ processions and Communion. Transitions are smoothed; choose a fixed view when
 you want full manual camera control.
 
 Use Play, Previous, Next, the timeline or the Order of Mass list to navigate.
+Click **Watch trailer** in the camera bar to play the live 3D trailer across
+**Full Trailer**, **The Order of Mass** and **Through the Liturgical Year**
+reels; **Play this celebration** opens the playable game preselected to that
+scene (`mass-game.html?preset=<id>`).
 Space toggles playback and the arrow keys change steps when no form control has
 focus. Scenario changes pause playback and restart the current step.
 

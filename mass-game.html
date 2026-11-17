@@ -27,6 +27,7 @@
     <button id="gameBookButton" type="button" hidden>Open the book</button>
     <button id="gameQuestions" type="button" aria-pressed="true" title="Turn questions off to just watch: your duties are done for you">Questions on</button>
     <button id="gameSound" type="button" aria-pressed="true" aria-label="Sound on" title="Sound on (click to mute)">🔊</button>
+    <button id="watchTrailerHeader" type="button" title="Watch a cinematic 3D trailer of the Mass">Watch trailer</button>
     <button id="gameRedo" type="button" title="Go back and redo the previous step">↶ Redo previous</button>
     <button id="gameRestart" type="button">New game</button>
     <button id="feedbackButton" type="button" title="Send anonymous feedback">💬 Feedback</button>
@@ -215,7 +216,11 @@
   <form id="setupForm" class="sheet">
     <h2 id="setupTitle">Holy Mass simulator</h2>
     <p class="small">Choose who you are, how involved you want to be, and what kind of celebration it is. You can start again at any time.</p>
-    <button id="openPractice" type="button">Mini-games</button>
+    <div class="setupHeroActions">
+      <button id="openPractice" type="button">Mini-games</button>
+      <button id="watchTrailerSetup" type="button" class="setupTrailerBtn">Watch trailer</button>
+      <button id="peekChurchSetup" type="button" class="setupPeekBtn" title="Hide this setup sheet briefly and look at the live animated church behind it">Peek at church</button>
+    </div>
     <fieldset><legend>1. Your role</legend><div id="roleCards" class="cards"></div></fieldset>
     <fieldset><legend>2. Involvement</legend><div id="levelCards" class="cards levels"></div></fieldset>
     <fieldset><legend>3. The celebration</legend>
@@ -441,5 +446,6 @@
 <script src="mass-game-practice.js"></script>
 <script src="mass-game.js"></script>
 <script src="mass-menu-concepts.js"></script>
+<script src="mass-trailer.js"></script>
 </body>
 </html>

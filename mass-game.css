@@ -349,3 +349,26 @@ body.compactUi #caption { bottom:56px; width:calc(100% - 112px); font-size:13px;
   40% { opacity:.6; }
   100% { transform:scale(2.5); opacity:0; }
 }
+
+/* Trailer launch controls & Setup Peek */
+#headerTools button span { color:inherit; font-size:inherit; }
+#watchTrailerHeader, .setupTrailerBtn, .setupPeekBtn { display:inline-flex; align-items:center; gap:6px; }
+#watchTrailerHeader .iconWrap, .setupTrailerBtn .iconWrap, .setupPeekBtn .iconWrap { display:inline-flex; margin-right:0; }
+.setupHeroActions { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:8px 0 4px; }
+.setupTrailerBtn { background:#324a3e; color:#fff8e8; border-color:#263b31; font-weight:600; }
+.setupTrailerBtn:hover { background:#3e5c4d; }
+.setupTrailerBtn .iconWrap { color:#e5be67; }
+.setupPeekBtn { background:#f3ecdc; color:#3d3426; border-color:#cbbca0; }
+.setupPeekBtn:hover { background:#e8dec8; }
+
+#peekBar { position:fixed; left:50%; bottom:16px; transform:translateX(-50%); z-index:40; display:none; align-items:center; flex-wrap:wrap; gap:10px; max-width:min(760px, calc(100vw - 24px)); padding:10px 16px; border-radius:12px; background:rgba(20,26,32,.92); color:#fff6e2; border:1.5px solid rgba(229,190,103,.55); box-shadow:0 8px 28px rgba(0,0,0,.45); }
+body.setupPeek #peekBar { display:flex; }
+body.setupPeek #gameSetup { visibility:hidden; opacity:0; pointer-events:none; }
+body.setupPeek #cameraBar, body.setupPeek #cameraPad, body.setupPeek #cameraBarToggle, body.setupPeek #cameraPadToggle, body.setupPeek #hint, body.setupPeek #caption { display:none !important; }
+.peekNow { font:600 14px Georgia, serif; color:#f3dfb2; margin-right:auto; }
+.peekActions { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+.peekActions button { display:inline-flex; align-items:center; gap:5px; font-size:13px; padding:6px 12px; }
+.peekActions .iconWrap { display:inline-flex; margin-right:0; color:#876125; }
+@media(prefers-reduced-motion:reduce) {
+  #gameSetup { transition:none; }
+}

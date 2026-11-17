@@ -620,6 +620,10 @@ function startGame(config){
     toast('Apply or cancel the parish draft before starting a game.',true);
     return;
   }
+  if(typeof MassTrailer!=='undefined'){
+    MassTrailer.stopAttract();
+    if(MassTrailer.isFull())MassTrailer.close();
+  }
   $('gameSetup').hidden=true;
   $('summaryModal').hidden=true;
   GameAudio.setEnabled(config.sound);
@@ -2008,6 +2012,7 @@ function tweenTowards(key,target,dt,speed=190){
 }
 function gameBeforeRender(dt,positions){
   if(typeof performanceCheck!=='undefined'&&performanceCheck)return;
+  if(typeof MassTrailer!=='undefined'&&MassTrailer.isActive())return;
   if(PracticeRoom.isOpen()){PracticeRoom.frame();return;}
   if(!game||game.phase==='setup')return;
   const now=performance.now()/1000;
@@ -2106,6 +2111,7 @@ function gameBeforeRender(dt,positions){
 
 // ---------- clicks in the 3D scene ----------
 function gamePick(raycaster){
+  if(typeof MassTrailer!=='undefined'&&MassTrailer.isActive())return true;
   if(PracticeRoom.isOpen())return true;
   const active=game.active;
   if(!active||active.finished)return false;
@@ -2149,6 +2155,7 @@ function showSetup(){
   $('cancelSetup').hidden=!(inGame||game.resumeSummary);
   $('gameSetup').hidden=false;
   previewNotes();showHighScores();syncPathStrip();
+  if(game.phase==='setup'&&typeof MassTrailer!=='undefined')MassTrailer.startAttract();
 }
 // Close the setup sheet without starting a new game: carry on where you were.
 function cancelSetup(){
@@ -2239,6 +2246,12 @@ function initialiseGame(){
       if(button&&!button.disabled){event.preventDefault();button.click();}
     }
   },true);
+  const wantedPreset=new URLSearchParams(location.search).get('preset');
+  if(wantedPreset&&GAME_PRESETS[wantedPreset]){
+    $('gamePreset').value=wantedPreset;
+    choosePreset(wantedPreset);
+    syncPreset();
+  }
   setPhase('Choose your role','Pick a role, your involvement and the kind of celebration, then press Start.');
 }
 initialiseGame();

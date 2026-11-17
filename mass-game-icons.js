@@ -65,7 +65,12 @@ const GAME_ICON_PATHS={
   calendar:'M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4 M8 14h3v3H8z',
   speaker:'M4 9h4l5-4v14l-5-4H4z M16 9a4 4 0 0 1 0 6 M18.5 6.5a8 8 0 0 1 0 11',
   graphics:'M3 5h18v14H3z M3 15l5-5 4 4 3-3 6 6',
-  basin:'M2 15h20a8 5 0 0 1-20 0z M6 6l5-2v11H6z M11 4h2 M6 8c-2 0-3 1.5-3 3.5s1 3.5 3 3.5'
+  basin:'M2 15h20a8 5 0 0 1-20 0z M6 6l5-2v11H6z M11 4h2 M6 8c-2 0-3 1.5-3 3.5s1 3.5 3 3.5',
+  film:'M2 4h20v16H2z M2 8h4 M18 8h4 M2 16h4 M18 16h4 M8 4v16',
+  pause:'M9 6h2v12H9z M13 6h2v12h-2z',
+  skipNext:'M5 4l10 8l-10 8z M16 4h3v16h-3z',
+  skipPrev:'M19 4l-10 8l10 8z M8 4h-3v16h3z',
+  captions:'M4 5h16v14H4z M9 11h6 M9 15h3'
 };
 
 // Ordered: the first matching rule wins, so specific phrases come before general words.
