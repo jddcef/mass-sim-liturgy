@@ -5,10 +5,19 @@
 .menuConcepts label { display:flex; align-items:center; flex-wrap:wrap; gap:10px; font-size:13px; font-weight:600; }
 .menuConcepts select { max-width:100%; }
 .menuDescription { flex-basis:100%; margin:0; font-size:12px; color:#60594d; }
+.menuQuickSwitch { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+.menuQuickBtn { font-size:12px; padding:4px 10px; border-radius:999px; border:1px solid #c4b9a3; background:#f7f3ea; color:#3d3528; }
+.menuQuickBtn[aria-pressed="true"] { background:#293e35; color:#fff8e6; border-color:#293e35; font-weight:600; }
 .menuBody:empty { display:none; }
-.menuSteps[hidden], .menuFamilyNav[hidden], .menuRoleGroup[hidden], .menuSelection[hidden] { display:none; }
-#setupForm:not([data-menu="classic"]) { width:min(1080px,100%); background:#f7f4ed; padding:24px 30px; }
-#setupForm:not([data-menu="classic"]) > h2 { font-size:32px; color:#293e35; }
+.menuSteps[hidden], .menuFamilyNav[hidden], .menuRoleGroup[hidden], .menuSelection[hidden], .hudShell[hidden], .hudStaging[hidden], .hudDrawer[hidden] { display:none; }
+
+/* Hide extra HUD subtext/glyphs when buttons sit inside sheet modes */
+#setupForm[data-shell="sheet"] .hudCardSub,
+#setupForm[data-shell="sheet"] .hudPracticeGlyph,
+#setupForm[data-shell="sheet"] .hudStartGlyph { display:none; }
+
+#setupForm:not([data-menu="classic"]):not([data-shell="hud"]) { width:min(1080px,100%); background:#f7f4ed; padding:24px 30px; }
+#setupForm:not([data-menu="classic"]):not([data-shell="hud"]) > h2 { font-size:32px; color:#293e35; }
 #setupForm:not([data-menu="classic"]) .menuBody > fieldset { min-width:0; background:#fffdf8; padding:18px; border:1px solid #ded6c8; border-radius:14px; }
 #setupForm:not([data-menu="classic"]) legend { font:600 18px Georgia,serif; color:#293e35; }
 .menuRoleFamilies { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
@@ -69,9 +78,9 @@
 .menuTint-white { background:#faf5df; }
 .menuTint-green { background:#e8eee4; }
 .menuTint-red { background:#f3e5e1; }
-#setupForm:not([data-menu="classic"]) .sheetActions { position:sticky; bottom:-24px; z-index:1; padding:14px 0; background:#f7f4edf5; border-top:1px solid #ded6c8; }
+#setupForm:not([data-menu="classic"]):not([data-shell="hud"]) .sheetActions { position:sticky; bottom:-24px; z-index:1; padding:14px 0; background:#f7f4edf5; border-top:1px solid #ded6c8; }
 #setupForm:not([data-menu="classic"]) button:focus-visible,
-.menuRoleGroup summary:focus-visible { outline:3px solid #4785a5; outline-offset:3px; }
+.menuRoleGroup summary:focus-visible { outline:3px solid #4785a5; outline-offset:2px; }
 #setupForm[data-menu="dashboard"] .menuBody { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:0 20px; align-items:start; }
 #setupForm[data-menu="dashboard"] .menuBody > fieldset:first-child { grid-row:1/3; }
 #setupForm[data-menu="dashboard"] .menuRoleFamilies { grid-template-columns:150px minmax(0,1fr); gap:12px; }
@@ -100,9 +109,346 @@
 #setupForm[data-menu="steps"] .menuBody > fieldset[hidden] { display:none; }
 #setupForm[data-menu="steps"] .levels { grid-template-columns:1fr; }
 #setupForm[data-menu="steps"] .levels label { padding:15px 18px; }
+
+/* =========================================================
+   Live 3D Game HUD Layouts (Mobile Lobby, Hero Stage, Tabs)
+   ========================================================= */
+#gameSetup.hudMode { background:transparent; padding:0; overflow:hidden; place-items:stretch; pointer-events:none; }
+#setupForm[data-shell="hud"] {
+  position:relative; width:100%; height:100dvh; max-height:none; margin:0; padding:0;
+  border-radius:0; background:transparent; box-shadow:none; overflow:hidden; pointer-events:none;
+}
+.hudShell {
+  position:relative; width:100%; height:100%;
+  display:flex; flex-direction:column; justify-content:space-between;
+  pointer-events:none; color:#f7f1e3;
+}
+.hudShell::before, .hudShell::after {
+  content:''; position:absolute; left:0; right:0; pointer-events:none; z-index:0;
+}
+.hudShell::before { top:0; height:120px; background:linear-gradient(180deg, rgba(11,15,20,.78) 0%, rgba(11,15,20,.28) 60%, rgba(11,15,20,0) 100%); }
+.hudShell::after { bottom:0; height:210px; background:linear-gradient(0deg, rgba(11,15,20,.88) 0%, rgba(11,15,20,.44) 60%, rgba(11,15,20,0) 100%); }
+.hudTopBar, .hudWorkspace, .hudBottomDock { position:relative; z-index:2; }
+.hudTopBar { z-index:30; }
+.hudWorkspace { flex:1; min-height:0; display:flex; }
+
+/* Top HUD bar */
+.hudTopBar {
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px 12px;
+  padding:12px 16px 8px;
+}
+.hudTopGroup { display:flex; align-items:center; flex-wrap:wrap; gap:8px; pointer-events:auto; }
+.hudBackSlot[hidden] { display:none; }
+.hudBackSlot #cancelSetup {
+  background:rgba(46,72,58,.92); color:#fff8e6; border:1px solid rgba(229,190,103,.6);
+  border-radius:999px; padding:6px 14px; font-size:12.5px; font-weight:600;
+}
+.hudPill {
+  display:inline-flex; align-items:center; gap:7px; padding:6px 12px; min-height:36px;
+  border-radius:999px; background:rgba(16,22,28,.82); color:#f6efe0; text-decoration:none;
+  border:1px solid rgba(229,190,103,.38); box-shadow:0 4px 14px rgba(0,0,0,.32);
+  backdrop-filter:blur(8px); font-size:12.5px; font-weight:600; line-height:1.15;
+}
+.hudPill:hover { background:rgba(28,37,46,.92); border-color:rgba(243,215,142,.78); color:#fff; }
+.hudPillIcon { display:inline-flex; color:#e5be67; flex:none; }
+.hudPillIcon svg { width:16px; height:16px; }
+.hudStarBadge { padding:2px 7px; border-radius:999px; background:rgba(229,190,103,.2); color:#f5d88b; font-size:11.5px; font-weight:700; }
+.hudColourDot { width:10px; height:10px; border-radius:50%; border:1.5px solid rgba(255,255,255,.7); flex:none; }
+.hudSoundBtn { width:36px; padding:0; justify-content:center; }
+.hudSoundBtn.muted .hudPillIcon { color:#9da3aa; }
+.hudLinkPill { color:#edd8ac; }
+
+/* Peek button inside top HUD slot */
+.hudPeekSlot #peekChurchSetup {
+  display:inline-flex; align-items:center; gap:6px; padding:6px 12px; min-height:36px;
+  border-radius:999px; background:rgba(16,22,28,.82); color:#f6efe0;
+  border:1px solid rgba(229,190,103,.38); box-shadow:0 4px 14px rgba(0,0,0,.32);
+  backdrop-filter:blur(8px); font-size:12.5px; font-weight:600;
+}
+.hudPeekSlot #peekChurchSetup:hover { background:rgba(28,37,46,.92); border-color:rgba(243,215,142,.78); }
+.hudPeekSlot #peekChurchSetup .iconWrap { color:#e5be67; margin:0; }
+
+/* Runtime layout switcher popover */
+.hudLayoutWrap { position:relative; }
+.hudLayoutBtn { background:rgba(33,48,41,.9); border-color:rgba(229,190,103,.58); color:#fff8e6; }
+.hudChevron { font-size:11px; color:#e5be67; }
+.hudLayoutPopover {
+  position:absolute; top:calc(100% + 8px); right:0; z-index:30; width:min(350px,calc(100vw - 24px));
+  max-height:min(74dvh,560px); overflow:auto; padding:12px; border-radius:14px;
+  background:rgba(17,23,28,.96); color:#f7f1e3; border:1.5px solid rgba(229,190,103,.5);
+  box-shadow:0 14px 36px rgba(0,0,0,.55); backdrop-filter:blur(12px);
+}
+.hudPopoverHead { display:block; font:600 15px Georgia,serif; color:#f3dfb2; }
+.hudPopoverNote { margin:2px 0 10px; font-size:11.5px; color:#c3bba9; }
+.hudPopoverSection { display:grid; gap:6px; margin-top:8px; }
+.hudPopoverSubhead { font-size:10.5px; text-transform:uppercase; letter-spacing:1.1px; color:#e5be67; font-weight:700; }
+.hudLayoutOption {
+  display:grid; gap:2px; width:100%; text-align:left; padding:8px 10px; border-radius:9px;
+  background:rgba(255,255,255,.05); color:#f7f1e3; border:1px solid rgba(255,255,255,.12);
+}
+.hudLayoutOption:hover { background:rgba(229,190,103,.16); border-color:rgba(229,190,103,.5); }
+.hudLayoutOption[aria-pressed="true"] { background:rgba(66,115,91,.55); border-color:#e5be67; }
+.hudLayoutOptHead { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.hudLayoutOptHead strong { font-size:13px; color:#fff8eb; }
+.hudLayoutBadge { font-size:10px; padding:1px 6px; border-radius:999px; background:rgba(229,190,103,.2); color:#f5d88b; }
+.hudLayoutOptDesc { font-size:11px; line-height:1.35; color:#cbc3b2; }
+
+/* Stage: Left/Right floating rails + Open central 3D church + Lower spotlights */
+.hudStage {
+  flex:1; width:100%; height:100%; min-width:0; min-height:0; display:grid;
+  grid-template-columns:minmax(185px,230px) minmax(0,1fr) minmax(185px,230px);
+  align-items:center; gap:14px; padding:6px 16px 8px;
+}
+.hudRail { display:flex; flex-direction:column; gap:10px; pointer-events:auto; align-self:center; }
+.hudRailLeft { align-items:stretch; }
+.hudRailRight { align-items:stretch; }
+.hudRail:not(:has(button)) { visibility:hidden; pointer-events:none; }
+#setupForm[data-menu="showcase"] .hudStage { grid-template-columns:1fr; }
+#setupForm[data-menu="showcase"] .hudRail { display:none; }
+.hudShell.drawerOpen .hudStage { opacity:.22; pointer-events:none; }
+
+.hudEventCard,
+.hudRailRight #openPractice,
+.hudRailRight #watchTrailerSetup {
+  position:relative; display:flex; align-items:center; gap:10px; width:100%; text-align:left;
+  padding:10px 12px; border-radius:13px;
+  background:rgba(16,22,28,.82); color:#fff8eb;
+  border:1px solid rgba(229,190,103,.42); border-left:4px solid var(--hud-accent,#e5be67);
+  box-shadow:0 8px 22px rgba(0,0,0,.38); backdrop-filter:blur(9px);
+}
+.hudRailRight #openPractice,
+.hudRailRight #watchTrailerSetup {
+  border-left:1px solid rgba(229,190,103,.42);
+  border-right:4px solid #e5be67;
+}
+.hudEventCard:hover,
+.hudRailRight #openPractice:hover,
+.hudRailRight #watchTrailerSetup:hover {
+  background:rgba(29,39,48,.92); border-color:rgba(245,216,139,.85); transform:translateY(-1px);
+}
+.hudCardGlyph,
+.hudPracticeGlyph,
+.hudRailRight #watchTrailerSetup .iconWrap {
+  display:grid; place-items:center; width:36px; height:36px; border-radius:10px; flex:none; margin:0;
+  background:rgba(229,190,103,.16); color:#f3d78e; border:1px solid rgba(229,190,103,.38);
+}
+.hudCardGlyph svg, .hudPracticeGlyph svg, .hudRailRight #watchTrailerSetup svg { width:19px; height:19px; }
+.hudCardMeta, .hudBtnMeta { display:grid; gap:2px; min-width:0; }
+.hudCardEyebrow { font-size:9.5px; letter-spacing:1.1px; text-transform:uppercase; color:#e5be67; font-weight:700; }
+.hudCardTitle, .hudBtnTitle { font:600 13.5px/1.2 Georgia,serif; color:#fff8eb; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.hudCardSub { font-size:11px; line-height:1.25; color:#d2cab8; font-weight:400; }
+
+/* Center-bottom active showcase inside open stage */
+.hudCenterStage {
+  align-self:end; justify-self:center; width:100%; max-width:820px;
+  display:flex; flex-direction:column; align-items:center; gap:8px; pointer-events:none;
+}
+.hudSceneChip[hidden], .hudSceneNext[hidden] { display:none; }
+.hudSceneChip {
+  display:inline-flex; align-items:center; gap:8px; padding:4px 6px 4px 11px;
+  border-radius:999px; background:rgba(14,19,25,.76); color:#f3ead7;
+  border:1px solid rgba(229,190,103,.34); backdrop-filter:blur(7px);
+  font-size:12px; pointer-events:auto;
+}
+.hudLiveDot { width:7px; height:7px; border-radius:50%; background:#66d48d; box-shadow:0 0 8px #66d48d; }
+.hudSceneNext {
+  display:grid; place-items:center; width:24px; height:24px; padding:0; border-radius:50%;
+  background:rgba(255,255,255,.1); color:#f5d88b; border:1px solid rgba(229,190,103,.4);
+}
+.hudSceneNext:hover { background:rgba(229,190,103,.25); color:#fff; }
+.hudNoteChip {
+  margin:0; padding:5px 12px; border-radius:8px; pointer-events:auto;
+  background:rgba(90,46,34,.9); color:#fff5eb; border:1px solid rgba(235,160,120,.55); font-size:12px; text-align:center;
+}
+
+/* Lobby Loadout Strip */
+.hudLoadoutStrip { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; width:100%; pointer-events:auto; }
+#setupForm:not([data-menu="lobby"]) .hudLoadoutStrip { display:none; }
+.hudLoadoutChip {
+  display:inline-flex; align-items:center; gap:9px; padding:6px 13px 6px 8px;
+  border-radius:12px; background:rgba(16,22,28,.85); color:#f7f1e3; text-align:left;
+  border:1px solid rgba(229,190,103,.4); box-shadow:0 6px 18px rgba(0,0,0,.38); backdrop-filter:blur(8px);
+  max-width:290px;
+}
+.hudLoadoutChip:hover { background:rgba(28,39,47,.94); border-color:#f3d78e; }
+.hudLoadoutChip.hudPulse { animation:hudChipFlash .65s ease; }
+@keyframes hudChipFlash { 0% { box-shadow:0 0 0 0 rgba(229,190,103,.8); } 100% { box-shadow:0 0 0 12px rgba(229,190,103,0); } }
+.hudChipMedia { display:grid; place-items:center; width:34px; height:30px; border-radius:8px; background:rgba(255,255,255,.08); color:#f3d78e; flex:none; }
+.hudChipMedia .rolePortrait { width:34px; height:28px; margin:0; }
+.hudChipCopy { display:grid; min-width:0; }
+.hudChipEye { font-size:9px; letter-spacing:1.1px; color:#e5be67; font-weight:700; }
+.hudChipVal { font:600 13px Georgia,serif; color:#fff8eb; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+/* Showcase (Hero Stage) Spotlight Cards */
+.hudSpotlightGrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; width:100%; pointer-events:auto; }
+#setupForm:not([data-menu="showcase"]) .hudSpotlightGrid { display:none; }
+.hudSpotCard {
+  display:grid; gap:8px; padding:12px 14px; border-radius:14px;
+  background:rgba(16,22,28,.85); color:#f7f1e3;
+  border:1px solid rgba(229,190,103,.42); box-shadow:0 10px 26px rgba(0,0,0,.44); backdrop-filter:blur(10px);
+}
+.hudSpotHead { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.hudSpotTag { display:inline-flex; align-items:center; gap:6px; }
+.hudSpotActions { display:flex; align-items:center; gap:4px; }
+.hudMiniNavBtn {
+  width:28px; height:26px; padding:0; border-radius:7px; font-size:12px;
+  background:rgba(255,255,255,.08); color:#f3dfb2; border:1px solid rgba(229,190,103,.4);
+}
+.hudTextBtn {
+  padding:3px 9px; border-radius:999px; font-size:11.5px; font-weight:600;
+  background:rgba(229,190,103,.15); color:#f5d88b; border:1px solid rgba(229,190,103,.45);
+}
+.hudTextBtn:hover, .hudMiniNavBtn:hover { background:rgba(229,190,103,.28); color:#fff; }
+.hudSpotBody { display:flex; align-items:center; gap:10px; }
+.hudSpotPortrait .rolePortrait { width:62px; height:52px; margin:0; flex:none; background:rgba(255,255,255,.07); border-radius:10px; padding:2px; }
+.hudSpotCopy { display:grid; gap:3px; min-width:0; }
+.hudSpotTitle { font:600 17px/1.2 Georgia,serif; color:#fff9eb; }
+.hudSpotDesc { margin:0; font-size:12px; line-height:1.35; color:#d2cab8; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.hudLevelPills { display:flex; flex-wrap:wrap; gap:5px; margin-top:2px; }
+.hudLevelPill {
+  display:inline-flex; align-items:center; gap:4px; padding:4px 8px; border-radius:999px;
+  background:rgba(255,255,255,.07); color:#ddd5c5; border:1px solid rgba(255,255,255,.16);
+  font-size:11px; font-weight:600; white-space:nowrap;
+}
+.hudLevelPill[aria-pressed="true"] { background:#e5be67; color:#1b160d; border-color:#f6df9d; }
+
+/* Tabbed Hub Home Hero */
+.hudArcadeHero {
+  display:flex; align-items:center; gap:12px; width:min(520px,100%); padding:10px 14px;
+  border-radius:14px; background:rgba(16,22,28,.86); border:1px solid rgba(229,190,103,.44);
+  box-shadow:0 8px 24px rgba(0,0,0,.42); backdrop-filter:blur(9px); pointer-events:auto;
+}
+#setupForm:not([data-menu="arcade"]) .hudArcadeHero { display:none; }
+.hudArcadePortrait .rolePortrait { width:52px; height:44px; margin:0; flex:none; }
+.hudArcadeCopy { flex:1; min-width:0; }
+.hudArcadeRole { display:block; font:600 15px Georgia,serif; color:#fff8eb; }
+.hudArcadeMeta { margin:2px 0 0; font-size:12px; color:#d7cfbd; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+/* Bottom dock & big Start Mass CTA */
+.hudBottomDock {
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:10px 16px 14px; pointer-events:auto;
+}
+#setupForm[data-menu="arcade"] .hudBottomDock { flex-direction:column; align-items:stretch; gap:8px; padding:6px 14px 10px; }
+#setupForm[data-menu="arcade"] .hudDockBtns { display:none; }
+#setupForm[data-menu="arcade"] .hudStartSlot { align-self:center; }
+#setupForm[data-menu="arcade"] .hudShell.drawerOpen .hudStartSlot { display:none; }
+
+.hudDockBtns { display:flex; align-items:center; flex-wrap:wrap; gap:8px; flex:1; }
+.hudDockBtn,
+.hudDockSlot #openPractice,
+.hudDockSlot #watchTrailerSetup {
+  display:inline-flex; align-items:center; gap:9px; padding:8px 13px; min-height:48px;
+  border-radius:12px; background:rgba(16,22,28,.86); color:#f7f1e3; text-align:left;
+  border:1px solid rgba(229,190,103,.38); box-shadow:0 6px 18px rgba(0,0,0,.38);
+  backdrop-filter:blur(8px);
+}
+.hudDockBtn:hover, .hudDockBtn[aria-pressed="true"],
+.hudDockSlot #openPractice:hover, .hudDockSlot #watchTrailerSetup:hover {
+  background:rgba(44,68,55,.92); border-color:#f3d78e; color:#fff;
+}
+.hudDockGlyph,
+.hudDockSlot #openPractice .hudPracticeGlyph,
+.hudDockSlot #watchTrailerSetup .iconWrap {
+  display:grid; place-items:center; width:30px; height:30px; border-radius:8px; flex:none; margin:0;
+  background:rgba(229,190,103,.15); color:#f3d78e;
+}
+.hudDockMeta { display:grid; min-width:0; }
+.hudDockMeta strong { font-size:13px; color:#fff9eb; line-height:1.15; }
+.hudDockSub { font-size:11px; color:#cec5b2; max-width:130px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.hudDockSlot #openPractice .hudCardSub,
+.hudDockSlot #watchTrailerSetup .hudCardSub { display:none; }
+#setupForm[data-menu="showcase"] .hudDockBtn,
+#setupForm[data-menu="showcase"] .hudDockSlot #openPractice,
+#setupForm[data-menu="showcase"] .hudDockSlot #watchTrailerSetup { padding:7px 11px; min-height:44px; }
+
+.hudStartSlot { flex:none; }
+.hudStartSlot #startGame {
+  display:inline-flex; align-items:center; justify-content:center; gap:10px;
+  min-width:190px; min-height:52px; padding:12px 28px; border-radius:14px;
+  background:linear-gradient(180deg,#4c896a 0%,#2d5d45 100%);
+  color:#fff9ec; border:1.5px solid #e5be67;
+  box-shadow:0 4px 0 #1c3d2d, 0 10px 24px rgba(0,0,0,.48);
+  font:700 18px/1 Georgia,serif; letter-spacing:.3px;
+}
+.hudStartSlot #startGame:hover { background:linear-gradient(180deg,#569776 0%,#356a4f 100%); border-color:#f7df99; }
+.hudStartSlot #startGame:active { transform:translateY(2px); box-shadow:0 2px 0 #1c3d2d, 0 6px 16px rgba(0,0,0,.45); }
+.hudStartGlyph { display:inline-flex; color:#f6df9d; }
+
+/* Persistent 5-Tab Bar (Tabbed Hub) */
+.hudTabBar {
+  display:none; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px;
+  padding:6px; border-radius:16px;
+  background:rgba(14,19,24,.92); border:1px solid rgba(229,190,103,.42);
+  box-shadow:0 8px 26px rgba(0,0,0,.48); backdrop-filter:blur(10px);
+}
+#setupForm[data-menu="arcade"] .hudTabBar { display:grid; }
+.hudTabBtn {
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+  padding:7px 4px; min-height:50px; border-radius:11px; border:1px solid transparent;
+  background:transparent; color:#d7cfbd; font-size:11.5px;
+}
+.hudTabBtn:hover { background:rgba(255,255,255,.07); color:#fff; }
+.hudTabBtn[aria-selected="true"] { background:rgba(66,115,91,.62); border-color:#e5be67; color:#fff8e6; }
+.hudTabGlyph { display:inline-flex; color:#e5be67; }
+
+/* Sub-Screen Drawer (also doubles as Tabbed Hub panel inside .hudWorkspace) */
+.hudDrawer {
+  position:absolute; inset:0; z-index:25; display:grid; place-items:center;
+  padding:8px 16px; background:rgba(10,14,18,.58); pointer-events:auto;
+}
+#setupForm[data-menu="arcade"] .hudDrawer { background:rgba(10,14,18,.72); padding:6px 14px; }
+.hudDrawerPanel {
+  display:flex; flex-direction:column; width:min(960px,100%); max-height:100%;
+  border-radius:16px; background:#f7f4ed; color:var(--ink);
+  border:2px solid rgba(201,166,74,.75); box-shadow:0 16px 46px rgba(0,0,0,.55); overflow:hidden;
+  animation:hudDrawerIn .2s ease-out;
+}
+@keyframes hudDrawerIn { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+.hudDrawerHead {
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:12px 18px; background:#23352e; color:#fff8ea; border-bottom:1.5px solid rgba(229,190,103,.5);
+}
+.hudDrawerTitleWrap { display:flex; align-items:center; gap:10px; min-width:0; }
+.hudDrawerIcon { display:inline-flex; color:#e5be67; }
+.hudDrawerTitle { margin:0; font:600 20px Georgia,serif; color:#fff8ea; }
+.hudDrawerHeadActions { display:flex; align-items:center; gap:8px; }
+.hudDrawerStart {
+  display:none;
+  background:#42735b; color:#fff8ea; border:1px solid #e5be67; border-radius:8px;
+  padding:6px 14px; font-size:13px; font-weight:600;
+}
+#setupForm[data-menu="arcade"] .hudDrawerStart { display:inline-flex; align-items:center; }
+.hudDrawerClose {
+  background:rgba(255,255,255,.12); color:#fff8ea; border:1px solid rgba(255,255,255,.28);
+  border-radius:8px; padding:6px 13px; font-size:13px; font-weight:600;
+}
+.hudDrawerClose:hover { background:rgba(255,255,255,.24); }
+.hudDrawerBody { padding:16px 20px; overflow:auto; }
+.hudDrawerBody > fieldset { border:1px solid #d7ccb8; border-radius:12px; background:#fffdf8; padding:14px 16px; margin:0; }
+.hudDrawerBody > fieldset legend { font:600 17px Georgia,serif; color:#293e35; padding:0 6px; }
+.hudDrawerBody .menuAdvanced:first-child { border-top:0; margin-top:0; padding-top:0; }
+
+/* Practice & Trailer Hub inside Tabbed Hub */
+.hudPracticeGrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr)); gap:12px; }
+.hudPracticeCard { display:grid; gap:8px; align-content:start; padding:14px; border-radius:12px; border:1px solid #d7ccb8; background:#fffdf8; }
+.hudPracticeCard h3 { margin:0; font:600 17px Georgia,serif; color:#293e35; }
+.hudPracticeStats { margin:0; font-size:13px; color:#3d5c49; font-weight:600; }
+.hudPracticeCard #openPractice { width:100%; justify-content:flex-start; display:flex; align-items:center; gap:10px; background:#f2ede0; border:1px solid #c9bc9f; padding:10px 12px; border-radius:10px; }
+.hudPracticeCard #openPractice .hudPracticeGlyph { background:#293e35; color:#f3d78e; }
+.hudPracticeCard #openPractice .hudBtnTitle { color:#293e35; }
+.hudPracticeCard #openPractice .hudCardSub { color:#5d5547; }
+.hudTrailerReelBtns { display:flex; flex-wrap:wrap; gap:7px; }
+.hudTrailerReelBtns button { flex:1 1 auto; font-size:12.5px; background:#f4eee0; }
+.hudPracticeScores { grid-column:1/-1; }
+
+@media(max-width:900px) {
+  .hudStage { grid-template-columns:minmax(150px,180px) minmax(0,1fr) minmax(150px,180px); gap:10px; padding:4px 10px; }
+}
+
 @media(max-width:760px) {
-  #setupForm:not([data-menu="classic"]) { padding:18px 14px; }
-  #setupForm:not([data-menu="classic"]) > h2 { font-size:26px; }
+  #setupForm:not([data-menu="classic"]):not([data-shell="hud"]) { padding:18px 14px; }
+  #setupForm:not([data-menu="classic"]):not([data-shell="hud"]) > h2 { font-size:26px; }
   #setupForm:not([data-menu="classic"]) .menuBody > fieldset { padding:12px; }
   .menuRoleFamilies { grid-template-columns:1fr; }
   .menuConcepts { gap:8px; padding:10px; }
@@ -111,11 +457,60 @@
   .menuFamilyNav { flex-direction:row; overflow:auto; padding-bottom:6px; }
   .menuFamilyNav button { flex:0 0 125px; }
   #setupForm[data-menu="dashboard"] .menuGroupCards { grid-template-columns:repeat(2,minmax(0,1fr)); max-height:none; }
-  #setupForm:not([data-menu="classic"]) .sheetActions { bottom:-18px; }
+  #setupForm:not([data-menu="classic"]):not([data-shell="hud"]) .sheetActions { bottom:-18px; }
   .menuSteps { gap:5px; }
   .menuSteps button { font-size:12px; }
   .menuSeasonGrid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+
+  /* Mobile HUD compression: compact edge rails leave center 3D scene open */
+  .hudTopBar { padding:8px 10px 4px; gap:6px; }
+  .hudPill, .hudPeekSlot #peekChurchSetup { padding:5px 9px; min-height:34px; font-size:11.5px; }
+  .hudLinkPill { display:none; }
+  .hudSeasonPill .hudPillLabel { max-width:96px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .hudRankPill .hudPillLabel { max-width:86px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+  .hudStage { position:relative; display:block; padding:4px 8px; }
+  .hudRail { position:absolute; top:8px; z-index:3; width:74px; gap:7px; }
+  .hudRailLeft { left:8px; }
+  .hudRailRight { right:8px; }
+  .hudEventCard, .hudRailRight #openPractice, .hudRailRight #watchTrailerSetup {
+    flex-direction:column; align-items:center; text-align:center; padding:7px 4px; gap:4px; border-radius:11px;
+    border-left:1px solid rgba(229,190,103,.42); border-right:1px solid rgba(229,190,103,.42);
+    border-top:3px solid var(--hud-accent,#e5be67);
+  }
+  .hudRail .hudCardEyebrow, .hudRail .hudCardSub { display:none; }
+  .hudRail .hudCardTitle, .hudRail .hudBtnTitle { font-size:10.5px; white-space:normal; line-height:1.15; }
+  .hudCardGlyph, .hudPracticeGlyph, .hudRailRight #watchTrailerSetup .iconWrap { width:30px; height:30px; }
+
+  .hudCenterStage { position:absolute; left:8px; right:8px; bottom:4px; max-width:none; gap:6px; }
+  .hudLoadoutStrip { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
+  .hudLoadoutChip { padding:5px 7px; gap:5px; max-width:none; border-radius:10px; }
+  .hudChipMedia { width:24px; height:22px; }
+  .hudChipMedia .rolePortrait { width:24px; height:20px; }
+  .hudChipVal { font-size:11px; }
+
+  .hudSpotlightGrid { grid-template-columns:1fr; gap:6px; }
+  .hudSpotCard { padding:8px 10px; gap:5px; }
+  .hudSpotDesc { display:none; }
+  .hudSpotTitle { font-size:14px; }
+  .hudSpotPortrait .rolePortrait { width:42px; height:36px; }
+
+  .hudBottomDock { flex-direction:column-reverse; align-items:stretch; gap:7px; padding:6px 10px 10px; }
+  .hudDockBtns { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; }
+  #setupForm[data-menu="showcase"] .hudDockBtns { grid-template-columns:repeat(5,minmax(0,1fr)); }
+  .hudDockBtn, .hudDockSlot #openPractice, .hudDockSlot #watchTrailerSetup {
+    flex-direction:column; justify-content:center; align-items:center; text-align:center; gap:3px; padding:6px 4px; min-height:48px; width:100%; height:100%;
+  }
+  .hudDockSlot #openPractice .hudBtnTitle, .hudDockSlot #watchTrailerSetup .hudBtnTitle { white-space:normal; font-size:10.5px; line-height:1.15; }
+  .hudDockSub { display:none; }
+  .hudDockMeta strong { font-size:11px; }
+  .hudStartSlot #startGame { width:100%; min-height:48px; padding:10px 18px; font-size:16px; }
+
+  .hudDrawer { padding:6px; }
+  .hudDrawerBody { padding:12px; }
+  .hudDrawerTitle { font-size:17px; }
 }
+
 @media(prefers-reduced-motion:reduce) {
-  #setupForm { scroll-behavior:auto; }
+  #setupForm, .hudDrawerPanel, .hudLoadoutChip { scroll-behavior:auto; animation:none; transition:none; }
 }

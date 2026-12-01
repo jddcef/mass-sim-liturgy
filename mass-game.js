@@ -625,6 +625,7 @@ function startGame(config){
     if(MassTrailer.isFull())MassTrailer.close();
   }
   $('gameSetup').hidden=true;
+  window.SetupMenus?.syncHud?.();
   $('summaryModal').hidden=true;
   GameAudio.setEnabled(config.sound);
   game.recordedAudio=config.recordedAudio;
@@ -2155,12 +2156,14 @@ function showSetup(){
   $('cancelSetup').hidden=!(inGame||game.resumeSummary);
   $('gameSetup').hidden=false;
   previewNotes();showHighScores();syncPathStrip();
+  window.SetupMenus?.syncHud?.();
   if(game.phase==='setup'&&typeof MassTrailer!=='undefined')MassTrailer.startAttract();
 }
 // Close the setup sheet without starting a new game: carry on where you were.
 function cancelSetup(){
   if($('gameSetup').hidden||$('cancelSetup').hidden)return;
   $('gameSetup').hidden=true;
+  window.SetupMenus?.syncHud?.();
   if(game.resumeSummary&&game.phase==='summary'){$('summaryModal').hidden=false;return;}
   if(game.resumePlaying&&game.phase==='mass'&&!game.active)setPlaying(true);
 }

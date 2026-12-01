@@ -2,29 +2,60 @@
 
 // Move the existing controls so layout changes retain values and event handlers.
 window.SetupMenus=(()=>{
+  const setupModal=document.getElementById('gameSetup');
   const form=document.getElementById('setupForm');
   const fieldsets=Array.from(form.children).filter(node=>node.tagName==='FIELDSET');
   const roles=document.getElementById('roleCards');
   const roleCards=Array.from(roles.children);
+  const roleOrder=roleCards.map(card=>card.querySelector('input').value);
+  const levelCards=Array.from(document.querySelectorAll('#levelCards input[name="level"]')).map(input=>input.closest('label'));
   const celebration=fieldsets[2],gameOptions=fieldsets[3];
   const options=celebration.querySelector('.optionGrid');
   const optionNodes=Array.from(options.children);
   const gameGrid=gameOptions.querySelector('.optionGrid');
   const gameNodes=Array.from(gameGrid.children);
+  const heroActions=form.querySelector('.setupHeroActions');
+  const practiceBtn=document.getElementById('openPractice');
+  const trailerBtn=document.getElementById('watchTrailerSetup');
+  const peekBtn=document.getElementById('peekChurchSetup');
+  const cancelBtn=document.getElementById('cancelSetup');
+  const startBtn=document.getElementById('startGame');
+  const notesEl=document.getElementById('setupNotes');
+  const scoresEl=document.getElementById('highScores');
+  const actions=form.querySelector('.sheetActions');
+  const intro=form.querySelector('h2 + p');
+  const originalIntro=intro.textContent;
+  const MENU_STORAGE_KEY='massMenuLayout';
+
+  const heroAnchor=document.createComment('Original hero actions position');
+  heroActions.before(heroAnchor);
   const gameAnchor=document.createComment('Original game options position');
   gameOptions.before(gameAnchor);
+  const notesAnchor=document.createComment('Original setup notes position');
+  notesEl.before(notesAnchor);
+  const scoresAnchor=document.createComment('Original high scores position');
+  scoresEl.before(scoresAnchor);
+
   const make=(tag,className,text)=>{
     const node=document.createElement(tag);
     if(className)node.className=className;
     if(text)node.textContent=text;
     return node;
   };
-  const layouts={
-    stacks:['Card stacks','Browse five role families. Open a stack, pick a role, and keep the rest tucked away.'],
-    dashboard:['Dashboard','A role library on the left, your celebration and involvement on the right.'],
-    steps:['Step by step','One decision at a time: your role, your involvement, then your celebration.'],
-    classic:['Original menu','The existing long form, for comparison. No choices are lost when switching layouts.']
+  const iconSvg=(name,size=18)=>typeof GameIcons!=='undefined'&&GameIcons.svg?GameIcons.svg(name,size):'';
+  const layoutDefs=typeof SETUP_MENU_LAYOUTS!=='undefined'?SETUP_MENU_LAYOUTS:{
+    lobby:{id:'lobby',name:'Mobile Lobby',short:'Lobby',shell:'hud',description:'Live 3D church centrepiece, side event cards, bottom screen dock and a big Start button.'},
+    showcase:{id:'showcase',name:'Hero Stage',short:'Stage',shell:'hud',description:'Full-bleed 3D church with floating Role and Celebration spotlight cards and a slim dock.'},
+    arcade:{id:'arcade',name:'Tabbed Hub',short:'Tabs',shell:'hud',description:'App-style 5-tab bottom bar (Home, Roles, Year, Practice, Settings) over the live church.'},
+    stacks:{id:'stacks',name:'Card stacks',short:'Stacks',shell:'sheet',description:'Browse five role families. Open a stack, pick a role, and keep the rest tucked away.'},
+    dashboard:{id:'dashboard',name:'Dashboard',short:'Dashboard',shell:'sheet',description:'A role library on the left, your celebration and involvement on the right.'},
+    steps:{id:'steps',name:'Step by step',short:'Steps',shell:'sheet',description:'One decision at a time: your role, your involvement, then your celebration.'},
+    classic:{id:'classic',name:'Original menu',short:'Classic',shell:'sheet',description:'The existing long form, for comparison. No choices are lost when switching layouts.'}
   };
+  const isHud=id=>layoutDefs[id]?.shell==='hud';
+  const loadSavedLayout=()=>{try{return localStorage.getItem(MENU_STORAGE_KEY)||'';}catch{return '';}};
+  const saveLayout=id=>{try{localStorage.setItem(MENU_STORAGE_KEY,id);}catch{}};
+
   const families=[
     ['Ordained ministers','Priest and Deacon',['P','D'],'vestment'],
     ['Altar & procession','Servers and bearers',['S','X','C1','T','MB','CB'],'candle'],
@@ -32,23 +63,37 @@ window.SetupMenus=(()=>{
     ['Support & coordination','Preparation and practical duties',['MC','SAC','U','AV'],'sacristy'],
     ['Congregation','Take part from the pews',['PEW'],'people']
   ];
+
+  // Classic sheet toolbar selector + quick pills back to Live 3D HUD designs.
   const toolbar=make('details','menuConcepts');
   toolbar.append(make('summary','','Menu layout'));
   const pickerLabel=make('label','','Try a menu layout');
   const picker=make('select');
   picker.id='menuConcept';
-  Object.entries(layouts).forEach(([value,[text]])=>{
-    const option=make('option','',text);
-    option.value=value;picker.append(option);
+  const hudGroup=make('optgroup');hudGroup.label='Live 3D game layouts';
+  const sheetGroup=make('optgroup');sheetGroup.label='Form sheet layouts';
+  Object.values(layoutDefs).forEach(def=>{
+    const option=make('option','',def.name);
+    option.value=def.id;
+    (def.shell==='hud'?hudGroup:sheetGroup).append(option);
   });
+  picker.append(hudGroup,sheetGroup);
   pickerLabel.append(picker);
   const description=make('p','menuDescription');
   description.id='menuDescription';
   picker.setAttribute('aria-describedby',description.id);
-  toolbar.append(pickerLabel,description);
+  const quickSwitchRow=make('div','menuQuickSwitch');
+  const quickSwitchButtons=Object.values(layoutDefs).map(def=>{
+    const btn=make('button','menuQuickBtn',def.name);
+    btn.type='button';
+    btn.dataset.layout=def.id;
+    btn.addEventListener('click',()=>applyLayout(def.id,true));
+    quickSwitchRow.append(btn);
+    return btn;
+  });
+  toolbar.append(pickerLabel,description,quickSwitchRow);
   form.prepend(toolbar);
-  const intro=form.querySelector('h2 + p');
-  const originalIntro=intro.textContent;
+
   const body=make('div','menuBody');
   fieldsets[0].before(body);
   const groupNav=make('nav','menuFamilyNav');
@@ -58,7 +103,7 @@ window.SetupMenus=(()=>{
     detail.name='setup-role-family';
     const summary=make('summary');
     const badge=make('span','menuFamilyIcon');
-    badge.innerHTML=GameIcons.svg(icon);
+    badge.innerHTML=iconSvg(icon,24);
     const heading=make('span','menuFamilyHeading');
     const count=make('small','menuFamilyCount');
     heading.append(make('strong','',title),make('small','',subtitle));
@@ -81,6 +126,7 @@ window.SetupMenus=(()=>{
   const selectedBlurb=make('p');
   selected.append(make('small','menuEyebrow','YOUR ROLE'),selectedName,selectedBlurb);
   selected.setAttribute('aria-live','polite');
+
   const involvement=[
     ['watch','eye','Just watch','No questions; your duties happen automatically.'],
     ['guided','guide','Follow a hint','The right action is highlighted. Click to continue.'],
@@ -93,10 +139,11 @@ window.SetupMenus=(()=>{
     Array.from(card.childNodes).filter(node=>node.nodeType===Node.TEXT_NODE).forEach(node=>node.remove());
     const symbol=make('span','menuLevelIcon');
     symbol.setAttribute('aria-hidden','true');
-    symbol.innerHTML=GameIcons.svg(icon);
+    symbol.innerHTML=iconSvg(icon,24);
     card.querySelector('strong').before(symbol);
     card.append(make('b','menuLevelTag',title),make('small','menuLevelHelp',text));
   });
+
   const difficulty=make('details','menuAdvanced menuDifficulty');
   difficulty.append(make('summary','','Challenge & assistance'));
   const difficultyGrid=make('div','optionGrid');
@@ -108,6 +155,7 @@ window.SetupMenus=(()=>{
   form.elements.lapses.closest('label').append(make('small','menuSettingHelp','Extra reminders to spot, for Priest, Deacon and M.C.'));
   form.elements.openChurch.closest('label').append(make('small','menuSettingHelp','Adds opening and preparation tasks for the Sacristan.'));
   form.elements.symbols.closest('label').append(make('small','menuSettingHelp','Visual answer aids; turn off for less assistance.'));
+
   const advanced=make('details','menuAdvanced');
   advanced.append(make('summary','','Fine-tune celebration & church'));
   const advancedGrid=make('div','optionGrid');
@@ -122,11 +170,13 @@ window.SetupMenus=(()=>{
   const contextGrid=make('div','optionGrid');
   contextual.append(contextNote,contextGrid);
   const specialNodes=[...SETUP_CELEBRATION_FLAGS,...SETUP_CORPUS_FLAGS].map(name=>form.elements[name].closest('label'));
+
   const seasonalBrowser=make('div','menuCelebrations');
   seasonalBrowser.append(make('h3','','Through the liturgical year'),make('p','small','Colour tints are browsing cues, not automatic vestment choices. Only existing celebrations are playable.'));
   const seasonGrid=make('div','menuSeasonGrid');
   const otherGrid=make('div','menuSeasonGrid');
   seasonalBrowser.append(seasonGrid,make('h3','','Other celebrations & rites'),otherGrid);
+
   const presetSelect=document.getElementById('gamePreset');
   const presetValue=presetSelect.value;
   const presetOptions=new Map(Array.from(presetSelect.options).map(option=>[option.value,option]));
@@ -159,6 +209,7 @@ window.SetupMenus=(()=>{
   presetSelect.append(presetOptions.get('custom'));
   presetSelect.value=presetValue;
   let contextPreset=GAME_PRESETS[presetValue]?presetValue:null;
+
   function refreshCelebration(id){
     if(id&&GAME_PRESETS[id])contextPreset=id;
     const current=presetSelect.value;
@@ -173,6 +224,7 @@ window.SetupMenus=(()=>{
       buttons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.preset===current)));
     });
   }
+
   function groupAdvancedOptions(){
     advancedGrid.replaceChildren();
     contextGrid.replaceChildren(...specialNodes);
@@ -191,6 +243,7 @@ window.SetupMenus=(()=>{
     preferenceGrid.replaceChildren(...gameNodes.filter(node=>!difficultyNodes.includes(node)));
     fieldsets[1].append(difficulty);
   }
+
   const stepNav=make('nav','menuSteps');
   stepNav.setAttribute('aria-label','Setup steps');
   const stepButtons=['Your role','Involvement','Celebration'].map((title,index)=>{
@@ -201,15 +254,538 @@ window.SetupMenus=(()=>{
     return button;
   });
   body.before(stepNav);
-  const actions=form.querySelector('.sheetActions');
   const back=make('button','','Back'),next=make('button','','Next');
   back.type=next.type='button';
   back.addEventListener('click',()=>showStep(step-1,true));
   next.addEventListener('click',()=>showStep(step+1,true));
   actions.prepend(back,next);
-  const start=document.getElementById('startGame');
-  let layout='classic',step=0,activeFamily=0;
+
+  // Enhance existing action buttons without overwriting SVG nodes added by MassTrailer.
+  function upgradeActionButtons(){
+    if(!practiceBtn.querySelector('.hudBtnTitle')){
+      const glyph=make('span','hudPracticeGlyph');glyph.setAttribute('aria-hidden','true');glyph.innerHTML=iconSvg('star',18);
+      const wrap=make('span','hudBtnMeta');
+      const title=make('strong','hudBtnTitle','Mini-games');
+      const sub=make('small','hudCardSub','Practice room');
+      wrap.append(title,sub);
+      practiceBtn.replaceChildren(glyph,wrap);
+      practiceBtn._hudSub=sub;
+    }
+    if(!trailerBtn.querySelector('.hudBtnTitle')){
+      const wrap=make('span','hudBtnMeta');
+      const title=make('strong','hudBtnTitle','Watch trailer');
+      const sub=make('small','hudCardSub','14 live scenes');
+      wrap.append(title,sub);
+      const icon=trailerBtn.querySelector('.iconWrap');
+      trailerBtn.replaceChildren(...(icon?[icon,wrap]:[wrap]));
+    }
+    if(!peekBtn.querySelector('.hudBtnTitle')){
+      const title=make('span','hudBtnTitle','Peek at church');
+      const icon=peekBtn.querySelector('.iconWrap');
+      peekBtn.replaceChildren(...(icon?[icon,title]:[title]));
+    }
+    if(!startBtn.querySelector('.hudBtnTitle')){
+      const glyph=make('span','hudStartGlyph');glyph.setAttribute('aria-hidden','true');glyph.innerHTML=iconSvg('play',20);
+      const title=make('span','hudBtnTitle','Start');
+      startBtn.replaceChildren(glyph,title);
+    }
+  }
+  upgradeActionButtons();
+
+  // Build Live 3D HUD shell (hidden in sheet modes; zero duplicate form IDs).
+  const hudShell=make('div','hudShell');
+  hudShell.hidden=true;
+  const hudStaging=make('div','hudStaging');
+  hudStaging.hidden=true;
+  form.prepend(hudShell);
+  form.append(hudStaging);
+
+  const hudTopBar=make('div','hudTopBar');
+  const hudTopLeft=make('div','hudTopGroup hudTopLeft');
+  const hudBackSlot=make('div','hudBackSlot');
+  const hudRankPill=make('button','hudPill hudRankPill');
+  hudRankPill.type='button';
+  hudRankPill.title='Open The Path through the liturgical year';
+  const hudRankIcon=make('span','hudPillIcon');
+  const hudRankText=make('span','hudPillLabel');
+  const hudRankStars=make('span','hudStarBadge');
+  hudRankPill.append(hudRankIcon,hudRankText,hudRankStars);
+  hudRankPill.addEventListener('click',()=>{if(typeof PathView!=='undefined')PathView.open();});
+
+  const hudSeasonPill=make('button','hudPill hudSeasonPill');
+  hudSeasonPill.type='button';
+  hudSeasonPill.title='Open Liturgical Breviary (today’s Ordo and rubrics)';
+  const hudSeasonDot=make('span','hudColourDot');
+  const hudSeasonText=make('span','hudPillLabel');
+  hudSeasonPill.append(hudSeasonDot,hudSeasonText);
+  hudSeasonPill.addEventListener('click',()=>{if(typeof openBreviary==='function')openBreviary(formValues());});
+  hudTopLeft.append(hudBackSlot,hudRankPill,hudSeasonPill);
+
+  const hudTopRight=make('div','hudTopGroup hudTopRight');
+  const hudLayoutWrap=make('div','hudLayoutWrap');
+  const hudLayoutToggle=make('button','hudPill hudLayoutBtn');
+  hudLayoutToggle.id='hudLayoutToggle';
+  hudLayoutToggle.type='button';
+  hudLayoutToggle.setAttribute('aria-haspopup','true');
+  hudLayoutToggle.setAttribute('aria-expanded','false');
+  const hudLayoutIcon=make('span','hudPillIcon');
+  hudLayoutIcon.innerHTML=iconSvg('layout',16);
+  const hudLayoutLabel=make('span','hudPillLabel','Layout: Lobby');
+  const hudLayoutChevron=make('span','hudChevron','▾');
+  hudLayoutToggle.append(hudLayoutIcon,hudLayoutLabel,hudLayoutChevron);
+
+  const hudLayoutPopover=make('div','hudLayoutPopover');
+  hudLayoutPopover.id='hudLayoutPopover';
+  hudLayoutPopover.hidden=true;
+  hudLayoutPopover.setAttribute('role','region');
+  hudLayoutPopover.setAttribute('aria-label','Choose menu layout');
+  hudLayoutPopover.append(
+    make('strong','hudPopoverHead','Switch menu layout'),
+    make('p','hudPopoverNote','Your chosen role, celebration and settings stay selected.')
+  );
+  const hudLayoutGroups=[['Live 3D game layouts','hud'],['Classic form sheets','sheet']].map(([heading,shellKind])=>{
+    const sec=make('div','hudPopoverSection');
+    sec.append(make('small','hudPopoverSubhead',heading));
+    Object.values(layoutDefs).filter(d=>d.shell===shellKind).forEach(def=>{
+      const opt=make('button','hudLayoutOption');
+      opt.type='button';
+      opt.dataset.layout=def.id;
+      const head=make('span','hudLayoutOptHead');
+      head.append(make('strong','',def.name),make('small','hudLayoutBadge',shellKind==='hud'?'Live 3D':'Sheet'));
+      opt.append(head,make('small','hudLayoutOptDesc',def.description));
+      opt.addEventListener('click',()=>{
+        applyLayout(def.id,true);
+        setLayoutPopover(false);
+      });
+      sec.append(opt);
+    });
+    hudLayoutPopover.append(sec);
+    return sec;
+  });
+  void hudLayoutGroups;
+  hudLayoutWrap.append(hudLayoutToggle,hudLayoutPopover);
+
+  const hudPeekSlot=make('div','hudPeekSlot');
+  const hudSoundBtn=make('button','hudPill hudSoundBtn');
+  hudSoundBtn.type='button';
+  hudSoundBtn.title='Toggle game bells and recorded audio';
+  const hudSoundIcon=make('span','hudPillIcon');
+  hudSoundBtn.append(hudSoundIcon);
+  hudSoundBtn.addEventListener('click',()=>{
+    const field=form.elements.sound;
+    if(field){
+      field.checked=!field.checked;
+      field.dispatchEvent(new Event('change',{bubbles:true}));
+      if(typeof GameAudio!=='undefined')GameAudio.setEnabled(field.checked);
+    }
+    refreshHudData();
+  });
+  const hudExplorerLink=make('a','hudPill hudLinkPill','3D Explorer');
+  hudExplorerLink.href='mass-3d.html';
+  hudExplorerLink.title='Open standalone 3D explorer';
+  hudTopRight.append(hudLayoutWrap,hudPeekSlot,hudSoundBtn,hudExplorerLink);
+  hudTopBar.append(hudTopLeft,hudTopRight);
+
+  // Middle stage: Left/Right event & bonus rails + Center-bottom spotlights
+  const hudStage=make('div','hudStage');
+  const hudRailLeft=make('div','hudRail hudRailLeft');
+  const hudPathCard=make('button','hudEventCard hudPathCard');
+  hudPathCard.type='button';
+  hudPathCard.innerHTML='<span class="hudCardGlyph" aria-hidden="true">'+iconSvg('star',18)+'</span>';
+  const hudPathMetaWrap=make('span','hudCardMeta');
+  const hudPathEyebrow=make('small','hudCardEyebrow','THE PATH · NEXT');
+  const hudPathTitle=make('strong','hudCardTitle','Sunday Mass');
+  const hudPathSub=make('small','hudCardSub','Liturgical Year');
+  hudPathMetaWrap.append(hudPathEyebrow,hudPathTitle,hudPathSub);
+  hudPathCard.append(hudPathMetaWrap);
+  hudPathCard.addEventListener('click',()=>{if(typeof PathView!=='undefined')PathView.open();});
+
+  const hudBrevCard=make('button','hudEventCard hudBrevCard');
+  hudBrevCard.type='button';
+  hudBrevCard.innerHTML='<span class="hudCardGlyph" aria-hidden="true">'+iconSvg('book',18)+'</span>';
+  const hudBrevMetaWrap=make('span','hudCardMeta');
+  const hudBrevEyebrow=make('small','hudCardEyebrow',"TODAY'S ORDO");
+  const hudBrevTitle=make('strong','hudCardTitle','Ordinary Time');
+  const hudBrevSub=make('small','hudCardSub','Rubrics & colours');
+  hudBrevMetaWrap.append(hudBrevEyebrow,hudBrevTitle,hudBrevSub);
+  hudBrevCard.append(hudBrevMetaWrap);
+  hudBrevCard.addEventListener('click',()=>{if(typeof openBreviary==='function')openBreviary(formValues());});
+  hudRailLeft.append(hudPathCard,hudBrevCard);
+
+  const hudCenterStage=make('div','hudCenterStage');
+  const hudSceneChip=make('div','hudSceneChip');
+  const hudSceneDot=make('span','hudLiveDot');
+  const hudSceneLabel=make('span','hudSceneLabel','Live church preview');
+  const hudSceneNext=make('button','hudSceneNext');
+  hudSceneNext.type='button';
+  hudSceneNext.title='Next live scene preview';
+  hudSceneNext.setAttribute('aria-label','Next live scene preview');
+  hudSceneNext.innerHTML=iconSvg('skipNext',15);
+  hudSceneNext.addEventListener('click',()=>{window.MassTrailer?.nextShot?.();});
+  hudSceneChip.append(hudSceneDot,hudSceneLabel,hudSceneNext);
+
+  const hudNoteChip=make('p','hudNoteChip');
+  hudNoteChip.hidden=true;
+
+  // Lobby loadout strip
+  const hudLoadoutStrip=make('div','hudLoadoutStrip');
+  const makeLoadoutChip=(eyebrow,onClick)=>{
+    const btn=make('button','hudLoadoutChip');
+    btn.type='button';
+    const media=make('span','hudChipMedia');
+    const copy=make('span','hudChipCopy');
+    const eye=make('small','hudChipEye',eyebrow);
+    const val=make('strong','hudChipVal');
+    copy.append(eye,val);
+    btn.append(media,copy);
+    btn.addEventListener('click',onClick);
+    return {btn,media,val};
+  };
+  const chipRole=makeLoadoutChip('YOUR ROLE',()=>openDrawer('roles'));
+  const chipCeleb=makeLoadoutChip('CELEBRATION',()=>openDrawer('celebration'));
+  const chipMode=makeLoadoutChip('INVOLVEMENT',()=>openDrawer('mode'));
+  hudLoadoutStrip.append(chipRole.btn,chipCeleb.btn,chipMode.btn);
+
+  // Hero Stage (showcase) two spotlight cards
+  const hudSpotlightGrid=make('div','hudSpotlightGrid');
+  const spotRoleCard=make('div','hudSpotCard hudSpotRole');
+  const spotRoleHead=make('div','hudSpotHead');
+  const spotPrevRole=make('button','hudMiniNavBtn','◀');
+  spotPrevRole.type='button';spotPrevRole.setAttribute('aria-label','Previous role');
+  const spotNextRole=make('button','hudMiniNavBtn','▶');
+  spotNextRole.type='button';spotNextRole.setAttribute('aria-label','Next role');
+  const spotAllRoles=make('button','hudTextBtn','All 16 roles');
+  spotAllRoles.type='button';
+  spotAllRoles.addEventListener('click',()=>openDrawer('roles'));
+  const spotActionsWrap=make('div','hudSpotActions');
+  spotActionsWrap.append(spotPrevRole,spotNextRole,spotAllRoles);
+  spotRoleHead.append(make('small','hudCardEyebrow','ROLE SPOTLIGHT'),spotActionsWrap);
+  const spotRoleBody=make('div','hudSpotBody');
+  const spotRolePortrait=make('span','hudSpotPortrait');
+  const spotRoleCopy=make('div','hudSpotCopy');
+  const spotRoleName=make('strong','hudSpotTitle');
+  const spotRoleBlurb=make('p','hudSpotDesc');
+  spotRoleCopy.append(spotRoleName,spotRoleBlurb);
+  spotRoleBody.append(spotRolePortrait,spotRoleCopy);
+  spotRoleCard.append(spotRoleHead,spotRoleBody);
+
+  const cycleRole=delta=>{
+    const idx=roleOrder.indexOf(chosenRole());
+    const nextRole=roleOrder[(idx+delta+roleOrder.length)%roleOrder.length];
+    const input=form.querySelector(`#roleCards input[value="${nextRole}"]`);
+    if(input){
+      input.checked=true;
+      input.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+  };
+  spotPrevRole.addEventListener('click',()=>cycleRole(-1));
+  spotNextRole.addEventListener('click',()=>cycleRole(1));
+
+  const spotCelebCard=make('div','hudSpotCard hudSpotCeleb');
+  const spotCelebHead=make('div','hudSpotHead');
+  const spotCelebTag=make('span','hudSpotTag');
+  const spotCelebDot=make('span','hudColourDot');
+  spotCelebTag.append(spotCelebDot,make('small','hudCardEyebrow','CELEBRATION & MODE'));
+  const spotChangeCeleb=make('button','hudTextBtn','Change celebration');
+  spotChangeCeleb.type='button';
+  spotChangeCeleb.addEventListener('click',()=>openDrawer('celebration'));
+  spotCelebHead.append(spotCelebTag,spotChangeCeleb);
+  const spotCelebTitle=make('strong','hudSpotTitle');
+  const spotCelebBlurb=make('p','hudSpotDesc');
+  const spotLevelBar=make('div','hudLevelPills');
+  const spotLevelBtns=involvement.map(([id,icon])=>{
+    const lvl=typeof GAME_LEVELS!=='undefined'&&GAME_LEVELS[id]?GAME_LEVELS[id].name:id;
+    const btn=make('button','hudLevelPill');
+    btn.type='button';
+    btn.dataset.level=id;
+    btn.innerHTML=iconSvg(icon,14)+'<span>'+lvl+'</span>';
+    btn.addEventListener('click',()=>{
+      const input=form.querySelector(`#levelCards input[value="${id}"]`);
+      if(input){
+        input.checked=true;
+        input.dispatchEvent(new Event('change',{bubbles:true}));
+      }
+    });
+    spotLevelBar.append(btn);
+    return btn;
+  });
+  spotCelebCard.append(spotCelebHead,spotCelebTitle,spotCelebBlurb,spotLevelBar);
+  hudSpotlightGrid.append(spotRoleCard,spotCelebCard);
+
+  // Tabbed Hub (arcade) Home centerpiece
+  const hudArcadeHero=make('div','hudArcadeHero');
+  const arcadeHeroPortrait=make('span','hudArcadePortrait');
+  const arcadeHeroText=make('div','hudArcadeCopy');
+  const arcadeHeroRole=make('strong','hudArcadeRole');
+  const arcadeHeroMeta=make('p','hudArcadeMeta');
+  arcadeHeroText.append(arcadeHeroRole,arcadeHeroMeta);
+  const arcadeQuickMode=make('button','hudTextBtn','Change');
+  arcadeQuickMode.type='button';
+  arcadeQuickMode.addEventListener('click',()=>openDrawer('roles'));
+  hudArcadeHero.append(arcadeHeroPortrait,arcadeHeroText,arcadeQuickMode);
+
+  hudCenterStage.append(hudSceneChip,hudNoteChip,hudLoadoutStrip,hudSpotlightGrid,hudArcadeHero);
+
+  const hudRailRight=make('div','hudRail hudRailRight');
+  const hudPracticeMount=make('div','hudMountSlot');
+  const hudTrailerMount=make('div','hudMountSlot');
+  hudRailRight.append(hudPracticeMount,hudTrailerMount);
+
+  hudStage.append(hudRailLeft,hudCenterStage,hudRailRight);
+
+  // Drawer overlay for focused sub-screens & Tabbed Hub tab pages
+  const hudDrawer=make('div','hudDrawer');
+  hudDrawer.id='hudDrawer';
+  hudDrawer.hidden=true;
+  const hudDrawerPanel=make('div','hudDrawerPanel');
+  const hudDrawerHead=make('div','hudDrawerHead');
+  const hudDrawerTitleWrap=make('div','hudDrawerTitleWrap');
+  const hudDrawerIcon=make('span','hudDrawerIcon');
+  const hudDrawerTitle=make('h2','hudDrawerTitle');
+  hudDrawerTitleWrap.append(hudDrawerIcon,hudDrawerTitle);
+  const hudDrawerActions=make('div','hudDrawerHeadActions');
+  const hudDrawerStartBtn=make('button','hudDrawerStart','Start Mass');
+  hudDrawerStartBtn.type='button';
+  hudDrawerStartBtn.addEventListener('click',()=>form.requestSubmit());
+  const hudDrawerClose=make('button','hudDrawerClose','✕ Done');
+  hudDrawerClose.type='button';
+  hudDrawerClose.addEventListener('click',()=>{
+    if(layout==='arcade')selectArcadeTab('home');
+    else closeDrawer();
+  });
+  hudDrawerActions.append(hudDrawerStartBtn,hudDrawerClose);
+  hudDrawerHead.append(hudDrawerTitleWrap,hudDrawerActions);
+  const hudDrawerBody=make('div','hudDrawerBody');
+  hudDrawerBody.id='hudDrawerBody';
+  hudDrawerPanel.append(hudDrawerHead,hudDrawerBody);
+  hudDrawer.append(hudDrawerPanel);
+  hudDrawer.addEventListener('click',event=>{
+    if(event.target===hudDrawer&&layout!=='arcade')closeDrawer();
+  });
+
+  // Tabbed Hub Practice panel (mounts real #openPractice, #highScores, Path & Trailer reels)
+  const hudPracticeHub=make('div','hudPracticeHub');
+  const phGrid=make('div','hudPracticeGrid');
+  const phMiniCard=make('section','hudPracticeCard');
+  phMiniCard.append(make('h3','','Mini-games & Practice Room'),make('p','small','Untimed hands-on preparation, church orientation and server drills.'));
+  const phPracticeStats=make('p','hudPracticeStats');
+  const phPracticeSlot=make('div','hudPracticeSlot');
+  phMiniCard.append(phPracticeStats,phPracticeSlot);
+
+  const phPathCard=make('section','hudPracticeCard');
+  phPathCard.append(make('h3','','The Path & Seniority'));
+  const phPathSummary=make('p','small');
+  const phPathBtn=make('button','primary','Open The Path');
+  phPathBtn.type='button';
+  phPathBtn.addEventListener('click',()=>{if(typeof PathView!=='undefined')PathView.open();});
+  phPathCard.append(phPathSummary,phPathBtn);
+
+  const phTrailerCard=make('section','hudPracticeCard');
+  phTrailerCard.append(make('h3','','Cinematic 3D Trailer'),make('p','small','Real-time camera tours rendered live inside the church.'));
+  const phTrailerRow=make('div','hudTrailerReelBtns');
+  [['full','Full Trailer (14)'],['mass','Order of Mass (9)'],['year','Liturgical Year (5)']].forEach(([id,label])=>{
+    const b=make('button','',label);b.type='button';
+    b.addEventListener('click',()=>window.MassTrailer?.open?.(id));
+    phTrailerRow.append(b);
+  });
+  phTrailerCard.append(phTrailerRow);
+
+  const phScoresCard=make('section','hudPracticeCard hudPracticeScores');
+  phScoresCard.append(make('h3','','Device Record'));
+  const phScoresSlot=make('div','hudScoresSlot');
+  phScoresCard.append(phScoresSlot);
+
+  phGrid.append(phMiniCard,phPathCard,phTrailerCard,phScoresCard);
+  hudPracticeHub.append(phGrid);
+
+  // Bottom dock (adapts across Lobby, Showcase and Tabbed Hub)
+  const hudBottomDock=make('div','hudBottomDock');
+  const hudDockBtns=make('div','hudDockBtns');
+  const makeDockBtn=(id,icon,title,onClick)=>{
+    const btn=make('button','hudDockBtn');
+    btn.type='button';
+    btn.dataset.dock=id;
+    const g=make('span','hudDockGlyph');g.innerHTML=iconSvg(icon,19);
+    const meta=make('span','hudDockMeta');
+    const t=make('strong','',title);
+    const sub=make('small','hudDockSub','');
+    meta.append(t,sub);
+    btn.append(g,meta);
+    btn.addEventListener('click',onClick);
+    return {btn,sub};
+  };
+  const dockRoles=makeDockBtn('roles','vestment','Roles',()=>openDrawer('roles'));
+  const dockCeleb=makeDockBtn('celebration','calendar','Celebration',()=>openDrawer('celebration'));
+  const dockMode=makeDockBtn('mode','choices','Mode',()=>openDrawer('mode'));
+  const dockSettings=makeDockBtn('settings','sliders','Settings',()=>openDrawer('settings'));
+  const dockButtonsList=[dockRoles,dockCeleb,dockMode,dockSettings];
+
+  // Showcase slim dock quick buttons
+  const showPathDock=makeDockBtn('showPath','star','The Path',()=>{if(typeof PathView!=='undefined')PathView.open();});
+  const showBrevDock=makeDockBtn('showBrev','book','Ordo',()=>{if(typeof openBreviary==='function')openBreviary(formValues());});
+  const showSettingsDock=makeDockBtn('showSettings','sliders','Settings',()=>openDrawer('settings'));
+  const showPracticeDockSlot=make('div','hudDockSlot');
+  const showTrailerDockSlot=make('div','hudDockSlot');
+
+  const hudStartSlot=make('div','hudStartSlot');
+
+  const hudTabBar=make('nav','hudTabBar');
+  hudTabBar.setAttribute('aria-label','Setup screens');
+  hudTabBar.setAttribute('role','tablist');
+  const arcadeTabs=[
+    ['home','home','Home'],
+    ['roles','vestment','Roles'],
+    ['year','calendar','Year'],
+    ['practice','star','Practice'],
+    ['settings','sliders','Settings']
+  ].map(([id,icon,label])=>{
+    const btn=make('button','hudTabBtn');
+    btn.type='button';
+    btn.role='tab';
+    btn.dataset.tab=id;
+    btn.innerHTML='<span class="hudTabGlyph" aria-hidden="true">'+iconSvg(icon,19)+'</span><strong>'+label+'</strong>';
+    btn.addEventListener('click',()=>selectArcadeTab(id));
+    hudTabBar.append(btn);
+    return btn;
+  });
+
+  hudBottomDock.append(hudDockBtns,hudStartSlot,hudTabBar);
+  const hudWorkspace=make('div','hudWorkspace');
+  hudWorkspace.append(hudStage,hudDrawer);
+  hudShell.append(hudTopBar,hudWorkspace,hudBottomDock);
+
+  let layout='lobby',step=0,activeFamily=0,activeDrawer=null,arcadeTab='home';
   const chosenRole=()=>form.querySelector('input[name="role"]:checked')?.value||'P';
+  const chosenLevel=()=>form.querySelector('input[name="level"]:checked')?.value||'choice';
+
+  function returnNodesToStaging(){
+    if(!isHud(layout))return;
+    hudStaging.append(fieldsets[0],fieldsets[1],fieldsets[2],fieldsets[3],advanced,preferences,notesEl,scoresEl);
+    hudPracticeHub.remove();
+  }
+
+  function mountDrawerContent(kind){
+    returnNodesToStaging();
+    const titles={
+      roles:['vestment','Choose Your Role'],
+      celebration:['calendar','Choose Celebration'],
+      year:['calendar','Celebrations & The Liturgical Year'],
+      mode:['choices','Involvement & Challenge'],
+      practice:['star','Mini-Games, The Path & Trailer'],
+      settings:['sliders','Church, Voices & Preferences']
+    };
+    const [ic,label]=titles[kind]||['sliders','Setup'];
+    hudDrawerIcon.innerHTML=iconSvg(ic,20);
+    hudDrawerTitle.textContent=label;
+    if(kind==='roles'){
+      hudDrawerBody.replaceChildren(fieldsets[0]);
+      activeFamily=Math.max(0,groups.findIndex(group=>group.ids.includes(chosenRole())));
+      refreshSelection();
+    }else if(kind==='celebration'||kind==='year'){
+      refreshCelebration();
+      hudDrawerBody.replaceChildren(fieldsets[2]);
+    }else if(kind==='mode'){
+      difficulty.open=true;
+      hudDrawerBody.replaceChildren(fieldsets[1]);
+    }else if(kind==='practice'){
+      refreshPracticeHub();
+      phPracticeSlot.append(practiceBtn);
+      phScoresSlot.append(scoresEl);
+      hudDrawerBody.replaceChildren(hudPracticeHub);
+    }else if(kind==='settings'){
+      advanced.open=true;
+      preferences.open=true;
+      refreshCelebration();
+      hudDrawerBody.replaceChildren(fieldsets[1],advanced,preferences,notesEl,scoresEl);
+      if(layout==='lobby'||layout==='showcase'){
+        // Keep Involvement in Mode screen for lobby; only show Challenge inside settings when desired,
+        // or show Church & Sound settings cleanly in Settings drawer.
+        hudStaging.append(fieldsets[1]);
+        hudDrawerBody.replaceChildren(advanced,preferences,notesEl,scoresEl);
+      }
+    }
+    hudDrawerBody.scrollTop=0;
+  }
+
+  function openDrawer(kind){
+    if(!isHud(layout))return;
+    if(layout==='arcade'){
+      const map={roles:'roles',celebration:'year',mode:'settings',settings:'settings'};
+      selectArcadeTab(map[kind]||kind);
+      return;
+    }
+    if(activeDrawer===kind&&!hudDrawer.hidden){
+      closeDrawer();
+      return;
+    }
+    activeDrawer=kind;
+    mountDrawerContent(kind);
+    hudDrawer.hidden=false;
+    hudShell.classList.add('drawerOpen');
+    dockButtonsList.forEach(({btn})=>btn.setAttribute('aria-pressed',String(btn.dataset.dock===kind)));
+    showSettingsDock.btn.setAttribute('aria-pressed',String(kind==='settings'));
+    hudDrawerClose.focus({preventScroll:true});
+  }
+
+  function closeDrawer(){
+    activeDrawer=null;
+    hudDrawer.hidden=true;
+    hudShell.classList.remove('drawerOpen');
+    dockButtonsList.forEach(({btn})=>btn.setAttribute('aria-pressed','false'));
+    showSettingsDock.btn.setAttribute('aria-pressed','false');
+    if(isHud(layout))returnNodesToStaging();
+  }
+
+  function selectArcadeTab(tab){
+    arcadeTab=tab||'home';
+    arcadeTabs.forEach(btn=>btn.setAttribute('aria-selected',String(btn.dataset.tab===arcadeTab)));
+    if(layout!=='arcade')return;
+    if(arcadeTab==='home'){
+      activeDrawer=null;
+      hudDrawer.hidden=true;
+      hudShell.classList.remove('drawerOpen');
+      returnNodesToStaging();
+      hudPracticeMount.append(practiceBtn);
+      hudTrailerMount.append(trailerBtn);
+    }else{
+      activeDrawer=arcadeTab;
+      mountDrawerContent(arcadeTab);
+      hudDrawer.hidden=false;
+      hudShell.classList.add('drawerOpen');
+    }
+  }
+
+  function refreshPracticeHub(){
+    try{
+      const raw=typeof PRACTICE_STORAGE_KEY!=='undefined'?JSON.parse(localStorage.getItem(PRACTICE_STORAGE_KEY)||'null'):null;
+      const rec=typeof normalisePracticeRecords==='function'?normalisePracticeRecords(raw):{games:{}};
+      const entries=Object.values(rec.games||{});
+      const done=entries.reduce((s,e)=>s+(e.completed||0),0);
+      const stars=entries.reduce((s,e)=>s+(e.stars||0),0);
+      phPracticeStats.textContent=entries.length?`${entries.length} exercises completed (${done} runs, ★ ${stars})`:'No exercises completed yet on this device.';
+    }catch{
+      phPracticeStats.textContent='Open the interactive church practice exercises.';
+    }
+    if(typeof PathView!=='undefined'){
+      const p=PathView.load();
+      const rec=typeof nextRecommended==='function'?nextRecommended(p):null;
+      phPathSummary.textContent=PathView.rankLine(p)+(rec?' Recommended next: '+rec.name+'.':'');
+    }
+  }
+
+  function setLayoutPopover(open){
+    hudLayoutPopover.hidden=!open;
+    hudLayoutToggle.setAttribute('aria-expanded',String(open));
+  }
+
+  hudLayoutToggle.addEventListener('click',event=>{
+    event.stopPropagation();
+    setLayoutPopover(hudLayoutPopover.hidden);
+  });
+  document.addEventListener('pointerdown',event=>{
+    if(!hudLayoutPopover.hidden&&!hudLayoutWrap.contains(event.target))setLayoutPopover(false);
+  });
+
   function refreshGroups(){
     groups.forEach((group,index)=>{
       const chosen=group.ids.includes(chosenRole());
@@ -222,12 +798,114 @@ window.SetupMenus=(()=>{
       if(layout==='dashboard')group.detail.open=index===activeFamily;
     });
   }
+
   function refreshSelection(){
     const card=roleCards.find(node=>node.querySelector('input').value===chosenRole());
     selectedName.textContent=card.querySelector('strong').textContent;
     selectedBlurb.textContent=Array.from(card.childNodes).filter(node=>node.nodeType===Node.TEXT_NODE).map(node=>node.textContent).join('');
     refreshGroups();
   }
+
+  let lastAttractTitle='The Entrance Procession';
+  function refreshHudData(){
+    if(!isHud(layout))return;
+    const role=chosenRole();
+    const level=chosenLevel();
+    const vals=typeof formValues==='function'?formValues():{};
+    const preset=presetSelect.value;
+    const presetName=GAME_PRESETS[preset]?.name||'Custom celebration';
+    const roleInfo=GAME_ROLES[role]||{name:role};
+    const roleBlurb=(typeof ROLE_BLURBS!=='undefined'&&ROLE_BLURBS[role])||'';
+    const lvlInfo=GAME_LEVELS[level]||{name:level};
+    const brev=typeof liturgicalBreviary==='function'?liturgicalBreviary(vals):{season:'Ordinary Time',title:'Sunday Mass',colourName:'Green',colourHex:'#27683d'};
+
+    const roleIcon=typeof ROLE_ICONS!=='undefined'?ROLE_ICONS[role]||'vestment':'vestment';
+    hudRankIcon.innerHTML=iconSvg(roleIcon,15);
+    if(typeof PathView!=='undefined'){
+      const prog=PathView.load();
+      const rank=seniorityFor(prog);
+      const totalStars=Object.values(prog.records||{}).reduce((sum,r)=>sum+(r.stars||0),0);
+      const next=nextRecommended(prog);
+      hudRankText.textContent=rank.name;
+      hudRankStars.textContent=`★ ${totalStars}`;
+      hudPathTitle.textContent=next?next.name:presetName;
+      hudPathSub.textContent=`${rank.name} · ★ ${totalStars}`;
+      hudPathCard.style.setProperty('--hud-accent',brev.colourHex||'#c9a64a');
+    }
+
+    hudSeasonDot.style.background=brev.colourHex||'#27683d';
+    hudSeasonText.textContent=brev.title.length>24?brev.title.slice(0,22)+'…':brev.title;
+    hudBrevTitle.textContent=brev.season;
+    hudBrevSub.textContent=`${brev.colourName} · Rubrics & readings`;
+    hudBrevCard.style.setProperty('--hud-accent',brev.colourHex||'#27683d');
+
+    const soundOn=!!form.elements.sound?.checked;
+    hudSoundIcon.innerHTML=iconSvg(soundOn?'speaker':'none',16);
+    hudSoundBtn.classList.toggle('muted',!soundOn);
+    hudSoundBtn.setAttribute('aria-pressed',String(soundOn));
+    hudSoundBtn.setAttribute('aria-label',soundOn?'Sound on':'Sound muted');
+
+    try{
+      const raw=typeof PRACTICE_STORAGE_KEY!=='undefined'?JSON.parse(localStorage.getItem(PRACTICE_STORAGE_KEY)||'null'):null;
+      const rec=typeof normalisePracticeRecords==='function'?normalisePracticeRecords(raw):{games:{}};
+      const stars=Object.values(rec.games||{}).reduce((s,e)=>s+(e.stars||0),0);
+      if(practiceBtn._hudSub)practiceBtn._hudSub.textContent=stars?`Practice · ★ ${stars}`:'Practice exercises';
+    }catch{}
+
+    const noteText=notesEl.textContent.trim();
+    hudNoteChip.textContent=noteText;
+    hudNoteChip.hidden=!noteText;
+
+    // Loadout chips & dock subtitles
+    if(typeof rolePortrait==='function'){
+      chipRole.media.replaceChildren(rolePortrait(role));
+      spotRolePortrait.replaceChildren(rolePortrait(role));
+      arcadeHeroPortrait.replaceChildren(rolePortrait(role));
+    }
+    chipRole.val.textContent=roleInfo.name;
+    const dot=make('span','hudColourDot');
+    dot.style.background=brev.colourHex||'#27683d';
+    chipCeleb.media.replaceChildren(dot);
+    chipCeleb.val.textContent=presetName;
+    const lvlSpec=involvement.find(([id])=>id===level)||involvement[2];
+    chipMode.media.innerHTML=iconSvg(lvlSpec[1],20);
+    chipMode.val.textContent=lvlInfo.name;
+
+    dockRoles.sub.textContent=roleInfo.name;
+    dockCeleb.sub.textContent=presetName;
+    dockMode.sub.textContent=lvlInfo.name;
+    showPathDock.sub.textContent=hudRankStars.textContent||'Progress';
+    showBrevDock.sub.textContent=brev.colourName;
+    showSettingsDock.sub.textContent=soundOn?'Sound on':'Muted';
+
+    // Showcase cards
+    spotRoleName.textContent=roleInfo.name;
+    spotRoleBlurb.textContent=roleBlurb;
+    spotCelebDot.style.background=brev.colourHex||'#27683d';
+    spotCelebTitle.textContent=presetName;
+    spotCelebBlurb.textContent=GAME_PRESETS[preset]?.blurb||'Your custom combination of rites and church options.';
+    spotLevelBtns.forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.level===level)));
+
+    // Arcade hero card
+    arcadeHeroRole.textContent=`${roleInfo.name} · ${lvlInfo.name}`;
+    arcadeHeroMeta.textContent=presetName;
+
+    const attractActive=typeof MassTrailer!=='undefined'&&MassTrailer.isAttract();
+    hudSceneLabel.textContent=attractActive?'Live: '+lastAttractTitle:'Paused game preview';
+    hudSceneNext.hidden=!attractActive;
+    hudSceneDot.style.background=attractActive?'#66d48d':'#e5be67';
+
+    hudBackSlot.hidden=cancelBtn.hidden;
+  }
+
+  function syncHud(){
+    const hudMode=isHud(layout);
+    const active=hudMode&&!setupModal.hidden;
+    setupModal.classList.toggle('hudMode',hudMode);
+    document.body.classList.toggle('setupHud',active);
+    if(active)refreshHudData();
+  }
+
   function showStep(index,focus=false){
     step=Math.max(0,Math.min(2,index));
     fieldsets.slice(0,3).forEach((fieldset,i)=>{fieldset.hidden=layout==='steps'&&i!==step;});
@@ -237,34 +915,23 @@ window.SetupMenus=(()=>{
     });
     back.hidden=layout!=='steps'||step===0;
     next.hidden=layout!=='steps'||step===2;
-    start.hidden=layout==='steps'&&step!==2;
+    startBtn.hidden=layout==='steps'&&step!==2;
     if(focus&&layout==='steps'){
       fieldsets[step].tabIndex=-1;
       fieldsets[step].focus();
       form.scrollTop=0;
     }
   }
-  function applyLayout(value){
-    layout=Object.hasOwn(layouts,value)?value:'stacks';
-    picker.value=layout;
-    form.dataset.menu=layout;
-    description.textContent=layouts[layout][1];
-    const classic=layout==='classic';
-    intro.textContent=classic?originalIntro:'Choose your role, involvement and celebration. The detailed settings are optional.';
-    groupNav.hidden=layout!=='dashboard';
-    familyNote.hidden=selected.hidden=classic;
-    stepNav.hidden=layout!=='steps';
+
+  function arrangeCompactGroups(classic){
     if(classic){
       roles.className='cards';
       roles.replaceChildren(...roleCards);
       options.replaceChildren(...optionNodes);
       specialNodes.forEach(node=>{node.hidden=false;});
       gameGrid.replaceChildren(...gameNodes);
-      gameAnchor.after(gameOptions);
-      body.after(...fieldsets);
       advanced.remove();preferences.remove();difficulty.remove();seasonalBrowser.remove();
     }else{
-      body.append(...fieldsets.slice(0,3));
       roles.className='menuRoleFamilies';
       roles.replaceChildren(groupNav,...groups.map(group=>group.detail));
       groups.forEach(group=>{
@@ -276,22 +943,147 @@ window.SetupMenus=(()=>{
       options.replaceChildren(...optionNodes.slice(0,firstHeading));
       options.before(seasonalBrowser);
       groupAdvancedOptions();
-      celebration.append(advanced,preferences);
-      gameOptions.remove();
     }
+  }
+
+  function applyLayout(value,persist=false){
+    layout=typeof normaliseMenuLayout==='function'?normaliseMenuLayout(value):(Object.hasOwn(layoutDefs,value)?value:'lobby');
+    if(persist)saveLayout(layout);
+    const def=layoutDefs[layout];
+    const hudMode=def.shell==='hud';
+    const classic=layout==='classic';
+
+    picker.value=layout;
+    form.dataset.menu=layout;
+    form.dataset.shell=def.shell;
+    description.textContent=def.description;
+    quickSwitchButtons.forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.layout===layout)));
+    hudLayoutLabel.textContent='Layout: '+def.short;
+    hudLayoutPopover.querySelectorAll('.hudLayoutOption').forEach(opt=>opt.setAttribute('aria-pressed',String(opt.dataset.layout===layout)));
+    setLayoutPopover(false);
+
+    // Clear drawer/tab staging cleanly before reshuffling controls
+    activeDrawer=null;
+    hudDrawer.hidden=true;
+    hudShell.classList.remove('drawerOpen');
+    dockButtonsList.forEach(({btn})=>btn.setAttribute('aria-pressed','false'));
+
+    intro.textContent=classic?originalIntro:'Choose your role, involvement and celebration. The detailed settings are optional.';
+    groupNav.hidden=layout!=='dashboard';
+    familyNote.hidden=selected.hidden=classic;
+    stepNav.hidden=layout!=='steps';
+    fieldsets.forEach(fs=>{fs.hidden=false;});
+
+    peekBtn.querySelector('.hudBtnTitle').textContent=hudMode?'Peek':'Peek at church';
+    startBtn.querySelector('.hudBtnTitle').textContent=hudMode?'Start Mass':'Start';
+
+    arrangeCompactGroups(classic);
+
+    if(hudMode){
+      hudShell.hidden=false;
+      body.hidden=true;
+      toolbar.hidden=true;
+      heroActions.hidden=true;
+      actions.hidden=true;
+      intro.hidden=true;
+      document.getElementById('setupTitle').hidden=true;
+
+      hudPeekSlot.append(peekBtn);
+      hudBackSlot.append(cancelBtn);
+      hudStartSlot.append(startBtn);
+      hudStaging.append(fieldsets[0],fieldsets[1],fieldsets[2],fieldsets[3],advanced,preferences,notesEl,scoresEl);
+
+      if(layout==='showcase'){
+        hudPracticeMount.replaceChildren();
+        hudTrailerMount.replaceChildren();
+        showPracticeDockSlot.append(practiceBtn);
+        showTrailerDockSlot.append(trailerBtn);
+        hudDockBtns.replaceChildren(showPathDock.btn,showPracticeDockSlot,showBrevDock.btn,showTrailerDockSlot,showSettingsDock.btn);
+      }else if(layout==='arcade'){
+        hudPracticeMount.append(practiceBtn);
+        hudTrailerMount.append(trailerBtn);
+        hudDockBtns.replaceChildren();
+        selectArcadeTab('home');
+      }else{
+        hudPracticeMount.append(practiceBtn);
+        hudTrailerMount.append(trailerBtn);
+        hudDockBtns.replaceChildren(...dockButtonsList.map(d=>d.btn));
+      }
+      startBtn.hidden=false;
+    }else{
+      hudShell.hidden=true;
+      body.hidden=false;
+      toolbar.hidden=false;
+      heroActions.hidden=false;
+      actions.hidden=false;
+      intro.hidden=false;
+      document.getElementById('setupTitle').hidden=false;
+
+      heroAnchor.after(heroActions);
+      heroActions.replaceChildren(practiceBtn,trailerBtn,peekBtn);
+      notesAnchor.after(notesEl);
+      actions.replaceChildren(back,next,cancelBtn,startBtn);
+      scoresAnchor.after(scoresEl);
+
+      if(classic){
+        gameAnchor.after(gameOptions);
+        body.after(...fieldsets);
+      }else{
+        body.append(...fieldsets.slice(0,3));
+        celebration.append(advanced,preferences);
+        advanced.open=false;
+        preferences.open=false;
+        difficulty.open=false;
+        gameOptions.remove();
+      }
+    }
+
     activeFamily=Math.max(0,groups.findIndex(group=>group.ids.includes(chosenRole())));
     refreshSelection();
     if(!classic)refreshCelebration();
     showStep(step);
+    syncHud();
   }
+
   picker.addEventListener('change',event=>{
     event.stopPropagation();
-    applyLayout(picker.value);
+    applyLayout(picker.value,true);
   });
   form.addEventListener('change',event=>{
     if(event.target.name==='role'||event.target.name==='level')refreshSelection();
     if(layout!=='classic')refreshCelebration();
+    refreshHudData();
   });
+  form.addEventListener('input',refreshHudData);
+  window.addEventListener('mass-trailer-shot',event=>{
+    if(event.detail?.title){
+      lastAttractTitle=event.detail.title;
+      hudSceneLabel.textContent='Live: '+lastAttractTitle;
+      hudSceneNext.hidden=false;
+      hudSceneDot.style.background='#66d48d';
+    }
+  });
+
+  // Escape closes HUD popover/drawer before leaving setup, and handles arcade tabs cleanly.
+  document.addEventListener('keydown',event=>{
+    if(setupModal.hidden||!isHud(layout)||event.key!=='Escape')return;
+    if(!hudLayoutPopover.hidden){
+      event.preventDefault();event.stopImmediatePropagation();
+      setLayoutPopover(false);
+      hudLayoutToggle.focus({preventScroll:true});
+      return;
+    }
+    if(layout==='arcade'&&arcadeTab!=='home'){
+      event.preventDefault();event.stopImmediatePropagation();
+      selectArcadeTab('home');
+      return;
+    }
+    if(!hudDrawer.hidden){
+      event.preventDefault();event.stopImmediatePropagation();
+      closeDrawer();
+    }
+  },true);
+
   // Enter on an early wizard page advances rather than silently starting a game.
   form.addEventListener('submit',event=>{
     if(layout==='steps'&&step<2){
@@ -299,9 +1091,33 @@ window.SetupMenus=(()=>{
       showStep(step+1,true);
     }
   },true);
-  applyLayout(new URLSearchParams(location.search).get('menu')||'stacks');
-  return {showCelebration:()=>showStep(2),refresh:id=>{
-    if(layout!=='classic')refreshCelebration(id);
-    else if(GAME_PRESETS[id])contextPreset=id;
-  }};
+
+  new MutationObserver(()=>syncHud()).observe(setupModal,{attributes:true,attributeFilter:['hidden']});
+
+  const requestedMenu=new URLSearchParams(location.search).get('menu');
+  applyLayout(requestedMenu||loadSavedLayout()||'lobby',false);
+
+  return {
+    syncHud,
+    applyLayout:(id,persist=true)=>applyLayout(id,persist),
+    openDrawer,
+    closeDrawer,
+    selectTab:selectArcadeTab,
+    showCelebration:()=>{
+      if(layout==='steps'){showStep(2);return;}
+      if(isHud(layout)){
+        if(layout==='arcade')selectArcadeTab('home');
+        else closeDrawer();
+        refreshHudData();
+        chipCeleb.btn.classList.remove('hudPulse');
+        void chipCeleb.btn.offsetWidth;
+        chipCeleb.btn.classList.add('hudPulse');
+      }
+    },
+    refresh:id=>{
+      if(layout!=='classic')refreshCelebration(id);
+      else if(GAME_PRESETS[id])contextPreset=id;
+      refreshHudData();
+    }
+  };
 })();

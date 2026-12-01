@@ -185,15 +185,18 @@ Results depend on the viewport, display frame-rate limits and current
 antialiasing. Recheck after a reload if antialiasing changes, and lower detail
 if a different view is slower. Hiding the tab or resizing cancels the check.
 
-On the setup screen, a silent live 3D attract loop previews liturgical scenes
-behind the panel. Click **Peek at church** to fold the setup sheet away and
-step through scenes (**Next scene**, **Watch full trailer**, **Back to setup**),
-or click **Watch trailer** (on the setup card or in the header) to open the
-real-time 3D trailer overlay. Switch between **Full Trailer** (14 shots) and
-two curated reels — **The Order of Mass** (9 shots) and **Through the Liturgical
-Year** (5 shots) — scrub the segmented timeline, toggle Organ music, Bells &
-thurible effects, Spoken voice clips and Titles & captions independently, or
-click **Play this celebration** to jump straight into that scene's game preset.
+On the setup screen, choose between three live-3D mobile-game menu layouts (**Mobile
+Lobby**, **Hero Stage**, **Tabbed Hub**) or four classic form sheets (**Card stacks**,
+**Dashboard**, **Step by step**, **Original menu**) anytime using the **Layout**
+switcher (or `?menu=`) without losing any role, celebration or setting choices.
+In the live-3D layouts, the animated church fills the screen with floating cards
+for **The Path**, **Breviary**, **Mini-games** and **Watch trailer** alongside a
+prominent **Start Mass** button. Click **Peek** / **Peek at church** to hide all
+menus and step through scenes (**Next scene**, **Watch full trailer**, **Back to
+setup**), or open the trailer overlay (**Full Trailer** 14 shots, **The Order of Mass**
+9 shots, **Through the Liturgical Year** 5 shots) to toggle Organ music, Bells &
+thurible effects, Spoken voice clips and Titles & captions, scrub the timeline, or
+click **Play this celebration** to preselect that scene's preset.
 
 This is an illustrative teaching aid, not a substitute for the approved Missal,
 ceremonial training or local custom. Prayer texts are short paraphrases.

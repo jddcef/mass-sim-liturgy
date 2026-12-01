@@ -2553,10 +2553,23 @@ function interpolateTrailerShot(shot,shotProgress){
   };
 }
 
+const SETUP_MENU_LAYOUTS={
+  lobby:{id:'lobby',name:'Mobile Lobby',short:'Lobby',shell:'hud',description:'Live 3D church centrepiece, side event cards, bottom screen dock and a big Start button.'},
+  showcase:{id:'showcase',name:'Hero Stage',short:'Stage',shell:'hud',description:'Full-bleed 3D church with floating Role and Celebration spotlight cards and a slim dock.'},
+  arcade:{id:'arcade',name:'Tabbed Hub',short:'Tabs',shell:'hud',description:'App-style 5-tab bottom bar (Home, Roles, Year, Practice, Settings) over the live church.'},
+  stacks:{id:'stacks',name:'Card stacks',short:'Stacks',shell:'sheet',description:'Browse five role families in a classic sheet. Open a stack, pick a role, and keep the rest tucked away.'},
+  dashboard:{id:'dashboard',name:'Dashboard',short:'Dashboard',shell:'sheet',description:'A role library on the left, your celebration and involvement on the right.'},
+  steps:{id:'steps',name:'Step by step',short:'Steps',shell:'sheet',description:'One decision at a time: your role, your involvement, then your celebration.'},
+  classic:{id:'classic',name:'Original menu',short:'Classic',shell:'sheet',description:'The existing long form, for comparison. No choices are lost when switching layouts.'}
+};
+function normaliseMenuLayout(id){
+  return Object.hasOwn(SETUP_MENU_LAYOUTS,id)?id:'lobby';
+}
+
 if(typeof module!=='undefined')module.exports={GAME_LEVELS,normaliseExposition,EXPOSITION_ROLES,normaliseBaptismRite,BAPTISM_ROLES,normaliseFuneralRite,FUNERAL_ROLES,normaliseCorpusRite,CORPUS_ROLES,RITE_ROLES,isDevotionRite,devotionPreTasks,devotionPostTasks,isGuided,setCrossPlaces,autoAnswer,GAME_ROLES,GAME_PLACES,normaliseGameOptions,deriveDuties,buildDecision,checkAnswer,scoreDecision,planLapses,deriveCues,sacristanSetup,sacristanPackAway,sacristanOpening,cupboardOrder,hintDelay,SACRISTAN_ARRIVAL,CUPBOARD,deriveSoundCues,preProcessionBell,rewindCues,buildBook,preMassTasks,postMassTasks,setPewLayout,inPews,routeBetween,buildSearchIndex,searchEntries,nextUseFor,SEARCH_CATEGORIES,SEARCH_OBJECTS,GAME_PRESETS,applyPreset,matchingPreset,presetForOptions,PATH_BRANCHES,CELEBRATIONS,SENIORITY_RANKS,MARK_NAMES,MARK_STARS,TWO_STAR_PERCENT,THREE_STAR_PERCENT,celebrationById,celebrationAvailable,celebrationForPreset,emptyProgress,normaliseProgress,markFor,recordCelebration,celebrationStatus,seniorityFor,nextRank,nextRecommended,liturgicalBreviary,LITURGICAL_COLOUR_HEX,LITURGICAL_LATIN_NAME,GIRM_COLOUR_RATIONALE};
 if(typeof module!=='undefined')Object.assign(module.exports,{PRACTICE_STORAGE_KEY,PRACTICE_SCENARIOS,
   PRACTICE_GAMES,practiceHandsOn,practiceHandsOnTick,practiceHandsOnAction,practiceHandsOnResult,
   practiceOptions,practiceChurchRound,practiceSacristyRound,practiceInspectionRound,practiceInspectionAnswer,practiceProcessionRound,
   practiceSacristyResult,practiceProcessionResult,practiceStars,normalisePracticeRecords,recordPractice});
 if(typeof module!=='undefined')Object.assign(module.exports,{SETUP_CELEBRATION_GROUPS,SETUP_CELEBRATION_FLAGS,SETUP_CORPUS_FLAGS,setupCelebrationFlags,
-  TRAILER_REELS,TRAILER_SHOTS,trailerShotsForReel,interpolateTrailerShot});
+  TRAILER_REELS,TRAILER_SHOTS,trailerShotsForReel,interpolateTrailerShot,SETUP_MENU_LAYOUTS,normaliseMenuLayout});

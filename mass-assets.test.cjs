@@ -48,7 +48,9 @@ for(const html of ['mass-animation.html','mass-3d.html','mass-game.html']){
     assert.ok(!/\bfetch\s*\(|Loader\b|https?:\/\//.test(read('mass-people.js')),'people models need no network or local file fetch');
     assert.ok(read('.github/workflows/checks.yml').includes('node --check mass-materials.js'));
     assert.ok(read('.github/workflows/checks.yml').includes('node --check mass-realism.js'));
+    assert.ok(!/\bfetch\s*\(|Loader\b|https?:\/\/|XMLHttpRequest/.test(read('mass-menu-concepts.js')),'menu layouts need no network or local file fetch');
     assert.ok(read('.github/workflows/checks.yml').includes('node --check mass-trailer.js'));
+    assert.ok(read('.github/workflows/checks.yml').includes('node --check mass-menu-concepts.js'));
     for(const file of ['mass-parishes.js','mass-parish-editor.js']){
       assert.ok(read('.github/workflows/checks.yml').includes('node --check '+file));
     }

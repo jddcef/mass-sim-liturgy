@@ -403,6 +403,7 @@ const MassTrailer=(()=>{
     if(!shot)return;
     if(mode==='attract'){
       if(dom.peekNow)dom.peekNow.textContent='Now showing: '+shot.title;
+      window.dispatchEvent(new CustomEvent('mass-trailer-shot',{detail:{id:shot.id,title:shot.title,part:shot.part,preset:shot.preset,vestment:shot.vestment}}));
       return;
     }
     if(!dom.overlay)return;
@@ -738,6 +739,12 @@ const MassTrailer=(()=>{
   }
 
   function handleKeydown(event){
+    if(mode==='attract'&&document.body.classList.contains('setupPeek')&&event.key==='Escape'){
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      togglePeek(false);
+      return;
+    }
     if(mode!=='full')return;
     if(event.key==='Escape'){
       event.preventDefault();
@@ -794,7 +801,9 @@ const MassTrailer=(()=>{
 
   return {
     initialise,open,close,startAttract,stopAttract,resyncAttract,togglePeek,
-    selectReel,jumpShot:i=>{playing=true;loadShot(i);},togglePlay,setToggle,
+    selectReel,jumpShot:i=>{playing=true;loadShot(i);},
+    nextShot:()=>{if(mode&&shots.length){playing=true;loadShot((shotIndex+1)%shots.length);}},
+    togglePlay,setToggle,
     update,overrideCamera,
     isActive:()=>mode,
     isFull:()=>mode==='full',

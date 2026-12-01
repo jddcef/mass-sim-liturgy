@@ -70,7 +70,11 @@ const GAME_ICON_PATHS={
   pause:'M9 6h2v12H9z M13 6h2v12h-2z',
   skipNext:'M5 4l10 8l-10 8z M16 4h3v16h-3z',
   skipPrev:'M19 4l-10 8l10 8z M8 4h-3v16h3z',
-  captions:'M4 5h16v14H4z M9 11h6 M9 15h3'
+  captions:'M4 5h16v14H4z M9 11h6 M9 15h3',
+  sliders:'M4 6h16 M4 12h16 M4 18h16 M8 4v4 M15 10v4 M10 16v4',
+  layout:'M3 4h18v16H3z M3 9h18 M9 9v11',
+  star:'M12 3l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.8 6.2 20.9l1.1-6.5-4.7-4.6 6.5-.9z',
+  home:'M3 11l9-8 9 8 M5 10v10h14V10 M10 20v-6h4v6'
 };
 
 // Ordered: the first matching rule wins, so specific phrases come before general words.

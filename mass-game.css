@@ -68,6 +68,7 @@ body.game.deciding #caption { display:none; }
 
 .modal { position:fixed; inset:0; z-index:20; display:grid; place-items:center; background:#151b1fc0; padding:16px; overflow:auto; }
 .modal[hidden] { display:none; }
+.modal:not(#gameSetup) { z-index:50; }
 .sheet { width:min(980px,100%); max-height:calc(100dvh - 32px); overflow:auto; background:var(--paper); border-radius:12px; padding:18px 24px; box-shadow:0 10px 40px #0008; }
 .sheet h2 { font:26px Georgia,serif; margin:0 0 6px; }
 .sheet fieldset { border:1px solid #d1c3aa; border-radius:8px; margin:12px 0; padding:8px 12px 12px; }
@@ -372,3 +373,10 @@ body.setupPeek #cameraBar, body.setupPeek #cameraPad, body.setupPeek #cameraBarT
 @media(prefers-reduced-motion:reduce) {
   #gameSetup { transition:none; }
 }
+
+/* Full-bleed 3D stage behind live mobile-game menu HUD layouts */
+body.setupHud { overflow:hidden; }
+body.setupHud:not(.trailerActive) #viewport { position:fixed !important; inset:0 !important; z-index:15 !important; width:100vw !important; height:100dvh !important; min-height:0 !important; }
+body.setupHud #cameraBar, body.setupHud #cameraPad, body.setupHud #cameraBarToggle, body.setupHud #cameraPadToggle,
+body.setupHud #hint, body.setupHud #caption, body.setupHud #hoverTip, body.setupHud #trainingOverlay,
+body.setupHud #decision, body.setupHud #dirArrow, body.setupHud #gameToast, body.setupHud #mediaWarning, body.setupHud #chimeOverlay { display:none !important; }

@@ -2108,4 +2108,21 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
   function cueRoleOk(r){return ['P','D','L','L2','Ps','E','ppl'].includes(r);}
   setup('P',{});
 }
+
+// ---- menu layouts registry & runtime switcher helpers ----
+{
+  const layouts=G('SETUP_MENU_LAYOUTS'),normalise=G('normaliseMenuLayout'),icons=G('GameIcons').PATHS;
+  same(Object.keys(layouts).sort(),['arcade','classic','dashboard','lobby','showcase','stacks','steps']);
+  for(const [id,def] of Object.entries(layouts)){
+    assert.equal(def.id,id);
+    assert.ok(def.name&&def.short&&def.description);
+    assert.ok(['hud','sheet'].includes(def.shell),'valid shell for '+id);
+    assert.equal(normalise(id),id);
+  }
+  assert.equal(normalise('unknown'),'lobby');
+  assert.equal(normalise(''),'lobby');
+  for(const name of ['sliders','layout','star','home']){
+    assert.ok(icons[name],'menu layout icon '+name+' exists');
+  }
+}
 console.log('mass-game tests passed');
