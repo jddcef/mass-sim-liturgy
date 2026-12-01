@@ -12,6 +12,7 @@ jobs:
           node-version: '22'
       - name: Check scripts and deterministic behavior
         run: |
+          node --check mass-gltf-loader.js
           node --check mass-rite.js
           node --check mass-scenarios.js
           node --check mass-rite-exposition.js
@@ -20,6 +21,9 @@ jobs:
           node --check mass-rite-corpus.js
           node --check mass-features.js
           node --check mass-parishes.js
+          node --check parishes-adct.js
+          node --check mass-parish-space.js
+          node --check mass-parish-shells.js
           node --check mass-parish-editor.js
           node --check parish-intake.js
           node --check parish-intake.cjs
@@ -47,3 +51,4 @@ jobs:
           node mass-game.test.cjs
           node mass-corpus.test.cjs
           node mass-people.test.cjs
+          node mass-parish-models.test.cjs

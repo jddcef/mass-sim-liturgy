@@ -1,6 +1,6 @@
 'use strict';
 
-const PARISH_KEY='mass-parish-profile-v1',PARISH_DRAFT_KEY='mass-parish-draft-v1',PARISH_LIBRARY_KEY='mass-parish-library-v1';
+const PARISH_KEY='mass-parish-profile-v1',PARISH_DRAFT_KEY='mass-parish-draft-v1',PARISH_LIBRARY_KEY='mass-parish-library-v1',REAL_PARISH_KEY='mass-real-parish-v1';
 const parishEditing={draft:null,before:null,legacy:null,library:[],preview:null,clock:0,clean:null,epoch:0};
 const parishCopy=value=>JSON.parse(JSON.stringify(value));
 function parishEditorOpen(){return !!$('parishEditor')?.open;}
@@ -39,6 +39,9 @@ function anchorParishObject(object,point){
 }
 function refreshParishScene(){
   const p=ChurchProfiles.active;
+  const realActive=typeof RealParishShells!=='undefined'&&!!RealParishShells.active();
+  if(typeof genericChurchGroup!=='undefined'&&genericChurchGroup)genericChurchGroup.visible=!realActive;
+  if(typeof windowsGroup!=='undefined'&&windowsGroup)windowsGroup.visible=!realActive;
   for(const group of pewGroups){
     for(const mesh of group.children){
       if(!mesh.userData.parishBase)mesh.userData.parishBase={x:mesh.position.x,z:mesh.position.z};
@@ -58,6 +61,8 @@ function refreshParishScene(){
   if(p){
     churchLayout=parishCopy(p.fixtures);
     setNaveStyle(p.seating.style);
+  }else if(realActive){
+    setNaveStyle(naveStyle);
   }
   for(const object of scene.children){
     if(object.userData.parishAnchor){
@@ -65,7 +70,7 @@ function refreshParishScene(){
     }
   }
   if(parishExterior){
-    parishExterior.visible=!!p?.shell.exterior;
+    parishExterior.visible=!realActive&&!!p?.shell.exterior;
     for(const mesh of parishExterior.children){
       mesh.material.color.set(p?.shell[mesh.userData.parishColour]||'#c4b69d');
     }
@@ -74,15 +79,25 @@ function refreshParishScene(){
     game.doors.main.forEach((pivot,i)=>{
       pivot.position.x=((p?.doors.main||500)-500)*SCALE+(i===0?-1:1)*1.275;
     });
-    game.doors.sacristy.position.z=world([1222,p?.doors.sacristy||130]).z;
+    if(typeof genericWorld==='function'){
+      game.doors.sacristy.position.z=genericWorld([1222,p?.doors.sacristy||130]).z;
+    }else{
+      game.doors.sacristy.position.z=world([1222,p?.doors.sacristy||130]).z;
+    }
   }
   // The original back wall has its own cloned material, so other shared finishes stay untouched.
   const backWall=fadingWalls.find(w=>w.mesh.userData.parishBack);
   if(backWall)backWall.mesh.material.color.set(p?.shell.wall||'#c4b69d');
   fadingWalls.forEach(w=>{w.box=null;});
   refreshFurniture();
+  if(typeof refreshGameSceneryForParish==='function')refreshGameSceneryForParish();
+  if(typeof refreshCorpusOutdoor==='function')refreshCorpusOutdoor();
+  if(typeof applyParishCameraAndShadows==='function')applyParishCameraAndShadows();
+  if(typeof setAltarSize==='function'&&typeof readAppearance==='function')setAltarSize(readAppearance().altarSize);
+  if(typeof placeCrucifix==='function'&&typeof scenario!=='undefined'&&scenario?.options)placeCrucifix(scenario.options.crucifix);
   if(featuresReady)refreshLayoutFields();
-  const activeLabel=p?p.name+' (revision '+p.revision+')':'Legacy layout';
+  const realParish=realActive?RealParishShells.active():null;
+  const activeLabel=realParish?realParish.name:(p?p.name+' (revision '+p.revision+')':'Legacy layout');
   for(const id of ['applyPreset','applyLayout','resetLayout','exportLayout','importLayout','layoutX','layoutY','app_nave','app_tabernacle']){
     if($(id))$(id).disabled=!!p;
   }
@@ -404,7 +419,9 @@ function initialiseParishEditor(){
       useParish(saved);
     }
   }catch(error){parishReport(new Error('Saved parish could not be loaded: '+error.message));$('parishStatus').textContent=$('parishEditorStatus').textContent;}
-  parishOptions();refreshParishScene();
+  parishOptions();
+  initialiseRealParishPicker();
+  refreshParishScene();
   window.addEventListener('beforeunload',event=>{
     if(!parishEditorOpen())return;
     parishCapture();
@@ -412,4 +429,152 @@ function initialiseParishEditor(){
       event.preventDefault();event.returnValue='';
     }
   });
+}
+
+function initialiseRealParishPicker(){
+  if(typeof RealParishShells==='undefined')return;
+  const list=RealParishShells.list();
+  if(!list.length)return;
+  const deaneries=[...new Set(list.map(p=>p.deanery))].sort();
+  const widgets=[];
+
+  const canChangeParish=()=>{
+    if(parishEditorOpen())throw new Error('Apply or cancel the working copy before selecting a church.');
+    if(typeof game!=='undefined'&&game.role&&!['setup','summary'].includes(game.phase)){
+      throw new Error('Finish the current game before changing the church.');
+    }
+  };
+
+  const syncAll=(info=RealParishShells.statusInfo())=>{
+    const slug=info.slug||'';
+    const mode=info.viewMode||'cutaway';
+    for(const w of widgets){
+      w.parishSel.value=slug;
+      w.viewSel.value=mode;
+      w.viewSel.disabled=!slug;
+      if(w.localGlb)w.localGlb.disabled=!slug&&false;
+      if(!info.parish){
+        w.info.textContent='Generic training church (default). Pick any of '+list.length+' Cape Town parishes.';
+      }else{
+        const p=info.parish;
+        const src={glb:'GLB 3D model',procedural:'Offline procedural model','local-glb':'Custom local .glb'}[info.modelSource]||'';
+        w.info.textContent=`${p.deanery} Deanery · ${p.w.toFixed(1)} × ${p.l.toFixed(1)} m (${Math.round(p.area)} m²) · ${info.seatCount} seats · ${src}. ${p.specs.summary||''}`;
+      }
+    }
+    window.dispatchEvent(new CustomEvent('realParishChange',{detail:info}));
+  };
+
+  const applySelection=(slug,mode,persist=true)=>{
+    canChangeParish();
+    if(!slug){
+      RealParishShells.clear();
+      if(persist){try{localStorage.removeItem(REAL_PARISH_KEY);}catch{}}
+    }else{
+      RealParishShells.select(slug,mode);
+      if(persist){try{localStorage.setItem(REAL_PARISH_KEY,JSON.stringify({slug,viewMode:mode}));}catch{}}
+    }
+    refreshParishScene();
+    if(typeof setCamera==='function'&&typeof cameraMode!=='undefined')setCamera(cameraMode);
+    if(typeof SceneRealism!=='undefined')SceneRealism.refresh({probe:true});
+    if(typeof renderFrame==='function')renderFrame();
+    syncAll();
+  };
+
+  const buildWidget=host=>{
+    const box=document.createElement('div');
+    box.className='realParishPicker';
+    box.innerHTML=
+      '<label class="field">Deanery <select class="rpDeanery"><option value="">All deaneries ('+list.length+')</option>'+
+      deaneries.map(d=>'<option value="'+d.replace(/"/g,'&quot;')+'">'+d+'</option>').join('')+'</select></label>'+
+      '<label class="field">Find parish <input class="rpSearch" type="search" placeholder="Search parish name..."></label>'+
+      '<label class="field">Cape Town parish <select class="rpSelect"></select></label>'+
+      '<label class="field">Church shell view <select class="rpView"><option value="cutaway">Cutaway interior</option><option value="exterior">Full exterior + roof</option></select></label>'+
+      '<label class="field small">Load custom .glb override <input class="rpLocalGlb" type="file" accept=".glb,model/gltf-binary"></label>'+
+      '<p class="small rpInfo" role="status"></p>';
+    host.append(box);
+
+    const deanerySel=box.querySelector('.rpDeanery');
+    const searchInp=box.querySelector('.rpSearch');
+    const parishSel=box.querySelector('.rpSelect');
+    const viewSel=box.querySelector('.rpView');
+    const localGlb=box.querySelector('.rpLocalGlb');
+    const info=box.querySelector('.rpInfo');
+
+    const populate=()=>{
+      const d=deanerySel.value;
+      const q=searchInp.value.trim().toLowerCase();
+      const prev=RealParishShells.active()?.slug||'';
+      parishSel.replaceChildren();
+      const def=document.createElement('option');
+      def.value='';def.textContent='Generic training church (default)';
+      parishSel.append(def);
+      const filtered=list.filter(p=>(!d||p.deanery===d)&&(!q||p.name.toLowerCase().includes(q)||p.deanery.toLowerCase().includes(q)));
+      for(const p of filtered){
+        const opt=document.createElement('option');
+        opt.value=p.slug;
+        opt.textContent=`${p.name} (${Math.round(p.w)}×${Math.round(p.l)} m)`;
+        parishSel.append(opt);
+      }
+      if(prev&&!filtered.some(p=>p.slug===prev)){
+        const cur=RealParishShells.get(prev);
+        if(cur){
+          const opt=document.createElement('option');
+          opt.value=cur.slug;
+          opt.textContent=`${cur.name} (${Math.round(cur.w)}×${Math.round(cur.l)} m)`;
+          parishSel.append(opt);
+        }
+      }
+      parishSel.value=prev;
+    };
+
+    populate();
+    deanerySel.onchange=populate;
+    searchInp.oninput=populate;
+    parishSel.onchange=()=>{
+      try{
+        applySelection(parishSel.value,viewSel.value,true);
+      }catch(err){
+        info.textContent=err.message;
+        parishSel.value=RealParishShells.active()?.slug||'';
+      }
+    };
+    viewSel.onchange=()=>{
+      RealParishShells.setViewMode(viewSel.value);
+      const slug=RealParishShells.active()?.slug;
+      if(slug){try{localStorage.setItem(REAL_PARISH_KEY,JSON.stringify({slug,viewMode:viewSel.value}));}catch{}}
+      syncAll();
+    };
+    localGlb.onchange=async event=>{
+      const file=event.target.files[0];
+      if(!file)return;
+      try{
+        await RealParishShells.loadLocalGlb(file);
+        syncAll();
+      }catch(err){
+        info.textContent=err.message;
+      }finally{
+        event.target.value='';
+      }
+    };
+    widgets.push({deanerySel,searchInp,parishSel,viewSel,localGlb,info,populate});
+  };
+
+  if($('realParishSetup'))buildWidget($('realParishSetup'));
+  if($('parishTools')){
+    const wrap=document.createElement('div');
+    wrap.className='realParishToolsWrap';
+    $('parishTools').prepend(wrap);
+    buildWidget(wrap);
+  }
+
+  RealParishShells.onStatus(info=>syncAll(info));
+
+  try{
+    const saved=JSON.parse(localStorage.getItem(REAL_PARISH_KEY)||'null');
+    if(saved?.slug&&RealParishShells.get(saved.slug)){
+      applySelection(saved.slug,saved.viewMode==='exterior'?'exterior':'cutaway',false);
+      widgets.forEach(w=>w.populate());
+    }
+  }catch{}
+  syncAll();
 }

@@ -110,7 +110,10 @@ function rayToPlan(raycaster){
   for(const height of [.32,0]){
     const hit=new THREE.Vector3();
     if(!raycaster.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-height),hit))continue;
-    const plan=unlayout([hit.x/SCALE+500,hit.z/SCALE+440]);
+    const raw=(typeof RealParishShells!=='undefined'&&RealParishShells.space())
+      ?RealParishSpace.worldToPlan(hit.x,hit.z,RealParishShells.space())
+      :[hit.x/SCALE+500,hit.z/SCALE+440];
+    const plan=unlayout(raw);
     if(height>0&&!(plan[1]<300||plan[0]>1000))continue;
     return plan;
   }
@@ -128,57 +131,67 @@ function figureRole(raycaster){
 
 // ---------- extra scenery: sacristy annex, narthex, stoup ----------
 function buildGameScene(){
-  const annex=world(SACRISTY);
-  box(scene,annex.x,.16,annex.z,5.6,.32,5.8,'#d8ccb2',false,'stone');
-  box(scene,(12.4+annex.x-2.8)/2,.16,world([1000,215]).z,1.6,.32,1.5,'#d8ccb2',false,'stone');
-  markWall(box(scene,annex.x,.8,annex.z-2.9,5.6,1.3,.15,'#b9aa8d'));
+  const sacristyGroup=new THREE.Group();
+  sacristyGroup.name='SacristyAnnex';
+  scene.add(sacristyGroup);
+  game.sacristyGroup=sacristyGroup;
+
+  const entranceGroup=new THREE.Group();
+  entranceGroup.name='EntranceNarthex';
+  scene.add(entranceGroup);
+  game.entranceGroup=entranceGroup;
+
+  const annex=genericWorld(SACRISTY);
+  box(sacristyGroup,annex.x,.16,annex.z,5.6,.32,5.8,'#d8ccb2',false,'stone');
+  box(sacristyGroup,(12.4+annex.x-2.8)/2,.16,genericWorld([1000,215]).z,1.6,.32,1.5,'#d8ccb2',false,'stone');
+  markWall(box(sacristyGroup,annex.x,.8,annex.z-2.9,5.6,1.3,.15,'#b9aa8d'));
   for(const [front,back] of [[34,120],[180,266]]){
-    markWall(box(scene,annex.x+2.8,.8,world([1222,(front+back)/2]).z,.15,1.3,(back-front)*SCALE,'#b9aa8d'));
+    markWall(box(sacristyGroup,annex.x+2.8,.8,genericWorld([1222,(front+back)/2]).z,.15,1.3,(back-front)*SCALE,'#b9aa8d'));
   }
-  markWall(box(scene,annex.x,.8,annex.z+2.9,5.6,1.3,.15,'#b9aa8d'));
-  const vesting=world([1150,72]);
-  box(scene,vesting.x,.32+.48,vesting.z,2.6,.08,.8,'#8a6a45',true,'wood');
-  box(scene,vesting.x,.32+.22,vesting.z,2.4,.44,.7,'#6e5236',true,'wood');
-  const cupboard=world([1205,190]);
-  box(scene,cupboard.x+.22,.32+.9,cupboard.z,.16,1.8,1.6,'#6e5236',true,'wood');
-  for(const side of [-1,1])box(scene,cupboard.x,.32+.9,cupboard.z+side*.78,.6,1.8,.05,'#6e5236',true,'wood');
-  for(const y of [.05,.5,.95,1.4,1.78])box(scene,cupboard.x,.32+y,cupboard.z,.6,.04,1.6,'#7d6040',true,'wood');
-  scene.add(Object.assign(label('Cupboard',world([1205,190],2.35)),{}));
+  markWall(box(sacristyGroup,annex.x,.8,annex.z+2.9,5.6,1.3,.15,'#b9aa8d'));
+  const vesting=genericWorld([1150,72]);
+  box(sacristyGroup,vesting.x,.32+.48,vesting.z,2.6,.08,.8,'#8a6a45',true,'wood');
+  box(sacristyGroup,vesting.x,.32+.22,vesting.z,2.4,.44,.7,'#6e5236',true,'wood');
+  const cupboard=genericWorld([1205,190]);
+  box(sacristyGroup,cupboard.x+.22,.32+.9,cupboard.z,.16,1.8,1.6,'#6e5236',true,'wood');
+  for(const side of [-1,1])box(sacristyGroup,cupboard.x,.32+.9,cupboard.z+side*.78,.6,1.8,.05,'#6e5236',true,'wood');
+  for(const y of [.05,.5,.95,1.4,1.78])box(sacristyGroup,cupboard.x,.32+y,cupboard.z,.6,.04,1.6,'#7d6040',true,'wood');
+  sacristyGroup.add(Object.assign(label('Cupboard',genericWorld([1205,190],2.35)),{}));
   // Kept for Exposition and Benediction (a separate liturgy); not part of Mass setup.
   const monstrance=monstranceModel();
   monstrance.position.set(cupboard.x-.04,.32+.07,cupboard.z+.45);
   monstrance.scale.setScalar(.78);
   monstrance.userData.tip='Monstrance (for Exposition and Benediction, not used at Mass)';
-  scene.add(monstrance);
+  sacristyGroup.add(monstrance);
   game.monstrance=monstrance;
   buildProjection();
   // Doors the sacristan unlocks and opens in the training opening; open the rest of the time.
   const hinge=new THREE.Group();
-  hinge.position.copy(world([1222,130]));hinge.position.x+=.07;
+  hinge.position.copy(genericWorld([1222,130]));hinge.position.x+=.07;
   const leaf=box(hinge,0,.32+.65,.5,.07,1.3,1.0,'#4f3920',true,'wood');
   leaf.userData.door=true;
-  scene.add(hinge);
+  sacristyGroup.add(hinge);
   game.doors={sacristy:hinge,main:[]};
   for(const side of [-1,1]){
     const pivot=new THREE.Group();
     pivot.position.set(side*1.275,0,11.05);
     box(pivot,-side*.64,1.38,0,1.25,2.72,.08,'#5b3f22',true,'wood');
     box(pivot,-side*1.1,1.3,.06,.05,.25,.04,'#c9a64a',true,'gold');
-    scene.add(pivot);
+    entranceGroup.add(pivot);
     game.doors.main.push(pivot);
   }
   setDoors(true,true);
-  const crucifix=world([1110,44]);
-  box(scene,crucifix.x,1.8,crucifix.z+.1,.06,.9,.05,'#795b34',true,'wood');
-  box(scene,crucifix.x,2.0,crucifix.z+.1,.45,.06,.05,'#795b34',true,'wood');
-  scene.add(Object.assign(label('Sacristy',world(SACRISTY,2.5)),{}));
-  box(scene,0,-.15,12.6,8.6,.3,3.2,'#cfc6b4',false,'stone');
-  for(const side of [-1,1])markWall(box(scene,side*1.4,1.4,11.05,.25,2.8,.3,'#a39172'));
-  markWall(box(scene,0,2.9,11.05,3.05,.25,.3,'#a39172'));
-  const stoup=world([440,866]);
-  cylinder(scene,stoup.x,.55,stoup.z,.05,.07,1.1,'#9d9282');
-  cylinder(scene,stoup.x,1.12,stoup.z,.2,.12,.1,'#c8d9d9');
-  scene.add(label('Way in',world([500,985],2.2)));
+  const crucifix=genericWorld([1110,44]);
+  box(sacristyGroup,crucifix.x,1.8,crucifix.z+.1,.06,.9,.05,'#795b34',true,'wood');
+  box(sacristyGroup,crucifix.x,2.0,crucifix.z+.1,.45,.06,.05,'#795b34',true,'wood');
+  sacristyGroup.add(Object.assign(label('Sacristy',genericWorld(SACRISTY,2.5)),{}));
+  box(entranceGroup,0,-.15,12.6,8.6,.3,3.2,'#cfc6b4',false,'stone');
+  for(const side of [-1,1])markWall(box(entranceGroup,side*1.4,1.4,11.05,.25,2.8,.3,'#a39172'));
+  markWall(box(entranceGroup,0,2.9,11.05,3.05,.25,.3,'#a39172'));
+  const stoup=genericWorld([440,866]);
+  cylinder(entranceGroup,stoup.x,.55,stoup.z,.05,.07,1.1,'#9d9282');
+  cylinder(entranceGroup,stoup.x,1.12,stoup.z,.2,.12,.1,'#c8d9d9');
+  entranceGroup.add(label('Way in',genericWorld([500,985],2.2)));
   for(const [key,info] of Object.entries(EXTRA_FIGURES)){
     ROLE_NAMES[key]=info.name;
     const figure=makeFigure(info.color,'#c49a76',key);
@@ -190,6 +203,27 @@ function buildGameScene(){
   buildVestments();
   for(const sprite of sceneLabels)sprite.scale.multiplyScalar(LABEL_SCALE);
   if(typeof refreshParishScene==='function')refreshParishScene();
+}
+
+function refreshGameSceneryForParish(){
+  if(game.sacristyGroup){
+    const sacDelta=world(SACRISTY).sub(genericWorld(SACRISTY));
+    game.sacristyGroup.position.set(sacDelta.x,0,sacDelta.z);
+  }
+  if(game.entranceGroup){
+    const entDelta=world([500,868]).sub(genericWorld([500,868]));
+    game.entranceGroup.position.set(entDelta.x,0,entDelta.z);
+  }
+  if(game.vestments){
+    const rail=world(VESTMENT_RAIL),stand=world(VESTING_STAND);
+    ['P','D','S'].forEach((kind,i)=>{
+      const v=game.vestments[kind];
+      if(!v)return;
+      v.rail.set(rail.x-.75+i*.75,.32+1.9,rail.z+.05);
+      v.stand.set(stand.x-.5+i*.5,.32+1.62,stand.z);
+      if(v.where==='rail'||v.where==='stand')hangVestments(v.where,[kind]);
+    });
+  }
 }
 
 // ---------- doors ----------
@@ -1493,22 +1527,24 @@ function vestmentModel(kind){
   return g;
 }
 function buildVestments(){
-  const rail=world(VESTMENT_RAIL);
-  box(scene,rail.x,.32+1.95,rail.z,2.4,.04,.04,'#7d6040',true,'wood');
-  for(const side of [-1,1])box(scene,rail.x+side*1.18,.32+1.0,rail.z,.05,1.95,.05,'#6e5236',true,'wood');
-  const stand=world(VESTING_STAND);
+  const host=game.sacristyGroup||scene;
+  const rail=genericWorld(VESTMENT_RAIL);
+  box(host,rail.x,.32+1.95,rail.z,2.4,.04,.04,'#7d6040',true,'wood');
+  for(const side of [-1,1])box(host,rail.x+side*1.18,.32+1.0,rail.z,.05,1.95,.05,'#6e5236',true,'wood');
+  const stand=genericWorld(VESTING_STAND);
   for(const side of [-1,1]){
-    box(scene,stand.x+side*.75,.32+.85,stand.z,.05,1.7,.05,'#8a6a45',true,'wood');
-    box(scene,stand.x+side*.75,.32+.02,stand.z,.05,.04,.5,'#8a6a45',true,'wood');
+    box(host,stand.x+side*.75,.32+.85,stand.z,.05,1.7,.05,'#8a6a45',true,'wood');
+    box(host,stand.x+side*.75,.32+.02,stand.z,.05,.04,.5,'#8a6a45',true,'wood');
   }
-  box(scene,stand.x,.32+1.65,stand.z,1.55,.05,.05,'#8a6a45',true,'wood');
-  box(scene,stand.x,.32+.9,stand.z,1.55,.04,.04,'#8a6a45',true,'wood');
-  scene.add(label('Vestments',world(VESTMENT_RAIL,2.7)));
-  scene.add(label('Vesting stand',world(VESTING_STAND,2.3)));
+  box(host,stand.x,.32+1.65,stand.z,1.55,.05,.05,'#8a6a45',true,'wood');
+  box(host,stand.x,.32+.9,stand.z,1.55,.04,.04,'#8a6a45',true,'wood');
+  host.add(label('Vestments',genericWorld(VESTMENT_RAIL,2.7)));
+  host.add(label('Vesting stand',genericWorld(VESTING_STAND,2.3)));
   game.vestments={};
   ['P','D','S'].forEach((kind,i)=>{
     const mesh=vestmentModel(kind);
-    game.vestments[kind]={mesh,rail:new THREE.Vector3(rail.x-.75+i*.75,.32+1.9,rail.z+.05),stand:new THREE.Vector3(stand.x-.5+i*.5,.32+1.62,stand.z)};
+    const rw=world(VESTMENT_RAIL),sw=world(VESTING_STAND);
+    game.vestments[kind]={mesh,rail:new THREE.Vector3(rw.x-.75+i*.75,.32+1.9,rw.z+.05),stand:new THREE.Vector3(sw.x-.5+i*.5,.32+1.62,sw.z)};
     scene.add(mesh);
   });
   hangVestments('rail');

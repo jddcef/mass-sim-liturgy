@@ -18,7 +18,7 @@ It is illustrative. It is not an approved ceremonial, and it must say so.
 
 | # | Constraint |
 |---|---|
-| C1 | Runs from `file://` and from GitHub Pages with no build step, server, bundler, account or network. It uses classic `<script>` tags only: no ES modules and no `fetch` of local files. Data ships as `.js` files. |
+| C1 | Static HTML web app hosted on GitHub Pages (or any static HTTP server) with no build step, bundler, backend server or account. Core gameplay remains usable offline and from `file://` via classic `<script>` tags, while optional features and on-demand assets (such as real parish 3D models, JSON manifests, or textures) may use `fetch()` and network requests over HTTP/HTTPS with graceful fallback when offline or opened from `file://`. |
 | C2 | Third-party code is vendored in `vendor/` (Three.js 0.128 and OrbitControls), and its licences are recorded in `SOURCES.md`. |
 | C3 | Liturgical texts stay short and paraphrased. Full ICEL or other copyrighted texts are never reproduced, and anything illustrative is labelled as such. |
 | C4 | Rubrical claims cite GIRM, Ceremonial of Bishops or similar paragraph numbers. Points no source settles are logged as "judgement call". |

@@ -94,6 +94,16 @@ The new involvement symbols are project-drawn SVGs, with no external assets.
   owner. Each file's provenance and licence are recorded in its
   `manifest.json`. Street View and satellite images are reference-only and
   are not used as textures or shipped in the simulator.
+- The 124 Archdiocese of Cape Town parish shells (`parishes-adct.js`,
+  `assets/parishes/glb/`, `assets/parishes/manifest.json`) are exported from
+  `adct_archive/v2_archive`. Building footprint polygons originate from
+  [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL) contributors
+  and satellite footprint segmentation, paired with procedural architectural
+  specifications; no external street-level photographs or third-party photo
+  textures are bundled.
+- The glTF 2.0 binary parser and loader in `mass-gltf-loader.js` is
+  project-written against the public
+  [glTF 2.0 Specification](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html).
 
 ## Static audio
 

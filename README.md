@@ -309,6 +309,16 @@ and file-URL storage behavior. Export/import a JSON file for a portable copy.
 **Default layout** restores the original arrangement without changing the
 original floor-plan animation.
 
+### Real Archdiocese of Cape Town parishes
+
+Under **The church** in setup (or **Parish preparation** in `mass-3d.html`), you can
+pick any of **124 Archdiocese of Cape Town parishes** filtered by deanery or name,
+and switch between a **Cutaway interior** and **Full exterior + roof** view (or load
+a custom local `.glb` file). The simulator builds each church's footprint, walls,
+pews, congregation seating, sanctuary proportions, sacristy position and camera
+bounds to real scale immediately offline, and upgrades to the multi-node `.glb`
+model under `assets/parishes/glb/` when served over HTTP/HTTPS.
+
 ### Preparing parish profiles
 
 The first maintainer editor supports a **prepared rectangular church shell**,

@@ -91,9 +91,11 @@ The repository is `jddcef/mass-sim-liturgy`, renamed from
 and pull requests; do not commit directly to `main`. Consult the Magisterium MCP
 server for liturgical or Catholic questions and clarifications.
 
-**Next decision number: R253.**
+**Next decision number: R257.**
 
 | Round | PR | Content |
+|---|---|---|
+| 43 | (local) | Real Archdiocese of Cape Town 3D parish models: Option C hybrid (`parishes-adct.js` offline procedural polygon shells + lazy HTTP `assets/parishes/glb/<slug>.glb` upgrade via `mass-gltf-loader.js`), 1:1-metre `RealParishSpace` mapping, polygon-clipped pews, adaptive chapel altar scale, dynamic sacristy/doors/Corpus/cameras/shadows, deanery/search picker, Cutaway/Exterior toggle, and 124-parish verification (`mass-parish-models.test.cjs`) (R253–R256). |
 |---|---|---|
 | 1 | #2 | Playable simulator: roles, four levels, options, lapses, M.C., sacristan, bells and thurible |
 | 2–3 | #3 | Watch mode, symbols, varied heights, incensation detail, cross and crucifix placement, outfits, liturgical colours, redo, windows and floor |

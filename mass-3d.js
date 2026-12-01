@@ -13,8 +13,13 @@ const SERVER_HEIGHTS={P:1.1,D:1.06,S:.95,X:1,C1:.84,C2:.86,T:.92,MB:.95,CB:.93,K
 // Altar servers and the Bishop's bearers share the server's alb (or cassock and surplice).
 const ALB_ROLES=[...SERVER_ROLES,...BEARER_ROLES];
 const groundAt=p=>{const y=layoutPoint(p)[1];return y<295?.32:y<310?.32*(310-y)/15:0;};
+const genericWorld=(p,height=0)=>new THREE.Vector3((p[0]-500)*SCALE,groundAt(p)+height,(p[1]-440)*SCALE);
 const world=(p,height=0)=>{
   const mapped=layoutPoint(p);
+  if(typeof RealParishShells!=='undefined'&&RealParishShells.space()){
+    const [wx,wz]=RealParishSpace.planToWorld(mapped,RealParishShells.space());
+    return new THREE.Vector3(wx,groundAt(p)+height,wz);
+  }
   return new THREE.Vector3((mapped[0]-500)*SCALE,groundAt(p)+height,(mapped[1]-440)*SCALE);
 };
 const material=color=>{
@@ -250,6 +255,10 @@ function markWall(mesh){
   fadingWalls.push({mesh,box:null});
   return mesh;
 }
+function isObjectVisible(obj){
+  for(let cur=obj;cur;cur=cur.parent)if(!cur.visible)return false;
+  return true;
+}
 function updateWallFade(){
   if(!fadingWalls.length)return;
   const from=camera3d.position,to=controls.target;
@@ -257,6 +266,7 @@ function updateWallFade(){
   const ray=new THREE.Ray(from.clone(),to.clone().sub(from).normalize());
   const hit=new THREE.Vector3();
   for(const wall of fadingWalls){
+    if(!isObjectVisible(wall.mesh))continue;
     if(!wall.box)wall.box=new THREE.Box3().setFromObject(wall.mesh);
     const blocking=wall.box.containsPoint(from)||(!!ray.intersectBox(wall.box,hit)&&hit.distanceTo(from)<length-.05);
     const opacity=blocking?.14:1;
@@ -265,18 +275,22 @@ function updateWallFade(){
   }
 }
 const pewGroups=[];
+let genericChurchGroup=null;
 let parishExterior=null;
 let naveStyle='aisles';
 function setNaveStyle(style){
   naveStyle=style==='full'?'full':'aisles';
-  pewGroups.forEach(g=>{g.visible=g.userData.nave===naveStyle;});
+  const realActive=typeof RealParishShells!=='undefined'&&!!RealParishShells.active();
+  pewGroups.forEach(g=>{g.visible=!realActive&&g.userData.nave===naveStyle;});
+  if(realActive)RealParishShells.rebuildPews(naveStyle);
   if(typeof setPewLayout==='function')setPewLayout(naveStyle);
 }
 let crucifixGroup, cribGroup, fontGroup, funeralGroup, nicheGroup, corpusGroup, sanctuaryFloor, windowsGroup, tabernacleDoor, tabernacleBody=[], tabernacleMount=null, altarParts=[];
 const ALTAR_SIZES={small:.8,standard:1,large:1.3};
 function setAltarSize(size){
-  const factor=ALTAR_SIZES[size]||1;
-  altarParts.forEach(part=>{part.scale.x=factor;});
+  const scale=(typeof RealParishShells!=='undefined'&&RealParishShells.space()?.altarScale)||1;
+  const factor=(ALTAR_SIZES[size]||1)*scale;
+  altarParts.forEach(part=>{part.scale.x=factor;part.scale.z=scale;});
 }
 function setTabernacleStyle(style){
   if(!tabernacleMount)return;
@@ -334,14 +348,13 @@ function updateSanctuaryLamp(a=readAppearance()){
   if(lampGroup){scene.remove(lampGroup);lampGroup.traverse(o=>{if(o.geometry)o.geometry.dispose();});}
   const style=lampStyleFor(a.lampStyle,lampSeed),mount=LAMP_MOUNTS.includes(a.lampMount)?a.lampMount:'hanging';
   const lit=!(scenario?.options?.holyThursday||scenario?.options?.goodFriday);
-  const floor=y=>y<295?.32:y<310?.32*(310-y)/15:0;
   lampGroup=new THREE.Group();lampGroup.name='Sanctuary lamp';
   let p=lampPlan(a);
   if(mount==='wall'){
     const wall=lampWall(p);p=wall.at;
     lampGroup.rotation.y=Math.atan2(wall.normal[0],wall.normal[1]);
   }
-  lampGroup.position.set((p[0]-500)*SCALE,floor(p[1]),(p[1]-440)*SCALE);
+  lampGroup.position.copy(world(p));
   const metal=lampMetal(style),head=lampHead(lampGroup,style,lit,0);
   if(mount==='tabernacle'){
     const back=tabernacleBody[0]?tabernacleBody[0].userData.z-tabernacleBody[0].position.z:0;
@@ -555,8 +568,10 @@ function placeCrucifix(id){
   nicheGroup.visible=!!(place.face&&place.recess);
   if(!place.face)return;
   const x=world(place.face).x;
-  crucifixGroup.position.set(x,place.recess?2.9:3.8,place.recess?-10.44:-10.49);
-  nicheGroup.position.x=x;
+  const realSpace=typeof RealParishShells!=='undefined'?RealParishShells.space():null;
+  const backZ=realSpace?realSpace.zBack+(place.recess?.25:.21):(place.recess?-10.44:-10.49);
+  crucifixGroup.position.set(x,place.recess?2.9:3.8,backZ);
+  nicheGroup.position.set(x,0,realSpace?realSpace.zBack+.16:-10.54);
 }
 
 // The Christmas crib stands in the nave, outside the sanctuary (Book of Blessings 1544), facing the people.
@@ -640,14 +655,16 @@ function buildFuneralStands(){
 }
 
 function buildChurch(){
-  box(scene,0,-.16,0,25,.3,22,'#ded4c0',false,'stone');
-  sanctuaryFloor=box(scene,0,.14,-7.1,22,.34,7.5,'#c2a27a',false,'sandstone');
-  box(scene,0,.07,-3.3,21,.16,.22,'#c6b99e',false,'stone');
-  box(scene,0,.025,3.65,1.18,.04,14.3,'#923f38',false);
-  for(let x=-12;x<=12;x+=1.5)box(scene,x,.008,3.5,.012,.014,13,'#cbc1af',false);
-  for(let z=-2.5;z<=10.5;z+=1.5)box(scene,0,.009,z,24,.015,.012,'#cbc1af',false);
+  genericChurchGroup=new THREE.Group();
+  scene.add(genericChurchGroup);
+  box(genericChurchGroup,0,-.16,0,25,.3,22,'#ded4c0',false,'stone');
+  sanctuaryFloor=box(genericChurchGroup,0,.14,-7.1,22,.34,7.5,'#c2a27a',false,'sandstone');
+  box(genericChurchGroup,0,.07,-3.3,21,.16,.22,'#c6b99e',false,'stone');
+  box(genericChurchGroup,0,.025,3.65,1.18,.04,14.3,'#923f38',false);
+  for(let x=-12;x<=12;x+=1.5)box(genericChurchGroup,x,.008,3.5,.012,.014,13,'#cbc1af',false);
+  for(let z=-2.5;z<=10.5;z+=1.5)box(genericChurchGroup,0,.009,z,24,.015,.012,'#cbc1af',false);
   // Cutaway walls leave the nave open to inspection from every camera.
-  markWall(box(scene,0,2.6,-10.7,23,5.2,.28,'#c4b69d')).userData.parishBack=true;
+  markWall(box(genericChurchGroup,0,2.6,-10.7,23,5.2,.28,'#c4b69d')).userData.parishBack=true;
   parishExterior=new THREE.Group();
   for(const side of [-1,1]){
     const spans=side<0?[[12,868]]:[[12,180],[250,868]];
@@ -666,14 +683,14 @@ function buildChurch(){
   const lintel=markWall(box(parishExterior,0,4,10.7,3.6,2.4,.22,'#c4b69d'));
   lintel.userData.parishColour='wall';
   parishExterior.visible=false;
-  scene.add(parishExterior);
-  box(scene,0,4.6,-10.52,5,.2,.1,'#967749');
+  genericChurchGroup.add(parishExterior);
+  box(genericChurchGroup,0,4.6,-10.52,5,.2,.1,'#967749');
   buildCrucifix();
   for(const side of [-1,1]){
     for(const z of [-8,-3.5,2,7]){
-      cylinder(scene,side*11.6,1.8,z,.23,.3,3.6,'#e7ddca');
-      box(scene,side*11.6,3.63,z,.8,.18,.8,'#a39172');
-      box(scene,side*11.6,.08,z,.7,.16,.7,'#a39172');
+      cylinder(genericChurchGroup,side*11.6,1.8,z,.23,.3,3.6,'#e7ddca');
+      box(genericChurchGroup,side*11.6,3.63,z,.8,.18,.8,'#a39172');
+      box(genericChurchGroup,side*11.6,.08,z,.7,.16,.7,'#a39172');
     }
   }
   buildChancel();
@@ -822,6 +839,11 @@ function buildCorpusOutdoor(){
   canopy.visible=false;
   scene.add(canopy);
   objects.corpusCanopy=canopy;
+}
+function refreshCorpusOutdoor(){
+  const delta=world([500,868]).sub(genericWorld([500,868]));
+  if(objects.corpusGround)objects.corpusGround.position.set(delta.x,0,delta.z);
+  if(objects.corpusStations)objects.corpusStations.position.set(delta.x,0,delta.z);
 }
 
 function makeObjects(){
@@ -1010,17 +1032,35 @@ function makeObjects(){
   scene.add(bell);objects.bell=bell;
 }
 
+function applyParishCameraAndShadows(){
+  const realSpace=typeof RealParishShells!=='undefined'?RealParishShells.space():null;
+  const maxDim=realSpace?Math.max(realSpace.bounds.width,realSpace.bounds.length):25;
+  const extent=realSpace?realSpace.shadowExtent:15;
+  if(controls)controls.maxDistance=Math.max(55,maxDim*2.4);
+  if(camera3d){
+    camera3d.far=Math.max(120,maxDim*5);
+    camera3d.updateProjectionMatrix();
+  }
+  if(sunLight){
+    Object.assign(sunLight.shadow.camera,{left:-extent,right:extent,top:extent,bottom:-extent,near:1,far:Math.max(50,maxDim*2.2)});
+    sunLight.shadow.camera.updateProjectionMatrix();
+  }
+}
+
 function setCamera(mode){
   cameraMode=mode;
   $('camera').value=mode;
   followPosition=null;
+  const realSpace=typeof RealParishShells!=='undefined'?RealParishShells.space():null;
+  const cs=realSpace?realSpace.cameraScale:1;
+  const cx=realSpace?realSpace.naveCenterX:0;
   const presets={
-    overview:[[18,17,23],[0,1,-1]],
+    overview:[[cx+18*cs,17*cs,23*cs],[cx,1,-1]],
     altar:[[6,5,-1],[0,1.2,-7]],
     ambo:[[-2,4,-1],[-7.5,1.2,-5]],
     chair:[[4,3,-5],[0,1.2,-9.5]],
-    nave:[[0,1.65,5],[0,1.4,-7]],
-    overhead:[[0,30,.01],[0,0,0]]
+    nave:[[cx,1.65,realSpace?realSpace.zNaveEnd-2.2:5],[cx,1.4,-7]],
+    overhead:[[cx,30*cs,.01],[cx,0,0]]
   };
   if(mode==='action'){
     const view=activityView();
@@ -1032,7 +1072,12 @@ function setCamera(mode){
     if(['altar','ambo','chair','nave'].includes(mode)){
       const target=world(mode==='ambo'?[200,245]:mode==='chair'?CHAIR:[500,170],1.2);
       const offset=camera3d.position.clone().sub(controls.target);
-      controls.target.copy(target);camera3d.position.copy(target).add(offset);
+      if(mode==='nave'){
+        camera3d.position.copy(world([500,660],1.65));
+        controls.target.copy(target);
+      }else{
+        controls.target.copy(target);camera3d.position.copy(target).add(offset);
+      }
     }
   }else{
     const target=figures[mode].root.position.clone().add(new THREE.Vector3(0,1,0));
@@ -1119,13 +1164,18 @@ function updatePeople(step,phase){
   const palms=(step.pplPalms||[]).some(([a,b])=>progress3d>=a&&progress3d<=b);
   // People come forward in a line for Communion and, on Ash Wednesday, for the ashes.
   const special=step.special?.type==='communion'||step.special?.type==='ashes'?step.special:null;
+  const realSpace=typeof RealParishShells!=='undefined'?RealParishShells.space():null;
+  const realSeats=realSpace&&typeof RealParishShells!=='undefined'?RealParishShells.seats():null;
   congregation.forEach((person,i)=>{
-    person.figure.root.visible=!reservedPew(person.home)&&!person.figure.root.userData.gfxHidden&&(!person.outer||naveStyle==='full');
+    const realSeat=realSeats?realSeats[i]:null;
+    const fitsReal=!realSeats||!!realSeat;
+    person.figure.root.visible=fitsReal&&!reservedPew(person.home)&&!person.figure.root.userData.gfxHidden&&(realSeats||!person.outer||naveStyle==='full');
     if(!person.figure.root.visible)return;
-    let p=person.home;
+    let p=realSeat?RealParishSpace.worldToPlan(realSeat.x,realSeat.z,realSpace):person.home;
     let walking=false, receiving=false;
     if(special&&i%3===0){
-      const number=Math.ceil(congregation.length/3);
+      const activeCount=realSeats?Math.min(congregation.length,realSeats.length):congregation.length;
+      const number=Math.ceil(activeCount/3);
       const span=special.b-special.a, duration=span*.35;
       const start=special.a+(span-duration)*(i/3)/Math.max(1,number-1);
       const t=(progress3d-start)/duration;
@@ -1137,11 +1187,12 @@ function updatePeople(step,phase){
         const aisle=side<0?lanes[0]:lanes[1],outer=side<0?112:888;
         if(t<.43)p=along([p,[aisle,p[1]],[aisle,340],station],t/.43);
         else if(t<.55){p=station;receiving=true;}
-        else p=naveStyle==='full'?along([station,[aisle,340],[aisle,p[1]],person.home],(t-.55)/.45):along([station,[outer,330],[outer,p[1]],person.home],(t-.55)/.45);
+        else p=naveStyle==='full'?along([station,[aisle,340],[aisle,p[1]],p],(t-.55)/.45):along([station,[outer,330],[outer,p[1]],p],(t-.55)/.45);
         walking=!receiving;
       }
     }
-    person.figure.root.position.copy(world(p));
+    if(!walking&&!receiving&&realSeat)person.figure.root.position.set(realSeat.x,0,realSeat.z);
+    else person.figure.root.position.copy(world(p));
     person.figure.root.rotation.y=Math.PI;
     const peace=step.special?.type==='peace'&&progress3d>=step.special.a&&progress3d<=step.special.b;
     pose(person.figure,walking||receiving?'stand':posture,receiving||bow?'bows':genuflect&&!walking?'genuflects':'',phase+i,walking,false,
@@ -1686,6 +1737,8 @@ function initialise(){
   initialiseFeatures();
   applyAppearance(readAppearance());
   if(typeof initialiseParishEditor==='function')initialiseParishEditor();
+  applyParishCameraAndShadows();
+  setCamera('overview');
   for(const id of ['deacon','serverCount','lector','incense','bothKinds','crucifix','crossStand','readerCount','lectorProcession','collection','emhc','reservedCommunion',...Object.keys(APPEARANCE_DEFAULTS).map(k=>'app_'+k)])if($(id))$(id).onchange=applySetup;
   $('camera').onchange=event=>setCamera(event.target.value);
   $('resetCamera').onclick=()=>setCamera($('camera').value);

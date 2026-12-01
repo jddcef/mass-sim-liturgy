@@ -1,0 +1,536 @@
+#!/usr/bin/env python3
+"""
+Exports all 124 Archdiocese of Cape Town church models from adct_archive/v2_archive
+into game-ready multi-node GLBs under assets/parishes/glb/, assets/parishes/manifest.json,
+and the compact classic-script catalog parishes-adct.js.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import os
+import struct
+import sys
+
+SOURCE_ARCHIVE_ROOT = r"C:\Users\DellUser\OneDrive - Archdiocese of Cape Town\Archdiocese of Cape Town\Parishes and Priests\adct_archive"
+SOURCE_MANIFEST = os.path.join(SOURCE_ARCHIVE_ROOT, "v2_archive", "game_manifest.json")
+
+REPO_ROOT = os.path.dirname(os.path.abspath(__file__))
+OUT_ASSETS_DIR = os.path.join(REPO_ROOT, "assets", "parishes")
+OUT_GLB_DIR = os.path.join(OUT_ASSETS_DIR, "glb")
+OUT_MANIFEST = os.path.join(OUT_ASSETS_DIR, "manifest.json")
+OUT_JS = os.path.join(REPO_ROOT, "parishes-adct.js")
+
+STRIP_CUTAWAY_MATS = {"Mat_Wood", "Mat_Marble", "Mat_Altar", "Mat_Gold", "Mat_Cross"}
+CUTAWAY_FLOOR_MATS = {"Mat_Floor", "Mat_Foundation"}
+CUTAWAY_WALL_MATS = {"Mat_Walls", "Mat_Trim"}
+CUTAWAY_GLASS_MATS = {"Mat_StainedGlass"}
+
+EXTERIOR_WALL_MATS = {"Mat_Walls", "Mat_Trim", "Mat_Glass", "Mat_Entrance", "Mat_Foundation"}
+EXTERIOR_ROOF_MATS = {"Mat_Roof"}
+EXTERIOR_TOWER_MATS = {"Mat_Tower", "Mat_Cross", "Mat_Gold"}
+
+COMPONENT_FMT = {
+    5120: ("<b", 1),
+    5121: ("<B", 1),
+    5122: ("<h", 2),
+    5123: ("<H", 2),
+    5125: ("<I", 4),
+    5126: ("<f", 4),
+}
+TYPE_COUNTS = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}
+
+
+def read_glb(path: str) -> tuple[dict, bytes]:
+    with open(path, "rb") as f:
+        data = f.read()
+    magic, version, total_len = struct.unpack_from("<III", data, 0)
+    if magic != 0x46546C67 or version != 2:
+        raise ValueError(f"Invalid GLB header in {path}")
+    offset = 12
+    gltf_json = None
+    bin_chunk = b""
+    while offset < total_len:
+        chunk_len, chunk_type = struct.unpack_from("<II", data, offset)
+        chunk_data = data[offset + 8 : offset + 8 + chunk_len]
+        if chunk_type == 0x4E4F534A:
+            gltf_json = json.loads(chunk_data.decode("utf-8"))
+        elif chunk_type == 0x004E4942:
+            bin_chunk = chunk_data
+        offset += 8 + chunk_len
+    if gltf_json is None:
+        raise ValueError(f"Missing JSON chunk in {path}")
+    return gltf_json, bin_chunk
+
+
+def read_accessor(gltf: dict, bin_chunk: bytes, acc_idx: int) -> list:
+    acc = gltf["accessors"][acc_idx]
+    bv = gltf["bufferViews"][acc["bufferView"]]
+    base_off = bv.get("byteOffset", 0) + acc.get("byteOffset", 0)
+    fmt_char, comp_size = COMPONENT_FMT[acc["componentType"]]
+    n_comp = TYPE_COUNTS[acc["type"]]
+    stride = bv.get("byteStride") or (comp_size * n_comp)
+    unpack = struct.Struct("<" + fmt_char[1] * n_comp).unpack_from
+    out = []
+    for i in range(acc["count"]):
+        vals = unpack(bin_chunk, base_off + i * stride)
+        out.append(vals[0] if n_comp == 1 else vals)
+    return out
+
+
+def extract_primitives(glb_path: str) -> list[dict]:
+    gltf, bin_chunk = read_glb(glb_path)
+    out = []
+    for mesh in gltf.get("meshes", []):
+        for prim in mesh.get("primitives", []):
+            mat_idx = prim.get("material", 0)
+            mat_def = gltf["materials"][mat_idx] if gltf.get("materials") else {"name": "Mat_Default"}
+            attrs = prim["attributes"]
+            pos = read_accessor(gltf, bin_chunk, attrs["POSITION"])
+            nrm = read_accessor(gltf, bin_chunk, attrs["NORMAL"]) if "NORMAL" in attrs else [(0.0, 1.0, 0.0)] * len(pos)
+            uv = read_accessor(gltf, bin_chunk, attrs["TEXCOORD_0"]) if "TEXCOORD_0" in attrs else [(0.0, 0.0)] * len(pos)
+            idx = read_accessor(gltf, bin_chunk, prim["indices"]) if "indices" in prim else list(range(len(pos)))
+            out.append(
+                {
+                    "mat_name": mat_def.get("name", f"Mat_{mat_idx}"),
+                    "mat_def": mat_def,
+                    "pos": pos,
+                    "nrm": nrm,
+                    "uv": uv,
+                    "idx": idx,
+                }
+            )
+    return out
+
+
+def find_floor_offset(cut_prims: list[dict]) -> float:
+    for p in cut_prims:
+        if p["mat_name"] == "Mat_Floor" and p["pos"]:
+            ys = [v[1] for v in p["pos"]]
+            return max(ys)
+    return 0.47
+
+
+def transform_prim(prim: dict, floor_y: float) -> dict:
+    # 180 deg Y rotation aligns entrance (-Z -> +Z) and sanctuary (+Z -> -Z);
+    # vertical shift places interior floor at Y = 0.0.
+    pos = [(-x, y - floor_y, -z) for (x, y, z) in prim["pos"]]
+    nrm = [(-nx, ny, -nz) for (nx, ny, nz) in prim["nrm"]]
+    return {
+        "mat_name": prim["mat_name"],
+        "mat_def": prim["mat_def"],
+        "pos": pos,
+        "nrm": nrm,
+        "uv": prim["uv"],
+        "idx": prim["idx"],
+    }
+
+
+def wall_bucket_for_tri(p0, p1, p2, cx_mid: float, cz_mid: float, half_w: float, half_l: float) -> str:
+    cx = (p0[0] + p1[0] + p2[0]) / 3.0
+    cz = (p0[2] + p1[2] + p2[2]) / 3.0
+    u = (cx - cx_mid) / max(1.0, half_w)
+    v = (cz - cz_mid) / max(1.0, half_l)
+    if v < -0.45 and abs(v) >= abs(u) * 0.85:
+        return "Wall_Back"
+    if v > 0.45 and abs(v) >= abs(u) * 0.85:
+        return "Wall_Front"
+    return "Wall_Left" if cx < cx_mid else "Wall_Right"
+
+
+def split_prim_by_wall(prim: dict, prefix: str, cx_mid: float, cz_mid: float, half_w: float, half_l: float) -> dict[str, dict]:
+    buckets: dict[str, dict] = {}
+    pos, nrm, uv, idx = prim["pos"], prim["nrm"], prim["uv"], prim["idx"]
+    for t in range(0, len(idx) - 2, 3):
+        i0, i1, i2 = idx[t], idx[t + 1], idx[t + 2]
+        side = wall_bucket_for_tri(pos[i0], pos[i1], pos[i2], cx_mid, cz_mid, half_w, half_l)
+        node_name = f"{prefix}_{side}"
+        b = buckets.get(node_name)
+        if b is None:
+            b = {
+                "mat_name": prim["mat_name"],
+                "mat_def": prim["mat_def"],
+                "pos": [],
+                "nrm": [],
+                "uv": [],
+                "idx": [],
+                "_vmap": {},
+            }
+            buckets[node_name] = b
+        vmap = b["_vmap"]
+        for orig_i in (i0, i1, i2):
+            mapped = vmap.get(orig_i)
+            if mapped is None:
+                mapped = len(b["pos"])
+                vmap[orig_i] = mapped
+                b["pos"].append(pos[orig_i])
+                b["nrm"].append(nrm[orig_i])
+                b["uv"].append(uv[orig_i])
+            b["idx"].append(mapped)
+    for b in buckets.values():
+        b.pop("_vmap", None)
+    return buckets
+
+
+def write_multi_node_glb(node_prims: dict[str, list[dict]], out_path: str) -> tuple[int, list[str], dict]:
+    bin_chunks = bytearray()
+    buffer_views = []
+    accessors = []
+    materials = []
+    mat_index_map: dict[str, int] = {}
+    meshes = []
+    nodes = []
+    root_children = []
+
+    g_min = [math.inf, math.inf, math.inf]
+    g_max = [-math.inf, -math.inf, -math.inf]
+
+    def append_bytes(raw: bytes, target: int) -> int:
+        while len(bin_chunks) % 4 != 0:
+            bin_chunks.append(0)
+        off = len(bin_chunks)
+        bin_chunks.extend(raw)
+        bv_idx = len(buffer_views)
+        buffer_views.append(
+            {
+                "buffer": 0,
+                "byteOffset": off,
+                "byteLength": len(raw),
+                "target": target,
+            }
+        )
+        return bv_idx
+
+    def get_material_idx(prim: dict) -> int:
+        key = prim["mat_name"]
+        mdef = prim["mat_def"]
+        # Differentiate exterior/cutaway materials only if their baseColorFactor differs
+        pbr = mdef.get("pbrMetallicRoughness", {})
+        bcf = tuple(round(float(c), 4) for c in pbr.get("baseColorFactor", [0.8, 0.8, 0.8, 1.0]))
+        full_key = f"{key}:{bcf}"
+        if full_key in mat_index_map:
+            return mat_index_map[full_key]
+        idx = len(materials)
+        mat_copy = json.loads(json.dumps(mdef))
+        mat_copy["name"] = key
+        materials.append(mat_copy)
+        mat_index_map[full_key] = idx
+        return idx
+
+    node_order = [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower",
+    ]
+    ordered_names = [n for n in node_order if node_prims.get(n)]
+    for n in node_prims:
+        if n not in ordered_names and node_prims[n]:
+            ordered_names.append(n)
+
+    for node_name in ordered_names:
+        prims_out = []
+        for prim in node_prims[node_name]:
+            if not prim["pos"] or not prim["idx"]:
+                continue
+            n_verts = len(prim["pos"])
+            use_u32 = n_verts > 65535
+
+            pos_bytes = b"".join(struct.pack("<fff", *v) for v in prim["pos"])
+            nrm_bytes = b"".join(struct.pack("<fff", *v) for v in prim["nrm"])
+            uv_bytes = b"".join(struct.pack("<ff", *v) for v in prim["uv"])
+            idx_fmt = "<I" if use_u32 else "<H"
+            idx_bytes = b"".join(struct.pack(idx_fmt, i) for i in prim["idx"])
+
+            bv_pos = append_bytes(pos_bytes, 34962)
+            bv_nrm = append_bytes(nrm_bytes, 34962)
+            bv_uv = append_bytes(uv_bytes, 34962)
+            bv_idx = append_bytes(idx_bytes, 34963)
+
+            xs = [v[0] for v in prim["pos"]]
+            ys = [v[1] for v in prim["pos"]]
+            zs = [v[2] for v in prim["pos"]]
+            pmin = [round(min(xs), 5), round(min(ys), 5), round(min(zs), 5)]
+            pmax = [round(max(xs), 5), round(max(ys), 5), round(max(zs), 5)]
+            for k in range(3):
+                g_min[k] = min(g_min[k], pmin[k])
+                g_max[k] = max(g_max[k], pmax[k])
+
+            acc_pos = len(accessors)
+            accessors.append(
+                {
+                    "bufferView": bv_pos,
+                    "componentType": 5126,
+                    "count": n_verts,
+                    "type": "VEC3",
+                    "min": pmin,
+                    "max": pmax,
+                }
+            )
+            acc_nrm = len(accessors)
+            accessors.append(
+                {
+                    "bufferView": bv_nrm,
+                    "componentType": 5126,
+                    "count": n_verts,
+                    "type": "VEC3",
+                }
+            )
+            acc_uv = len(accessors)
+            accessors.append(
+                {
+                    "bufferView": bv_uv,
+                    "componentType": 5126,
+                    "count": n_verts,
+                    "type": "VEC2",
+                }
+            )
+            acc_idx = len(accessors)
+            accessors.append(
+                {
+                    "bufferView": bv_idx,
+                    "componentType": 5125 if use_u32 else 5123,
+                    "count": len(prim["idx"]),
+                    "type": "SCALAR",
+                }
+            )
+
+            prims_out.append(
+                {
+                    "attributes": {"POSITION": acc_pos, "NORMAL": acc_nrm, "TEXCOORD_0": acc_uv},
+                    "indices": acc_idx,
+                    "material": get_material_idx(prim),
+                    "mode": 4,
+                }
+            )
+
+        if prims_out:
+            mesh_idx = len(meshes)
+            meshes.append({"name": node_name, "primitives": prims_out})
+            node_idx = len(nodes)
+            nodes.append({"name": node_name, "mesh": mesh_idx})
+            root_children.append(node_idx)
+
+    while len(bin_chunks) % 4 != 0:
+        bin_chunks.append(0)
+
+    gltf_doc = {
+        "asset": {"version": "2.0", "generator": "mass-sim-liturgy export-adct-parishes.py"},
+        "scene": 0,
+        "scenes": [{"nodes": root_children}],
+        "nodes": nodes,
+        "meshes": meshes,
+        "materials": materials,
+        "accessors": accessors,
+        "bufferViews": buffer_views,
+        "buffers": [{"byteLength": len(bin_chunks)}],
+    }
+
+    json_bytes = json.dumps(gltf_doc, separators=(",", ":")).encode("utf-8")
+    while len(json_bytes) % 4 != 0:
+        json_bytes += b" "
+
+    total_bytes = 12 + 8 + len(json_bytes) + 8 + len(bin_chunks)
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    with open(out_path, "wb") as f:
+        f.write(struct.pack("<III", 0x46546C67, 2, total_bytes))
+        f.write(struct.pack("<II", len(json_bytes), 0x4E4F534A))
+        f.write(json_bytes)
+        f.write(struct.pack("<II", len(bin_chunks), 0x004E4942))
+        f.write(bin_chunks)
+
+    bbox = {
+        "min": [round(v, 3) for v in g_min],
+        "max": [round(v, 3) for v in g_max],
+    }
+    return total_bytes, ordered_names, bbox
+
+
+def extract_colors(pbr_by_cat: dict) -> dict:
+    cats = pbr_by_cat or {}
+    def first_hex(key: str) -> str | None:
+        arr = cats.get(key)
+        if arr and isinstance(arr, list) and arr[0].get("dominant_color_hex"):
+            return arr[0]["dominant_color_hex"]
+        return None
+    out = {}
+    for field, cat in (
+        ("wood", "Pews & Woodwork"),
+        ("altar", "Altar & Sanctuary"),
+        ("glass", "Stained Glass"),
+        ("floor", "Flooring & Tiles"),
+        ("ceiling", "Ceiling & Timber Trusses"),
+    ):
+        val = first_hex(cat)
+        if val:
+            out[field] = val
+    return out
+
+
+def main() -> int:
+    if not os.path.exists(SOURCE_MANIFEST):
+        print(f"Missing source manifest: {SOURCE_MANIFEST}", file=sys.stderr)
+        return 1
+
+    with open(SOURCE_MANIFEST, "r", encoding="utf-8") as f:
+        src = json.load(f)
+
+    os.makedirs(OUT_GLB_DIR, exist_ok=True)
+    churches = sorted(src["churches"], key=lambda c: (c.get("deanery", ""), c.get("name", "")))
+
+    parishes_js = []
+    manifest_entries = []
+    total_glb_bytes = 0
+
+    for c in churches:
+        slug = c["slug"]
+        placement = c["placement"]
+        specs_src = c.get("arch_specs", {})
+
+        # Pre-rotate polygon 180 deg around Y so -Z is sanctuary and +Z is main entrance
+        raw_poly = placement["local_polygon_m"]
+        poly = [[round(-float(p[0]), 2), round(-float(p[1]), 2)] for p in raw_poly]
+        xs = [p[0] for p in poly]
+        zs = [p[1] for p in poly]
+        cx_mid = (min(xs) + max(xs)) * 0.5
+        cz_mid = (min(zs) + max(zs)) * 0.5
+        half_w = (max(xs) - min(xs)) * 0.5
+        half_l = (max(zs) - min(zs)) * 0.5
+
+        ext_path = os.path.join(SOURCE_ARCHIVE_ROOT, c["models"]["exterior_glb"])
+        cut_path = os.path.join(SOURCE_ARCHIVE_ROOT, c["models"]["cutaway_glb"])
+        ext_prims_raw = extract_primitives(ext_path)
+        cut_prims_raw = extract_primitives(cut_path)
+
+        floor_y = find_floor_offset(cut_prims_raw)
+        node_prims: dict[str, list[dict]] = {}
+
+        for p in cut_prims_raw:
+            mname = p["mat_name"]
+            if mname in STRIP_CUTAWAY_MATS:
+                continue
+            tp = transform_prim(p, floor_y)
+            if mname in CUTAWAY_FLOOR_MATS:
+                node_prims.setdefault("Cutaway_Floor", []).append(tp)
+            elif mname in CUTAWAY_GLASS_MATS:
+                node_prims.setdefault("Cutaway_StainedGlass", []).append(tp)
+            elif mname in CUTAWAY_WALL_MATS:
+                for nname, bucket in split_prim_by_wall(tp, "Cutaway", cx_mid, cz_mid, half_w, half_l).items():
+                    node_prims.setdefault(nname, []).append(bucket)
+
+        for p in ext_prims_raw:
+            mname = p["mat_name"]
+            tp = transform_prim(p, floor_y)
+            if mname in EXTERIOR_ROOF_MATS:
+                node_prims.setdefault("Exterior_Roof", []).append(tp)
+            elif mname in EXTERIOR_TOWER_MATS:
+                node_prims.setdefault("Exterior_Tower", []).append(tp)
+            elif mname in EXTERIOR_WALL_MATS:
+                for nname, bucket in split_prim_by_wall(tp, "Exterior", cx_mid, cz_mid, half_w, half_l).items():
+                    node_prims.setdefault(nname, []).append(bucket)
+            else:
+                node_prims.setdefault("Exterior_Roof", []).append(tp)
+
+        glb_rel = f"assets/parishes/glb/{slug}.glb"
+        glb_abs = os.path.join(REPO_ROOT, glb_rel)
+        glb_bytes, node_names, bbox = write_multi_node_glb(node_prims, glb_abs)
+        total_glb_bytes += glb_bytes
+
+        specs = {
+            "roofType": specs_src.get("roof_type", "gable"),
+            "pitch": round(float(specs_src.get("roof_pitch_deg", 28.0)), 1),
+            "eaveH": round(float(specs_src.get("eave_height_m", 5.0)), 2),
+            "ridgeH": round(float(specs_src.get("ridge_height_m", 9.0)), 2),
+            "wall": specs_src.get("wall_color_hex", "#dfd6c5"),
+            "roof": specs_src.get("roof_color_hex", "#70564c"),
+            "trim": specs_src.get("trim_color_hex", "#6e6254"),
+            "wallMat": specs_src.get("wall_material", ""),
+            "roofMat": specs_src.get("roof_material", ""),
+            "tower": bool(specs_src.get("has_tower", False)),
+            "towerShape": specs_src.get("tower_shape", "none"),
+            "towerPos": specs_src.get("tower_position", "front_center"),
+            "towerH": round(float(specs_src.get("tower_height_m") or 0), 1),
+            "parapet": bool(specs_src.get("has_parapet_battlements", False)),
+            "winStyle": specs_src.get("window_style", "rectangular"),
+            "porch": bool(specs_src.get("has_front_porch", False)),
+            "summary": specs_src.get("architectural_summary", ""),
+        }
+        colors = extract_colors(c.get("pbr_textures_by_category"))
+
+        parishes_js.append(
+            {
+                "slug": slug,
+                "name": c["name"],
+                "deanery": c.get("deanery", "Archdiocese of Cape Town"),
+                "lat": round(float(placement["centroid_lat"]), 6),
+                "lon": round(float(placement["centroid_lon"]), 6),
+                "source": placement.get("footprint_source", "osm_building"),
+                "w": round(float(placement["obb_width_m"]), 2),
+                "l": round(float(placement["obb_length_m"]), 2),
+                "area": round(float(placement["polygon_area_m2"]), 1),
+                "bearing": round(float(placement["axis_bearing_deg"]), 1),
+                "polygon": poly,
+                "specs": specs,
+                "colors": colors,
+                "glb": glb_rel,
+            }
+        )
+
+        manifest_entries.append(
+            {
+                "slug": slug,
+                "name": c["name"],
+                "deanery": c.get("deanery", "Archdiocese of Cape Town"),
+                "glb": glb_rel,
+                "bytes": glb_bytes,
+                "nodes": node_names,
+                "bbox": bbox,
+            }
+        )
+
+    manifest_doc = {
+        "schemaVersion": 1,
+        "conventions": {
+            "units": "1 unit = 1 meter",
+            "sanctuary": "-Z",
+            "entrance": "+Z",
+            "floorY": 0.0,
+            "bakedInteractiveFurnitureStripped": True,
+        },
+        "totalChurches": len(manifest_entries),
+        "churches": manifest_entries,
+    }
+    with open(OUT_MANIFEST, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(manifest_doc, f, indent=2)
+        f.write("\n")
+
+    js_payload = json.dumps(parishes_js, separators=(",", ":"))
+    js_content = (
+        "'use strict';\n"
+        "// Archdiocese of Cape Town (ADCT) parish catalog exported by export-adct-parishes.py.\n"
+        "// Footprints derived from OpenStreetMap (ODbL) / satellite footprints in adct_archive/v2_archive.\n"
+        f"const ADCT_PARISHES={js_payload};\n"
+        "if(typeof module!=='undefined')module.exports={ADCT_PARISHES};\n"
+    )
+    with open(OUT_JS, "w", encoding="utf-8", newline="\n") as f:
+        f.write(js_content)
+
+    print(
+        f"Exported {len(parishes_js)} parishes: "
+        f"parishes-adct.js={os.path.getsize(OUT_JS)/1024:.1f} KB, "
+        f"GLBs={total_glb_bytes/1048576:.2f} MB (avg {total_glb_bytes/len(parishes_js)/1024:.1f} KB)"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

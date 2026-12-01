@@ -1,0 +1,116 @@
+'use strict';
+
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+
+const {ADCT_PARISHES}=require('./parishes-adct.js');
+const {RealParishSpace}=require('./mass-parish-space.js');
+const {parseGlbBuffer}=require('./mass-gltf-loader.js');
+const manifest=JSON.parse(fs.readFileSync(path.join(__dirname,'assets/parishes/manifest.json'),'utf8'));
+
+assert.equal(ADCT_PARISHES.length,124,'Expected 124 ADCT parishes');
+assert.equal(manifest.totalChurches,124,'Manifest church count must be 124');
+assert.equal(manifest.churches.length,124,'Manifest entries must be 124');
+
+const manifestBySlug=new Map(manifest.churches.map(c=>[c.slug,c]));
+const seenSlugs=new Set();
+
+for(const p of ADCT_PARISHES){
+  assert.ok(!seenSlugs.has(p.slug),'Duplicate slug: '+p.slug);
+  seenSlugs.add(p.slug);
+  assert.ok(Array.isArray(p.polygon)&&p.polygon.length>=3,'Valid polygon required for '+p.slug);
+  for(const pt of p.polygon){
+    assert.ok(Array.isArray(pt)&&pt.length===2&&Number.isFinite(pt[0])&&Number.isFinite(pt[1]),'Finite polygon vertex in '+p.slug);
+  }
+  assert.ok(p.w>0&&p.l>0&&p.area>0,'Positive dimensions for '+p.slug);
+  assert.match(p.specs.wall,/^#[0-9a-f]{6}$/i,'Valid wall hex for '+p.slug);
+  assert.match(p.specs.roof,/^#[0-9a-f]{6}$/i,'Valid roof hex for '+p.slug);
+
+  const mEntry=manifestBySlug.get(p.slug);
+  assert.ok(mEntry,'Manifest entry missing for '+p.slug);
+  assert.equal(mEntry.glb,p.glb,'Manifest GLB path mismatch for '+p.slug);
+  const glbPath=path.join(__dirname,p.glb);
+  assert.ok(fs.existsSync(glbPath),'Missing GLB file: '+p.glb);
+  assert.equal(fs.statSync(glbPath).size,mEntry.bytes,'GLB size mismatch for '+p.slug);
+}
+
+// Validate RealParishSpace coordinate round-trips, fixture containment, and polygon-clipped pews across all 124 parishes.
+const defaultFixtures=[[500,170],[200,245],[500,58],[866,130],[700,55],[137,85]];
+const testPoints=[...defaultFixtures,[500,500],[500,868],[500,980],[1110,150]];
+
+for(const p of ADCT_PARISHES){
+  const space=RealParishSpace.create(p);
+  assert.ok(Number.isFinite(space.altarScale)&&space.altarScale>=0.42&&space.altarScale<=1.0,'Bounded altarScale for '+p.slug);
+  assert.ok(Number.isFinite(space.shadowExtent)&&space.shadowExtent>=15,'Valid shadowExtent for '+p.slug);
+  assert.ok(Number.isFinite(space.cameraScale)&&space.cameraScale>=1,'Valid cameraScale for '+p.slug);
+
+  for(const pt of testPoints){
+    const [wx,wz]=RealParishSpace.planToWorld(pt,space);
+    assert.ok(Number.isFinite(wx)&&Number.isFinite(wz),'Finite world coords for '+p.slug);
+    const [rx,ry]=RealParishSpace.worldToPlan(wx,wz,space);
+    const err=Math.hypot(rx-pt[0],ry-pt[1]);
+    assert.ok(err<0.05,`Roundtrip error ${err} too high for ${p.slug} at [${pt}]`);
+  }
+
+  for(const fx of defaultFixtures){
+    const [wx,wz]=RealParishSpace.planToWorld(fx,space);
+    assert.ok(RealParishSpace.pointInPolygon(wx,wz,p.polygon),`Fixture [${fx}] outside polygon in ${p.slug}`);
+  }
+
+  for(const style of ['aisles','full']){
+    const {pews,seats}=RealParishSpace.generatePews(space,style);
+    assert.ok(pews.length>=2,'At least 2 pew benches for '+p.slug+' ('+style+')');
+    assert.ok(seats.length>=6,'At least 6 seats for '+p.slug+' ('+style+')');
+    for(const seat of seats){
+      assert.ok(RealParishSpace.pointInPolygon(seat.x,seat.z,p.polygon),`Seat outside polygon in ${p.slug}`);
+    }
+  }
+}
+
+// Validate exported multi-node GLB binaries directly via parseGlbBuffer across diverse church archetypes.
+const sampleSlugs=[
+  'harare_st_therese_of_lisieux',
+  'athlone_st_mary_of_the_angels',
+  'fish_hoek_st_john_the_evangelist',
+  'bothasig_good_shepherd',
+  'constantia_our_lady_of_the_visitation',
+  'sea_point_our_lady_of_good_hope'
+];
+const forbiddenCutawayMats=new Set(['Mat_Wood','Mat_Marble','Mat_Altar','Mat_Gold','Mat_Cross']);
+
+for(const slug of sampleSlugs){
+  const buf=fs.readFileSync(path.join(__dirname,'assets/parishes/glb',slug+'.glb'));
+  const {json,getAccessor}=parseGlbBuffer(buf);
+  assert.equal(json.asset.version,'2.0','glTF 2.0 version for '+slug);
+  const nodeNames=new Set((json.nodes||[]).map(n=>n.name));
+  assert.ok(nodeNames.has('Cutaway_Floor'),'Cutaway_Floor node required in '+slug);
+  assert.ok(nodeNames.has('Exterior_Roof'),'Exterior_Roof node required in '+slug);
+  assert.ok([...nodeNames].some(n=>n.startsWith('Cutaway_Wall_')),'Cutaway wall split required in '+slug);
+  assert.ok([...nodeNames].some(n=>n.startsWith('Exterior_Wall_')),'Exterior wall split required in '+slug);
+
+  let floorMaxY=-Infinity;
+  for(const node of json.nodes||[]){
+    if(node.mesh===undefined)continue;
+    const mesh=json.meshes[node.mesh];
+    for(const prim of mesh.primitives){
+      const matName=json.materials[prim.material]?.name;
+      if(node.name.startsWith('Cutaway_')){
+        assert.ok(!forbiddenCutawayMats.has(matName),`Baked static furniture ${matName} must be stripped from ${node.name} in ${slug}`);
+      }
+      const pos=getAccessor(prim.attributes.POSITION);
+      const nrm=getAccessor(prim.attributes.NORMAL);
+      assert.ok(pos&&pos.length>=9&&pos.length%3===0,'Valid POSITION accessor in '+slug);
+      assert.ok(nrm&&nrm.length===pos.length,'Valid NORMAL accessor in '+slug);
+      for(let i=0;i<pos.length;i++){
+        assert.ok(Number.isFinite(pos[i])&&Number.isFinite(nrm[i]),'Finite vertex/normal in '+slug);
+      }
+      if(node.name==='Cutaway_Floor'&&matName==='Mat_Floor'){
+        for(let i=1;i<pos.length;i+=3)floorMaxY=Math.max(floorMaxY,pos[i]);
+      }
+    }
+  }
+  assert.ok(Math.abs(floorMaxY)<0.05,`Interior floor should rest near Y=0.0 in ${slug}, got ${floorMaxY}`);
+}
+
+console.log('Validated 124 ADCT parishes, RealParishSpace mappings/pews, and 6 multi-node GLB binaries.');

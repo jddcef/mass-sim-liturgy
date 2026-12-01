@@ -444,7 +444,12 @@ window.SetupMenus=(()=>{
   const chipRole=makeLoadoutChip('YOUR ROLE',()=>openDrawer('roles'));
   const chipCeleb=makeLoadoutChip('CELEBRATION',()=>openDrawer('celebration'));
   const chipMode=makeLoadoutChip('INVOLVEMENT',()=>openDrawer('mode'));
-  hudLoadoutStrip.append(chipRole.btn,chipCeleb.btn,chipMode.btn);
+  const chipParish=makeLoadoutChip('CHURCH',()=>{
+    advanced.open=true;
+    openDrawer('settings');
+    document.getElementById('realParishSetup')?.scrollIntoView({block:'nearest'});
+  });
+  hudLoadoutStrip.append(chipRole.btn,chipCeleb.btn,chipMode.btn,chipParish.btn);
 
   // Hero Stage (showcase) two spotlight cards
   const hudSpotlightGrid=make('div','hudSpotlightGrid');
@@ -870,10 +875,14 @@ window.SetupMenus=(()=>{
     const lvlSpec=involvement.find(([id])=>id===level)||involvement[2];
     chipMode.media.innerHTML=iconSvg(lvlSpec[1],20);
     chipMode.val.textContent=lvlInfo.name;
+    const realParish=typeof RealParishShells!=='undefined'?RealParishShells.active():null;
+    chipParish.media.innerHTML=iconSvg('church',20);
+    chipParish.val.textContent=realParish?(realParish.name.split(':').pop().trim()):'Generic church';
 
     dockRoles.sub.textContent=roleInfo.name;
     dockCeleb.sub.textContent=presetName;
     dockMode.sub.textContent=lvlInfo.name;
+    dockSettings.sub.textContent=realParish?realParish.name.split(':').pop().trim():(soundOn?'Sound on':'Muted');
     showPathDock.sub.textContent=hudRankStars.textContent||'Progress';
     showBrevDock.sub.textContent=brev.colourName;
     showSettingsDock.sub.textContent=soundOn?'Sound on':'Muted';
@@ -1093,6 +1102,7 @@ window.SetupMenus=(()=>{
   },true);
 
   new MutationObserver(()=>syncHud()).observe(setupModal,{attributes:true,attributeFilter:['hidden']});
+  window.addEventListener('realParishChange',()=>refreshHudData());
 
   const requestedMenu=new URLSearchParams(location.search).get('menu');
   applyLayout(requestedMenu||loadSavedLayout()||'lobby',false);
