@@ -48,7 +48,7 @@ vm.runInContext(`
   assert.equal(small.options.corpusTorches,false);
   assert.equal(buildScenario(small.options).initialProps.cross.h,false);
   assert.equal(buildScenario(normaliseGameOptions('P',{rite:'corpus',serverCount:1}).options).initialProps.cross.h,true);
-  assert.ok(small.notes.some(note=>note.includes('Four servers')));
+  assert.ok(small.notes.some(note=>note.includes('Four altar servers')));
   assert.throws(()=>normaliseGameOptions('L',{rite:'corpus'}),/has no part in this celebration/);
 
   for(const serverCount of [0,1,2,3,4,5]){

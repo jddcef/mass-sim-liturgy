@@ -93,7 +93,7 @@ function buildCorpusScenario(requested={}){
   STEPS.splice(0,STEPS.length,...steps);
   rebuildTimeline(initialPos,initialProps);
   const assignments=team.map(role=>({
-    S:'Server: prepares the humeral veil and assists at the blessing (where customary).',
+    S:'Altar server: prepares the humeral veil and assists at the blessing (where customary).',
     X:'Cross-bearer: leads the procession.',
     C1:'Candle-bearer: carries a light beside the Blessed Sacrament (local custom).',
     C2:'Candle-bearer: carries a light beside the Blessed Sacrament (local custom).',

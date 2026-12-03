@@ -385,7 +385,7 @@ def main() -> int:
         src = json.load(f)
 
     os.makedirs(OUT_GLB_DIR, exist_ok=True)
-    churches = sorted(src["churches"], key=lambda c: (c.get("deanery", ""), c.get("name", "")))
+    churches = sorted(src["churches"], key=lambda c: (c.get("name", "").lower(), c.get("deanery", "").lower()))
 
     parishes_js = []
     manifest_entries = []

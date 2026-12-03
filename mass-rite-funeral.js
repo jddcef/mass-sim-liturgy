@@ -25,7 +25,7 @@ function funeralRiteSteps({minister,server,thurifer,sung}){
   if(server)arrive.mv.S=M([[900,262],[880,300],[880,744],F.helperDoor],.06,.95);
   if(T)arrive.mv.T=M([[900,262],[880,300],[880,744],F.thuriferDoor],.1,1);
   add('arrive',{part:'Reception at the Church',title:'Going to the Door',dur:10,posture:'stand',
-    text:'The funeral director and the bearers bring the coffin to the church, with the family. '+Who+(server||T?', with the servers,':'')+' comes from the sacristy, in alb or surplice and a violet stole, and goes to the door to meet them.',
+    text:'The funeral director and the bearers bring the coffin to the church, with the family. '+Who+(server||T?', with the altar servers,':'')+' comes from the sacristy, in alb or surplice and a violet stole, and goes to the door to meet them.',
     ref:'Order of Christian Funerals 183',...arrive,smoke:T?[['T',0,1]]:undefined,say:[['ppl','(all stand)',.6,1]]});
 
   add('reception',{...funeralReception({cel,who,helper,within:false}),smoke:T?[['T',0,1]]:undefined});
@@ -70,7 +70,7 @@ function funeralRiteSteps({minister,server,thurifer,sung}){
 
   const reader=server?'S':cel;
   add('intercessions',{part:'Liturgy of the Word',title:'Prayer of the Faithful',dur:16,posture:'stand',
-    text:Who+' introduces the prayer of the faithful. '+(server?'The server reads':'He reads')+' the intentions: for the deceased, for the family and all who mourn, and for all the faithful departed.',
+    text:Who+' introduces the prayer of the faithful. '+(server?'The altar server reads':'He reads')+' the intentions: for the deceased, for the family and all who mourn, and for all the faithful departed.',
     ref:'Order of Christian Funerals 193',
     say:[[cel,'(invitation to prayer)',0,.1],[reader,'(for our brother N., that he may share in the resurrection\u2026) Lord, in your mercy.',.12,.34],['ppl','Hear our prayer.',.34,.42],
       [reader,'(for his family and all who mourn, that they may be comforted\u2026) Lord, in your mercy.',.44,.66],['ppl','Hear our prayer.',.66,.74],
@@ -114,9 +114,9 @@ function buildFuneralScenario(requested={}){
   if(thurifer)initialProps.thurible={by:'T'};
   STEPS.splice(0,STEPS.length,...steps);
   rebuildTimeline(initialPos,initialProps);
-  const assignments=[...(server?['Server: carries the holy water, holds it for the sprinkling and reads the intentions.']:[]),
+  const assignments=[...(server?['Altar server: carries the holy water, holds it for the sprinkling and reads the intentions.']:[]),
     ...(thurifer?['Thurifer: leads the procession and holds the thurible for the incensing of the coffin.']:[])];
-  const note=FUNERAL_RITE_NAMES[minister].replace('the','The')+', in alb and violet stole, leads the funeral liturgy outside Mass'+(server?', helped by '+(thurifer?'two servers.':'one server.'):'.');
+  const note=FUNERAL_RITE_NAMES[minister].replace('the','The')+', in alb and violet stole, leads the funeral liturgy outside Mass'+(server?', helped by '+(thurifer?'two altar servers.':'one altar server.'):'.');
   // Outside Mass the minister wears alb and stole (a cope may be added); mass-3d.js recolours the figure violet.
   const vesture={role:cel,cope:false,recolour:true,colour:FUNERAL_VIOLET};
   return {options,visible,assignments,team,note,vesture};

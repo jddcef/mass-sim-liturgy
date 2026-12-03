@@ -1,10 +1,13 @@
 body.game header { height:64px; }
 body.game #layout { height:calc(100dvh - 64px); grid-template-columns:minmax(0,1fr) 360px; }
 @media(min-width:901px) {
-  body.game header { height:auto; min-height:80px; padding:8px 16px; }
+  body.game header { height:auto; min-height:64px; padding:6px 16px; }
   body.game header > div:first-child { flex-shrink:0; }
   body.game header h1 { font-size:20px; line-height:1.15; }
-  body.game #layout { height:calc(100dvh - 80px); }
+  body.game #layout { height:auto; flex:1 1 0; min-height:0; }
+}
+@media(max-width:900px) {
+  body.game #layout { height:auto; }
 }
 #headerTools { display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:flex-end; }
 #headerTools button { padding:5px 9px; font-size:13px; }
@@ -17,11 +20,18 @@ body.game #layout { height:calc(100dvh - 64px); grid-template-columns:minmax(0,1
 #stepHeading { padding:6px 16px 8px; }
 #title3d { font-size:19px; }
 
-#decision { position:absolute; left:50%; bottom:14px; transform:translateX(-50%); width:min(760px,94%); z-index:4; padding:12px 16px 10px; border-radius:10px; background:#fbf6ecf5; box-shadow:0 6px 24px #0005; border:2px solid #b89a5e; }
+#decision { position:absolute; left:50%; bottom:14px; transform:translateX(-50%); width:min(760px,94%); max-height:calc(100% - 20px); overflow-y:auto; z-index:4; padding:12px 16px 10px; border-radius:10px; background:#fbf6ecf5; box-shadow:0 6px 24px #0005; border:2px solid #b89a5e; }
 #decision.floor { background:#fbf6ecd9; }
 #decision.right { border-color:#3f8a5a; }
 #decision.wrong { border-color:#b0473a; }
-#decisionHead { display:flex; justify-content:space-between; align-items:center; gap:12px; font-size:12px; text-transform:uppercase; letter-spacing:.6px; color:var(--gold); }
+#decision.dragged { bottom:auto; transform:none; }
+#decision.dragging { user-select:none; box-shadow:0 10px 30px #0007; cursor:grabbing; }
+#decisionHead { display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:12px; text-transform:uppercase; letter-spacing:.6px; color:var(--gold); cursor:grab; touch-action:none; }
+#decision.dragging #decisionHead { cursor:grabbing; }
+.decisionGrip { font-size:13px; letter-spacing:-1px; opacity:.65; margin-right:-4px; user-select:none; flex:none; }
+#decisionStep { margin-left:auto; text-align:right; }
+#decisionResetPos { padding:1px 6px; font-size:12px; line-height:1.2; border-radius:4px; background:#efe5d2; color:#5a4320; border:1px solid #c9b58f; flex:none; }
+#decisionResetPos:hover { background:#e3d4b7; }
 #decisionTimer { flex:0 0 160px; height:8px; border-radius:4px; background:#e6dccb; overflow:hidden; }
 #decisionTimer:empty, #decisionTimer[hidden] { display:none; }
 #decisionTimer span { display:block; height:100%; width:100%; background:#3f8a5a; transition:width .1s linear; }
@@ -375,7 +385,7 @@ body.setupPeek #cameraBar, body.setupPeek #cameraPad, body.setupPeek #cameraBarT
 }
 
 /* Full-bleed 3D stage behind live mobile-game menu HUD layouts */
-body.setupHud { overflow:hidden; }
+html:has(body.setupHud), body.setupHud { height:100dvh; overflow:hidden; }
 body.setupHud:not(.trailerActive) #viewport { position:fixed !important; inset:0 !important; z-index:15 !important; width:100vw !important; height:100dvh !important; min-height:0 !important; }
 body.setupHud #cameraBar, body.setupHud #cameraPad, body.setupHud #cameraBarToggle, body.setupHud #cameraPadToggle,
 body.setupHud #hint, body.setupHud #caption, body.setupHud #hoverTip, body.setupHud #trainingOverlay,

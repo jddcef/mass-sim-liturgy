@@ -9,7 +9,7 @@ const LAYOUT_ZONES={
   chair:[425,580,25,95],credence:[810,930,100,185],
   ministers:[615,805,25,90],tabernacle:[110,165,60,115]
 };
-const LAYOUT_NAMES={altar:'Altar',ambo:'Ambo',chair:'Celebrant and deacon chairs',credence:'Credence table',ministers:'Servers\' bench',tabernacle:'Tabernacle',lamp:'Sanctuary lamp'};
+const LAYOUT_NAMES={altar:'Altar',ambo:'Ambo',chair:'Celebrant and deacon chairs',credence:'Credence table',ministers:"Altar servers' bench",tabernacle:'Tabernacle',lamp:'Sanctuary lamp'};
 const LAYOUT_PRESETS={
   standard:{name:'Central altar / left ambo',positions:LAYOUT_DEFAULTS},
   mirrored:{name:'Central altar / right ambo',positions:{
@@ -288,7 +288,7 @@ function refreshTraining(){
   team.forEach((role,i)=>{
     const option=document.createElement('option');
     option.value=role;
-    option.textContent='Server '+(i+1)+' - '+(role==='T'&&!scenario.options.incense?'Assistant':ROLE_NAMES[role]);
+    option.textContent='Altar server '+(i+1)+' - '+(role==='T'&&!scenario.options.incense?'Assistant':ROLE_NAMES[role]);
     $('trainingServer').appendChild(option);
   });
   if(team.includes(previous))$('trainingServer').value=previous;
@@ -317,7 +317,7 @@ function updateTraining(){
   const panel=$('trainingOverlay');
   panel.hidden=!trainingRole;
   if(!trainingRole){
-    $('trainingNow').textContent=scenario.options.servers?'Enable training to follow a server and see their duties.':'Add a server to use training mode.';
+    $('trainingNow').textContent=scenario.options.servers?'Enable training to follow an altar server and see their duties.':'Add an altar server to use training mode.';
     $('trainingNext').textContent='';
     $('nextDuty').disabled=true;
     return;

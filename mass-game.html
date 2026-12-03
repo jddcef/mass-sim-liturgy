@@ -100,7 +100,7 @@
       </div>
       <div id="decision" hidden>
         <div id="decisionPortrait" aria-hidden="true"></div>
-        <div id="decisionHead"><span id="decisionRole"></span><span id="decisionStep"></span><span id="decisionTimer"><span></span></span></div>
+        <div id="decisionHead" title="Drag to move question panel (double-click to reset)"><span class="decisionGrip" aria-hidden="true">⋮⋮</span><span id="decisionRole"></span><span id="decisionStep"></span><span id="decisionTimer"><span></span></span><button id="decisionResetPos" type="button" hidden title="Reset question position" aria-label="Reset question position">↺</button></div>
         <p id="decisionPrompt"></p>
         <p id="decisionHint" class="small"></p>
         <div id="decisionOptions"></div>
@@ -142,15 +142,15 @@
       <p id="actions3d" class="small"></p>
     </section>
     <section>
-      <h2>Your record</h2>
+      <h2>Session log</h2>
       <ol id="gameLog" reversed></ol>
     </section>
     <details id="engineDrawer">
       <summary>Engine settings (layout, voices, training, order of Mass)</summary>
       <section>
-        <h2>Server training</h2>
-        <label><input id="trainingEnabled" type="checkbox"> Train with one server</label>
-        <label class="field">Server <select id="trainingServer"></select></label>
+        <h2>Altar server training</h2>
+        <label><input id="trainingEnabled" type="checkbox"> Train with one altar server</label>
+        <label class="field">Altar server <select id="trainingServer"></select></label>
         <p><strong>Now:</strong> <span id="trainingNow"></span></p>
         <p><strong>Next:</strong> <span id="trainingNext"></span></p>
         <button id="nextDuty" type="button">Jump to next duty</button>
@@ -268,8 +268,10 @@
         <label><input type="checkbox" name="bellEpiclesis" checked> Altar bell before the consecration</label>
         <label><input type="checkbox" name="bellElevation" checked> Altar bell at the elevations</label>
         <h3 class="optionHead" data-icon="church">The church</h3>
-        <div id="realParishSetup"></div>
-        <p class="small">Parish: <span id="parishSetupName">Legacy layout</span>. <button id="editParishSetup" type="button">Prepare a parish</button></p>
+        <div id="churchPickerGroup">
+          <div id="realParishSetup"></div>
+          <p class="small">Parish: <span id="parishSetupName">Legacy layout</span>. <button id="editParishSetup" type="button">Prepare a parish</button></p>
+        </div>
         <label>Crucifix <select name="crucifix"><option value="wall">On the wall behind the altar</option><option value="apse">In a recessed apse behind the altar</option><option value="wallLeft">On the back wall, to the left</option><option value="wallRight">On the back wall, to the right</option><option value="chapelLeft">In a recessed side chapel, left</option><option value="none">None (processional cross serves)</option></select></label>
         <label>Processional cross stand <select name="crossStand"><option value="right">Beside the altar, right</option><option value="left">Beside the altar, left</option><option value="backRight">Back of the sanctuary, right</option><option value="backLeft">Back of the sanctuary, left</option></select></label>
         <label>Crucifix body (corpus) <select id="app_corpus" name="app_corpus"><option value="yes" selected>With corpus</option><option value="no">Bare cross</option></select></label>
@@ -287,9 +289,9 @@
         <h3 class="optionHead" data-icon="vestment">Vestments and robes</h3>
         <label>Priest and Deacon vestments <select id="app_vestment" name="app_vestment"><option value="season" selected>By season (next Sunday)</option><option value="green">Green</option><option value="purple">Violet</option><option value="white">White</option><option value="red">Red</option><option value="rose">Rose</option><option value="gold">Gold</option></select></label>
         <small id="vestmentNote" class="small"></small>
-        <label>Servers' robes <select id="app_serverRobe" name="app_serverRobe"><option value="#fbfbf6" selected>White</option><option value="#efe6cf">Cream</option><option value="#9e2a2f">Red</option><option value="#2b2b2e">Black</option><option value="#2f4f86">Blue</option></select></label>
-        <label>Servers' cinctures (girdles) <select id="app_cincture" name="app_cincture"><option value="#ffffff" selected>White</option><option value="#b3262d">Red</option><option value="#2f5fa8">Blue</option><option value="#2e7d4f">Green</option><option value="#d4af37">Gold</option><option value="#222222">Black</option><option value="none">None</option></select></label>
-        <label>Pectoral cross on the senior server <select id="app_seniorCross" name="app_seniorCross"><option value="yes" selected>Yes</option><option value="no">No</option></select></label>
+        <label>Altar servers' robes <select id="app_serverRobe" name="app_serverRobe"><option value="#fbfbf6" selected>White</option><option value="#efe6cf">Cream</option><option value="#9e2a2f">Red</option><option value="#2b2b2e">Black</option><option value="#2f4f86">Blue</option></select></label>
+        <label>Altar servers' cinctures (girdles) <select id="app_cincture" name="app_cincture"><option value="#ffffff" selected>White</option><option value="#b3262d">Red</option><option value="#2f5fa8">Blue</option><option value="#2e7d4f">Green</option><option value="#d4af37">Gold</option><option value="#222222">Black</option><option value="none">None</option></select></label>
+        <label>Pectoral cross on the senior altar server <select id="app_seniorCross" name="app_seniorCross"><option value="yes" selected>Yes</option><option value="no">No</option></select></label>
       </div>
     </fieldset>
     <fieldset><legend>4. Game options</legend>
@@ -412,9 +414,12 @@
   <svg id="practiceLeaders" aria-hidden="true"></svg>
   <div id="practiceMarkers" aria-label="3D scene locations"></div>
   <div id="practicePanel">
-    <button id="practiceClose" type="button">Return to setup</button>
-    <button id="practiceMenu" type="button">Practice menu</button>
+    <div class="practiceTopBar">
+      <button id="practiceClose" type="button">Return to setup</button>
+      <button id="practiceMenu" type="button">Practice menu</button>
+    </div>
     <h2 id="practiceTitle">Practice room</h2>
+    <div id="practiceProgress" class="practiceProgress" hidden></div>
     <div id="practiceContent"></div>
     <p id="practiceFeedback" role="status" aria-live="polite"></p>
   </div>
@@ -448,6 +453,7 @@
 <script src="feedback-config.js"></script>
 <script src="mass-game-ui.js"></script>
 <script src="mass-game-path.js"></script>
+<script src="mass-game-practice-3d.js"></script>
 <script src="mass-game-practice.js"></script>
 <script src="mass-game.js"></script>
 <script src="mass-menu-concepts.js"></script>

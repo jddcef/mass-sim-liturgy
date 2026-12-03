@@ -22,7 +22,7 @@ function baptismRiteSteps({minister,server,sung}){
   const arrive={mv:{[cel]:M([[900,262],[880,300],[880,790],R.door.cel],0,.9)},face:{[cel]:[[[500,840],.9,1]],BP:[[R.door.cel,.6,1]],GP:[[R.door.cel,.6,1]]}};
   if(server)arrive.mv.S=M([[900,262],[880,300],[880,790],R.door.S],.06,.95);
   add('arrive',{part:'Reception of the Children',title:'Going to the Door',dur:10,posture:'stand',
-    text:'The parents and godparents bring the child to the church. '+Who+(server?', with a server,':'')+' comes from the sacristy, in alb or surplice and a white stole, and goes to the door to meet them.',
+    text:'The parents and godparents bring the child to the church. '+Who+(server?', with an altar server,':'')+' comes from the sacristy, in alb or surplice and a white stole, and goes to the door to meet them.',
     ref:'Ordo Baptismi Parvulorum 35',...arrive,say:[['ppl',chant('a hymn may be sung'),.1,1]]});
 
   add('reception',baptismReception({cel,who,within:false}));
@@ -70,7 +70,7 @@ function baptismRiteSteps({minister,server,sung}){
   const out={[cel]:M([[625,250],[900,262],R.sacristy.cel],.2,1),BP:M([[487,330],[513,HOME.BP[1]],HOME.BP],.1,.8),GP:M([[513,330],[513,HOME.GP[1]],HOME.GP],.14,.86)};
   if(server)out.S=M([[700,250],[900,262],R.sacristy.S],.1,.9);
   add('depart',{part:'Conclusion of the Rite',title:'The Ministers Leave',dur:10,posture:'stand',ref:'Ordo Baptismi Parvulorum 71',
-    text:Who+(server?' and the server bow':' bows')+' to the altar and return'+(server?'':'s')+' to the sacristy, while the family goes back to its places.',
+    text:Who+(server?' and the altar server bow':' bows')+' to the altar and return'+(server?'':'s')+' to the sacristy, while the family goes back to its places.',
     mv:out,acts:{[cel]:[['bows to the altar',0,.15]]},say:[['ppl',chant('a song of thanksgiving'),0,1]]});
   return steps;
 }
@@ -99,8 +99,8 @@ function buildBaptismScenario(requested={}){
     garment:{at:BAPTISM_PLACES.garment.slice()},bcandle:{at:BAPTISM_PLACES.bcandle.slice()}});
   STEPS.splice(0,STEPS.length,...steps);
   rebuildTimeline(initialPos,initialProps);
-  const assignments=server?['Server: brings the oil of catechumens and leads the intercessions.']:[];
-  const note=BAPTISM_RITE_NAMES[minister].replace('the','The')+', in alb and white stole, baptizes the child at the font'+(server?', helped by one server.':'.');
+  const assignments=server?['Altar server: brings the oil of catechumens and leads the intercessions.']:[];
+  const note=BAPTISM_RITE_NAMES[minister].replace('the','The')+', in alb and white stole, baptizes the child at the font'+(server?', helped by one altar server.':'.');
   // Outside Mass the minister wears a white stole (no chasuble or dalmatic); mass-3d.js recolours the figure.
   const vesture={role:cel,cope:false,recolour:true,colour:'#f6f2e6'};
   return {options,visible,assignments,team,note,vesture};

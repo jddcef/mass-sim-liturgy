@@ -18,11 +18,103 @@
   #parishEditor { inset: .5rem; width: calc(100vw - 1rem); max-height: calc(100dvh - 1rem); }
   #parishEditor.parishCompact { inset: auto .5rem .5rem; }
 }
-.realParishPicker { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem .6rem; margin: .45rem 0 .65rem; padding: .55rem .65rem; border: 1px solid #d5cab2; border-radius: .4rem; background: rgba(247,242,229,.55); grid-column: 1 / -1; }
-.realParishPicker .field { display: flex; flex-direction: column; gap: .2rem; font-size: .85rem; margin: 0; }
+.realParishPicker { display: flex; flex-direction: column; gap: .6rem; margin: .25rem 0 .45rem; grid-column: 1 / -1; min-width: 0; }
+.realParishPicker .field { display: flex; flex-direction: column; gap: .2rem; font-size: .82rem; margin: 0; }
 .realParishPicker .field input, .realParishPicker .field select { box-sizing: border-box; width: 100%; max-width: 100%; }
-.realParishPicker .rpInfo { grid-column: 1 / -1; margin: .15rem 0 0; }
-.realParishToolsWrap .realParishPicker { grid-template-columns: 1fr; }
+
+.rpActiveBar {
+  display: flex; align-items: center; flex-wrap: wrap; gap: .65rem;
+  padding: .55rem .7rem; border: 1px solid #d5cab2; border-radius: .6rem;
+  background: #f3ede0;
+}
+.rpActiveThumb {
+  flex: none; width: 80px; height: 50px; object-fit: cover; border-radius: .4rem;
+  border: 1px solid #c5b89d; background: #d5dee3; display: block;
+}
+.rpActiveCopy { flex: 1 1 200px; min-width: 0; }
+.rpActiveTitle { display: block; font: 600 .98rem/1.25 Georgia, serif; color: #24362e; }
+.rpActiveCopy .rpInfo { margin: .2rem 0 0; font-size: .78rem; line-height: 1.35; color: #5b5244; }
+.rpActiveActions { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem; margin-left: auto; }
+
+.rpViewToggle { display: inline-flex; border: 1px solid #c1b398; border-radius: 999px; overflow: hidden; background: #fffaf0; }
+.rpViewToggle button {
+  border: 0; border-radius: 0; padding: .28rem .65rem; font-size: .76rem; font-weight: 600;
+  background: transparent; color: #4d4537; cursor: pointer;
+}
+.rpViewToggle button[aria-pressed="true"] { background: #293e35; color: #fff8e8; }
+.rpViewToggle button:disabled { opacity: .45; cursor: default; }
+.rpResetBtn {
+  padding: .28rem .65rem; font-size: .76rem; border-radius: 999px;
+  background: #fff8ea; border: 1px solid #cbbca0; color: #3d3426;
+}
+
+.rpFilterBar { display: flex; flex-direction: column; gap: .45rem; }
+.rpSearchRow { display: flex; align-items: center; gap: .45rem; }
+.rpSearchRow .rpSearch { flex: 1 1 auto; min-width: 0; padding: .42rem .65rem; font-size: .88rem; }
+.rpClearSearch { padding: .3rem .55rem; font-size: .82rem; border-radius: 6px; }
+.rpCount { flex: none; font-size: .78rem; font-weight: 600; color: #5c5345; white-space: nowrap; }
+
+.rpDeaneryPills { display: flex; flex-wrap: wrap; gap: .32rem; }
+.rpDeaneryPill {
+  padding: .24rem .62rem; border-radius: 999px; font-size: .75rem; font-weight: 600;
+  background: #efe9dc; color: #3f382d; border: 1px solid #cfc4ad; cursor: pointer;
+}
+.rpDeaneryPill:hover { background: #e5decb; border-color: #b4a486; }
+.rpDeaneryPill[aria-pressed="true"] { background: #293e35; color: #fff8e8; border-color: #293e35; }
+
+.rpGallery {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(172px, 1fr));
+  grid-auto-rows: max-content; gap: .55rem; align-content: start; padding: .2rem .2rem .35rem 0;
+  max-height: 290px; overflow-y: auto;
+}
+.rpCard {
+  display: block; width: 100%; text-align: left; padding: 0; margin: 0;
+  border-radius: .6rem; border: 1.5px solid #d7ccb6; background: #fffdf8; overflow: hidden;
+  transition: transform .12s ease, border-color .12s ease, box-shadow .12s ease;
+  cursor: pointer;
+}
+.rpCard:hover {
+  transform: translateY(-1px); border-color: #9e8145;
+  box-shadow: 0 4px 12px rgba(36, 49, 42, .12);
+}
+.rpCard[aria-pressed="true"] {
+  border-color: #2c5c45; background: #f2f7f3;
+  box-shadow: 0 0 0 2px rgba(44, 92, 69, .24);
+}
+.rpCard:focus-visible { outline: 3px solid #4785a5; outline-offset: 1px; }
+
+.rpThumb { position: relative; display: block; width: 100%; aspect-ratio: 16 / 10; background: #d5dee3; overflow: hidden; }
+.rpThumbImg { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .18s ease; }
+.rpCard:hover .rpThumbImg { transform: scale(1.03); }
+.rpSizeBadge {
+  position: absolute; right: 6px; bottom: 6px; padding: 1px 6px; border-radius: 999px;
+  background: rgba(20, 27, 32, .76); color: #fff7e6; font-size: 10.5px; font-weight: 600;
+}
+.rpSelectedTag {
+  display: none; position: absolute; left: 6px; top: 6px; padding: 2px 7px; border-radius: 999px;
+  background: #2c5c45; color: #fff8e6; font-size: 10.5px; font-weight: 700; box-shadow: 0 2px 6px #0004;
+}
+.rpCard[aria-pressed="true"] .rpSelectedTag { display: inline-block; }
+
+.rpCardMeta { display: flex; flex-direction: column; gap: 2px; padding: .42rem .55rem .5rem; min-width: 0; }
+.rpSuburb { font-size: 10.5px; text-transform: uppercase; letter-spacing: .5px; color: #7a6745; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rpTitle { font: 600 13px/1.25 Georgia, serif; color: #24312b; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.rpTraits { font-size: 11px; color: #645a4a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rpEmpty { grid-column: 1 / -1; padding: 1rem; text-align: center; background: #f3ede0; border-radius: .5rem; }
+
+.rpMore { border-top: 1px dashed #d3c7b0; padding-top: .4rem; font-size: .82rem; color: #594f40; }
+.rpMore > summary { cursor: pointer; font-weight: 600; }
+.rpMoreGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .5rem; margin-top: .45rem; }
+
+.realParishToolsWrap .rpActiveBar { padding: .45rem .55rem; }
+.realParishToolsWrap .rpActiveThumb { width: 64px; height: 40px; }
+.realParishToolsWrap .rpGallery { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 290px; }
+.realParishToolsWrap .rpDeaneryPills { max-height: 76px; overflow-y: auto; }
+.realParishToolsWrap .rpCardMeta { padding: .32rem .4rem .38rem; }
+.realParishToolsWrap .rpTitle { font-size: 11.8px; }
+.realParishToolsWrap .rpTraits { display: none; }
+
 @media (max-width: 600px) {
-  .realParishPicker { grid-template-columns: 1fr; }
+  .rpGallery { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 260px; }
+  .rpActiveActions { margin-left: 0; }
 }

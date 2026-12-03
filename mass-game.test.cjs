@@ -122,16 +122,21 @@ const G=name=>run(name);
 }
 
 {
-  const create=G('practiceHandsOn'),act=G('practiceHandsOnAction'),tick=G('practiceHandsOnTick'),result=G('practiceHandsOnResult');
+  const create=G('practiceHandsOn'),act=G('practiceHandsOnAction'),tick=G('practiceHandsOnTick'),aim=G('practiceHandsOnAim'),result=G('practiceHandsOnResult');
   assert.throws(()=>create('MG04','standard',1),/Unsupported/);
   assert.throws(()=>create('MG10','invalid',1),/Unsupported/);
   for(const id of ['MG10','MG11','MG12']){
     for(const mode of ['standard','slow','assisted']){
       let s=create(id,mode,42),original=JSON.stringify(s);
       assert.equal(result(s).correct,0);assert.equal(G('practiceStars')(result(s).correct,result(s).total),1);
-      const moved=tick(s,1);
+      const moved=tick(s,id==='MG10'?.1:1);
       assert.equal(JSON.stringify(s),original,'ticks do not mutate state');
-      assert.ok(Math.abs(moved.phase-(mode==='assisted'?0:mode==='slow'?.0225:.05))<1e-12);
+      if(id==='MG10'){
+        const expected=mode==='assisted'?0:.5-.5*Math.cos((mode==='slow'?.05:.1)*Math.PI);
+        assert.ok(Math.abs(moved.phase-expected)<1e-12,'MG10 cosine pendulum phase');
+      }else{
+        assert.ok(Math.abs(moved.phase-(mode==='assisted'?0:mode==='slow'?.0225:.05))<1e-12);
+      }
       if(mode==='assisted')same(tick(s,100),s,'assisted mode has no clock or drift');
       for(let i=0;i<5;i++)s=act(s,'step');
       if(mode==='assisted')assert.equal(s.phase,.5);
@@ -142,14 +147,16 @@ const G=name=>run(name);
       assert.equal(record.games.MG01.completed,2);
     }
   }
-  same(create('MG10','assisted',42),create('MG10','assisted',42),'seeded replay');
-  assert.notEqual(JSON.stringify(create('MG10','assisted',42).pattern),JSON.stringify(create('MG10','assisted',43).pattern));
-  for(const [phase,points] of [[0,1],[.379,1],[.38,2],[.62,2],[.621,1],[.99,1]]){
+  const p10=create('MG10','assisted',42);
+  same(p10,create('MG10','assisted',42),'seeded replay');
+  assert.ok(p10.pattern.every(d=>['left','centre','right'].includes(d)),'MG10 uses 3 sanctuary directions');
+  assert.notEqual(JSON.stringify(p10.pattern),JSON.stringify(create('MG10','assisted',43).pattern));
+  for(const [phase,points] of [[0,1],[.299,1],[.30,2],[.70,2],[.701,1],[.99,1]]){
     let s=create('MG10','standard',42);s.phase=phase;
     const next=act(s,s.pattern[0]);assert.equal(next.correct,points);
     assert.equal(s.correct,0,'actions do not mutate state');
   }
-  for(const [phase,points] of [[.319,1],[.32,2],[.68,2],[.681,1]]){
+  for(const [phase,points] of [[.219,1],[.22,2],[.78,2],[.781,1]]){
     const s={...create('MG10','slow',42),phase};
     assert.equal(act(s,s.pattern[0]).correct,points,'slow timing has wider boundaries');
   }
@@ -166,30 +173,54 @@ const G=name=>run(name);
     swing=act(swing,swing.pattern[swing.index]);
   }
   same(result(swing),{correct:16,total:16,details:[]});
+  assert.equal(swing.bestStreak,8);
   same(act(swing,'left'),swing,'completed state ignores input');
   same(tick(swing,.1),swing,'completed state stops animating');
   let wrong=create('MG10','standard',1);
   while(!wrong.done)wrong=act(wrong,wrong.pattern[wrong.index]==='left'?'right':'left');
   assert.equal(result(wrong).correct,0,'wrong direction and off-beat still completes');
+
+  // MG11 3D Candle lighting (progressive Easy -> Hard + Trim boost)
   let candle=create('MG11','assisted',1);
+  assert.equal(candle.candles[0].difficulty,'Easy');assert.equal(candle.candles[0].wellDepth,0);
+  assert.equal(candle.candles[1].difficulty,'Medium');assert.ok(candle.candles[1].wellDepth>0);
+  assert.equal(candle.candles[2].difficulty,'Hard');assert.ok(candle.candles[2].wellDepth>candle.candles[1].wellDepth);
   candle=act(candle,'light');assert.equal(candle.correct,0);assert.match(candle.message,/Not at/);
-  let unstable={...candle,x:60,y:60,tilt:21};
-  assert.match(act(unstable,'light').message,/unbalanced/);
-  assert.equal(act({...unstable,tilt:20},'light').correct,1);
+  let unstable={...candle,x:50,y:56,tilt:29};
+  assert.match(act(unstable,'light').message,/unsteady/);
+  const litOne=act({...unstable,tilt:28},'light');
+  assert.equal(litOne.correct,1);same(litOne.lit,[0]);
+  // Trimming an already-open candle is a safe no-op; trimming Tall candle widens reach & steadiness without penalty
+  assert.match(act(candle,'trim').message,/already open/);
+  const preTrim=act({...candle,x:50,y:56,tilt:0},'light');
+  const trimmed=act(preTrim,'trim');
+  assert.equal(trimmed.candles[1].trimmed,true);assert.equal(trimmed.candles[1].wellDepth,0);
+  assert.ok(trimmed.candles[1].reach>preTrim.candles[1].reach&&trimmed.candles[1].steady>preTrim.candles[1].steady);
+  assert.equal(trimmed.attempts,preTrim.attempts,'trim boost carries no attempt penalty');
+  assert.equal(preTrim.candles[1].trimmed,false,'trim does not mutate previous state');
   const contact=act({...candle,tilt:74},'balanceRight');
-  assert.equal(contact.x,20);assert.equal(contact.tilt,0);assert.equal(contact.attempts,candle.attempts+1);
+  assert.equal(contact.x,24);assert.equal(contact.tilt,0);assert.equal(contact.attempts,candle.attempts+1);
   assert.equal(tick({...candle,mode:'standard',tilt:75,elapsed:.7},.1).tilt,0);
+  // Hold-to-ignite auto-lights when steady in reach
+  let hold={...create('MG11','standard',1),x:50,y:56,tilt:0,ignite:0};
+  for(let i=0;i<15&&hold.index===0;i++)hold=tick(hold,.1);
+  assert.equal(hold.index,1);assert.equal(hold.correct,1);same(hold.lit,[0]);
+  // Aim helper moves flame toward target without mutating input
+  const beforeAim=create('MG11','standard',1),afterAim=aim(beforeAim,50,56,.1);
+  assert.ok(afterAim.x>beforeAim.x&&afterAim.y<beforeAim.y);
+  assert.equal(beforeAim.x,24);
   candle=create('MG11','assisted',1);
   while(!candle.done){
     const target=candle.candles[candle.index];
     while(candle.x<target.x)candle=act(candle,'right');
     while(candle.y>target.y)candle=act(candle,'up');
-    while(candle.tilt>20)candle=act(candle,'balanceLeft');
-    while(candle.tilt< -20)candle=act(candle,'balanceRight');
+    while(candle.tilt>24)candle=act(candle,'balanceLeft');
+    while(candle.tilt< -24)candle=act(candle,'balanceRight');
     candle=act(candle,'light');
   }
   assert.equal(candle.candles[2].name,'Easter Candle');same(result(candle),{correct:3,total:3,details:[]});
-  assert.equal(act({...create('MG11','assisted',1),x:95},'right').x,95);
+  same(candle.lit,[0,1,2]);
+  assert.equal(act({...create('MG11','assisted',1),x:94},'right').x,94);
   let coal=create('MG12','assisted',1);
   assert.match(act(coal,'pulse').message,/Glow mismatch/);
   assert.match(act({...coal,glow:30},'pulse').message,/early/);
@@ -204,12 +235,92 @@ const G=name=>run(name);
   }
   same(result(coal),{correct:3,total:3,details:[]});
   same(coal.lit,[0,1,2]);
+  assert.equal(coal.pulseSeq,3);assert.equal(coal.lastPulse.ok,true);
   const skippedCoal=act(create('MG12','assisted',1),'skip');
   same(skippedCoal.lit,[],'skipping must not light a charcoal symbol');
   assert.equal(act({...create('MG12','assisted',1),glow:100},'more').glow,100);
   assert.equal(act(create('MG12','assisted',1),'less').glow,0);
   const saved=G('recordPractice')(G('recordPractice')(null,'MG12',3),'MG12',1);
   assert.equal(saved.games.MG12.completed,2);assert.equal(saved.games.MG12.stars,3);
+}
+
+// MG04, MG05, MG08 and expanded practice metadata
+{
+  const games=G('PRACTICE_GAMES'),meta=G('PRACTICE_GAME_META'),icons=G('GameIcons').PATHS;
+  same(games.map(g=>g[0]),['MG01','MG02','MG03','MG04','MG05','MG06','MG08','MG10','MG11','MG12']);
+  for(const [id] of games){
+    assert.ok(meta[id]&&meta[id].tagline&&meta[id].modeLabel&&!meta[id].duration&&icons[meta[id].icon],id+' metadata and icon exist');
+  }
+  assert.throws(()=>G('recordPractice')(null,'MG09',1),/Invalid/);
+
+  // MG04: What comes next?
+  const seqScenarios=G('PRACTICE_SEQUENCE_SCENARIOS'),seqRound=G('practiceSequenceRound'),seqAns=G('practiceSequenceAnswer');
+  for(const [sid] of seqScenarios){
+    const qs=seqRound(sid,'seq-42');
+    same(qs,seqRound(sid,'seq-42'),'MG04 deterministic replay '+sid);
+    assert.equal(qs.length,6);
+    assert.equal(qs.filter(q=>q.kind==='next').length,4);
+    assert.equal(qs.filter(q=>q.kind==='order').length,2);
+    for(const q of qs){
+      if(q.kind==='next'){
+        assert.equal(q.options.length,4);
+        assert.equal(new Set(q.options.map(o=>o.id)).size,4);
+        assert.ok(q.options.some(o=>o.id===q.correctId));
+        assert.equal(seqAns(q,q.correctId).correct,true);
+        const wrongOpt=q.options.find(o=>o.id!==q.correctId);
+        const wrongRes=seqAns(q,wrongOpt.id);
+        assert.equal(wrongRes.correct,false);assert.ok(wrongRes.ref&&wrongRes.text);
+      }else{
+        assert.equal(q.items.length,4);
+        assert.notEqual(JSON.stringify(q.initialOrder),JSON.stringify(q.correctOrder),'initial order must be shuffled');
+        assert.equal(seqAns(q,q.correctOrder).correct,true);
+        assert.equal(seqAns(q,q.initialOrder).correct,false);
+      }
+    }
+  }
+  assert.throws(()=>seqRound('goodFriday',1),/Unsupported/);
+  assert.throws(()=>seqAns({kind:'bad'},'x'),/Unsupported/);
+
+  // MG05: Book-marker challenge
+  const bookRoles=G('PRACTICE_BOOK_ROLES'),bookRound=G('practiceBookRound'),ribbonRes=G('practiceBookRibbonResult'),bookFind=G('practiceBookFindAnswer');
+  for(const [rid] of bookRoles){
+    const b=bookRound(rid,'book-42');
+    same(b,bookRound(rid,'book-42'),'MG05 deterministic replay '+rid);
+    assert.equal(b.targets.length,4);
+    assert.equal(new Set(b.targets.map(t=>t.key)).size,4);
+    assert.equal(new Set(b.targets.map(t=>t.ribbon.id)).size,4);
+    const placements=Object.fromEntries(b.targets.map(t=>[t.id,t.key]));
+    const rPerfect=ribbonRes(b.targets,placements);
+    assert.equal(rPerfect.correct,4);assert.equal(rPerfect.total,4);
+    placements[b.targets[0].id]=-999;
+    assert.equal(ribbonRes(b.targets,placements).correct,3);
+    assert.equal(bookFind(b.targets[0],b.targets[0].key).correct,true);
+    assert.equal(bookFind(b.targets[0],-999).correct,false);
+  }
+  assert.throws(()=>bookRound('X',1),/Unsupported/);
+
+  // MG08: Pack away properly
+  const packRound=G('practicePackAwayRound'),packResult=G('practicePackAwayResult');
+  for(const scenario of G('PRACTICE_SCENARIOS')){
+    const items=packRound(scenario.id,'pack-42');
+    same(items,packRound(scenario.id,'pack-42'),'MG08 deterministic replay '+scenario.id);
+    assert.equal(items.length,10);
+    assert.ok(items.some(i=>i.expected==='do')&&items.some(i=>i.expected==='skip')&&items.some(i=>i.expected==='refuse'));
+    const choices=Object.fromEntries(items.map(i=>[i.id,i.expected]));
+    const perfect=packResult(items,choices);
+    assert.equal(perfect.correct,10);assert.equal(perfect.total,10);
+    assert.ok(perfect.details.every(d=>d.ref&&d.text));
+    choices[items[0].id]=items[0].expected==='do'?'refuse':'do';
+    assert.equal(packResult(items,choices).correct,9);
+    assert.equal(packResult(items,{}).correct,0);
+  }
+  assert.throws(()=>packRound('goodFriday',1),/Unsupported/);
+
+  // Record isolation across new IDs
+  let rec={_v:1,games:{MG01:{completed:2,stars:3}}};
+  for(const id of ['MG04','MG05','MG08'])rec=G('recordPractice')(rec,id,2);
+  assert.equal(rec.games.MG01.completed,2);assert.equal(rec.games.MG04.stars,2);
+  assert.equal(rec.games.MG05.stars,2);assert.equal(rec.games.MG08.stars,2);
 }
 
 {
@@ -679,7 +790,7 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
   const places=G('GAME_PLACES');
   assert.ok(places.some(p=>p.id==='sacristyDoor')&&places.some(p=>p.id==='mainDoors'));
   const nudge=G('nudgeDecision')({id:'x',role:'C2',expected:'lights the candle'},'choice',new Set(['P','C1','C2','S']));
-  same(nudge.options.map(o=>o.label),['Candle-bearer 1','Candle-bearer 2','Server']);
+  same(nudge.options.map(o=>o.label),['Candle-bearer 1','Candle-bearer 2','Altar server']);
   assert.equal(nudge.options.find(o=>o.correct).role,'C2');
 }
 // ---- offline materials and reversible detail ----

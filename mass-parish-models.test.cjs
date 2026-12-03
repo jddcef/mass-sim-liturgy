@@ -13,6 +13,11 @@ assert.equal(ADCT_PARISHES.length,124,'Expected 124 ADCT parishes');
 assert.equal(manifest.totalChurches,124,'Manifest church count must be 124');
 assert.equal(manifest.churches.length,124,'Manifest entries must be 124');
 
+for(let i=1;i<ADCT_PARISHES.length;i++){
+  assert.ok(ADCT_PARISHES[i-1].name.toLowerCase()<=ADCT_PARISHES[i].name.toLowerCase(),
+    `Parishes must be sorted alphabetically: ${ADCT_PARISHES[i-1].name} before ${ADCT_PARISHES[i].name}`);
+}
+
 const manifestBySlug=new Map(manifest.churches.map(c=>[c.slug,c]));
 const seenSlugs=new Set();
 
@@ -113,4 +118,18 @@ for(const slug of sampleSlugs){
   assert.ok(Math.abs(floorMaxY)<0.05,`Interior floor should rest near Y=0.0 in ${slug}, got ${floorMaxY}`);
 }
 
-console.log('Validated 124 ADCT parishes, RealParishSpace mappings/pews, and 6 multi-node GLB binaries.');
+// Validate pre-generated WebP thumbnails for Generic church + all 124 parishes.
+const thumbFiles=['generic',...ADCT_PARISHES.map(p=>p.slug)];
+let totalThumbBytes=0;
+for(const slug of thumbFiles){
+  const thumbPath=path.join(__dirname,'assets/parishes/thumbs',slug+'.webp');
+  assert.ok(fs.existsSync(thumbPath),'Missing church thumbnail: '+thumbPath);
+  const buf=fs.readFileSync(thumbPath);
+  assert.equal(buf.subarray(0,4).toString('ascii'),'RIFF','Invalid WebP RIFF header for '+slug);
+  assert.equal(buf.subarray(8,12).toString('ascii'),'WEBP','Invalid WebP signature for '+slug);
+  assert.ok(buf.length>=500&&buf.length<=30720,`Thumbnail byte size out of range (${buf.length}) for ${slug}`);
+  totalThumbBytes+=buf.length;
+}
+assert.ok(totalThumbBytes<=2*1024*1024,`Total thumbnail bundle too large: ${totalThumbBytes} bytes`);
+
+console.log(`Validated 124 ADCT parishes, RealParishSpace mappings/pews, 6 multi-node GLB binaries, and ${thumbFiles.length} WebP thumbnails (${(totalThumbBytes/1024).toFixed(1)} KB).`);

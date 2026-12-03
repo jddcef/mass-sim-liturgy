@@ -59,14 +59,15 @@
     <div id="stepHeading"><span id="part3d"></span><h2 id="title3d"></h2></div>
   </main>
   <aside>
+    <section id="parishTools"></section>
     <section>
-      <h2>Server training</h2>
-      <label><input id="trainingEnabled" type="checkbox"> Train with one server</label>
-      <label class="field">Server <select id="trainingServer"></select></label>
+      <h2>Altar server training</h2>
+      <label><input id="trainingEnabled" type="checkbox"> Train with one altar server</label>
+      <label class="field">Altar server <select id="trainingServer"></select></label>
       <p><strong>Now:</strong> <span id="trainingNow"></span></p>
       <p><strong>Next:</strong> <span id="trainingNext"></span></p>
       <button id="nextDuty" type="button">Jump to next duty</button>
-      <p class="small">Follows your selected server. Cues come from this illustrative animation, not a complete ceremonial checklist.</p>
+      <p class="small">Follows your selected altar server. Cues come from this illustrative animation, not a complete ceremonial checklist.</p>
     </section>
     <section>
       <h2>Spoken words</h2>
@@ -102,7 +103,6 @@
       <p id="layoutStatus" class="small" role="status"></p>
       <p class="small">X runs left to right; depth runs from the sanctuary's back wall towards the nave. Furniture, nearby movement destinations, vessels and cameras move together. Positions stay within the sanctuary; paths are schematic and do not provide collision avoidance. Layout is saved in this browser; export for a portable copy.</p>
     </section>
-    <section id="parishTools"></section>
     <section>
       <h2>Celebration setup</h2>
       <div class="toggles">
@@ -144,13 +144,13 @@
         <label>Sanctuary floor <select id="app_floor" name="app_floor"><option value="sandstone" selected>Sandstone</option><option value="terracotta">Terracotta</option><option value="slate">Slate</option><option value="marble">Pale marble</option></select></label>
         <label>Priest and Deacon vestments <select id="app_vestment" name="app_vestment"><option value="season" selected>By season (next Sunday)</option><option value="green">Green</option><option value="purple">Violet</option><option value="white">White</option><option value="red">Red</option><option value="rose">Rose</option><option value="gold">Gold</option></select></label>
         <small id="vestmentNote" class="small"></small>
-        <label>Servers' robes <select id="app_serverRobe" name="app_serverRobe"><option value="#fbfbf6" selected>White</option><option value="#efe6cf">Cream</option><option value="#9e2a2f">Red</option><option value="#2b2b2e">Black</option><option value="#2f4f86">Blue</option></select></label>
-        <label>Servers' cinctures (girdles) <select id="app_cincture" name="app_cincture"><option value="#ffffff" selected>White</option><option value="#b3262d">Red</option><option value="#2f5fa8">Blue</option><option value="#2e7d4f">Green</option><option value="#d4af37">Gold</option><option value="#222222">Black</option><option value="none">None</option></select></label>
-        <label>Pectoral cross on the senior server <select id="app_seniorCross" name="app_seniorCross"><option value="yes" selected>Yes</option><option value="no">No</option></select></label>
+        <label>Altar servers' robes <select id="app_serverRobe" name="app_serverRobe"><option value="#fbfbf6" selected>White</option><option value="#efe6cf">Cream</option><option value="#9e2a2f">Red</option><option value="#2b2b2e">Black</option><option value="#2f4f86">Blue</option></select></label>
+        <label>Altar servers' cinctures (girdles) <select id="app_cincture" name="app_cincture"><option value="#ffffff" selected>White</option><option value="#b3262d">Red</option><option value="#2f5fa8">Blue</option><option value="#2e7d4f">Green</option><option value="#d4af37">Gold</option><option value="#222222">Black</option><option value="none">None</option></select></label>
+        <label>Pectoral cross on the senior altar server <select id="app_seniorCross" name="app_seniorCross"><option value="yes" selected>Yes</option><option value="no">No</option></select></label>
       </div>
       <p id="scenarioNote" class="small"></p>
       <p id="serverAssignments" class="small"></p>
-      <p class="small">Changes pause playback and restart the current step, retaining its place in the rite. Incense requires a server here; both kinds requires a deacon. Those options are disabled otherwise.</p>
+      <p class="small">Changes pause playback and restart the current step, retaining its place in the rite. Incense requires an altar server here; both kinds requires a deacon. Those options are disabled otherwise.</p>
     </section>
     <section>
       <h2>Rubric <small>(paraphrased)</small></h2>

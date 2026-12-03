@@ -14,7 +14,7 @@ const isGuided=level=>level==='guided'||level==='watch';
 const GAME_ROLES={
   P:{name:'Priest',actor:'P',sayRole:'P',start:'sacristy',book:'Roman Missal',nudges:true},
   D:{name:'Deacon',actor:'D',sayRole:'D',start:'sacristy',book:'Book of the Gospels',nudges:true},
-  S:{name:'Server (book, bell and vessels)',actor:'S',start:'sacristy'},
+  S:{name:'Altar server (book, bell and vessels)',actor:'S',start:'sacristy'},
   X:{name:'Cross-bearer',actor:'X',start:'sacristy'},
   C1:{name:'Candle-bearer',actor:'C1',start:'sacristy'},
   T:{name:'Thurifer',actor:'T',start:'sacristy'},
@@ -61,7 +61,7 @@ const GAME_PLACES=[
   {id:'chair',name:"the celebrant's chair",at:[500,58],r:22},
   {id:'deaconChair',name:"the Deacon's seat",at:[450,62],r:18},
   {id:'bookStand',name:'beside the chair, holding the Missal',at:[542,82],r:16},
-  {id:'serverBench',name:"the servers' bench",at:[720,58],r:95},
+  {id:'serverBench',name:"the altar servers' bench",at:[720,58],r:95},
   {id:'altarP',name:"the Priest's place at the altar",at:[500,122],r:22},
   {id:'altarD',name:"the Deacon's place at the altar",at:[452,122],r:26},
   {id:'altarFront',name:'in front of the altar, to reverence it',at:[500,258],r:45},
@@ -135,10 +135,10 @@ function normaliseGameOptions(role,raw={}){
   o.readerCount=Number(o.readerCount)===2?2:1;
   if(role==='L2'&&!o.secondReading){o.secondReading=true;notes.push('Second Reading enabled for the second reader.');}
   const minimum={S:1,X:2,C1:3,T:5}[role];
-  if(minimum&&o.serverCount<minimum){o.serverCount=minimum;notes.push('Server count raised to '+minimum+' so that your role exists.');}
-  if(role==='X'&&o.serverCount===3){o.serverCount=4;notes.push('Server count raised to 4: with three servers there is no cross-bearer.');}
+  if(minimum&&o.serverCount<minimum){o.serverCount=minimum;notes.push('Altar server count raised to '+minimum+' so that your role exists.');}
+  if(role==='X'&&o.serverCount===3){o.serverCount=4;notes.push('Altar server count raised to 4: with three altar servers there is no cross-bearer.');}
   if(role==='T'&&!o.incense){o.incense=true;notes.push('Incense switched on because you are the thurifer.');}
-  if(o.incense&&o.serverCount===0){o.incense=false;notes.push('Incense needs at least one server here, so it was switched off.');}
+  if(o.incense&&o.serverCount===0){o.incense=false;notes.push('Incense needs at least one altar server here, so it was switched off.');}
   o.nativity=!!o.nativity;
   o.confirmation=!!o.confirmation;
   o.candlemas=!!o.candlemas;
@@ -249,12 +249,12 @@ function normaliseGameOptions(role,raw={}){
   if(o.bishop){
     if(!o.deacon){o.deacon=true;notes.push('A Deacon assists the Bishop (Pontificales ritus 6).');}
     if(!o.lector){o.lector=true;notes.push('A lay reader proclaims the readings while the Bishop presides from the cathedra.');}
-    if(o.serverCount<1){o.serverCount=1;notes.push('A server holds the book before the Bishop (Pontificales ritus 2).');}
+    if(o.serverCount<1){o.serverCount=1;notes.push('An altar server holds the book before the Bishop (Pontificales ritus 2).');}
   }
   if(o.bothKinds&&!o.deacon){o.bothKinds=false;notes.push('Communion under both kinds needs the Deacon in this simulator, so it was switched off.');}
   if(o.serverCount===0&&(o.bells.epiclesis||o.bells.elevation)){
     o.bells={...o.bells,epiclesis:false,elevation:false};
-    notes.push('No servers: the altar bell is not rung.');
+    notes.push('No altar servers: the altar bell is not rung.');
   }
   if(!['A','C','sprinkling'].includes(o.introductory))o.introductory='A';
   if(!['key','all'].includes(o.detail))o.detail='key';
@@ -274,12 +274,12 @@ function normaliseExposition(role,o,notes){
     throw new RangeError('The '+GAME_ROLES[role].name+' has no part in this celebration. Choose one of: '+names+'.');
   }
   o.serverCount=Math.max(0,Math.min(2,Number(o.serverCount)||0));
-  if(role==='S'&&o.serverCount<1){o.serverCount=1;notes.push('A server was added because you are playing the server.');}
+  if(role==='S'&&o.serverCount<1){o.serverCount=1;notes.push('An altar server was added because you are playing the altar server.');}
   if(role==='T'){
-    if(o.serverCount<2){o.serverCount=2;notes.push('Two servers are needed so that there is a thurifer.');}
+    if(o.serverCount<2){o.serverCount=2;notes.push('Two altar servers are needed so that there is a thurifer.');}
     if(!o.incense){o.incense=true;notes.push('Incense switched on because you are the thurifer.');}
   }
-  if(o.incense&&o.serverCount<2){o.incense=false;notes.push('Incense needs a thurifer (two servers) here, so it was switched off.');}
+  if(o.incense&&o.serverCount<2){o.incense=false;notes.push('Incense needs a thurifer (two altar servers) here, so it was switched off.');}
   Object.assign(o,{deacon:o.minister==='deacon',bishop:false,confirmation:false,nativity:false,candlemas:false,ashWednesday:false,palmSunday:false,holyThursday:false,goodFriday:false,baptism:false,funeral:false,lector:false,bothKinds:false,collection:false,projector:false,emhc:o.minister==='lay',readerCount:1,lectorProcession:false,
     music:'sung',bells:{start:false,epiclesis:false,elevation:false}});
   if(role==='E')notes.push('Only an instituted acolyte or an authorised extraordinary minister may expose the Blessed Sacrament, when no Priest or Deacon is available; they do not give the blessing.');
@@ -299,7 +299,7 @@ function normaliseBaptismRite(role,o,notes){
     throw new RangeError('The '+GAME_ROLES[role].name+' has no part in this celebration. Choose one of: '+names+'.');
   }
   o.serverCount=Math.max(0,Math.min(1,Number(o.serverCount)||0));
-  if(role==='S'&&o.serverCount<1){o.serverCount=1;notes.push('A server was added because you are playing the server.');}
+  if(role==='S'&&o.serverCount<1){o.serverCount=1;notes.push('An altar server was added because you are playing the altar server.');}
   Object.assign(o,{deacon:o.minister==='deacon',incense:false,bishop:false,confirmation:false,nativity:false,candlemas:false,ashWednesday:false,baptism:true,funeral:false,lector:false,bothKinds:false,collection:false,projector:false,emhc:false,readerCount:1,lectorProcession:false,
     music:o.music==='said'?'said':'sung',bells:{start:false,epiclesis:false,elevation:false}});
   if(!['key','all'].includes(o.detail))o.detail='key';
@@ -318,8 +318,8 @@ function normaliseFuneralRite(role,o,notes){
     throw new RangeError('The '+GAME_ROLES[role].name+' has no part in this celebration. Choose one of: '+names+'.');
   }
   o.serverCount=Math.max(0,Math.min(2,Number(o.serverCount)||0));
-  if(role==='S'&&o.serverCount<1){o.serverCount=1;notes.push('A server was added because you are playing the server.');}
-  if(role==='T'&&o.serverCount<2){o.serverCount=2;notes.push('Two servers are needed so that there is a thurifer.');}
+  if(role==='S'&&o.serverCount<1){o.serverCount=1;notes.push('An altar server was added because you are playing the altar server.');}
+  if(role==='T'&&o.serverCount<2){o.serverCount=2;notes.push('Two altar servers are needed so that there is a thurifer.');}
   Object.assign(o,{deacon:o.minister==='deacon',incense:o.serverCount===2,bishop:false,confirmation:false,nativity:false,candlemas:false,ashWednesday:false,baptism:false,funeral:true,lector:false,bothKinds:false,collection:false,projector:false,emhc:false,readerCount:1,lectorProcession:false,
     music:o.music==='said'?'said':'sung',bells:{start:false,epiclesis:false,elevation:false}});
   if(!['key','all'].includes(o.detail))o.detail='key';
@@ -338,14 +338,14 @@ function normaliseCorpusRite(role,o,notes){
   }
   o.serverCount=Math.max(0,Math.min(5,Number(o.serverCount)||0));
   const minimum={S:1,X:2,C1:3,T:5}[role];
-  if(minimum&&o.serverCount<minimum){o.serverCount=minimum;notes.push('Server count raised to '+minimum+' so that your role exists.');}
+  if(minimum&&o.serverCount<minimum){o.serverCount=minimum;notes.push('Altar server count raised to '+minimum+' so that your role exists.');}
   if(role==='T'&&!o.incense){o.incense=true;notes.push('Incense switched on because you are playing the thurifer.');}
-  if(o.serverCount<5&&o.incense){o.incense=false;notes.push('Incense needs a fifth server for the thurifer here, so it was switched off.');}
+  if(o.serverCount<5&&o.incense){o.incense=false;notes.push('Incense needs a fifth altar server for the thurifer here, so it was switched off.');}
   Object.assign(o,{rite:'corpus',deacon:false,incense:o.serverCount===5&&!!o.incense,bishop:false,confirmation:false,nativity:false,candlemas:false,ashWednesday:false,palmSunday:false,holyThursday:false,goodFriday:false,baptism:false,funeral:false,lector:false,bothKinds:false,collection:false,projector:false,emhc:false,readerCount:1,lectorProcession:false,
     music:'sung',bells:{start:false,epiclesis:false,elevation:false},
     corpusCanopy:o.corpusCanopy!==false,corpusTorches:o.corpusTorches!==false,corpusStations:o.corpusStations!==false});
-  if(role==='S'&&o.serverCount<1){o.serverCount=1;notes.push('A server was added because you are playing the server.');}
-  if(o.serverCount<4&&o.corpusCanopy){o.corpusCanopy=false;notes.push('Four servers are needed to carry the canopy, so it was switched off.');}
+  if(role==='S'&&o.serverCount<1){o.serverCount=1;notes.push('An altar server was added because you are playing the altar server.');}
+  if(o.serverCount<4&&o.corpusCanopy){o.corpusCanopy=false;notes.push('Four altar servers are needed to carry the canopy, so it was switched off.');}
   if(o.serverCount<4&&o.corpusTorches){o.corpusTorches=false;notes.push('Two candle-bearers are needed for the procession lights, so they were switched off.');}
   if(!['key','all'].includes(o.detail))o.detail='key';
   if(!GAME_LEVELS[o.level])o.level='choice';
@@ -366,15 +366,15 @@ function scenarioRequest(options){
 // makes the choice "custom". Weekday: no Gloria or Creed outside feasts and solemnities (GIRM 53, 68),
 // and usually said, with no servers (judgement call: a quiet weekday Mass for the Priest to practise).
 const GAME_PRESETS={
-  sunday:{name:'Sunday Mass',blurb:'Sung, Deacon, four servers (cross and candles), no incense, Gloria and Creed, two readings.',fields:{
+  sunday:{name:'Sunday Mass',blurb:'Sung, Deacon, four altar servers (cross and candles), no incense, Gloria and Creed, two readings.',fields:{
     deacon:true,serverCount:'4',lector:true,readerCount:'1',lectorProcession:false,collection:true,emhc:false,reservedCommunion:true,deaconCommunion:true,
     incense:false,bothKinds:false,gloria:true,creed:true,secondReading:true,giftsProcession:true,solemnBlessing:false,introductory:'A',music:'sung',eucharisticPrayer:'II',
     bellStart:true,bellEpiclesis:true,bellElevation:true,bishop:false,confirmation:false,nativity:false,candlemas:false,ashWednesday:false,palmSunday:false,holyThursday:false,goodFriday:false,baptism:false,funeral:false}},
-  sundayIncense:{name:'Sunday Mass with incense',blurb:'Sung, Deacon, five servers with a thurifer, incense, Gloria and Creed, two readings.',fields:{
+  sundayIncense:{name:'Sunday Mass with incense',blurb:'Sung, Deacon, five altar servers with a thurifer, incense, Gloria and Creed, two readings.',fields:{
     deacon:true,serverCount:'5',lector:true,readerCount:'1',lectorProcession:false,collection:true,emhc:false,reservedCommunion:true,deaconCommunion:true,
     incense:true,bothKinds:false,gloria:true,creed:true,secondReading:true,giftsProcession:true,solemnBlessing:false,introductory:'A',music:'sung',eucharisticPrayer:'II',
     bellStart:true,bellEpiclesis:true,bellElevation:true,bishop:false,confirmation:false,nativity:false,candlemas:false,ashWednesday:false,palmSunday:false,holyThursday:false,goodFriday:false,baptism:false,funeral:false}},
-  weekday:{name:'Weekday Mass',blurb:'Said, no servers or Deacon, no Gloria or Creed, one reading: practice for the Priest.',fields:{
+  weekday:{name:'Weekday Mass',blurb:'Said, no altar servers or Deacon, no Gloria or Creed, one reading: practice for the Priest.',fields:{
     deacon:false,serverCount:'0',lector:false,readerCount:'1',lectorProcession:false,collection:false,emhc:false,reservedCommunion:true,deaconCommunion:true,
     incense:false,bothKinds:false,gloria:false,creed:false,secondReading:false,giftsProcession:false,solemnBlessing:false,introductory:'A',music:'said',eucharisticPrayer:'II',
     bellStart:false,bellEpiclesis:false,bellElevation:false,bishop:false,confirmation:false,nativity:false,candlemas:false,ashWednesday:false,palmSunday:false,holyThursday:false,goodFriday:false,baptism:false,funeral:false}},
@@ -527,9 +527,9 @@ const CELEBRATIONS=[
   {id:'dominicaIncense',name:'Sunday Mass with incense',precedence:"The Lord's Day, solemnly",branch:'main',station:3,preset:'sundayIncense',colour:'green',icon:'thurible',at:[600,345],after:['dominica'],
     blurb:'Sunday with a thurifer: incense at the entrance, the Gospel, the gifts and the elevations.'},
   {id:'solemnity',name:'Solemnity',precedence:'Solemnity',branch:'main',station:4,preset:'solemnity',colour:'white',icon:'chalice',at:[390,480],after:['dominicaIncense'],
-    blurb:'A great feast: the Roman Canon and a Solemn Blessing, with the full team of servers.'},
+    blurb:'A great feast: the Roman Canon and a Solemn Blessing, with the full team of altar servers.'},
   {id:'pontifical',name:'Mass with the Bishop',precedence:'Pontifical Mass',branch:'main',station:5,preset:'pontifical',colour:'white',icon:'mitre',at:[610,630],after:['solemnity'],
-    blurb:'The Bishop presides: mitre- and crozier-bearers wearing vimps, a server holding the book, the homily from the cathedra and the pontifical blessing.'},
+    blurb:'The Bishop presides: mitre- and crozier-bearers wearing vimps, an altar server holding the book, the homily from the cathedra and the pontifical blessing.'},
   {id:'nativity',name:'Christmas Mass',precedence:'Solemnity of the Nativity',branch:'main',station:6,preset:'nativity',colour:'white',icon:'candle',at:[390,790],after:['pontifical'],
     blurb:'Mass during the Night: the Christmas Proclamation, all genuflect at "and by the Holy Spirit was incarnate", the blessing of the crib.'},
   {id:'holyThursday',name:'Holy Thursday',precedence:'Evening Mass of the Lord\u2019s Supper',branch:'triduum',station:7,preset:'holyThursday',colour:'white',icon:'basin',at:[300,1070],after:['nativity','palmSunday','corpusChristi','confirmation'],
@@ -561,9 +561,9 @@ const CELEBRATIONS=[
 // have been "served" (in any role). Ranks that depend on celebrations still in preparation wait.
 const SENIORITY_RANKS=[
   {id:'aspirant',name:'Aspirant',needs:[],blurb:'Welcome to the sacristy.'},
-  {id:'server',name:'Server',needs:['feria'],blurb:'You know the order of Mass.'},
-  {id:'senior',name:'Senior Server',needs:['dominica','dominicaIncense'],blurb:'You can serve the Sunday Mass, with or without incense.'},
-  {id:'head',name:'Head Server',needs:['solemnity'],blurb:'You can lead the servers on a solemnity.'},
+  {id:'server',name:'Altar server',needs:['feria'],blurb:'You know the order of Mass.'},
+  {id:'senior',name:'Senior Altar Server',needs:['dominica','dominicaIncense'],blurb:'You can serve the Sunday Mass, with or without incense.'},
+  {id:'head',name:'Head Altar Server',needs:['solemnity'],blurb:'You can lead the altar servers on a solemnity.'},
   {id:'mc',name:'Master of Ceremonies',needs:['pontifical','nativity'],blurb:'You can direct a Mass with the Bishop and the Christmas liturgy.'},
   {id:'triduum',name:'Master of Ceremonies of the Triduum',needs:['holyThursday','goodFriday','easterVigil'],blurb:'You have served the summit of the liturgical year.'}
 ];
@@ -1182,7 +1182,7 @@ function sacristanSetup(options,team=serverTeam(options.serverCount)){
     {id:'paschalFuneral',name:'Paschal candle on its stand by the place for the coffin, lit',place:'coffinPlace',needed:!!options.funeral,ref:'Order of Christian Funerals 35',reason:'The coffin is placed near it, a sign of Christ\u2019s victory over death.'},
     {id:'funeralVest',name:'Violet (or white or black) vestments for the Priest'+(options.deacon?' and Deacon':''),place:'sacristy',needed:!!options.funeral,ref:'Order of Christian Funerals 39; GIRM 346d'},
     {id:'chrismWash',name:'Water, basin and towel (with lemon and bread, by custom) for the Bishop to wash his hands',place:'credence',needed:!!options.confirmation,ref:'Ordo Confirmationis 19, 29; custom'},
-    {id:'vestS',name:'Albs or cassock and surplice for '+team.length+' server'+(team.length===1?'':'s'),place:'sacristy',needed:team.length>0,ref:'GIRM 339'},
+    {id:'vestS',name:'Albs or cassock and surplice for '+team.length+' altar server'+(team.length===1?'':'s'),place:'sacristy',needed:team.length>0,ref:'GIRM 339'},
     {id:'lamp',name:'Sanctuary lamp burning before the tabernacle',place:'tabernacle',needed:!options.holyThursday&&!options.goodFriday,ref:'GIRM 316; Roman Missal, Holy Thursday, n. 2; Good Friday, n. 1',reason:options.goodFriday?'On Good Friday the main tabernacle is completely empty and open, and the sanctuary lamp is extinguished.':options.holyThursday?'On Holy Thursday the main tabernacle is entirely empty beforehand.':'The sanctuary lamp burns while the Blessed Sacrament is reserved.'},
     {id:'hosts',name:'Bring consecrated hosts out of the tabernacle onto the altar',place:'altar',needed:false,trap:true,ref:'GIRM 85',reason:'Not a sacristan task, and the faithful should ideally receive hosts consecrated at the same Mass.'}
   ];
@@ -1380,7 +1380,7 @@ function preMassTasks(role,options,team=serverTeam(options.serverCount),startPos
   }else if(role!=='SAC'&&startPos&&startPos[1]<300){
     // Ministers who do not walk in the procession wait in the sanctuary.
     const place=GAME_PLACES.find(p=>p.id!=='altar'&&distance(startPos,p.at)<=p.r)||GAME_PLACES.find(p=>p.id==='serverBench');
-    tasks.push({id:'line',kind:'place',prompt:'You do not walk in the procession. Where do you wait for it?',ref:'GIRM 120 (judgement call: this server waits in the sanctuary)',target:startPos,places:[place.id],correct:place.name,
+    tasks.push({id:'line',kind:'place',prompt:'You do not walk in the procession. Where do you wait for it?',ref:'GIRM 120 (judgement call: this altar server waits in the sanctuary)',target:startPos,places:[place.id],correct:place.name,
       options:shuffled([{label:place.name,correct:true},{label:'the back of the church (procession line)',correct:false},{label:'the ambo',correct:false},{label:"the celebrant's chair",correct:false}],seededRandom(role+'line'))});
   }else if(role!=='SAC'){
     const target=startPos||(role==='MC'?MC_START:[500,770]);
@@ -1588,7 +1588,7 @@ function procOrder(options,team){
   if(team.includes('T'))order.push('Thurifer');
   if(team.includes('X'))order.push(team.includes('C1')?'Cross between candles':'Cross-bearer');
   else if(team.includes('C1'))order.push('Candle-bearers');
-  if(team.includes('S'))order.push('Server');
+  if(team.includes('S'))order.push('Altar server');
   if(options.lector&&options.lectorProcession)order.push('Lector');
   if(options.deacon)order.push('Deacon');
   order.push(options.bishop?'Bishop':'Priest');
@@ -1630,28 +1630,92 @@ function nextQuestionStop(stops,current,requested){
 // ---------- optional practice room ----------
 const PRACTICE_STORAGE_KEY='massGamePractice';
 const PRACTICE_GAMES=[
-  ['MG01','Know your church'],['MG02','Sacristy scramble'],['MG03','Line up the procession'],['MG06','M.C. spot-check'],
+  ['MG01','Know your church'],['MG02','Sacristy scramble'],['MG03','Line up the procession'],
+  ['MG04','What comes next?'],['MG05','Book-marker challenge'],['MG06','M.C. spot-check'],
+  ['MG08','Pack away properly'],
   ['MG10','Swing the thurible'],['MG11','Light the candle'],['MG12','Light the charcoal for the thurible']
 ];
+const PRACTICE_GAME_META={
+  MG01:{id:'MG01',category:'orientation',categoryLabel:'Church & Order',icon:'church',modeLabel:'3D Scene',tagline:'Locate sanctuary vessels, books, and furnishings in the 3D church.'},
+  MG02:{id:'MG02',category:'preparation',categoryLabel:'Preparation & Care',icon:'sacristy',modeLabel:'Board',tagline:'Arrange needed vessels and books from the sacristy cupboard.'},
+  MG03:{id:'MG03',category:'preparation',categoryLabel:'Preparation & Care',icon:'cross',modeLabel:'Order',tagline:'Order the entrance procession ranks and assign carried items.'},
+  MG04:{id:'MG04',category:'orientation',categoryLabel:'Church & Order',icon:'choices',modeLabel:'Quiz',tagline:'Anticipate the next rite and put Mass moments in order.'},
+  MG05:{id:'MG05',category:'orientation',categoryLabel:'Church & Order',icon:'book',modeLabel:'Book',tagline:'Place four silk ribbons in the liturgical book, then find texts on cue.'},
+  MG06:{id:'MG06',category:'preparation',categoryLabel:'Preparation & Care',icon:'eye',modeLabel:'Spot-check',tagline:'Spot misplaced books, vessels, or missing cloths before Mass.'},
+  MG08:{id:'MG08',category:'preparation',categoryLabel:'Preparation & Care',icon:'chalice',modeLabel:'Sorting',tagline:'Sort after-Mass care tasks into put away, unused, or refuse.'},
+  MG10:{id:'MG10',category:'handson',categoryLabel:'Virtual Coordination',icon:'thurible',modeLabel:'3D Action',tagline:'Swing a 3D thurible toward glowing sanctuary targets when the ring turns green.'},
+  MG11:{id:'MG11',category:'handson',categoryLabel:'Virtual Coordination',icon:'candle',modeLabel:'3D Action',tagline:'Guide a 3D taper flame from easy to deep candles, trimming wax if needed.'},
+  MG12:{id:'MG12',category:'handson',categoryLabel:'Virtual Coordination',icon:'lamp',modeLabel:'3D Action',tagline:'Kindle three 3D charcoals inside a brass censer by matching glow and pulse.'}
+};
 function practiceHandsOn(id,mode,seed){
   if(!['MG10','MG11','MG12'].includes(id)||!['standard','slow','assisted'].includes(mode))
     throw new RangeError('Unsupported hands-on practice');
   const random=seededRandom(seed);
-  return {id,mode,index:0,phase:0,elapsed:0,correct:0,attempts:0,x:20,y:80,tilt:0,glow:0,lit:[],
-    pattern:Array.from({length:8},()=>random()<.5?'left':'right'),
-    candles:[{name:'Small candle',x:60,y:60},{name:'Tall candle',x:75,y:40},{name:'Easter Candle',x:80,y:20}],
-    glows:[30,60,40],message:'Ready. Use the controls below.',done:false};
+  const dirs=['left','centre','right'],pattern=[];
+  for(let i=0;i<8;i++){
+    let d=dirs[Math.floor(random()*3)];
+    if(i>=2&&pattern[i-1]===d&&pattern[i-2]===d)d=dirs[(dirs.indexOf(d)+1+Math.floor(random()*2))%3];
+    pattern.push(d);
+  }
+  return {id,mode,index:0,phase:0,elapsed:0,correct:0,attempts:0,streak:0,bestStreak:0,lastSwing:null,swingSeq:0,
+    x:24,y:78,tilt:0,ignite:0,wind:0,trimsUsed:0,glow:0,lit:[],pulseSeq:0,lastPulse:null,
+    pattern,
+    candles:[
+      {name:'Small candle',x:50,y:56,difficulty:'Easy',wellDepth:0,reach:11,steady:28,breeze:.55,trimmed:false},
+      {name:'Tall candle',x:50,y:44,difficulty:'Medium',wellDepth:.45,reach:8.5,steady:24,breeze:1,trimmed:false},
+      {name:'Easter Candle',x:50,y:32,difficulty:'Hard',wellDepth:.9,reach:7,steady:20,breeze:1.45,trimmed:false}
+    ],
+    glows:[30,60,40],message:'Ready. Use the 3D scene or controls below.',done:false};
 }
 function practiceHandsOnTick(state,seconds){
   if(state.done||state.mode==='assisted')return state;
-  const dt=Math.max(0,Math.min(.1,seconds)),speed=state.mode==='slow'?.45:1;
+  const dt=Math.max(0,Math.min(.1,seconds));
+  if(state.id==='MG10'){
+    const speed=state.mode==='slow'?.5:1;
+    const elapsed=state.elapsed+dt*speed;
+    return {...state,elapsed,phase:.5-.5*Math.cos(elapsed*Math.PI)};
+  }
+  const speed=state.mode==='slow'?.45:1;
   const next={...state,elapsed:state.elapsed+dt*speed,phase:(state.phase+dt*speed/2)%1};
   if(state.id==='MG11'){
-    next.tilt=Math.max(-100,Math.min(100,state.tilt+Math.sin(next.elapsed*2+state.index)*dt*speed*24));
-    if(Math.abs(next.tilt)>=75)return {...next,x:20,y:80,tilt:0,attempts:next.attempts+1,
+    const target=state.candles[state.index];
+    const wind=Math.sin(next.elapsed*1.4+state.index*1.7)*.65+Math.cos(next.elapsed*2.3+state.index)*.35;
+    next.wind=wind;
+    next.tilt=Math.max(-100,Math.min(100,state.tilt+wind*dt*speed*14*(target?.breeze||1)));
+    if(Math.abs(next.tilt)>=75)return {...next,x:24,y:78,tilt:0,ignite:0,attempts:next.attempts+1,
       message:'Symbolic hand zone reached: the virtual flame is reset. Balance before reaching again.'};
+    const reached=target&&Math.hypot(next.x-target.x,next.y-target.y)<=(target.reach||9);
+    const balanced=Math.abs(next.tilt)<=(target?.steady||24);
+    if(reached&&balanced){
+      next.ignite=Math.min(1,(state.ignite||0)+dt*1.35);
+      if(next.ignite>=1){
+        next.lit=[...state.lit,state.index];
+        next.correct++;next.attempts++;next.index++;
+        next.x=24;next.y=78;next.tilt=0;next.ignite=0;
+        next.done=next.index>=3;
+        next.message=target.name+' lit in the simulation.';
+      }
+    }else{
+      next.ignite=Math.max(0,(state.ignite||0)-dt*1.8);
+    }
   }
   return next;
+}
+function practiceHandsOnAim(state,targetX,targetY,seconds){
+  if(!state||state.done||state.id!=='MG11')return state;
+  const dt=Math.max(0,Math.min(.1,seconds||.016));
+  const tx=Math.max(6,Math.min(94,targetX)),ty=Math.max(6,Math.min(94,targetY));
+  const step=Math.min(1,dt*11);
+  const nx=state.x+(tx-state.x)*step,ny=state.y+(ty-state.y)*step;
+  const dx=nx-state.x;
+  let tilt=state.tilt+dx*.35;
+  if(Math.abs(dx)<1.2)tilt*=Math.max(0,1-dt*3.2);
+  tilt=Math.max(-100,Math.min(100,tilt));
+  if(Math.abs(tilt)>=75){
+    return {...state,x:24,y:78,tilt:0,ignite:0,attempts:state.attempts+1,
+      message:'Symbolic hand zone reached: virtual flame reset. No injury is depicted.'};
+  }
+  return {...state,x:nx,y:ny,tilt};
 }
 function practiceHandsOnAction(state,action){
   if(state.done)return state;
@@ -1663,37 +1727,62 @@ function practiceHandsOnAction(state,action){
   }
   if(action==='skip'){
     next.index++;
+    if(state.id==='MG11'){next.x=24;next.y=78;next.tilt=0;next.ignite=0;}
     next.message='Target skipped; completion remains available.';
-  }else if(state.id==='MG10'&&['left','right'].includes(action)){
-    const timing=Math.abs(state.phase-.5)<=(state.mode==='slow'?.18:.12)+1e-9;
-    const direction=action===state.pattern[state.index];
+  }else if(state.id==='MG10'&&['left','centre','right'].includes(action)){
+    const dist=Math.abs(state.phase-.5);
+    const limit=state.mode==='slow'?.28:.20;
+    const inner=state.mode==='slow'?.14:.10;
+    const timing=dist<=limit+1e-9;
+    const isPerfect=dist<=inner+1e-9;
+    const expected=state.pattern[state.index];
+    const direction=action===expected;
+    const quality=(timing&&direction)?(isPerfect?'perfect':'good'):direction?'timing':'wrong';
     next.attempts++;next.correct+=Number(timing)+Number(direction);next.index++;
-    next.message='Timing: '+(timing?'on target':state.phase<.5?'early':'late')+
-      '. Direction: '+(direction?'matched':'use '+state.pattern[state.index])+'.';
-    next.phase=0;
+    next.streak=(timing&&direction)?(state.streak||0)+1:0;
+    next.bestStreak=Math.max(state.bestStreak||0,next.streak);
+    const seq=(state.swingSeq||0)+1;
+    next.swingSeq=seq;
+    next.lastSwing={dir:action,target:expected,timing,direction,quality,seq};
+    if(quality==='perfect')next.message='Perfect swing!'+(next.streak>1?' Streak x'+next.streak+'.':'');
+    else if(quality==='good')next.message='Good swing!';
+    else if(direction)next.message='Wait for the ring to turn GREEN!';
+    else next.message='Aimed '+action+' \u2014 click the glowing '+expected+' target!';
+    if(state.mode==='assisted')next.phase=0;
   }else if(state.id==='MG11'){
+    const target=state.candles[state.index];
     const moves={left:[-5,0],right:[5,0],up:[0,-5],down:[0,5]};
     if(moves[action]){
       const [dx,dy]=moves[action];
-      next.x=Math.max(5,Math.min(95,state.x+dx));next.y=Math.max(5,Math.min(95,state.y+dy));
-      next.tilt=Math.max(-100,Math.min(100,state.tilt+dx*.6+dy*.3));
-      next.message='Reach adjusted. Keep balance within -20 to +20 at the wick.';
+      next.x=Math.max(6,Math.min(94,state.x+dx));next.y=Math.max(6,Math.min(94,state.y+dy));
+      next.tilt=Math.max(-100,Math.min(100,state.tilt+dx*.55+dy*.25));
+      next.message='Reach adjusted. Keep steadiness within -'+(target?.steady||24)+' to +'+(target?.steady||24)+' at the wick.';
     }else if(action==='balanceLeft'||action==='balanceRight'){
       next.tilt=Math.max(-100,Math.min(100,state.tilt+(action==='balanceLeft'?-10:10)));
       next.message='Balance adjusted.';
+    }else if(action==='trim'){
+      if(!target||target.wellDepth<=0||target.trimmed){
+        next.message='This candle wick is already open and trimmed.';
+        return next;
+      }
+      next.candles=state.candles.map((c,i)=>i===state.index?{...c,trimmed:true,wellDepth:0,reach:c.reach+3.5,steady:c.steady+6}:c);
+      next.trimsUsed=(state.trimsUsed||0)+1;
+      next.message='Wax rim trimmed! '+target.name+' is now easier to light.';
+      return next;
     }else if(action==='light'){
-      const target=state.candles[state.index];
-      const reached=Math.abs(state.x-target.x)<=5&&Math.abs(state.y-target.y)<=5;
-      const balanced=Math.abs(state.tilt)<=20;
+      const reached=Math.hypot(state.x-target.x,state.y-target.y)<=(target.reach||9);
+      const balanced=Math.abs(state.tilt)<=(target.steady||24);
       next.attempts++;
-      if(reached&&balanced){next.correct++;next.index++;next.message=target.name+' lit in the simulation.';}
-      else next.message=!reached?'Not at the wick yet. Adjust reach.':'At the wick, but unbalanced. Adjust balance.';
+      if(reached&&balanced){
+        next.lit=[...state.lit,state.index];next.correct++;next.index++;
+        next.message=target.name+' lit in the simulation.';
+      }else next.message=!reached?'Not at the wick yet. Guide the flame closer.':'At the wick, but unsteady. Steady within -'+(target.steady||24)+' to +'+(target.steady||24)+'.';
     }
     if(Math.abs(next.tilt)>=75){
-      next.x=20;next.y=80;next.tilt=0;next.attempts++;
+      next.x=24;next.y=78;next.tilt=0;next.ignite=0;next.attempts++;
       next.message='Symbolic hand zone reached: virtual flame reset. No injury is depicted.';
     }
-    if(next.index!==state.index){next.x=20;next.y=80;next.tilt=0;}
+    if(next.index!==state.index){next.x=24;next.y=78;next.tilt=0;next.ignite=0;}
   }else if(state.id==='MG12'){
     if(action==='less'||action==='more'){
       next.glow=Math.max(0,Math.min(100,state.glow+(action==='less'?-10:10)));
@@ -1701,6 +1790,9 @@ function practiceHandsOnAction(state,action){
     }else if(action==='pulse'){
       const glow=Math.abs(state.glow-state.glows[state.index])<=10;
       const timing=Math.abs(state.phase-.5)<=(state.mode==='slow'?.18:.12)+1e-9;
+      const seq=(state.pulseSeq||0)+1;
+      next.pulseSeq=seq;
+      next.lastPulse={ok:glow&&timing,index:state.index,seq};
       next.attempts++;
       if(glow&&timing){
         next.lit=[...state.lit,state.index];next.correct++;next.index++;
@@ -1717,9 +1809,9 @@ function practiceHandsOnResult(state){
   return {correct:state.correct,total:Math.max(goals,state.attempts)*units,details:[]};
 }
 const PRACTICE_SCENARIOS=[
-  {id:'weekday',name:'Weekday Mass - one server',fields:{serverCount:1,deacon:false,incense:false,lectorProcession:false,giftsProcession:false}},
-  {id:'sunday',name:'Sunday Mass - four servers',fields:{serverCount:4,deacon:false,incense:false,lectorProcession:false,giftsProcession:true}},
-  {id:'incense',name:'Sunday Mass - five servers, incense and Deacon',fields:{serverCount:5,deacon:true,incense:true,lectorProcession:false,giftsProcession:true}},
+  {id:'weekday',name:'Weekday Mass - one altar server',fields:{serverCount:1,deacon:false,incense:false,lectorProcession:false,giftsProcession:false}},
+  {id:'sunday',name:'Sunday Mass - four altar servers',fields:{serverCount:4,deacon:false,incense:false,lectorProcession:false,giftsProcession:true}},
+  {id:'incense',name:'Sunday Mass - five altar servers, incense and Deacon',fields:{serverCount:5,deacon:true,incense:true,lectorProcession:false,giftsProcession:true}},
   {id:'lector',name:'Sunday Mass - cross-bearer and processing lector',fields:{serverCount:2,deacon:false,incense:false,lectorProcession:true,giftsProcession:true}}
 ];
 function practiceOptions(id){
@@ -1781,7 +1873,7 @@ function practiceProcessionRound(id,seed){
   const options=practiceOptions(id),team=serverTeam(options.serverCount);
   const ranks=procOrder(options,team).map((name,index)=>{
     const role={'Thurifer':'T','Cross-bearer':'X','Candle-bearers':'C1',
-      'Cross between candles':'X','Server':'S','Lector':'L','Deacon':'D','Priest':'P'}[name];
+      'Cross between candles':'X','Altar server':'S','Lector':'L','Deacon':'D','Priest':'P'}[name];
     const carry=preMassTasks(role,options,team).find(task=>task.id==='carry');
     return {id:String(index),name,kit:name==='Cross between candles'?'Processional cross and two candles':
       name==='Candle-bearers'?'Two processional candles':carry?carry.correct:'No carried object in this exercise',
@@ -1803,6 +1895,173 @@ function practiceProcessionResult(ranks,order,kits){
   const details=ranks.map((rank,index)=>({id:rank.id,
     correct:order[index]===rank.id&&kits[rank.id]===rank.kit,
     text:(index+1)+'. '+rank.name+' - '+rank.kit,ref:rank.ref}));
+  return {correct:details.filter(d=>d.correct).length,total:details.length,details};
+}
+function practiceScenarioSteps(id){
+  const options=practiceOptions(id);
+  const removed=new Set(options.incense?[]:[2,20]);
+  const weekday=id==='weekday';
+  if(!options.gloria||weekday)removed.add(7);
+  if(!options.creed||weekday)removed.add(15);
+  if(!options.secondReading||weekday)removed.add(11);
+  if(options.introductory!=='A')removed.add(6);
+  return ORIGINAL_STEPS.map((step,key)=>({...step,key})).filter(step=>!removed.has(step.key));
+}
+const PRACTICE_SEQUENCE_SCENARIOS=[
+  ['sunday','Sunday Mass'],
+  ['weekday','Weekday Mass'],
+  ['incense','Sunday Mass with incense']
+];
+function practiceSequenceRound(scenarioId,seed){
+  const steps=practiceScenarioSteps(scenarioId);
+  const random=seededRandom(seed);
+  const postureName=p=>typeof p==='string'?p:Array.isArray(p)&&p[0]?p[0][0]:'stand';
+  // Pick 4 distinct step indices (0 <= i < steps.length - 1) for "what comes next?"
+  const nextIndices=shuffled(Array.from({length:steps.length-1},(_,i)=>i),random).slice(0,4);
+  const nextQuestions=nextIndices.map((idx,qIdx)=>{
+    const cur=steps[idx],nxt=steps[idx+1];
+    const pool=steps.filter((_,j)=>j!==idx&&j!==idx+1)
+      .sort((a,b)=>Math.abs(steps.indexOf(a)-idx)-Math.abs(steps.indexOf(b)-idx));
+    const nearby=pool.slice(0,Math.min(10,pool.length));
+    const distractors=shuffled(nearby,random).slice(0,3);
+    const options=shuffled([nxt,...distractors],random).map(s=>({
+      id:String(s.key),title:s.title,part:s.part,posture:postureName(s.posture)
+    }));
+    const excerpt=(cur.text||'').length>140?cur.text.slice(0,137).replace(/\s+\S*$/,'')+'...':(cur.text||'');
+    return {
+      id:'seq-next-'+qIdx,kind:'next',
+      current:{id:String(cur.key),title:cur.title,part:cur.part,posture:postureName(cur.posture),text:excerpt,ref:cur.ref||''},
+      options,correctId:String(nxt.key),correctTitle:nxt.title,ref:nxt.ref||cur.ref||'GIRM'
+    };
+  });
+  // Pick 2 non-overlapping 4-step windows for ordering.
+  const windows=[];
+  for(let k=0;k<=steps.length-4;k+=4)windows.push(k);
+  const chosenStarts=shuffled(windows,random).slice(0,2);
+  const orderQuestions=chosenStarts.map((start,qIdx)=>{
+    const slice=steps.slice(start,start+4);
+    const items=slice.map(s=>({id:String(s.key),title:s.title,part:s.part,posture:postureName(s.posture),ref:s.ref||''}));
+    const correctOrder=items.map(x=>x.id);
+    let initialOrder=shuffled(correctOrder,random);
+    if(initialOrder.every((id,i)=>id===correctOrder[i]))initialOrder=[initialOrder[1],initialOrder[0],...initialOrder.slice(2)];
+    const parts=[...new Set(items.map(x=>x.part))];
+    return {
+      id:'seq-order-'+qIdx,kind:'order',partLabel:parts.join(' -> '),
+      items,initialOrder,correctOrder,
+      ref:items.map(x=>x.ref).find(Boolean)||'Order of Mass'
+    };
+  });
+  return shuffled([...nextQuestions,...orderQuestions],random);
+}
+function practiceSequenceAnswer(question,answer){
+  if(!question||(question.kind!=='next'&&question.kind!=='order'))
+    throw new RangeError('Unsupported sequence question');
+  if(question.kind==='next'){
+    const correct=answer===question.correctId;
+    return {correct,target:question.correctId,
+      text:'After '+question.current.title+' comes '+question.correctTitle+'.',ref:question.ref};
+  }
+  const correct=Array.isArray(answer)&&answer.length===question.correctOrder.length&&
+    answer.every((id,i)=>id===question.correctOrder[i]);
+  const names=question.correctOrder.map(id=>question.items.find(x=>x.id===id)?.title||id);
+  return {correct,text:'Correct order: '+names.join(' -> ')+'.',ref:question.ref};
+}
+const PRACTICE_BOOK_ROLES=[
+  ['P','Priest \u2014 Sunday Roman Missal'],
+  ['P_WEEKDAY','Priest \u2014 Weekday Roman Missal'],
+  ['D','Deacon \u2014 Book of the Gospels & Prayers'],
+  ['PEW','Congregation \u2014 Pew Missal']
+];
+const PRACTICE_RIBBON_COLOURS=[
+  {id:'gold',name:'Gold ribbon',hex:'#c8962e'},
+  {id:'crimson',name:'Crimson ribbon',hex:'#9f2d2d'},
+  {id:'green',name:'Green ribbon',hex:'#2f6f46'},
+  {id:'ivory',name:'Ivory ribbon',hex:'#6f6351'}
+];
+function practiceBookRound(roleId,seed){
+  const spec={
+    P:{sayRole:'P',scenario:'incense',bookName:'Roman Missal (Sunday)'},
+    P_WEEKDAY:{sayRole:'P',scenario:'weekday',bookName:'Roman Missal (Weekday)'},
+    D:{sayRole:'D',scenario:'incense',bookName:'Book of the Gospels & Deacon Prayers'},
+    PEW:{sayRole:'ppl',scenario:'incense',bookName:'Pew Missal'}
+  }[roleId];
+  if(!spec)throw new RangeError('Unsupported book role');
+  const random=seededRandom(seed);
+  const steps=practiceScenarioSteps(spec.scenario);
+  const pages=buildBook(spec.sayRole,steps);
+  const todaySections=[];
+  pages.forEach((page,pageIndex)=>{
+    for(const sec of page.sections){
+      if(sec.today)todaySections.push({pageIndex,part:page.part,key:sec.key,title:sec.title,ref:sec.ref||'Order of Mass',lines:sec.lines});
+    }
+  });
+  // Spread across distinct pages first, then fill up to 4 targets.
+  const pageGroups=shuffled(pages.map((_,i)=>i),random);
+  const picked=[];
+  for(const pi of pageGroups){
+    if(picked.length>=4)break;
+    const pool=todaySections.filter(s=>s.pageIndex===pi&&!picked.some(p=>p.key===s.key));
+    if(pool.length)picked.push(shuffled(pool,random)[0]);
+  }
+  const rest=shuffled(todaySections.filter(s=>!picked.some(p=>p.key===s.key)),random);
+  while(picked.length<4&&rest.length)picked.push(rest.shift());
+  const targets=picked.map((sec,idx)=>{
+    const rawLine=sec.lines[0]||'';
+    const clean=rawLine.replace(/[♪]/g,'').trim();
+    const excerpt=clean.length>72?clean.slice(0,69).replace(/\s+\S*$/,'')+'...':clean;
+    return {
+      id:'ribbon-'+idx,
+      ribbon:PRACTICE_RIBBON_COLOURS[idx],
+      key:sec.key,pageIndex:sec.pageIndex,part:sec.part,title:sec.title,
+      excerpt,
+      clue:'In '+sec.part+', find the text beginning: "'+excerpt+'"',
+      ref:sec.ref
+    };
+  });
+  return {roleId,bookName:spec.bookName,pages,targets};
+}
+function practiceBookRibbonResult(targets,placements){
+  const map=placements||{};
+  const details=targets.map(t=>{
+    const chosen=map[t.id];
+    const correct=chosen===t.key;
+    return {id:t.id,correct,text:t.ribbon.name+' -> '+t.title+' ('+t.part+')',ref:t.ref};
+  });
+  return {correct:details.filter(d=>d.correct).length,total:details.length,details};
+}
+function practiceBookFindAnswer(target,chosenKey){
+  if(!target)throw new RangeError('Unsupported book target');
+  const correct=chosenKey===target.key;
+  return {correct,target:target.key,text:target.title+' is in '+target.part+'.',ref:target.ref};
+}
+const PRACTICE_PACK_BINS=[
+  ['do','Do / Put away'],
+  ['skip','Not used in this Mass'],
+  ['refuse','Refuse / Never do']
+];
+function practicePackAwayRound(scenarioId,seed){
+  const options=practiceOptions(scenarioId);
+  const random=seededRandom(seed);
+  const pool=new Set(['candlesOut','procBack','booksBack','vessels','linens','cruets','thuribleOut',
+    'aspersoryBack','giftTable','vestments','dustCover','lampOut','hostsAway','pourAway','charcoalBin']);
+  const all=sacristanPackAway(options).filter(item=>pool.has(item.id))
+    .map(item=>({...item,expected:item.trap?'refuse':item.needed?'do':'skip'}));
+  const refuseItems=shuffled(all.filter(i=>i.expected==='refuse'),random).slice(0,3);
+  const skipItems=shuffled(all.filter(i=>i.expected==='skip'),random).slice(0,2);
+  const doCount=Math.max(0,10-refuseItems.length-skipItems.length);
+  const doItems=shuffled(all.filter(i=>i.expected==='do'),random).slice(0,doCount);
+  return shuffled([...doItems,...skipItems,...refuseItems],random);
+}
+function practicePackAwayResult(items,choices){
+  const map=choices||{};
+  const binNames=Object.fromEntries(PRACTICE_PACK_BINS);
+  const details=items.map(item=>{
+    const chosen=map[item.id]||'';
+    const correct=chosen===item.expected;
+    return {id:item.id,correct,expected:item.expected,
+      text:item.name+' \u2192 '+binNames[item.expected]+(item.reason?' ('+item.reason+')':''),
+      ref:item.ref};
+  });
   return {correct:details.filter(d=>d.correct).length,total:details.length,details};
 }
 function practiceStars(correct,total){
@@ -2568,8 +2827,11 @@ function normaliseMenuLayout(id){
 
 if(typeof module!=='undefined')module.exports={GAME_LEVELS,normaliseExposition,EXPOSITION_ROLES,normaliseBaptismRite,BAPTISM_ROLES,normaliseFuneralRite,FUNERAL_ROLES,normaliseCorpusRite,CORPUS_ROLES,RITE_ROLES,isDevotionRite,devotionPreTasks,devotionPostTasks,isGuided,setCrossPlaces,autoAnswer,GAME_ROLES,GAME_PLACES,normaliseGameOptions,deriveDuties,buildDecision,checkAnswer,scoreDecision,planLapses,deriveCues,sacristanSetup,sacristanPackAway,sacristanOpening,cupboardOrder,hintDelay,SACRISTAN_ARRIVAL,CUPBOARD,deriveSoundCues,preProcessionBell,rewindCues,buildBook,preMassTasks,postMassTasks,setPewLayout,inPews,routeBetween,buildSearchIndex,searchEntries,nextUseFor,SEARCH_CATEGORIES,SEARCH_OBJECTS,GAME_PRESETS,applyPreset,matchingPreset,presetForOptions,PATH_BRANCHES,CELEBRATIONS,SENIORITY_RANKS,MARK_NAMES,MARK_STARS,TWO_STAR_PERCENT,THREE_STAR_PERCENT,celebrationById,celebrationAvailable,celebrationForPreset,emptyProgress,normaliseProgress,markFor,recordCelebration,celebrationStatus,seniorityFor,nextRank,nextRecommended,liturgicalBreviary,LITURGICAL_COLOUR_HEX,LITURGICAL_LATIN_NAME,GIRM_COLOUR_RATIONALE};
 if(typeof module!=='undefined')Object.assign(module.exports,{PRACTICE_STORAGE_KEY,PRACTICE_SCENARIOS,
-  PRACTICE_GAMES,practiceHandsOn,practiceHandsOnTick,practiceHandsOnAction,practiceHandsOnResult,
+  PRACTICE_GAMES,PRACTICE_GAME_META,practiceHandsOn,practiceHandsOnTick,practiceHandsOnAim,practiceHandsOnAction,practiceHandsOnResult,
   practiceOptions,practiceChurchRound,practiceSacristyRound,practiceInspectionRound,practiceInspectionAnswer,practiceProcessionRound,
-  practiceSacristyResult,practiceProcessionResult,practiceStars,normalisePracticeRecords,recordPractice});
+  practiceSacristyResult,practiceProcessionResult,PRACTICE_SEQUENCE_SCENARIOS,practiceSequenceRound,practiceSequenceAnswer,
+  PRACTICE_BOOK_ROLES,PRACTICE_RIBBON_COLOURS,practiceBookRound,practiceBookRibbonResult,practiceBookFindAnswer,
+  PRACTICE_PACK_BINS,practicePackAwayRound,practicePackAwayResult,
+  practiceStars,normalisePracticeRecords,recordPractice});
 if(typeof module!=='undefined')Object.assign(module.exports,{SETUP_CELEBRATION_GROUPS,SETUP_CELEBRATION_FLAGS,SETUP_CORPUS_FLAGS,setupCelebrationFlags,
   TRAILER_REELS,TRAILER_SHOTS,trailerShotsForReel,interpolateTrailerShot,SETUP_MENU_LAYOUTS,normaliseMenuLayout});

@@ -10,2151 +10,6 @@
   "totalChurches": 124,
   "churches": [
     {
-      "slug": "betty_s_bay_our_lady_of_montserrat",
-      "name": "Betty's Bay: Our Lady of Montserrat",
-      "deanery": "Cape Town Metro",
-      "glb": "assets/parishes/glb/betty_s_bay_our_lady_of_montserrat.glb",
-      "bytes": 51980,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -5.374,
-          -0.47,
-          -11.672
-        ],
-        "max": [
-          5.374,
-          9.48,
-          11.672
-        ]
-      }
-    },
-    {
-      "slug": "brooklyn_our_lady_of_the_assumption",
-      "name": "Brooklyn: Our Lady of the Assumption",
-      "deanery": "Cape Town Metro",
-      "glb": "assets/parishes/glb/brooklyn_our_lady_of_the_assumption.glb",
-      "bytes": 89348,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -10.244,
-          -0.47,
-          -17.294
-        ],
-        "max": [
-          11.181,
-          9.68,
-          16.463
-        ]
-      }
-    },
-    {
-      "slug": "cloetesville_all_saints",
-      "name": "Cloetesville: All Saints",
-      "deanery": "Cape Town Metro",
-      "glb": "assets/parishes/glb/cloetesville_all_saints.glb",
-      "bytes": 56944,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -7.128,
-          -0.47,
-          -11.089
-        ],
-        "max": [
-          7.128,
-          10.335,
-          11.089
-        ]
-      }
-    },
-    {
-      "slug": "crossroads_lower_our_lady_queen_of_africa",
-      "name": "Crossroads (Lower): Our Lady Queen of Africa",
-      "deanery": "Cape Town Metro",
-      "glb": "assets/parishes/glb/crossroads_lower_our_lady_queen_of_africa.glb",
-      "bytes": 52036,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -5.302,
-          -0.47,
-          -11.332
-        ],
-        "max": [
-          5.302,
-          8.48,
-          11.332
-        ]
-      }
-    },
-    {
-      "slug": "crossroads_old_st_josephine_bakhita",
-      "name": "Crossroads (Old): St Josephine Bakhita",
-      "deanery": "Cape Town Metro",
-      "glb": "assets/parishes/glb/crossroads_old_st_josephine_bakhita.glb",
-      "bytes": 48488,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -5.397,
-          -0.47,
-          -8.601
-        ],
-        "max": [
-          5.397,
-          8.48,
-          8.601
-        ]
-      }
-    },
-    {
-      "slug": "district_six_holy_cross",
-      "name": "District Six: Holy Cross",
-      "deanery": "Cape Town Metro",
-      "glb": "assets/parishes/glb/district_six_holy_cross.glb",
-      "bytes": 75292,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -9.352,
-          -0.47,
-          -16.425
-        ],
-        "max": [
-          5.942,
-          13.03,
-          14.01
-        ]
-      }
-    },
-    {
-      "slug": "elsie_s_river_st_clare",
-      "name": "Elsie's River: St Clare",
-      "deanery": "Cape Town Metro",
-      "glb": "assets/parishes/glb/elsie_s_river_st_clare.glb",
-      "bytes": 74452,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -10.307,
-          -0.47,
-          -13.909
-        ],
-        "max": [
-          10.307,
-          9.38,
-          13.913
-        ]
-      }
-    },
-    {
-      "slug": "factreton_st_luke",
-      "name": "Factreton: St Luke",
-      "deanery": "Cape Town Metro",
-      "glb": "assets/parishes/glb/factreton_st_luke.glb",
-      "bytes": 66208,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -8.541,
-          -0.47,
-          -15.314
-        ],
-        "max": [
-          8.96,
-          11.68,
-          17.007
-        ]
-      }
-    },
-    {
-      "slug": "franschhoek",
-      "name": "Franschhoek",
-      "deanery": "Cape Town Metro",
-      "glb": "assets/parishes/glb/franschhoek.glb",
-      "bytes": 51240,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -5.303,
-          -0.47,
-          -9.715
-        ],
-        "max": [
-          5.337,
-          8.68,
-          8.148
-        ]
-      }
-    },
-    {
-      "slug": "harare_st_therese_of_lisieux",
-      "name": "Harare: St Therese of Lisieux",
-      "deanery": "Cape Town Metro",
-      "glb": "assets/parishes/glb/harare_st_therese_of_lisieux.glb",
-      "bytes": 47412,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -3.597,
-          -0.47,
-          -5.179
-        ],
-        "max": [
-          3.597,
-          7.68,
-          5.179
-        ]
-      }
-    },
-    {
-      "slug": "hout_bay_harbour_our_lady_star_of_the_sea",
-      "name": "Hout Bay Harbour: Our Lady Star of the Sea",
-      "deanery": "Cape Town Metro",
-      "glb": "assets/parishes/glb/hout_bay_harbour_our_lady_star_of_the_sea.glb",
-      "bytes": 72540,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -10.378,
-          -0.47,
-          -16.772
-        ],
-        "max": [
-          9.511,
-          10.44,
-          13.203
-        ]
-      }
-    },
-    {
-      "slug": "hout_bay_st_anthony",
-      "name": "Hout Bay: St Anthony",
-      "deanery": "Cape Town Metro",
-      "glb": "assets/parishes/glb/hout_bay_st_anthony.glb",
-      "bytes": 73188,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -10.887,
-          -0.47,
-          -15.764
-        ],
-        "max": [
-          8.631,
-          10.68,
-          14.885
-        ]
-      }
-    },
-    {
-      "slug": "khayamnandi",
-      "name": "Khayamnandi",
-      "deanery": "Cape Town Metro",
-      "glb": "assets/parishes/glb/khayamnandi.glb",
-      "bytes": 77208,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -6.439,
-          -0.47,
-          -9.087
-        ],
-        "max": [
-          6.635,
-          8.48,
-          11.599
-        ]
-      }
-    },
-    {
-      "slug": "kleinvlei_st_catherine_of_siena",
-      "name": "Kleinvlei: St Catherine of Siena",
-      "deanery": "Cape Town Metro",
-      "glb": "assets/parishes/glb/kleinvlei_st_catherine_of_siena.glb",
-      "bytes": 70304,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -12.672,
-          -0.47,
-          -13.783
-        ],
-        "max": [
-          12.669,
-          12.68,
-          13.782
-        ]
-      }
-    },
-    {
-      "slug": "koelenhof_holy_spirit",
-      "name": "Koelenhof: Holy Spirit",
-      "deanery": "Cape Town Metro",
-      "glb": "assets/parishes/glb/koelenhof_holy_spirit.glb",
-      "bytes": 64160,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -5.302,
-          -0.47,
-          -11.331
-        ],
-        "max": [
-          5.302,
-          18.53,
-          11.331
-        ]
-      }
-    },
-    {
-      "slug": "laingville_st_peter_the_fisherman",
-      "name": "Laingville: St Peter the Fisherman",
-      "deanery": "Cape Town Metro",
-      "glb": "assets/parishes/glb/laingville_st_peter_the_fisherman.glb",
-      "bytes": 52048,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -5.301,
-          -0.47,
-          -11.331
-        ],
-        "max": [
-          5.301,
-          8.68,
-          11.331
-        ]
-      }
-    },
-    {
-      "slug": "lingalethu",
-      "name": "Lingalethu",
-      "deanery": "Cape Town Metro",
-      "glb": "assets/parishes/glb/lingalethu.glb",
-      "bytes": 61036,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -5.232,
-          -0.47,
-          -11.261
-        ],
-        "max": [
-          5.232,
-          8.38,
-          11.261
-        ]
-      }
-    },
-    {
-      "slug": "lotus_river_st_clement",
-      "name": "Lotus River: St Clement",
-      "deanery": "Cape Town Metro",
-      "glb": "assets/parishes/glb/lotus_river_st_clement.glb",
-      "bytes": 67572,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -9.235,
-          -0.47,
-          -13.133
-        ],
-        "max": [
-          9.204,
-          11.48,
-          10.688
-        ]
-      }
-    },
-    {
-      "slug": "lwandle_st_monica",
-      "name": "Lwandle: St Monica",
-      "deanery": "Cape Town Metro",
-      "glb": "assets/parishes/glb/lwandle_st_monica.glb",
-      "bytes": 111984,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -9.32,
-          -0.47,
-          -9.749
-        ],
-        "max": [
-          9.766,
-          13.53,
-          13.663
-        ]
-      }
-    },
-    {
-      "slug": "makhaza_all_saints",
-      "name": "Makhaza: All Saints",
-      "deanery": "Cape Town Metro",
-      "glb": "assets/parishes/glb/makhaza_all_saints.glb",
-      "bytes": 48484,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -5.876,
-          -0.47,
-          -9.437
-        ],
-        "max": [
-          5.876,
-          9.28,
-          9.437
-        ]
-      }
-    },
-    {
-      "slug": "masiphumelele_bl_isidore_bakanja",
-      "name": "Masiphumelele: Bl. Isidore Bakanja",
-      "deanery": "Cape Town Metro",
-      "glb": "assets/parishes/glb/masiphumelele_bl_isidore_bakanja.glb",
-      "bytes": 55928,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -5.302,
-          -0.47,
-          -11.332
-        ],
-        "max": [
-          5.302,
-          12.978,
-          11.332
-        ]
-      }
-    },
-    {
-      "slug": "mbekweni_st_charles_lwanga",
-      "name": "Mbekweni: St Charles Lwanga",
-      "deanery": "Cape Town Metro",
-      "glb": "assets/parishes/glb/mbekweni_st_charles_lwanga.glb",
-      "bytes": 61644,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -7.56,
-          -0.47,
-          -12.073
-        ],
-        "max": [
-          7.56,
-          8.68,
-          12.073
-        ]
-      }
-    },
-    {
-      "slug": "montana_st_joseph_s_home",
-      "name": "Montana: St Joseph's Home",
-      "deanery": "Cape Town Metro",
-      "glb": "assets/parishes/glb/montana_st_joseph_s_home.glb",
-      "bytes": 139584,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -17.311,
-          -0.47,
-          -18.588
-        ],
-        "max": [
-          13.02,
-          15.53,
-          14.073
-        ]
-      }
-    },
-    {
-      "slug": "newlands_st_bernard",
-      "name": "Newlands: St Bernard",
-      "deanery": "Cape Town Metro",
-      "glb": "assets/parishes/glb/newlands_st_bernard.glb",
-      "bytes": 267228,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -9.79,
-          -0.47,
-          -14.495
-        ],
-        "max": [
-          10.657,
-          20.13,
-          16.029
-        ]
-      }
-    },
-    {
-      "slug": "northpine_st_kevin",
-      "name": "Northpine: St Kevin",
-      "deanery": "Cape Town Metro",
-      "glb": "assets/parishes/glb/northpine_st_kevin.glb",
-      "bytes": 72768,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -9.848,
-          -0.47,
-          -14.235
-        ],
-        "max": [
-          9.774,
-          9.88,
-          12.437
-        ]
-      }
-    },
-    {
-      "slug": "observatory_church_of_the_holy_name",
-      "name": "Observatory: Church of the Holy Name",
-      "deanery": "Cape Town Metro",
-      "glb": "assets/parishes/glb/observatory_church_of_the_holy_name.glb",
-      "bytes": 79684,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -12.279,
-          -0.47,
-          -14.094
-        ],
-        "max": [
-          9.194,
-          22.603,
-          16.876
-        ]
-      }
-    },
-    {
-      "slug": "parkwood_estate_st_gerard",
-      "name": "Parkwood Estate: St Gerard",
-      "deanery": "Cape Town Metro",
-      "glb": "assets/parishes/glb/parkwood_estate_st_gerard.glb",
-      "bytes": 65104,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -10.699,
-          -0.47,
-          -21.865
-        ],
-        "max": [
-          10.699,
-          11.48,
-          21.865
-        ]
-      }
-    },
-    {
-      "slug": "ruyterwacht_our_lady_of_the_rosary",
-      "name": "Ruyterwacht: Our Lady of the Rosary",
-      "deanery": "Cape Town Metro",
-      "glb": "assets/parishes/glb/ruyterwacht_our_lady_of_the_rosary.glb",
-      "bytes": 66812,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -9.227,
-          -0.47,
-          -10.238
-        ],
-        "max": [
-          9.471,
-          10.68,
-          12.203
-        ]
-      }
-    },
-    {
-      "slug": "salt_river_st_francis",
-      "name": "Salt River: St Francis",
-      "deanery": "Cape Town Metro",
-      "glb": "assets/parishes/glb/salt_river_st_francis.glb",
-      "bytes": 99556,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -9.617,
-          -0.47,
-          -13.633
-        ],
-        "max": [
-          9.779,
-          10.68,
-          14.58
-        ]
-      }
-    },
-    {
-      "slug": "scottsdene_st_owen",
-      "name": "Scottsdene: St Owen",
-      "deanery": "Cape Town Metro",
-      "glb": "assets/parishes/glb/scottsdene_st_owen.glb",
-      "bytes": 74772,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -11.257,
-          -0.47,
-          -13.298
-        ],
-        "max": [
-          11.257,
-          8.38,
-          13.299
-        ]
-      }
-    },
-    {
-      "slug": "steenberg_st_anne",
-      "name": "Steenberg: St Anne",
-      "deanery": "Cape Town Metro",
-      "glb": "assets/parishes/glb/steenberg_st_anne.glb",
-      "bytes": 67872,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -7.504,
-          -0.47,
-          -15.538
-        ],
-        "max": [
-          7.496,
-          11.68,
-          17.038
-        ]
-      }
-    },
-    {
-      "slug": "sun_valley_st_brendan",
-      "name": "Sun Valley: St Brendan",
-      "deanery": "Cape Town Metro",
-      "glb": "assets/parishes/glb/sun_valley_st_brendan.glb",
-      "bytes": 62532,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -9.12,
-          -0.47,
-          -13.55
-        ],
-        "max": [
-          6.618,
-          8.48,
-          11.711
-        ]
-      }
-    },
-    {
-      "slug": "vredehoek_most_sacred_heart_of_jesus_nazareth_house",
-      "name": "Vredehoek: Most Sacred Heart of Jesus (Nazareth House)",
-      "deanery": "Cape Town Metro",
-      "glb": "assets/parishes/glb/vredehoek_most_sacred_heart_of_jesus_nazareth_house.glb",
-      "bytes": 118584,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -9.737,
-          -0.47,
-          -15.723
-        ],
-        "max": [
-          11.465,
-          12.18,
-          16.923
-        ]
-      }
-    },
-    {
-      "slug": "wallacedene_st_elizabeth",
-      "name": "Wallacedene: St Elizabeth",
-      "deanery": "Cape Town Metro",
-      "glb": "assets/parishes/glb/wallacedene_st_elizabeth.glb",
-      "bytes": 61008,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -5.232,
-          -0.47,
-          -11.261
-        ],
-        "max": [
-          5.232,
-          8.68,
-          11.261
-        ]
-      }
-    },
-    {
-      "slug": "welcome_estate_st_theresa",
-      "name": "Welcome Estate: St Theresa",
-      "deanery": "Cape Town Metro",
-      "glb": "assets/parishes/glb/welcome_estate_st_theresa.glb",
-      "bytes": 83604,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -12.526,
-          -0.47,
-          -17.819
-        ],
-        "max": [
-          12.406,
-          10.28,
-          14.431
-        ]
-      }
-    },
-    {
-      "slug": "zwelihle_martyrs_of_africa",
-      "name": "Zwelihle: Martyrs of Africa",
-      "deanery": "Cape Town Metro",
-      "glb": "assets/parishes/glb/zwelihle_martyrs_of_africa.glb",
-      "bytes": 74524,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -6.983,
-          -0.47,
-          -9.508
-        ],
-        "max": [
-          6.983,
-          9.48,
-          9.508
-        ]
-      }
-    },
-    {
-      "slug": "belhar_ss_john_paul",
-      "name": "Belhar: Ss John & Paul",
-      "deanery": "Central",
-      "glb": "assets/parishes/glb/belhar_ss_john_paul.glb",
-      "bytes": 70296,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -15.961,
-          -0.47,
-          -18.592
-        ],
-        "max": [
-          15.962,
-          10.68,
-          18.598
-        ]
-      }
-    },
-    {
-      "slug": "bonteheuwel_st_matthew",
-      "name": "Bonteheuwel: St Matthew",
-      "deanery": "Central",
-      "glb": "assets/parishes/glb/bonteheuwel_st_matthew.glb",
-      "bytes": 102164,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -10.198,
-          -0.47,
-          -18.902
-        ],
-        "max": [
-          14.271,
-          8.38,
-          20.689
-        ]
-      }
-    },
-    {
-      "slug": "goodwood_st_joseph",
-      "name": "Goodwood: St Joseph",
-      "deanery": "Central",
-      "glb": "assets/parishes/glb/goodwood_st_joseph.glb",
-      "bytes": 78660,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -6.391,
-          -0.47,
-          -19.95
-        ],
-        "max": [
-          7.127,
-          13.18,
-          19.015
-        ]
-      }
-    },
-    {
-      "slug": "langa_st_anthony",
-      "name": "Langa: St Anthony",
-      "deanery": "Central",
-      "glb": "assets/parishes/glb/langa_st_anthony.glb",
-      "bytes": 138996,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -9.896,
-          -0.47,
-          -18.828
-        ],
-        "max": [
-          8.109,
-          22.53,
-          22.124
-        ]
-      }
-    },
-    {
-      "slug": "lavistown_st_martin_de_porres",
-      "name": "Lavistown: St Martin de Porres",
-      "deanery": "Central",
-      "glb": "assets/parishes/glb/lavistown_st_martin_de_porres.glb",
-      "bytes": 73468,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -5.302,
-          -0.47,
-          -11.332
-        ],
-        "max": [
-          5.302,
-          10.18,
-          11.332
-        ]
-      }
-    },
-    {
-      "slug": "maitland_st_john_s",
-      "name": "Maitland: St John's",
-      "deanery": "Central",
-      "glb": "assets/parishes/glb/maitland_st_john_s.glb",
-      "bytes": 70300,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -5.091,
-          -0.47,
-          -15.024
-        ],
-        "max": [
-          4.985,
-          10.68,
-          14.333
-        ]
-      }
-    },
-    {
-      "slug": "matroosfontein_holy_trinity",
-      "name": "Matroosfontein: Holy Trinity",
-      "deanery": "Central",
-      "glb": "assets/parishes/glb/matroosfontein_holy_trinity.glb",
-      "bytes": 91900,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -11.864,
-          -0.47,
-          -14.991
-        ],
-        "max": [
-          11.069,
-          18.53,
-          18.25
-        ]
-      }
-    },
-    {
-      "slug": "parow_valley_mater_dei",
-      "name": "Parow Valley: Mater Dei",
-      "deanery": "Central",
-      "glb": "assets/parishes/glb/parow_valley_mater_dei.glb",
-      "bytes": 102496,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -10.74,
-          -0.47,
-          -13.197
-        ],
-        "max": [
-          10.889,
-          10.28,
-          12.967
-        ]
-      }
-    },
-    {
-      "slug": "parow_immaculate_conception",
-      "name": "Parow: Immaculate Conception",
-      "deanery": "Central",
-      "glb": "assets/parishes/glb/parow_immaculate_conception.glb",
-      "bytes": 104660,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -15.778,
-          -0.47,
-          -19.084
-        ],
-        "max": [
-          12.609,
-          26.53,
-          22.934
-        ]
-      }
-    },
-    {
-      "slug": "pinelands_christ_the_king",
-      "name": "Pinelands: Christ the King",
-      "deanery": "Central",
-      "glb": "assets/parishes/glb/pinelands_christ_the_king.glb",
-      "bytes": 98944,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -12.783,
-          -0.47,
-          -14.976
-        ],
-        "max": [
-          15.949,
-          16.53,
-          17.222
-        ]
-      }
-    },
-    {
-      "slug": "camps_bay_st_theresa",
-      "name": "Camps Bay: St Theresa",
-      "deanery": "City Bowl",
-      "glb": "assets/parishes/glb/camps_bay_st_theresa.glb",
-      "bytes": 80308,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -11.395,
-          -0.47,
-          -12.965
-        ],
-        "max": [
-          11.851,
-          9.18,
-          15.581
-        ]
-      }
-    },
-    {
-      "slug": "cathedral_st_mary_of_the_flight_into_egypt",
-      "name": "Cathedral: St Mary of the Flight into Egypt",
-      "deanery": "City Bowl",
-      "glb": "assets/parishes/glb/cathedral_st_mary_of_the_flight_into_egypt.glb",
-      "bytes": 364360,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -15.153,
-          -0.47,
-          -18.974
-        ],
-        "max": [
-          18.912,
-          17.68,
-          21.274
-        ]
-      }
-    },
-    {
-      "slug": "green_point_sacred_heart",
-      "name": "Green Point: Sacred Heart",
-      "deanery": "City Bowl",
-      "glb": "assets/parishes/glb/green_point_sacred_heart.glb",
-      "bytes": 346132,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -12.672,
-          -0.47,
-          -20.482
-        ],
-        "max": [
-          11.793,
-          24.13,
-          22.594
-        ]
-      }
-    },
-    {
-      "slug": "green_point_st_margaret_mary",
-      "name": "Green Point: St Margaret Mary",
-      "deanery": "City Bowl",
-      "glb": "assets/parishes/glb/green_point_st_margaret_mary.glb",
-      "bytes": 107092,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -10.318,
-          -0.47,
-          -19.375
-        ],
-        "max": [
-          10.016,
-          22.53,
-          19.031
-        ]
-      }
-    },
-    {
-      "slug": "mowbray_st_patrick",
-      "name": "Mowbray: St Patrick",
-      "deanery": "City Bowl",
-      "glb": "assets/parishes/glb/mowbray_st_patrick.glb",
-      "bytes": 84692,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -9.362,
-          -0.47,
-          -14.107
-        ],
-        "max": [
-          9.161,
-          25.978,
-          16.228
-        ]
-      }
-    },
-    {
-      "slug": "sea_point_our_lady_of_good_hope",
-      "name": "Sea Point: Our Lady of Good Hope",
-      "deanery": "City Bowl",
-      "glb": "assets/parishes/glb/sea_point_our_lady_of_good_hope.glb",
-      "bytes": 238304,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -26.549,
-          -0.47,
-          -34.491
-        ],
-        "max": [
-          22.541,
-          19.202,
-          23.808
-        ]
-      }
-    },
-    {
-      "slug": "tamboerskloof_villa_maria",
-      "name": "Tamboerskloof: Villa Maria",
-      "deanery": "City Bowl",
-      "glb": "assets/parishes/glb/tamboerskloof_villa_maria.glb",
-      "bytes": 59696,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -4.004,
-          -0.47,
-          -7.13
-        ],
-        "max": [
-          5.188,
-          8.88,
-          6.527
-        ]
-      }
-    },
-    {
-      "slug": "woodstock_st_agnes",
-      "name": "Woodstock: St Agnes",
-      "deanery": "City Bowl",
-      "glb": "assets/parishes/glb/woodstock_st_agnes.glb",
-      "bytes": 478016,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -17.127,
-          -0.47,
-          -15.941
-        ],
-        "max": [
-          17.116,
-          13.68,
-          23.825
-        ]
-      }
-    },
-    {
-      "slug": "bergvliet_holy_redeemer",
-      "name": "Bergvliet: Holy Redeemer",
-      "deanery": "Constantiaberg",
-      "glb": "assets/parishes/glb/bergvliet_holy_redeemer.glb",
-      "bytes": 94852,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -11.567,
-          -0.47,
-          -22.059
-        ],
-        "max": [
-          12.801,
-          23.046,
-          24.254
-        ]
-      }
-    },
-    {
-      "slug": "claremont_st_ignatius",
-      "name": "Claremont: St Ignatius",
-      "deanery": "Constantiaberg",
-      "glb": "assets/parishes/glb/claremont_st_ignatius.glb",
-      "bytes": 79352,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -6.043,
-          -0.47,
-          -20.261
-        ],
-        "max": [
-          7.685,
-          17.978,
-          16.935
-        ]
-      }
-    },
-    {
-      "slug": "constantia_our_lady_of_the_visitation",
-      "name": "Constantia: Our Lady of the Visitation",
-      "deanery": "Constantiaberg",
-      "glb": "assets/parishes/glb/constantia_our_lady_of_the_visitation.glb",
-      "bytes": 144560,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -21.222,
-          -0.47,
-          -25.096
-        ],
-        "max": [
-          19.133,
-          9.68,
-          28.615
-        ]
-      }
-    },
-    {
-      "slug": "constantia_schoenstatt",
-      "name": "Constantia: Schoenstatt",
-      "deanery": "Constantiaberg",
-      "glb": "assets/parishes/glb/constantia_schoenstatt.glb",
-      "bytes": 63656,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -9.908,
-          -0.47,
-          -15.562
-        ],
-        "max": [
-          10.201,
-          8.68,
-          15.771
-        ]
-      }
-    },
-    {
-      "slug": "grassy_park_our_lady_queen_of_peace",
-      "name": "Grassy Park: Our Lady Queen of Peace",
-      "deanery": "Constantiaberg",
-      "glb": "assets/parishes/glb/grassy_park_our_lady_queen_of_peace.glb",
-      "bytes": 79440,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -7.141,
-          -0.47,
-          -16.997
-        ],
-        "max": [
-          6.885,
-          19.03,
-          19.706
-        ]
-      }
-    },
-    {
-      "slug": "ottery_chapel_of_ease",
-      "name": "Ottery: Chapel of Ease",
-      "deanery": "Constantiaberg",
-      "glb": "assets/parishes/glb/ottery_chapel_of_ease.glb",
-      "bytes": 52016,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -5.302,
-          -0.47,
-          -11.332
-        ],
-        "max": [
-          5.302,
-          8.68,
-          11.332
-        ]
-      }
-    },
-    {
-      "slug": "plumstead_st_pius_x",
-      "name": "Plumstead: St Pius X",
-      "deanery": "Constantiaberg",
-      "glb": "assets/parishes/glb/plumstead_st_pius_x.glb",
-      "bytes": 87220,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -11.696,
-          -0.47,
-          -18.41
-        ],
-        "max": [
-          7.896,
-          12.88,
-          19.928
-        ]
-      }
-    },
-    {
-      "slug": "retreat_our_lady_of_perpetual_help",
-      "name": "Retreat: Our Lady of Perpetual Help",
-      "deanery": "Constantiaberg",
-      "glb": "assets/parishes/glb/retreat_our_lady_of_perpetual_help.glb",
-      "bytes": 80760,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -9.617,
-          -0.47,
-          -17.856
-        ],
-        "max": [
-          6.034,
-          14.03,
-          19.259
-        ]
-      }
-    },
-    {
-      "slug": "rondebosch_st_michael",
-      "name": "Rondebosch: St Michael",
-      "deanery": "Constantiaberg",
-      "glb": "assets/parishes/glb/rondebosch_st_michael.glb",
-      "bytes": 141440,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -14.485,
-          -0.47,
-          -14.579
-        ],
-        "max": [
-          14.485,
-          26.53,
-          14.808
-        ]
-      }
-    },
-    {
-      "slug": "wynberg_corpus_christi",
-      "name": "Wynberg: Corpus Christi",
-      "deanery": "Constantiaberg",
-      "glb": "assets/parishes/glb/wynberg_corpus_christi.glb",
-      "bytes": 174400,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -12.533,
-          -0.47,
-          -21.012
-        ],
-        "max": [
-          12.357,
-          26.53,
-          23.06
-        ]
-      }
-    },
-    {
-      "slug": "wynberg_st_dominic",
-      "name": "Wynberg: St Dominic",
-      "deanery": "Constantiaberg",
-      "glb": "assets/parishes/glb/wynberg_st_dominic.glb",
-      "bytes": 78268,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -6.627,
-          -0.47,
-          -11.712
-        ],
-        "max": [
-          9.995,
-          10.68,
-          14.74
-        ]
-      }
-    },
-    {
       "slug": "athlone_st_mary_of_the_angels",
       "name": "Athlone: St Mary of the Angels",
       "deanery": "Eastern",
@@ -2184,6 +39,39 @@
           10.434,
           19.883,
           18.86
+        ]
+      }
+    },
+    {
+      "slug": "atlantis_st_john_the_baptist",
+      "name": "Atlantis: St John the Baptist",
+      "deanery": "West Coast",
+      "glb": "assets/parishes/glb/atlantis_st_john_the_baptist.glb",
+      "bytes": 49604,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -13.037,
+          -0.47,
+          -15.014
+        ],
+        "max": [
+          12.519,
+          10.855,
+          14.924
         ]
       }
     },
@@ -2221,11 +109,11 @@
       }
     },
     {
-      "slug": "bridgetown_our_lady_of_good_counsel",
-      "name": "Bridgetown: Our Lady of Good Counsel",
-      "deanery": "Eastern",
-      "glb": "assets/parishes/glb/bridgetown_our_lady_of_good_counsel.glb",
-      "bytes": 90504,
+      "slug": "belhar_ss_john_paul",
+      "name": "Belhar: Ss John & Paul",
+      "deanery": "Central",
+      "glb": "assets/parishes/glb/belhar_ss_john_paul.glb",
+      "bytes": 70296,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
@@ -2242,410 +130,14 @@
       ],
       "bbox": {
         "min": [
-          -11.34,
+          -15.961,
           -0.47,
-          -20.908
+          -18.592
         ],
         "max": [
-          12.115,
-          12.68,
-          23.056
-        ]
-      }
-    },
-    {
-      "slug": "gugulethu_st_gabriel",
-      "name": "Gugulethu: St Gabriel",
-      "deanery": "Eastern",
-      "glb": "assets/parishes/glb/gugulethu_st_gabriel.glb",
-      "bytes": 90600,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -13.287,
-          -0.47,
-          -20.845
-        ],
-        "max": [
-          13.363,
-          8.68,
-          15.716
-        ]
-      }
-    },
-    {
-      "slug": "hanover_park_our_lady_of_the_rosary",
-      "name": "Hanover Park: Our Lady of the Rosary",
-      "deanery": "Eastern",
-      "glb": "assets/parishes/glb/hanover_park_our_lady_of_the_rosary.glb",
-      "bytes": 70464,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -10.956,
-          -0.47,
-          -18.933
-        ],
-        "max": [
-          10.5,
-          11.48,
-          20.119
-        ]
-      }
-    },
-    {
-      "slug": "lansdowne_our_lady_help_of_christians",
-      "name": "Lansdowne: Our Lady Help of Christians",
-      "deanery": "Eastern",
-      "glb": "assets/parishes/glb/lansdowne_our_lady_help_of_christians.glb",
-      "bytes": 146992,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -12.045,
-          -0.47,
-          -23.859
-        ],
-        "max": [
-          12.605,
-          20.53,
-          25.384
-        ]
-      }
-    },
-    {
-      "slug": "manenberg_holy_family_of_nazareth",
-      "name": "Manenberg: Holy Family of Nazareth",
-      "deanery": "Eastern",
-      "glb": "assets/parishes/glb/manenberg_holy_family_of_nazareth.glb",
-      "bytes": 93088,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -8.997,
-          -0.47,
-          -16.418
-        ],
-        "max": [
-          8.913,
-          13.53,
-          17.108
-        ]
-      }
-    },
-    {
-      "slug": "nyanga_st_mary",
-      "name": "Nyanga: St Mary",
-      "deanery": "Eastern",
-      "glb": "assets/parishes/glb/nyanga_st_mary.glb",
-      "bytes": 92516,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -11.224,
-          -0.47,
-          -11.61
-        ],
-        "max": [
-          9.076,
-          9.28,
-          9.518
-        ]
-      }
-    },
-    {
-      "slug": "grabouw_our_lady_of_grabouw",
-      "name": "Grabouw: Our Lady of Grabouw",
-      "deanery": "Helderberg / East Coast",
-      "glb": "assets/parishes/glb/grabouw_our_lady_of_grabouw.glb",
-      "bytes": 48764,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -5.106,
-          -0.47,
-          -8.95
-        ],
-        "max": [
-          5.107,
-          9.68,
-          8.957
-        ]
-      }
-    },
-    {
-      "slug": "macassar_st_stephen_the_martyr",
-      "name": "Macassar: St Stephen the Martyr",
-      "deanery": "Helderberg / East Coast",
-      "glb": "assets/parishes/glb/macassar_st_stephen_the_martyr.glb",
-      "bytes": 100552,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -9.807,
-          -0.47,
-          -10.671
-        ],
-        "max": [
-          9.897,
-          10.18,
-          10.12
-        ]
-      }
-    },
-    {
-      "slug": "melkbosstrand_ascension_community_centre",
-      "name": "Melkbosstrand: Ascension Community Centre",
-      "deanery": "Helderberg / East Coast",
-      "glb": "assets/parishes/glb/melkbosstrand_ascension_community_centre.glb",
-      "bytes": 82376,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -8.351,
-          -0.47,
-          -15.028
-        ],
-        "max": [
-          8.34,
-          10.03,
-          17.092
-        ]
-      }
-    },
-    {
-      "slug": "sir_lowry_s_pass_village",
-      "name": "Sir Lowry's Pass Village",
-      "deanery": "Helderberg / East Coast",
-      "glb": "assets/parishes/glb/sir_lowry_s_pass_village.glb",
-      "bytes": 46936,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -3.825,
-          -0.47,
-          -9.223
-        ],
-        "max": [
-          3.825,
-          8.18,
-          9.223
-        ]
-      }
-    },
-    {
-      "slug": "somerset_west_st_paul",
-      "name": "Somerset West: St Paul",
-      "deanery": "Helderberg / East Coast",
-      "glb": "assets/parishes/glb/somerset_west_st_paul.glb",
-      "bytes": 164956,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -17.264,
-          -0.47,
-          -13.682
-        ],
-        "max": [
-          14.411,
-          13.505,
-          18.264
-        ]
-      }
-    },
-    {
-      "slug": "strand_st_peter",
-      "name": "Strand: St Peter",
-      "deanery": "Helderberg / East Coast",
-      "glb": "assets/parishes/glb/strand_st_peter.glb",
-      "bytes": 77596,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -8.42,
-          -0.47,
-          -16.777
-        ],
-        "max": [
-          10.658,
-          11.68,
-          14.029
-        ]
-      }
-    },
-    {
-      "slug": "villiersdorp_st_barnabas",
-      "name": "Villiersdorp: St Barnabas",
-      "deanery": "Helderberg / East Coast",
-      "glb": "assets/parishes/glb/villiersdorp_st_barnabas.glb",
-      "bytes": 52016,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -5.075,
-          -0.47,
-          -10.466
-        ],
-        "max": [
-          5.075,
-          8.68,
-          10.466
+          15.962,
+          10.68,
+          18.598
         ]
       }
     },
@@ -2716,6 +208,138 @@
       }
     },
     {
+      "slug": "bergvliet_holy_redeemer",
+      "name": "Bergvliet: Holy Redeemer",
+      "deanery": "Constantiaberg",
+      "glb": "assets/parishes/glb/bergvliet_holy_redeemer.glb",
+      "bytes": 94852,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -11.567,
+          -0.47,
+          -22.059
+        ],
+        "max": [
+          12.801,
+          23.046,
+          24.254
+        ]
+      }
+    },
+    {
+      "slug": "betty_s_bay_our_lady_of_montserrat",
+      "name": "Betty's Bay: Our Lady of Montserrat",
+      "deanery": "Cape Town Metro",
+      "glb": "assets/parishes/glb/betty_s_bay_our_lady_of_montserrat.glb",
+      "bytes": 51980,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -5.374,
+          -0.47,
+          -11.672
+        ],
+        "max": [
+          5.374,
+          9.48,
+          11.672
+        ]
+      }
+    },
+    {
+      "slug": "bonteheuwel_st_matthew",
+      "name": "Bonteheuwel: St Matthew",
+      "deanery": "Central",
+      "glb": "assets/parishes/glb/bonteheuwel_st_matthew.glb",
+      "bytes": 102164,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -10.198,
+          -0.47,
+          -18.902
+        ],
+        "max": [
+          14.271,
+          8.38,
+          20.689
+        ]
+      }
+    },
+    {
+      "slug": "bothasig_good_shepherd",
+      "name": "Bothasig: Good Shepherd",
+      "deanery": "West Coast",
+      "glb": "assets/parishes/glb/bothasig_good_shepherd.glb",
+      "bytes": 85132,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -12.761,
+          -0.47,
+          -21.18
+        ],
+        "max": [
+          15.225,
+          17.68,
+          23.453
+        ]
+      }
+    },
+    {
       "slug": "brackenfell_all_saints",
       "name": "Brackenfell: All Saints",
       "deanery": "Northern",
@@ -2745,6 +369,435 @@
           8.631,
           11.48,
           11.343
+        ]
+      }
+    },
+    {
+      "slug": "bredasdorp",
+      "name": "Bredasdorp",
+      "deanery": "Overberg / Rural",
+      "glb": "assets/parishes/glb/bredasdorp.glb",
+      "bytes": 52028,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -5.303,
+          -0.47,
+          -11.332
+        ],
+        "max": [
+          5.303,
+          9.18,
+          11.332
+        ]
+      }
+    },
+    {
+      "slug": "bridgetown_our_lady_of_good_counsel",
+      "name": "Bridgetown: Our Lady of Good Counsel",
+      "deanery": "Eastern",
+      "glb": "assets/parishes/glb/bridgetown_our_lady_of_good_counsel.glb",
+      "bytes": 90504,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -11.34,
+          -0.47,
+          -20.908
+        ],
+        "max": [
+          12.115,
+          12.68,
+          23.056
+        ]
+      }
+    },
+    {
+      "slug": "brooklyn_our_lady_of_the_assumption",
+      "name": "Brooklyn: Our Lady of the Assumption",
+      "deanery": "Cape Town Metro",
+      "glb": "assets/parishes/glb/brooklyn_our_lady_of_the_assumption.glb",
+      "bytes": 89348,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -10.244,
+          -0.47,
+          -17.294
+        ],
+        "max": [
+          11.181,
+          9.68,
+          16.463
+        ]
+      }
+    },
+    {
+      "slug": "caledon",
+      "name": "Caledon",
+      "deanery": "Overberg / Rural",
+      "glb": "assets/parishes/glb/caledon.glb",
+      "bytes": 64180,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -5.302,
+          -0.47,
+          -11.332
+        ],
+        "max": [
+          5.302,
+          22.53,
+          11.332
+        ]
+      }
+    },
+    {
+      "slug": "camps_bay_st_theresa",
+      "name": "Camps Bay: St Theresa",
+      "deanery": "City Bowl",
+      "glb": "assets/parishes/glb/camps_bay_st_theresa.glb",
+      "bytes": 80308,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -11.395,
+          -0.47,
+          -12.965
+        ],
+        "max": [
+          11.851,
+          9.18,
+          15.581
+        ]
+      }
+    },
+    {
+      "slug": "cathedral_st_mary_of_the_flight_into_egypt",
+      "name": "Cathedral: St Mary of the Flight into Egypt",
+      "deanery": "City Bowl",
+      "glb": "assets/parishes/glb/cathedral_st_mary_of_the_flight_into_egypt.glb",
+      "bytes": 364360,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -15.153,
+          -0.47,
+          -18.974
+        ],
+        "max": [
+          18.912,
+          17.68,
+          21.274
+        ]
+      }
+    },
+    {
+      "slug": "clanwilliam",
+      "name": "Clanwilliam",
+      "deanery": "West Coast",
+      "glb": "assets/parishes/glb/clanwilliam.glb",
+      "bytes": 60976,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -5.231,
+          -0.47,
+          -11.26
+        ],
+        "max": [
+          5.231,
+          8.38,
+          11.26
+        ]
+      }
+    },
+    {
+      "slug": "claremont_st_ignatius",
+      "name": "Claremont: St Ignatius",
+      "deanery": "Constantiaberg",
+      "glb": "assets/parishes/glb/claremont_st_ignatius.glb",
+      "bytes": 79352,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -6.043,
+          -0.47,
+          -20.261
+        ],
+        "max": [
+          7.685,
+          17.978,
+          16.935
+        ]
+      }
+    },
+    {
+      "slug": "cloetesville_all_saints",
+      "name": "Cloetesville: All Saints",
+      "deanery": "Cape Town Metro",
+      "glb": "assets/parishes/glb/cloetesville_all_saints.glb",
+      "bytes": 56944,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -7.128,
+          -0.47,
+          -11.089
+        ],
+        "max": [
+          7.128,
+          10.335,
+          11.089
+        ]
+      }
+    },
+    {
+      "slug": "constantia_our_lady_of_the_visitation",
+      "name": "Constantia: Our Lady of the Visitation",
+      "deanery": "Constantiaberg",
+      "glb": "assets/parishes/glb/constantia_our_lady_of_the_visitation.glb",
+      "bytes": 144560,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -21.222,
+          -0.47,
+          -25.096
+        ],
+        "max": [
+          19.133,
+          9.68,
+          28.615
+        ]
+      }
+    },
+    {
+      "slug": "constantia_schoenstatt",
+      "name": "Constantia: Schoenstatt",
+      "deanery": "Constantiaberg",
+      "glb": "assets/parishes/glb/constantia_schoenstatt.glb",
+      "bytes": 63656,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -9.908,
+          -0.47,
+          -15.562
+        ],
+        "max": [
+          10.201,
+          8.68,
+          15.771
+        ]
+      }
+    },
+    {
+      "slug": "crossroads_lower_our_lady_queen_of_africa",
+      "name": "Crossroads (Lower): Our Lady Queen of Africa",
+      "deanery": "Cape Town Metro",
+      "glb": "assets/parishes/glb/crossroads_lower_our_lady_queen_of_africa.glb",
+      "bytes": 52036,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -5.302,
+          -0.47,
+          -11.332
+        ],
+        "max": [
+          5.302,
+          8.48,
+          11.332
+        ]
+      }
+    },
+    {
+      "slug": "crossroads_old_st_josephine_bakhita",
+      "name": "Crossroads (Old): St Josephine Bakhita",
+      "deanery": "Cape Town Metro",
+      "glb": "assets/parishes/glb/crossroads_old_st_josephine_bakhita.glb",
+      "bytes": 48488,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -5.397,
+          -0.47,
+          -8.601
+        ],
+        "max": [
+          5.397,
+          8.48,
+          8.601
         ]
       }
     },
@@ -2782,6 +835,39 @@
       }
     },
     {
+      "slug": "district_six_holy_cross",
+      "name": "District Six: Holy Cross",
+      "deanery": "Cape Town Metro",
+      "glb": "assets/parishes/glb/district_six_holy_cross.glb",
+      "bytes": 75292,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -9.352,
+          -0.47,
+          -16.425
+        ],
+        "max": [
+          5.942,
+          13.03,
+          14.01
+        ]
+      }
+    },
+    {
       "slug": "durbanville_our_lady_of_perpetual_help",
       "name": "Durbanville: Our Lady of Perpetual Help",
       "deanery": "Northern",
@@ -2815,6 +901,600 @@
       }
     },
     {
+      "slug": "elsie_s_river_st_clare",
+      "name": "Elsie's River: St Clare",
+      "deanery": "Cape Town Metro",
+      "glb": "assets/parishes/glb/elsie_s_river_st_clare.glb",
+      "bytes": 74452,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -10.307,
+          -0.47,
+          -13.909
+        ],
+        "max": [
+          10.307,
+          9.38,
+          13.913
+        ]
+      }
+    },
+    {
+      "slug": "factreton_st_luke",
+      "name": "Factreton: St Luke",
+      "deanery": "Cape Town Metro",
+      "glb": "assets/parishes/glb/factreton_st_luke.glb",
+      "bytes": 66208,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -8.541,
+          -0.47,
+          -15.314
+        ],
+        "max": [
+          8.96,
+          11.68,
+          17.007
+        ]
+      }
+    },
+    {
+      "slug": "fish_hoek_st_john_the_evangelist",
+      "name": "Fish Hoek: St John the Evangelist",
+      "deanery": "Peninsula",
+      "glb": "assets/parishes/glb/fish_hoek_st_john_the_evangelist.glb",
+      "bytes": 72716,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -8.026,
+          -0.47,
+          -18.471
+        ],
+        "max": [
+          8.022,
+          26.53,
+          18.469
+        ]
+      }
+    },
+    {
+      "slug": "franschhoek",
+      "name": "Franschhoek",
+      "deanery": "Cape Town Metro",
+      "glb": "assets/parishes/glb/franschhoek.glb",
+      "bytes": 51240,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -5.303,
+          -0.47,
+          -9.715
+        ],
+        "max": [
+          5.337,
+          8.68,
+          8.148
+        ]
+      }
+    },
+    {
+      "slug": "gansbaai_st_peter_the_fisherman",
+      "name": "Gansbaai: St Peter the Fisherman",
+      "deanery": "Overberg / Rural",
+      "glb": "assets/parishes/glb/gansbaai_st_peter_the_fisherman.glb",
+      "bytes": 47024,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -3.474,
+          -0.47,
+          -7.795
+        ],
+        "max": [
+          3.638,
+          8.48,
+          6.929
+        ]
+      }
+    },
+    {
+      "slug": "goodwood_st_joseph",
+      "name": "Goodwood: St Joseph",
+      "deanery": "Central",
+      "glb": "assets/parishes/glb/goodwood_st_joseph.glb",
+      "bytes": 78660,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -6.391,
+          -0.47,
+          -19.95
+        ],
+        "max": [
+          7.127,
+          13.18,
+          19.015
+        ]
+      }
+    },
+    {
+      "slug": "graafwater_st_augustine",
+      "name": "Graafwater: St Augustine",
+      "deanery": "West Coast",
+      "glb": "assets/parishes/glb/graafwater_st_augustine.glb",
+      "bytes": 55120,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -5.301,
+          -0.47,
+          -11.33
+        ],
+        "max": [
+          5.301,
+          16.38,
+          11.33
+        ]
+      }
+    },
+    {
+      "slug": "grabouw_our_lady_of_grabouw",
+      "name": "Grabouw: Our Lady of Grabouw",
+      "deanery": "Helderberg / East Coast",
+      "glb": "assets/parishes/glb/grabouw_our_lady_of_grabouw.glb",
+      "bytes": 48764,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -5.106,
+          -0.47,
+          -8.95
+        ],
+        "max": [
+          5.107,
+          9.68,
+          8.957
+        ]
+      }
+    },
+    {
+      "slug": "grassy_park_our_lady_queen_of_peace",
+      "name": "Grassy Park: Our Lady Queen of Peace",
+      "deanery": "Constantiaberg",
+      "glb": "assets/parishes/glb/grassy_park_our_lady_queen_of_peace.glb",
+      "bytes": 79440,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -7.141,
+          -0.47,
+          -16.997
+        ],
+        "max": [
+          6.885,
+          19.03,
+          19.706
+        ]
+      }
+    },
+    {
+      "slug": "green_point_sacred_heart",
+      "name": "Green Point: Sacred Heart",
+      "deanery": "City Bowl",
+      "glb": "assets/parishes/glb/green_point_sacred_heart.glb",
+      "bytes": 346132,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -12.672,
+          -0.47,
+          -20.482
+        ],
+        "max": [
+          11.793,
+          24.13,
+          22.594
+        ]
+      }
+    },
+    {
+      "slug": "green_point_st_margaret_mary",
+      "name": "Green Point: St Margaret Mary",
+      "deanery": "City Bowl",
+      "glb": "assets/parishes/glb/green_point_st_margaret_mary.glb",
+      "bytes": 107092,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -10.318,
+          -0.47,
+          -19.375
+        ],
+        "max": [
+          10.016,
+          22.53,
+          19.031
+        ]
+      }
+    },
+    {
+      "slug": "greyton",
+      "name": "Greyton",
+      "deanery": "Overberg / Rural",
+      "glb": "assets/parishes/glb/greyton.glb",
+      "bytes": 52048,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -5.302,
+          -0.47,
+          -11.332
+        ],
+        "max": [
+          5.302,
+          8.18,
+          11.332
+        ]
+      }
+    },
+    {
+      "slug": "gugulethu_st_gabriel",
+      "name": "Gugulethu: St Gabriel",
+      "deanery": "Eastern",
+      "glb": "assets/parishes/glb/gugulethu_st_gabriel.glb",
+      "bytes": 90600,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -13.287,
+          -0.47,
+          -20.845
+        ],
+        "max": [
+          13.363,
+          8.68,
+          15.716
+        ]
+      }
+    },
+    {
+      "slug": "hanover_park_our_lady_of_the_rosary",
+      "name": "Hanover Park: Our Lady of the Rosary",
+      "deanery": "Eastern",
+      "glb": "assets/parishes/glb/hanover_park_our_lady_of_the_rosary.glb",
+      "bytes": 70464,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -10.956,
+          -0.47,
+          -18.933
+        ],
+        "max": [
+          10.5,
+          11.48,
+          20.119
+        ]
+      }
+    },
+    {
+      "slug": "harare_st_therese_of_lisieux",
+      "name": "Harare: St Therese of Lisieux",
+      "deanery": "Cape Town Metro",
+      "glb": "assets/parishes/glb/harare_st_therese_of_lisieux.glb",
+      "bytes": 47412,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -3.597,
+          -0.47,
+          -5.179
+        ],
+        "max": [
+          3.597,
+          7.68,
+          5.179
+        ]
+      }
+    },
+    {
+      "slug": "hermanus_our_lady_of_light",
+      "name": "Hermanus: Our Lady of Light",
+      "deanery": "Overberg / Rural",
+      "glb": "assets/parishes/glb/hermanus_our_lady_of_light.glb",
+      "bytes": 52072,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -6.029,
+          -0.47,
+          -10.618
+        ],
+        "max": [
+          6.033,
+          10.88,
+          10.618
+        ]
+      }
+    },
+    {
+      "slug": "hout_bay_harbour_our_lady_star_of_the_sea",
+      "name": "Hout Bay Harbour: Our Lady Star of the Sea",
+      "deanery": "Cape Town Metro",
+      "glb": "assets/parishes/glb/hout_bay_harbour_our_lady_star_of_the_sea.glb",
+      "bytes": 72540,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -10.378,
+          -0.47,
+          -16.772
+        ],
+        "max": [
+          9.511,
+          10.44,
+          13.203
+        ]
+      }
+    },
+    {
+      "slug": "hout_bay_st_anthony",
+      "name": "Hout Bay: St Anthony",
+      "deanery": "Cape Town Metro",
+      "glb": "assets/parishes/glb/hout_bay_st_anthony.glb",
+      "bytes": 73188,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -10.887,
+          -0.47,
+          -15.764
+        ],
+        "max": [
+          8.631,
+          10.68,
+          14.885
+        ]
+      }
+    },
+    {
       "slug": "ida_s_valley_st_mark",
       "name": "Ida's Valley: St Mark",
       "deanery": "Northern",
@@ -2844,6 +1524,39 @@
           6.559,
           13.03,
           11.351
+        ]
+      }
+    },
+    {
+      "slug": "khayamnandi",
+      "name": "Khayamnandi",
+      "deanery": "Cape Town Metro",
+      "glb": "assets/parishes/glb/khayamnandi.glb",
+      "bytes": 77208,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -6.439,
+          -0.47,
+          -9.087
+        ],
+        "max": [
+          6.635,
+          8.48,
+          11.599
         ]
       }
     },
@@ -2947,11 +1660,11 @@
       }
     },
     {
-      "slug": "kraaifontein_st_anthony",
-      "name": "Kraaifontein: St Anthony",
-      "deanery": "Northern",
-      "glb": "assets/parishes/glb/kraaifontein_st_anthony.glb",
-      "bytes": 63476,
+      "slug": "kleinvlei_st_catherine_of_siena",
+      "name": "Kleinvlei: St Catherine of Siena",
+      "deanery": "Cape Town Metro",
+      "glb": "assets/parishes/glb/kleinvlei_st_catherine_of_siena.glb",
+      "bytes": 70304,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
@@ -2968,122 +1681,23 @@
       ],
       "bbox": {
         "min": [
-          -9.042,
+          -12.672,
           -0.47,
-          -11.195
+          -13.783
         ],
         "max": [
-          9.045,
-          10.335,
-          11.197
+          12.669,
+          12.68,
+          13.782
         ]
       }
     },
     {
-      "slug": "kuils_river_st_ninian",
-      "name": "Kuils River: St Ninian",
-      "deanery": "Northern",
-      "glb": "assets/parishes/glb/kuils_river_st_ninian.glb",
-      "bytes": 75792,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -8.829,
-          -0.47,
-          -16.524
-        ],
-        "max": [
-          8.832,
-          12.27,
-          18.788
-        ]
-      }
-    },
-    {
-      "slug": "mfuleni_st_matthias",
-      "name": "Mfuleni: St Matthias",
-      "deanery": "Northern",
-      "glb": "assets/parishes/glb/mfuleni_st_matthias.glb",
-      "bytes": 80100,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -9.211,
-          -0.47,
-          -13.027
-        ],
-        "max": [
-          9.181,
-          9.88,
-          16.514
-        ]
-      }
-    },
-    {
-      "slug": "paarl_east_huguenot_our_lady_of_divine_love",
-      "name": "Paarl East (Huguenot): Our Lady of Divine Love",
-      "deanery": "Northern",
-      "glb": "assets/parishes/glb/paarl_east_huguenot_our_lady_of_divine_love.glb",
-      "bytes": 54404,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -3.45,
-          -0.47,
-          -10.96
-        ],
-        "max": [
-          3.45,
-          8.48,
-          13.39
-        ]
-      }
-    },
-    {
-      "slug": "paarl_st_augustine",
-      "name": "Paarl: St Augustine",
-      "deanery": "Northern",
-      "glb": "assets/parishes/glb/paarl_st_augustine.glb",
-      "bytes": 52052,
+      "slug": "koelenhof_holy_spirit",
+      "name": "Koelenhof: Holy Spirit",
+      "deanery": "Cape Town Metro",
+      "glb": "assets/parishes/glb/koelenhof_holy_spirit.glb",
+      "bytes": 64160,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
@@ -3106,239 +1720,8 @@
         ],
         "max": [
           5.302,
-          10.28,
+          18.53,
           11.331
-        ]
-      }
-    },
-    {
-      "slug": "stellenbosch_st_nicholas",
-      "name": "Stellenbosch: St Nicholas",
-      "deanery": "Northern",
-      "glb": "assets/parishes/glb/stellenbosch_st_nicholas.glb",
-      "bytes": 69488,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -9.421,
-          -0.47,
-          -10.319
-        ],
-        "max": [
-          10.224,
-          10.28,
-          10.392
-        ]
-      }
-    },
-    {
-      "slug": "bredasdorp",
-      "name": "Bredasdorp",
-      "deanery": "Overberg / Rural",
-      "glb": "assets/parishes/glb/bredasdorp.glb",
-      "bytes": 52028,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -5.303,
-          -0.47,
-          -11.332
-        ],
-        "max": [
-          5.303,
-          9.18,
-          11.332
-        ]
-      }
-    },
-    {
-      "slug": "caledon",
-      "name": "Caledon",
-      "deanery": "Overberg / Rural",
-      "glb": "assets/parishes/glb/caledon.glb",
-      "bytes": 64180,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -5.302,
-          -0.47,
-          -11.332
-        ],
-        "max": [
-          5.302,
-          22.53,
-          11.332
-        ]
-      }
-    },
-    {
-      "slug": "gansbaai_st_peter_the_fisherman",
-      "name": "Gansbaai: St Peter the Fisherman",
-      "deanery": "Overberg / Rural",
-      "glb": "assets/parishes/glb/gansbaai_st_peter_the_fisherman.glb",
-      "bytes": 47024,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -3.474,
-          -0.47,
-          -7.795
-        ],
-        "max": [
-          3.638,
-          8.48,
-          6.929
-        ]
-      }
-    },
-    {
-      "slug": "greyton",
-      "name": "Greyton",
-      "deanery": "Overberg / Rural",
-      "glb": "assets/parishes/glb/greyton.glb",
-      "bytes": 52048,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -5.302,
-          -0.47,
-          -11.332
-        ],
-        "max": [
-          5.302,
-          8.18,
-          11.332
-        ]
-      }
-    },
-    {
-      "slug": "hermanus_our_lady_of_light",
-      "name": "Hermanus: Our Lady of Light",
-      "deanery": "Overberg / Rural",
-      "glb": "assets/parishes/glb/hermanus_our_lady_of_light.glb",
-      "bytes": 52072,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -6.029,
-          -0.47,
-          -10.618
-        ],
-        "max": [
-          6.033,
-          10.88,
-          10.618
-        ]
-      }
-    },
-    {
-      "slug": "fish_hoek_st_john_the_evangelist",
-      "name": "Fish Hoek: St John the Evangelist",
-      "deanery": "Peninsula",
-      "glb": "assets/parishes/glb/fish_hoek_st_john_the_evangelist.glb",
-      "bytes": 72716,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -8.026,
-          -0.47,
-          -18.471
-        ],
-        "max": [
-          8.022,
-          26.53,
-          18.469
         ]
       }
     },
@@ -3409,11 +1792,11 @@
       }
     },
     {
-      "slug": "lentegeur_st_mary_magdalene",
-      "name": "Lentegeur: St Mary Magdalene",
-      "deanery": "Peninsula",
-      "glb": "assets/parishes/glb/lentegeur_st_mary_magdalene.glb",
-      "bytes": 142360,
+      "slug": "kraaifontein_st_anthony",
+      "name": "Kraaifontein: St Anthony",
+      "deanery": "Northern",
+      "glb": "assets/parishes/glb/kraaifontein_st_anthony.glb",
+      "bytes": 63476,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
@@ -3430,23 +1813,23 @@
       ],
       "bbox": {
         "min": [
-          -13.931,
+          -9.042,
           -0.47,
-          -15.986
+          -11.195
         ],
         "max": [
-          12.439,
-          11.36,
-          20.702
+          9.045,
+          10.335,
+          11.197
         ]
       }
     },
     {
-      "slug": "ocean_view_st_andrew",
-      "name": "Ocean View: St Andrew",
-      "deanery": "Peninsula",
-      "glb": "assets/parishes/glb/ocean_view_st_andrew.glb",
-      "bytes": 148220,
+      "slug": "kuils_river_st_ninian",
+      "name": "Kuils River: St Ninian",
+      "deanery": "Northern",
+      "glb": "assets/parishes/glb/kuils_river_st_ninian.glb",
+      "bytes": 75792,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
@@ -3463,344 +1846,14 @@
       ],
       "bbox": {
         "min": [
-          -15.565,
+          -8.829,
           -0.47,
-          -16.767
+          -16.524
         ],
         "max": [
-          12.164,
-          9.48,
-          20.775
-        ]
-      }
-    },
-    {
-      "slug": "rocklands_st_stephen",
-      "name": "Rocklands: St Stephen",
-      "deanery": "Peninsula",
-      "glb": "assets/parishes/glb/rocklands_st_stephen.glb",
-      "bytes": 91672,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -17.362,
-          -0.47,
-          -15.195
-        ],
-        "max": [
-          14.903,
-          9.88,
-          20.14
-        ]
-      }
-    },
-    {
-      "slug": "simon_s_town_ss_simon_jude",
-      "name": "Simon's Town: Ss Simon & Jude",
-      "deanery": "Peninsula",
-      "glb": "assets/parishes/glb/simon_s_town_ss_simon_jude.glb",
-      "bytes": 55380,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -5.166,
-          -0.47,
-          -9.087
-        ],
-        "max": [
-          5.074,
-          10.68,
-          10.689
-        ]
-      }
-    },
-    {
-      "slug": "st_james_st_james",
-      "name": "St James: St James",
-      "deanery": "Peninsula",
-      "glb": "assets/parishes/glb/st_james_st_james.glb",
-      "bytes": 76508,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -6.39,
-          -0.47,
-          -11.25
-        ],
-        "max": [
-          9.322,
-          18.53,
-          11.666
-        ]
-      }
-    },
-    {
-      "slug": "strandfontein_st_philip",
-      "name": "Strandfontein: St Philip",
-      "deanery": "Peninsula",
-      "glb": "assets/parishes/glb/strandfontein_st_philip.glb",
-      "bytes": 59280,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -8.989,
-          -0.47,
-          -10.211
-        ],
-        "max": [
-          8.933,
-          10.08,
-          8.567
-        ]
-      }
-    },
-    {
-      "slug": "tafelsig_st_timothy",
-      "name": "Tafelsig: St Timothy",
-      "deanery": "Peninsula",
-      "glb": "assets/parishes/glb/tafelsig_st_timothy.glb",
-      "bytes": 129680,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -12.664,
-          -0.47,
-          -17.549
-        ],
-        "max": [
-          13.965,
-          8.88,
-          15.287
-        ]
-      }
-    },
-    {
-      "slug": "westridge_st_john_bosco",
-      "name": "Westridge: St John Bosco",
-      "deanery": "Peninsula",
-      "glb": "assets/parishes/glb/westridge_st_john_bosco.glb",
-      "bytes": 162652,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -13.256,
-          -0.47,
-          -18.646
-        ],
-        "max": [
-          17.796,
-          10.18,
-          34.967
-        ]
-      }
-    },
-    {
-      "slug": "atlantis_st_john_the_baptist",
-      "name": "Atlantis: St John the Baptist",
-      "deanery": "West Coast",
-      "glb": "assets/parishes/glb/atlantis_st_john_the_baptist.glb",
-      "bytes": 49604,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -13.037,
-          -0.47,
-          -15.014
-        ],
-        "max": [
-          12.519,
-          10.855,
-          14.924
-        ]
-      }
-    },
-    {
-      "slug": "bothasig_good_shepherd",
-      "name": "Bothasig: Good Shepherd",
-      "deanery": "West Coast",
-      "glb": "assets/parishes/glb/bothasig_good_shepherd.glb",
-      "bytes": 85132,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -12.761,
-          -0.47,
-          -21.18
-        ],
-        "max": [
-          15.225,
-          17.68,
-          23.453
-        ]
-      }
-    },
-    {
-      "slug": "clanwilliam",
-      "name": "Clanwilliam",
-      "deanery": "West Coast",
-      "glb": "assets/parishes/glb/clanwilliam.glb",
-      "bytes": 60976,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -5.231,
-          -0.47,
-          -11.26
-        ],
-        "max": [
-          5.231,
-          8.38,
-          11.26
-        ]
-      }
-    },
-    {
-      "slug": "graafwater_st_augustine",
-      "name": "Graafwater: St Augustine",
-      "deanery": "West Coast",
-      "glb": "assets/parishes/glb/graafwater_st_augustine.glb",
-      "bytes": 55120,
-      "nodes": [
-        "Cutaway_Floor",
-        "Cutaway_Wall_Back",
-        "Cutaway_Wall_Front",
-        "Cutaway_Wall_Left",
-        "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
-        "Exterior_Wall_Back",
-        "Exterior_Wall_Front",
-        "Exterior_Wall_Left",
-        "Exterior_Wall_Right",
-        "Exterior_Roof",
-        "Exterior_Tower"
-      ],
-      "bbox": {
-        "min": [
-          -5.301,
-          -0.47,
-          -11.33
-        ],
-        "max": [
-          5.301,
-          16.38,
-          11.33
+          8.832,
+          12.27,
+          18.788
         ]
       }
     },
@@ -3838,6 +1891,39 @@
       }
     },
     {
+      "slug": "laingville_st_peter_the_fisherman",
+      "name": "Laingville: St Peter the Fisherman",
+      "deanery": "Cape Town Metro",
+      "glb": "assets/parishes/glb/laingville_st_peter_the_fisherman.glb",
+      "bytes": 52048,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -5.301,
+          -0.47,
+          -11.331
+        ],
+        "max": [
+          5.301,
+          8.68,
+          11.331
+        ]
+      }
+    },
+    {
       "slug": "lambert_s_bay_st_bartholomew",
       "name": "Lambert's Bay: St Bartholomew",
       "deanery": "West Coast",
@@ -3867,6 +1953,39 @@
           8.27,
           9.48,
           14.563
+        ]
+      }
+    },
+    {
+      "slug": "langa_st_anthony",
+      "name": "Langa: St Anthony",
+      "deanery": "Central",
+      "glb": "assets/parishes/glb/langa_st_anthony.glb",
+      "bytes": 138996,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -9.896,
+          -0.47,
+          -18.828
+        ],
+        "max": [
+          8.109,
+          22.53,
+          22.124
         ]
       }
     },
@@ -3904,6 +2023,303 @@
       }
     },
     {
+      "slug": "lansdowne_our_lady_help_of_christians",
+      "name": "Lansdowne: Our Lady Help of Christians",
+      "deanery": "Eastern",
+      "glb": "assets/parishes/glb/lansdowne_our_lady_help_of_christians.glb",
+      "bytes": 146992,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -12.045,
+          -0.47,
+          -23.859
+        ],
+        "max": [
+          12.605,
+          20.53,
+          25.384
+        ]
+      }
+    },
+    {
+      "slug": "lavistown_st_martin_de_porres",
+      "name": "Lavistown: St Martin de Porres",
+      "deanery": "Central",
+      "glb": "assets/parishes/glb/lavistown_st_martin_de_porres.glb",
+      "bytes": 73468,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -5.302,
+          -0.47,
+          -11.332
+        ],
+        "max": [
+          5.302,
+          10.18,
+          11.332
+        ]
+      }
+    },
+    {
+      "slug": "lentegeur_st_mary_magdalene",
+      "name": "Lentegeur: St Mary Magdalene",
+      "deanery": "Peninsula",
+      "glb": "assets/parishes/glb/lentegeur_st_mary_magdalene.glb",
+      "bytes": 142360,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -13.931,
+          -0.47,
+          -15.986
+        ],
+        "max": [
+          12.439,
+          11.36,
+          20.702
+        ]
+      }
+    },
+    {
+      "slug": "lingalethu",
+      "name": "Lingalethu",
+      "deanery": "Cape Town Metro",
+      "glb": "assets/parishes/glb/lingalethu.glb",
+      "bytes": 61036,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -5.232,
+          -0.47,
+          -11.261
+        ],
+        "max": [
+          5.232,
+          8.38,
+          11.261
+        ]
+      }
+    },
+    {
+      "slug": "lotus_river_st_clement",
+      "name": "Lotus River: St Clement",
+      "deanery": "Cape Town Metro",
+      "glb": "assets/parishes/glb/lotus_river_st_clement.glb",
+      "bytes": 67572,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -9.235,
+          -0.47,
+          -13.133
+        ],
+        "max": [
+          9.204,
+          11.48,
+          10.688
+        ]
+      }
+    },
+    {
+      "slug": "lwandle_st_monica",
+      "name": "Lwandle: St Monica",
+      "deanery": "Cape Town Metro",
+      "glb": "assets/parishes/glb/lwandle_st_monica.glb",
+      "bytes": 111984,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -9.32,
+          -0.47,
+          -9.749
+        ],
+        "max": [
+          9.766,
+          13.53,
+          13.663
+        ]
+      }
+    },
+    {
+      "slug": "macassar_st_stephen_the_martyr",
+      "name": "Macassar: St Stephen the Martyr",
+      "deanery": "Helderberg / East Coast",
+      "glb": "assets/parishes/glb/macassar_st_stephen_the_martyr.glb",
+      "bytes": 100552,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -9.807,
+          -0.47,
+          -10.671
+        ],
+        "max": [
+          9.897,
+          10.18,
+          10.12
+        ]
+      }
+    },
+    {
+      "slug": "maitland_st_john_s",
+      "name": "Maitland: St John's",
+      "deanery": "Central",
+      "glb": "assets/parishes/glb/maitland_st_john_s.glb",
+      "bytes": 70300,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -5.091,
+          -0.47,
+          -15.024
+        ],
+        "max": [
+          4.985,
+          10.68,
+          14.333
+        ]
+      }
+    },
+    {
+      "slug": "makhaza_all_saints",
+      "name": "Makhaza: All Saints",
+      "deanery": "Cape Town Metro",
+      "glb": "assets/parishes/glb/makhaza_all_saints.glb",
+      "bytes": 48484,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -5.876,
+          -0.47,
+          -9.437
+        ],
+        "max": [
+          5.876,
+          9.28,
+          9.437
+        ]
+      }
+    },
+    {
       "slug": "malmesbury_st_francis_de_sales",
       "name": "Malmesbury: St Francis de Sales",
       "deanery": "West Coast",
@@ -3933,6 +2349,204 @@
           5.371,
           10.68,
           9.158
+        ]
+      }
+    },
+    {
+      "slug": "manenberg_holy_family_of_nazareth",
+      "name": "Manenberg: Holy Family of Nazareth",
+      "deanery": "Eastern",
+      "glb": "assets/parishes/glb/manenberg_holy_family_of_nazareth.glb",
+      "bytes": 93088,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -8.997,
+          -0.47,
+          -16.418
+        ],
+        "max": [
+          8.913,
+          13.53,
+          17.108
+        ]
+      }
+    },
+    {
+      "slug": "masiphumelele_bl_isidore_bakanja",
+      "name": "Masiphumelele: Bl. Isidore Bakanja",
+      "deanery": "Cape Town Metro",
+      "glb": "assets/parishes/glb/masiphumelele_bl_isidore_bakanja.glb",
+      "bytes": 55928,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -5.302,
+          -0.47,
+          -11.332
+        ],
+        "max": [
+          5.302,
+          12.978,
+          11.332
+        ]
+      }
+    },
+    {
+      "slug": "matroosfontein_holy_trinity",
+      "name": "Matroosfontein: Holy Trinity",
+      "deanery": "Central",
+      "glb": "assets/parishes/glb/matroosfontein_holy_trinity.glb",
+      "bytes": 91900,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -11.864,
+          -0.47,
+          -14.991
+        ],
+        "max": [
+          11.069,
+          18.53,
+          18.25
+        ]
+      }
+    },
+    {
+      "slug": "mbekweni_st_charles_lwanga",
+      "name": "Mbekweni: St Charles Lwanga",
+      "deanery": "Cape Town Metro",
+      "glb": "assets/parishes/glb/mbekweni_st_charles_lwanga.glb",
+      "bytes": 61644,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -7.56,
+          -0.47,
+          -12.073
+        ],
+        "max": [
+          7.56,
+          8.68,
+          12.073
+        ]
+      }
+    },
+    {
+      "slug": "melkbosstrand_ascension_community_centre",
+      "name": "Melkbosstrand: Ascension Community Centre",
+      "deanery": "Helderberg / East Coast",
+      "glb": "assets/parishes/glb/melkbosstrand_ascension_community_centre.glb",
+      "bytes": 82376,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -8.351,
+          -0.47,
+          -15.028
+        ],
+        "max": [
+          8.34,
+          10.03,
+          17.092
+        ]
+      }
+    },
+    {
+      "slug": "mfuleni_st_matthias",
+      "name": "Mfuleni: St Matthias",
+      "deanery": "Northern",
+      "glb": "assets/parishes/glb/mfuleni_st_matthias.glb",
+      "bytes": 80100,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -9.211,
+          -0.47,
+          -13.027
+        ],
+        "max": [
+          9.181,
+          9.88,
+          16.514
         ]
       }
     },
@@ -3970,6 +2584,435 @@
       }
     },
     {
+      "slug": "montana_st_joseph_s_home",
+      "name": "Montana: St Joseph's Home",
+      "deanery": "Cape Town Metro",
+      "glb": "assets/parishes/glb/montana_st_joseph_s_home.glb",
+      "bytes": 139584,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -17.311,
+          -0.47,
+          -18.588
+        ],
+        "max": [
+          13.02,
+          15.53,
+          14.073
+        ]
+      }
+    },
+    {
+      "slug": "mowbray_st_patrick",
+      "name": "Mowbray: St Patrick",
+      "deanery": "City Bowl",
+      "glb": "assets/parishes/glb/mowbray_st_patrick.glb",
+      "bytes": 84692,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -9.362,
+          -0.47,
+          -14.107
+        ],
+        "max": [
+          9.161,
+          25.978,
+          16.228
+        ]
+      }
+    },
+    {
+      "slug": "newlands_st_bernard",
+      "name": "Newlands: St Bernard",
+      "deanery": "Cape Town Metro",
+      "glb": "assets/parishes/glb/newlands_st_bernard.glb",
+      "bytes": 267228,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -9.79,
+          -0.47,
+          -14.495
+        ],
+        "max": [
+          10.657,
+          20.13,
+          16.029
+        ]
+      }
+    },
+    {
+      "slug": "northpine_st_kevin",
+      "name": "Northpine: St Kevin",
+      "deanery": "Cape Town Metro",
+      "glb": "assets/parishes/glb/northpine_st_kevin.glb",
+      "bytes": 72768,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -9.848,
+          -0.47,
+          -14.235
+        ],
+        "max": [
+          9.774,
+          9.88,
+          12.437
+        ]
+      }
+    },
+    {
+      "slug": "nyanga_st_mary",
+      "name": "Nyanga: St Mary",
+      "deanery": "Eastern",
+      "glb": "assets/parishes/glb/nyanga_st_mary.glb",
+      "bytes": 92516,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -11.224,
+          -0.47,
+          -11.61
+        ],
+        "max": [
+          9.076,
+          9.28,
+          9.518
+        ]
+      }
+    },
+    {
+      "slug": "observatory_church_of_the_holy_name",
+      "name": "Observatory: Church of the Holy Name",
+      "deanery": "Cape Town Metro",
+      "glb": "assets/parishes/glb/observatory_church_of_the_holy_name.glb",
+      "bytes": 79684,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -12.279,
+          -0.47,
+          -14.094
+        ],
+        "max": [
+          9.194,
+          22.603,
+          16.876
+        ]
+      }
+    },
+    {
+      "slug": "ocean_view_st_andrew",
+      "name": "Ocean View: St Andrew",
+      "deanery": "Peninsula",
+      "glb": "assets/parishes/glb/ocean_view_st_andrew.glb",
+      "bytes": 148220,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -15.565,
+          -0.47,
+          -16.767
+        ],
+        "max": [
+          12.164,
+          9.48,
+          20.775
+        ]
+      }
+    },
+    {
+      "slug": "ottery_chapel_of_ease",
+      "name": "Ottery: Chapel of Ease",
+      "deanery": "Constantiaberg",
+      "glb": "assets/parishes/glb/ottery_chapel_of_ease.glb",
+      "bytes": 52016,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -5.302,
+          -0.47,
+          -11.332
+        ],
+        "max": [
+          5.302,
+          8.68,
+          11.332
+        ]
+      }
+    },
+    {
+      "slug": "paarl_east_huguenot_our_lady_of_divine_love",
+      "name": "Paarl East (Huguenot): Our Lady of Divine Love",
+      "deanery": "Northern",
+      "glb": "assets/parishes/glb/paarl_east_huguenot_our_lady_of_divine_love.glb",
+      "bytes": 54404,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -3.45,
+          -0.47,
+          -10.96
+        ],
+        "max": [
+          3.45,
+          8.48,
+          13.39
+        ]
+      }
+    },
+    {
+      "slug": "paarl_st_augustine",
+      "name": "Paarl: St Augustine",
+      "deanery": "Northern",
+      "glb": "assets/parishes/glb/paarl_st_augustine.glb",
+      "bytes": 52052,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -5.302,
+          -0.47,
+          -11.331
+        ],
+        "max": [
+          5.302,
+          10.28,
+          11.331
+        ]
+      }
+    },
+    {
+      "slug": "parkwood_estate_st_gerard",
+      "name": "Parkwood Estate: St Gerard",
+      "deanery": "Cape Town Metro",
+      "glb": "assets/parishes/glb/parkwood_estate_st_gerard.glb",
+      "bytes": 65104,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -10.699,
+          -0.47,
+          -21.865
+        ],
+        "max": [
+          10.699,
+          11.48,
+          21.865
+        ]
+      }
+    },
+    {
+      "slug": "parow_valley_mater_dei",
+      "name": "Parow Valley: Mater Dei",
+      "deanery": "Central",
+      "glb": "assets/parishes/glb/parow_valley_mater_dei.glb",
+      "bytes": 102496,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -10.74,
+          -0.47,
+          -13.197
+        ],
+        "max": [
+          10.889,
+          10.28,
+          12.967
+        ]
+      }
+    },
+    {
+      "slug": "parow_immaculate_conception",
+      "name": "Parow: Immaculate Conception",
+      "deanery": "Central",
+      "glb": "assets/parishes/glb/parow_immaculate_conception.glb",
+      "bytes": 104660,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -15.778,
+          -0.47,
+          -19.084
+        ],
+        "max": [
+          12.609,
+          26.53,
+          22.934
+        ]
+      }
+    },
+    {
       "slug": "piketberg",
       "name": "Piketberg",
       "deanery": "West Coast",
@@ -3999,6 +3042,204 @@
           5.815,
           8.88,
           7.848
+        ]
+      }
+    },
+    {
+      "slug": "pinelands_christ_the_king",
+      "name": "Pinelands: Christ the King",
+      "deanery": "Central",
+      "glb": "assets/parishes/glb/pinelands_christ_the_king.glb",
+      "bytes": 98944,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -12.783,
+          -0.47,
+          -14.976
+        ],
+        "max": [
+          15.949,
+          16.53,
+          17.222
+        ]
+      }
+    },
+    {
+      "slug": "plumstead_st_pius_x",
+      "name": "Plumstead: St Pius X",
+      "deanery": "Constantiaberg",
+      "glb": "assets/parishes/glb/plumstead_st_pius_x.glb",
+      "bytes": 87220,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -11.696,
+          -0.47,
+          -18.41
+        ],
+        "max": [
+          7.896,
+          12.88,
+          19.928
+        ]
+      }
+    },
+    {
+      "slug": "retreat_our_lady_of_perpetual_help",
+      "name": "Retreat: Our Lady of Perpetual Help",
+      "deanery": "Constantiaberg",
+      "glb": "assets/parishes/glb/retreat_our_lady_of_perpetual_help.glb",
+      "bytes": 80760,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -9.617,
+          -0.47,
+          -17.856
+        ],
+        "max": [
+          6.034,
+          14.03,
+          19.259
+        ]
+      }
+    },
+    {
+      "slug": "rocklands_st_stephen",
+      "name": "Rocklands: St Stephen",
+      "deanery": "Peninsula",
+      "glb": "assets/parishes/glb/rocklands_st_stephen.glb",
+      "bytes": 91672,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -17.362,
+          -0.47,
+          -15.195
+        ],
+        "max": [
+          14.903,
+          9.88,
+          20.14
+        ]
+      }
+    },
+    {
+      "slug": "rondebosch_st_michael",
+      "name": "Rondebosch: St Michael",
+      "deanery": "Constantiaberg",
+      "glb": "assets/parishes/glb/rondebosch_st_michael.glb",
+      "bytes": 141440,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -14.485,
+          -0.47,
+          -14.579
+        ],
+        "max": [
+          14.485,
+          26.53,
+          14.808
+        ]
+      }
+    },
+    {
+      "slug": "ruyterwacht_our_lady_of_the_rosary",
+      "name": "Ruyterwacht: Our Lady of the Rosary",
+      "deanery": "Cape Town Metro",
+      "glb": "assets/parishes/glb/ruyterwacht_our_lady_of_the_rosary.glb",
+      "bytes": 66812,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -9.227,
+          -0.47,
+          -10.238
+        ],
+        "max": [
+          9.471,
+          10.68,
+          12.203
         ]
       }
     },
@@ -4036,6 +3277,402 @@
       }
     },
     {
+      "slug": "salt_river_st_francis",
+      "name": "Salt River: St Francis",
+      "deanery": "Cape Town Metro",
+      "glb": "assets/parishes/glb/salt_river_st_francis.glb",
+      "bytes": 99556,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -9.617,
+          -0.47,
+          -13.633
+        ],
+        "max": [
+          9.779,
+          10.68,
+          14.58
+        ]
+      }
+    },
+    {
+      "slug": "scottsdene_st_owen",
+      "name": "Scottsdene: St Owen",
+      "deanery": "Cape Town Metro",
+      "glb": "assets/parishes/glb/scottsdene_st_owen.glb",
+      "bytes": 74772,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -11.257,
+          -0.47,
+          -13.298
+        ],
+        "max": [
+          11.257,
+          8.38,
+          13.299
+        ]
+      }
+    },
+    {
+      "slug": "sea_point_our_lady_of_good_hope",
+      "name": "Sea Point: Our Lady of Good Hope",
+      "deanery": "City Bowl",
+      "glb": "assets/parishes/glb/sea_point_our_lady_of_good_hope.glb",
+      "bytes": 238304,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -26.549,
+          -0.47,
+          -34.491
+        ],
+        "max": [
+          22.541,
+          19.202,
+          23.808
+        ]
+      }
+    },
+    {
+      "slug": "simon_s_town_ss_simon_jude",
+      "name": "Simon's Town: Ss Simon & Jude",
+      "deanery": "Peninsula",
+      "glb": "assets/parishes/glb/simon_s_town_ss_simon_jude.glb",
+      "bytes": 55380,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -5.166,
+          -0.47,
+          -9.087
+        ],
+        "max": [
+          5.074,
+          10.68,
+          10.689
+        ]
+      }
+    },
+    {
+      "slug": "sir_lowry_s_pass_village",
+      "name": "Sir Lowry's Pass Village",
+      "deanery": "Helderberg / East Coast",
+      "glb": "assets/parishes/glb/sir_lowry_s_pass_village.glb",
+      "bytes": 46936,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -3.825,
+          -0.47,
+          -9.223
+        ],
+        "max": [
+          3.825,
+          8.18,
+          9.223
+        ]
+      }
+    },
+    {
+      "slug": "somerset_west_st_paul",
+      "name": "Somerset West: St Paul",
+      "deanery": "Helderberg / East Coast",
+      "glb": "assets/parishes/glb/somerset_west_st_paul.glb",
+      "bytes": 164956,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -17.264,
+          -0.47,
+          -13.682
+        ],
+        "max": [
+          14.411,
+          13.505,
+          18.264
+        ]
+      }
+    },
+    {
+      "slug": "st_james_st_james",
+      "name": "St James: St James",
+      "deanery": "Peninsula",
+      "glb": "assets/parishes/glb/st_james_st_james.glb",
+      "bytes": 76508,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -6.39,
+          -0.47,
+          -11.25
+        ],
+        "max": [
+          9.322,
+          18.53,
+          11.666
+        ]
+      }
+    },
+    {
+      "slug": "steenberg_st_anne",
+      "name": "Steenberg: St Anne",
+      "deanery": "Cape Town Metro",
+      "glb": "assets/parishes/glb/steenberg_st_anne.glb",
+      "bytes": 67872,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -7.504,
+          -0.47,
+          -15.538
+        ],
+        "max": [
+          7.496,
+          11.68,
+          17.038
+        ]
+      }
+    },
+    {
+      "slug": "stellenbosch_st_nicholas",
+      "name": "Stellenbosch: St Nicholas",
+      "deanery": "Northern",
+      "glb": "assets/parishes/glb/stellenbosch_st_nicholas.glb",
+      "bytes": 69488,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -9.421,
+          -0.47,
+          -10.319
+        ],
+        "max": [
+          10.224,
+          10.28,
+          10.392
+        ]
+      }
+    },
+    {
+      "slug": "strand_st_peter",
+      "name": "Strand: St Peter",
+      "deanery": "Helderberg / East Coast",
+      "glb": "assets/parishes/glb/strand_st_peter.glb",
+      "bytes": 77596,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -8.42,
+          -0.47,
+          -16.777
+        ],
+        "max": [
+          10.658,
+          11.68,
+          14.029
+        ]
+      }
+    },
+    {
+      "slug": "strandfontein_st_philip",
+      "name": "Strandfontein: St Philip",
+      "deanery": "Peninsula",
+      "glb": "assets/parishes/glb/strandfontein_st_philip.glb",
+      "bytes": 59280,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -8.989,
+          -0.47,
+          -10.211
+        ],
+        "max": [
+          8.933,
+          10.08,
+          8.567
+        ]
+      }
+    },
+    {
+      "slug": "sun_valley_st_brendan",
+      "name": "Sun Valley: St Brendan",
+      "deanery": "Cape Town Metro",
+      "glb": "assets/parishes/glb/sun_valley_st_brendan.glb",
+      "bytes": 62532,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -9.12,
+          -0.47,
+          -13.55
+        ],
+        "max": [
+          6.618,
+          8.48,
+          11.711
+        ]
+      }
+    },
+    {
       "slug": "tableview_church_of_the_resurrection",
       "name": "Tableview: Church of the Resurrection",
       "deanery": "West Coast",
@@ -4069,6 +3706,138 @@
       }
     },
     {
+      "slug": "tafelsig_st_timothy",
+      "name": "Tafelsig: St Timothy",
+      "deanery": "Peninsula",
+      "glb": "assets/parishes/glb/tafelsig_st_timothy.glb",
+      "bytes": 129680,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -12.664,
+          -0.47,
+          -17.549
+        ],
+        "max": [
+          13.965,
+          8.88,
+          15.287
+        ]
+      }
+    },
+    {
+      "slug": "tamboerskloof_villa_maria",
+      "name": "Tamboerskloof: Villa Maria",
+      "deanery": "City Bowl",
+      "glb": "assets/parishes/glb/tamboerskloof_villa_maria.glb",
+      "bytes": 59696,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -4.004,
+          -0.47,
+          -7.13
+        ],
+        "max": [
+          5.188,
+          8.88,
+          6.527
+        ]
+      }
+    },
+    {
+      "slug": "villiersdorp_st_barnabas",
+      "name": "Villiersdorp: St Barnabas",
+      "deanery": "Helderberg / East Coast",
+      "glb": "assets/parishes/glb/villiersdorp_st_barnabas.glb",
+      "bytes": 52016,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -5.075,
+          -0.47,
+          -10.466
+        ],
+        "max": [
+          5.075,
+          8.68,
+          10.466
+        ]
+      }
+    },
+    {
+      "slug": "vredehoek_most_sacred_heart_of_jesus_nazareth_house",
+      "name": "Vredehoek: Most Sacred Heart of Jesus (Nazareth House)",
+      "deanery": "Cape Town Metro",
+      "glb": "assets/parishes/glb/vredehoek_most_sacred_heart_of_jesus_nazareth_house.glb",
+      "bytes": 118584,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -9.737,
+          -0.47,
+          -15.723
+        ],
+        "max": [
+          11.465,
+          12.18,
+          16.923
+        ]
+      }
+    },
+    {
       "slug": "vredenburg_st_jude",
       "name": "Vredenburg: St Jude",
       "deanery": "West Coast",
@@ -4098,6 +3867,237 @@
           11.845,
           9.48,
           22.158
+        ]
+      }
+    },
+    {
+      "slug": "wallacedene_st_elizabeth",
+      "name": "Wallacedene: St Elizabeth",
+      "deanery": "Cape Town Metro",
+      "glb": "assets/parishes/glb/wallacedene_st_elizabeth.glb",
+      "bytes": 61008,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -5.232,
+          -0.47,
+          -11.261
+        ],
+        "max": [
+          5.232,
+          8.68,
+          11.261
+        ]
+      }
+    },
+    {
+      "slug": "welcome_estate_st_theresa",
+      "name": "Welcome Estate: St Theresa",
+      "deanery": "Cape Town Metro",
+      "glb": "assets/parishes/glb/welcome_estate_st_theresa.glb",
+      "bytes": 83604,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -12.526,
+          -0.47,
+          -17.819
+        ],
+        "max": [
+          12.406,
+          10.28,
+          14.431
+        ]
+      }
+    },
+    {
+      "slug": "westridge_st_john_bosco",
+      "name": "Westridge: St John Bosco",
+      "deanery": "Peninsula",
+      "glb": "assets/parishes/glb/westridge_st_john_bosco.glb",
+      "bytes": 162652,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -13.256,
+          -0.47,
+          -18.646
+        ],
+        "max": [
+          17.796,
+          10.18,
+          34.967
+        ]
+      }
+    },
+    {
+      "slug": "woodstock_st_agnes",
+      "name": "Woodstock: St Agnes",
+      "deanery": "City Bowl",
+      "glb": "assets/parishes/glb/woodstock_st_agnes.glb",
+      "bytes": 478016,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -17.127,
+          -0.47,
+          -15.941
+        ],
+        "max": [
+          17.116,
+          13.68,
+          23.825
+        ]
+      }
+    },
+    {
+      "slug": "wynberg_corpus_christi",
+      "name": "Wynberg: Corpus Christi",
+      "deanery": "Constantiaberg",
+      "glb": "assets/parishes/glb/wynberg_corpus_christi.glb",
+      "bytes": 174400,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -12.533,
+          -0.47,
+          -21.012
+        ],
+        "max": [
+          12.357,
+          26.53,
+          23.06
+        ]
+      }
+    },
+    {
+      "slug": "wynberg_st_dominic",
+      "name": "Wynberg: St Dominic",
+      "deanery": "Constantiaberg",
+      "glb": "assets/parishes/glb/wynberg_st_dominic.glb",
+      "bytes": 78268,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -6.627,
+          -0.47,
+          -11.712
+        ],
+        "max": [
+          9.995,
+          10.68,
+          14.74
+        ]
+      }
+    },
+    {
+      "slug": "zwelihle_martyrs_of_africa",
+      "name": "Zwelihle: Martyrs of Africa",
+      "deanery": "Cape Town Metro",
+      "glb": "assets/parishes/glb/zwelihle_martyrs_of_africa.glb",
+      "bytes": 74524,
+      "nodes": [
+        "Cutaway_Floor",
+        "Cutaway_Wall_Back",
+        "Cutaway_Wall_Front",
+        "Cutaway_Wall_Left",
+        "Cutaway_Wall_Right",
+        "Cutaway_StainedGlass",
+        "Exterior_Wall_Back",
+        "Exterior_Wall_Front",
+        "Exterior_Wall_Left",
+        "Exterior_Wall_Right",
+        "Exterior_Roof",
+        "Exterior_Tower"
+      ],
+      "bbox": {
+        "min": [
+          -6.983,
+          -0.47,
+          -9.508
+        ],
+        "max": [
+          6.983,
+          9.48,
+          9.508
         ]
       }
     }

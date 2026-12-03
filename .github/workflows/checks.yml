@@ -43,6 +43,7 @@ jobs:
           node --check mass-menu-concepts.js
           node --check mass-game-ui.js
           node --check mass-game-path.js
+          node --check mass-game-practice-3d.js
           node --check mass-game-practice.js
           node --check feedback-config.js
           node mass-scenarios.test.cjs

@@ -186,7 +186,7 @@ function parishPlan(){
   node('path',{d:'M 975 215 L 1040 215',stroke:'#57544b','stroke-width':8,fill:'none'});
   node('line',{x1:40,y1:300,x2:960,y2:300,stroke:'#928779','stroke-width':8});
   const selected=$('parishObject').value;
-  const planNames={altar:'Altar',ambo:'Ambo',chair:'Chairs',credence:'Credence',ministers:'Servers',tabernacle:'Tabernacle'};
+  const planNames={altar:'Altar',ambo:'Ambo',chair:'Chairs',credence:'Credence',ministers:'Altar servers',tabernacle:'Tabernacle'};
   for(const rect of ChurchProfiles.zones(p.seating.style)){
     const a=ChurchProfiles.mapNave(rect.slice(0,2),p),b=ChurchProfiles.mapNave(rect.slice(2),p);
     node('rect',{x:a[0],y:a[1],width:b[0]-a[0],height:b[1]-a[1],fill:'#b29574'});
@@ -436,7 +436,22 @@ function initialiseRealParishPicker(){
   const list=RealParishShells.list();
   if(!list.length)return;
   const deaneries=[...new Set(list.map(p=>p.deanery))].sort();
+  const deaneryCounts=new Map();
+  for(const p of list)deaneryCounts.set(p.deanery,(deaneryCounts.get(p.deanery)||0)+1);
   const widgets=[];
+
+  const splitParishName=p=>{
+    const idx=p.name.indexOf(':');
+    if(idx>0)return {suburb:p.name.slice(0,idx).trim(),title:p.name.slice(idx+1).trim()};
+    return {suburb:p.deanery||'Archdiocese of Cape Town',title:p.name};
+  };
+  const parishThumbSrc=slug=>'assets/parishes/thumbs/'+(slug||'generic')+'.webp';
+  const parishThumbSvg=p=>{
+    const wall=p?.specs?.wall||'#ede3cf',roof=p?.specs?.roof||'#9c4c3a';
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100"><rect width="160" height="100" fill="#d5dee3"/><rect y="68" width="160" height="32" fill="#c2b89f"/><polygon points="28,46 80,18 132,46" fill="${roof}"/><rect x="36" y="46" width="88" height="34" fill="${wall}" stroke="#4a4035" stroke-width="1.5"/><rect x="71" y="57" width="18" height="23" rx="9" fill="#5b3924"/></svg>`;
+    return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  };
+  const escHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
   const canChangeParish=()=>{
     if(parishEditorOpen())throw new Error('Apply or cancel the working copy before selecting a church.');
@@ -452,12 +467,25 @@ function initialiseRealParishPicker(){
       w.parishSel.value=slug;
       w.viewSel.value=mode;
       w.viewSel.disabled=!slug;
-      if(w.localGlb)w.localGlb.disabled=!slug&&false;
+      w.activeThumb.src=parishThumbSrc(slug);
+      w.activeThumb.onerror=()=>{w.activeThumb.onerror=null;w.activeThumb.src=parishThumbSvg(info.parish);};
+      w.resetBtn.hidden=!slug;
+      w.viewBtns.forEach(btn=>{
+        btn.disabled=!slug;
+        btn.setAttribute('aria-pressed',String(btn.dataset.view===mode));
+      });
+      for(const card of w.gallery.querySelectorAll('.rpCard')){
+        const active=(card.dataset.slug||'')===slug;
+        card.setAttribute('aria-pressed',String(active));
+        card.setAttribute('aria-selected',String(active));
+      }
       if(!info.parish){
-        w.info.textContent='Generic training church (default). Pick any of '+list.length+' Cape Town parishes.';
+        w.activeTitle.textContent='Generic training church';
+        w.info.textContent='Default symmetric church layout. Pick any of '+list.length+' Cape Town parishes below.';
       }else{
         const p=info.parish;
         const src={glb:'GLB 3D model',procedural:'Offline procedural model','local-glb':'Custom local .glb'}[info.modelSource]||'';
+        w.activeTitle.textContent=p.name;
         w.info.textContent=`${p.deanery} Deanery · ${p.w.toFixed(1)} × ${p.l.toFixed(1)} m (${Math.round(p.area)} m²) · ${info.seatCount} seats · ${src}. ${p.specs.summary||''}`;
       }
     }
@@ -480,35 +508,133 @@ function initialiseRealParishPicker(){
     syncAll();
   };
 
+  const makeCard=(slug,suburb,title,sizeLabel,traits,parishObj)=>{
+    const btn=document.createElement('button');
+    btn.type='button';
+    btn.className='rpCard'+(slug?'':' rpCardGeneric');
+    btn.dataset.slug=slug;
+    btn.setAttribute('role','option');
+    btn.setAttribute('aria-pressed','false');
+    btn.setAttribute('aria-selected','false');
+
+    const thumb=document.createElement('span');
+    thumb.className='rpThumb';
+    const img=document.createElement('img');
+    img.className='rpThumbImg';
+    img.loading='lazy';
+    img.decoding='async';
+    img.alt='';
+    img.width=320;
+    img.height=200;
+    img.src=parishThumbSrc(slug);
+    img.addEventListener('error',()=>{img.src=parishThumbSvg(parishObj);},{once:true});
+    const badge=document.createElement('span');
+    badge.className='rpSizeBadge';
+    badge.textContent=sizeLabel;
+    const tag=document.createElement('span');
+    tag.className='rpSelectedTag';
+    tag.textContent='✓ Selected';
+    thumb.append(img,badge,tag);
+
+    const meta=document.createElement('span');
+    meta.className='rpCardMeta';
+    const subEl=document.createElement('small');
+    subEl.className='rpSuburb';
+    subEl.textContent=suburb;
+    const titleEl=document.createElement('strong');
+    titleEl.className='rpTitle';
+    titleEl.textContent=title;
+    const traitsEl=document.createElement('small');
+    traitsEl.className='rpTraits';
+    traitsEl.textContent=traits;
+    meta.append(subEl,titleEl,traitsEl);
+
+    btn.append(thumb,meta);
+    return btn;
+  };
+
   const buildWidget=host=>{
     const box=document.createElement('div');
     box.className='realParishPicker';
     box.innerHTML=
-      '<label class="field">Deanery <select class="rpDeanery"><option value="">All deaneries ('+list.length+')</option>'+
-      deaneries.map(d=>'<option value="'+d.replace(/"/g,'&quot;')+'">'+d+'</option>').join('')+'</select></label>'+
-      '<label class="field">Find parish <input class="rpSearch" type="search" placeholder="Search parish name..."></label>'+
-      '<label class="field">Cape Town parish <select class="rpSelect"></select></label>'+
-      '<label class="field">Church shell view <select class="rpView"><option value="cutaway">Cutaway interior</option><option value="exterior">Full exterior + roof</option></select></label>'+
-      '<label class="field small">Load custom .glb override <input class="rpLocalGlb" type="file" accept=".glb,model/gltf-binary"></label>'+
-      '<p class="small rpInfo" role="status"></p>';
+      '<div class="rpActiveBar">'+
+        '<img class="rpActiveThumb" alt="" width="80" height="50">'+
+        '<div class="rpActiveCopy"><strong class="rpActiveTitle"></strong><p class="small rpInfo" role="status"></p></div>'+
+        '<div class="rpActiveActions">'+
+          '<div class="rpViewToggle" role="group" aria-label="Church shell view">'+
+            '<button type="button" data-view="cutaway" aria-pressed="true">Cutaway</button>'+
+            '<button type="button" data-view="exterior" aria-pressed="false">Exterior</button>'+
+          '</div>'+
+          '<button type="button" class="rpResetBtn" hidden>Generic church</button>'+
+        '</div>'+
+      '</div>'+
+      '<div class="rpFilterBar">'+
+        '<div class="rpSearchRow">'+
+          '<input class="rpSearch" type="search" placeholder="Search '+list.length+' Cape Town parishes..." aria-label="Search parishes">'+
+          '<button type="button" class="rpClearSearch" hidden aria-label="Clear search">✕</button>'+
+          '<span class="rpCount" aria-live="polite"></span>'+
+        '</div>'+
+        '<div class="rpDeaneryPills" role="group" aria-label="Filter by deanery">'+
+          '<button type="button" class="rpDeaneryPill" data-deanery="" aria-pressed="true">All ('+list.length+')</button>'+
+          deaneries.map(d=>`<button type="button" class="rpDeaneryPill" data-deanery="${escHtml(d)}" aria-pressed="false">${escHtml(d)} (${deaneryCounts.get(d)||0})</button>`).join('')+
+        '</div>'+
+      '</div>'+
+      '<div class="rpGallery" role="listbox" aria-label="Choose a church"></div>'+
+      '<details class="rpMore"><summary>Quick list &amp; custom .glb</summary><div class="rpMoreGrid">'+
+        '<label class="field">Deanery <select class="rpDeanery"><option value="">All deaneries ('+list.length+')</option>'+
+        deaneries.map(d=>`<option value="${escHtml(d)}">${escHtml(d)}</option>`).join('')+'</select></label>'+
+        '<label class="field">Cape Town parish <select class="rpSelect"></select></label>'+
+        '<label class="field">Church shell view <select class="rpView"><option value="cutaway">Cutaway interior</option><option value="exterior">Full exterior + roof</option></select></label>'+
+        '<label class="field small">Load custom .glb override <input class="rpLocalGlb" type="file" accept=".glb,model/gltf-binary"></label>'+
+      '</div></details>';
     host.append(box);
 
+    const activeThumb=box.querySelector('.rpActiveThumb');
+    const activeTitle=box.querySelector('.rpActiveTitle');
+    const viewBtns=Array.from(box.querySelectorAll('.rpViewToggle button'));
+    const resetBtn=box.querySelector('.rpResetBtn');
     const deanerySel=box.querySelector('.rpDeanery');
+    const deaneryPills=Array.from(box.querySelectorAll('.rpDeaneryPill'));
     const searchInp=box.querySelector('.rpSearch');
+    const clearSearch=box.querySelector('.rpClearSearch');
+    const countEl=box.querySelector('.rpCount');
+    const gallery=box.querySelector('.rpGallery');
     const parishSel=box.querySelector('.rpSelect');
     const viewSel=box.querySelector('.rpView');
     const localGlb=box.querySelector('.rpLocalGlb');
     const info=box.querySelector('.rpInfo');
 
+    const cardCache=new Map();
+    const getCard=p=>{
+      const key=p?p.slug:'';
+      if(cardCache.has(key))return cardCache.get(key);
+      let card;
+      if(!p){
+        card=makeCard('','Default layout','Generic training church','Default','Classic nave, transepts & bench layout',null);
+      }else{
+        const {suburb,title}=splitParishName(p);
+        const feat=p.specs?.tower?(p.specs.towerShape==='spire_fleche'?'Spire':'Bell tower'):(p.specs?.porch?'Porch':'');
+        const traits=[p.deanery,Math.round(p.area)+' m²',feat].filter(Boolean).join(' · ');
+        card=makeCard(p.slug,suburb,title,`${Math.round(p.w)}×${Math.round(p.l)} m`,traits,p);
+      }
+      cardCache.set(key,card);
+      return card;
+    };
+
     const populate=()=>{
       const d=deanerySel.value;
       const q=searchInp.value.trim().toLowerCase();
       const prev=RealParishShells.active()?.slug||'';
+      clearSearch.hidden=!q;
+      deaneryPills.forEach(pill=>pill.setAttribute('aria-pressed',String((pill.dataset.deanery||'')===d)));
+
       parishSel.replaceChildren();
       const def=document.createElement('option');
       def.value='';def.textContent='Generic training church (default)';
       parishSel.append(def);
-      const filtered=list.filter(p=>(!d||p.deanery===d)&&(!q||p.name.toLowerCase().includes(q)||p.deanery.toLowerCase().includes(q)));
+      const filtered=list
+        .filter(p=>(!d||p.deanery===d)&&(!q||p.name.toLowerCase().includes(q)||p.deanery.toLowerCase().includes(q)||(p.specs?.summary||'').toLowerCase().includes(q)))
+        .sort((a,b)=>a.name.localeCompare(b.name,undefined,{sensitivity:'base'}));
       for(const p of filtered){
         const opt=document.createElement('option');
         opt.value=p.slug;
@@ -525,11 +651,56 @@ function initialiseRealParishPicker(){
         }
       }
       parishSel.value=prev;
+
+      const cards=[];
+      if(!d&&(!q||'generic training church default'.includes(q))){
+        cards.push(getCard(null));
+      }
+      for(const p of filtered)cards.push(getCard(p));
+      if(!cards.length){
+        const empty=document.createElement('p');
+        empty.className='small rpEmpty';
+        empty.textContent='No parishes match that filter. Clear search or choose All deaneries.';
+        gallery.replaceChildren(empty);
+      }else{
+        gallery.replaceChildren(...cards);
+      }
+      countEl.textContent=filtered.length===list.length?`${list.length} parishes`:`${filtered.length} of ${list.length}`;
+      for(const card of gallery.querySelectorAll('.rpCard')){
+        const active=(card.dataset.slug||'')===prev;
+        card.setAttribute('aria-pressed',String(active));
+        card.setAttribute('aria-selected',String(active));
+      }
     };
 
     populate();
     deanerySel.onchange=populate;
+    deaneryPills.forEach(pill=>pill.addEventListener('click',()=>{
+      deanerySel.value=pill.dataset.deanery||'';
+      populate();
+    }));
     searchInp.oninput=populate;
+    clearSearch.onclick=()=>{searchInp.value='';populate();searchInp.focus();};
+    gallery.onclick=event=>{
+      const card=event.target.closest('.rpCard');
+      if(!card)return;
+      try{
+        applySelection(card.dataset.slug||'',viewSel.value,true);
+      }catch(err){
+        info.textContent=err.message;
+      }
+    };
+    resetBtn.onclick=()=>{
+      try{
+        applySelection('',viewSel.value,true);
+      }catch(err){
+        info.textContent=err.message;
+      }
+    };
+    viewBtns.forEach(btn=>btn.addEventListener('click',()=>{
+      viewSel.value=btn.dataset.view||'cutaway';
+      viewSel.onchange();
+    }));
     parishSel.onchange=()=>{
       try{
         applySelection(parishSel.value,viewSel.value,true);
@@ -556,7 +727,7 @@ function initialiseRealParishPicker(){
         event.target.value='';
       }
     };
-    widgets.push({deanerySel,searchInp,parishSel,viewSel,localGlb,info,populate});
+    widgets.push({activeThumb,activeTitle,viewBtns,resetBtn,deanerySel,searchInp,gallery,parishSel,viewSel,localGlb,info,populate});
   };
 
   if($('realParishSetup'))buildWidget($('realParishSetup'));

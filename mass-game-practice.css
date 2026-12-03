@@ -1,63 +1,233 @@
 #practiceRoom[hidden] { display:none; }
-#practiceRoom { position:fixed; inset:0; z-index:500; pointer-events:none; color:#241c13; background:#ccd9de; }
-#practiceScene { position:absolute; top:0; left:0; bottom:0; right:calc(min(430px,42vw) + 3.25rem); pointer-events:auto; overflow:hidden; }
+#practiceRoom { position:fixed; inset:0; z-index:500; pointer-events:none; color:#241c13; background:#ccd9de; font-family:inherit; }
+#practiceScene { position:absolute; top:0; left:0; bottom:0; right:calc(min(430px,42vw) + 2.25rem); pointer-events:auto; overflow:hidden; }
 #practiceScene canvas { display:block; }
 #practiceLeaders { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
 #practiceLeaders line { stroke:#165ab8; stroke-width:2; }
-#practicePanel { position:absolute; right:1rem; top:1rem; bottom:1rem; width:min(430px,42vw); overflow:auto; background:#fffaf0; border:2px solid #90733d; border-radius:12px; padding:1rem; pointer-events:auto; box-shadow:0 4px 24px #0005; }
-#practicePanel h2 { margin:.5rem 0; }
-#practicePanel button, #practicePanel select { min-height:44px; margin:4px; max-width:100%; white-space:normal; }
-#practicePanel select { display:block; width:95%; }
-#practicePanel button:focus-visible, .practiceMarker:focus-visible { outline:4px solid #165ab8; outline-offset:3px; }
-.practiceRow { border-bottom:1px solid #bda87e; padding:.6rem 0; }
-#practiceFeedback { font-weight:bold; }
-.practiceMarker { position:fixed; transform:translate(-50%,-50%); min-width:44px; min-height:44px; background:#fff; color:#152b46; border:3px solid #165ab8; border-radius:50%; pointer-events:auto; font-weight:bold; }
-.practiceMarker.correct { background:#9ee1ac; }
+#practicePanel { position:absolute; right:1rem; top:1rem; bottom:1rem; width:min(430px,42vw); overflow:auto; background:#fffaf0; border:2px solid #90733d; border-radius:12px; padding:.9rem 1rem; pointer-events:auto; box-shadow:0 4px 24px #0005; }
+.practiceTopBar { display:flex; flex-wrap:wrap; gap:6px; justify-content:space-between; align-items:center; }
+#practicePanel h2 { margin:.5rem 0 .35rem; font-size:1.3rem; }
+#practicePanel h3 { margin:.55rem 0 .35rem; font-size:1.05rem; }
+#practicePanel button, #practicePanel select { min-height:42px; margin:3px 0; max-width:100%; white-space:normal; border-radius:8px; cursor:pointer; }
+#practicePanel button { background:#f7eed9; color:#2b2116; border:1px solid #a1824e; padding:6px 12px; font-weight:600; transition:background .15s, border-color .15s, transform .1s; }
+#practicePanel button:hover:not(:disabled) { background:#efe0bf; border-color:#7d6033; }
+#practicePanel button:active:not(:disabled) { transform:scale(.98); }
+#practicePanel button.practicePrimaryBtn, #practiceBoard button.practicePrimaryBtn { background:#1e569c; color:#fff; border-color:#153f74; font-weight:700; }
+#practicePanel button.practicePrimaryBtn:hover:not(:disabled), #practiceBoard button.practicePrimaryBtn:hover:not(:disabled) { background:#164785; }
+#practicePanel select { display:block; width:100%; padding:6px 8px; background:#fff; color:#241c13; border:1px solid #9b7e4c; }
+#practicePanel button:focus-visible, .practiceMarker:focus-visible, #practiceBoard button:focus-visible, #practiceBoard select:focus-visible { outline:4px solid #165ab8; outline-offset:2px; }
+.practiceActionRow { display:flex; flex-wrap:wrap; gap:6px; margin:.35rem 0; }
+.practiceActionRow > button { flex:1 1 130px; }
+.practiceInlineStat { font-weight:bold; color:#3b2d1c; background:#f4ead2; padding:.35rem .6rem; border-radius:6px; border:1px solid #d1bd95; }
+#practiceFeedback { font-weight:bold; color:#1f3552; margin-top:.6rem; }
+
+/* Progress strip */
+.practiceProgress { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:.4rem .6rem; margin:.25rem 0 .5rem; background:#f5ecd8; border:1px solid #c9b286; border-radius:8px; }
+.practiceProgressLabel { font-size:.82rem; font-weight:700; color:#4f3d26; white-space:nowrap; }
+.practicePips { display:flex; gap:5px; flex-wrap:wrap; }
+.practicePip { width:16px; height:8px; border-radius:999px; background:#d6c7aa; transition:background .2s, transform .2s; }
+.practicePip.current { background:#165ab8; transform:scaleY(1.25); }
+.practicePip.done { background:#28733e; }
+.practicePip.partial { background:#d48c20; }
+.practicePip.wrong { background:#b9422c; }
+
+/* Stars & Mastery */
+.practiceStars { display:inline-flex; gap:2px; }
+.practiceStar { font-size:1rem; line-height:1; }
+.practiceStar.filled { color:#d49117; }
+.practiceStar.empty { color:#cbbba0; }
+.practiceMasteryCard { background:#f5ecd7; border:1px solid #b6975e; border-radius:10px; padding:.65rem .75rem; margin:.4rem 0 .65rem; }
+.practiceMasteryHead { display:flex; justify-content:space-between; align-items:center; font-size:.92rem; margin-bottom:6px; }
+.practiceMasteryTrack { height:10px; border-radius:999px; background:#e0d3b8; overflow:hidden; }
+.practiceMasteryFill { height:100%; background:linear-gradient(90deg,#c98a1a,#e5b43c); border-radius:999px; transition:width .3s ease; }
+
+/* Completion medal & review */
+.practiceFinishMedal { text-align:center; padding:.6rem; margin:.35rem 0; background:#f8f0dc; border:1px solid #ceb078; border-radius:10px; }
+.practiceFinishMedal .practiceStar { font-size:1.9rem; margin:0 3px; }
+.practiceFinishScore { font-weight:600; background:#efe5cc; padding:.5rem .65rem; border-radius:8px; border:1px solid #cbb68e; }
+.practiceReviewList { list-style:none; padding:0; margin:.5rem 0; display:flex; flex-direction:column; gap:6px; }
+.practiceReviewList li { padding:.45rem .6rem; border-radius:7px; font-size:.86rem; border-left:4px solid #888; background:#f8f4ea; }
+.practiceReviewList li.reviewOk { border-left-color:#28733e; background:#edf6ee; }
+.practiceReviewList li.reviewFix { border-left-color:#b9422c; background:#faece8; }
+
+/* MG01 3D markers & hint */
+.practiceMarker { position:fixed; transform:translate(-50%,-50%); min-width:44px; min-height:44px; background:#fff; color:#152b46; border:3px solid #165ab8; border-radius:50%; pointer-events:auto; font-weight:bold; box-shadow:0 2px 8px #0004; }
+.practiceMarker.correct { background:#9ee1ac; border-color:#1f6f35; }
+.practiceMarker.wrongPulse { animation:practiceShake .35s ease; border-color:#c64526; background:#ffe3dc; }
+@keyframes practiceShake { 0%,100%{transform:translate(-50%,-50%)} 25%{transform:translate(-58%,-50%)} 75%{transform:translate(-42%,-50%)} }
+.practiceHintFrame { display:flex; align-items:center; gap:10px; padding:.55rem .7rem; background:#f5ecd8; border:1px solid #b59862; border-radius:9px; margin:.35rem 0; }
+.practiceHintFrame svg { flex-shrink:0; color:#6d4e1f; }
+.practiceHintFrame small { display:block; color:#5c4a32; }
+
+/* Shared Board Container */
 #practiceRoom.handsOn #practiceScene canvas { visibility:hidden; }
-#practiceBoard { position:absolute; inset:1rem; background:#f5efdf; border:2px solid #90733d; border-radius:12px; overflow:hidden; }
-.practicePendulum { height:75%; display:flex; justify-content:center; align-items:center; }
-#practiceSwing { width:80px; height:160px; position:relative; transform-origin:50% 0; }
-.practiceChain { position:absolute; left:39px; top:0; height:120px; width:2px; background:#253d59; }
-.practiceCenser { position:absolute; left:4px; bottom:0; width:66px; height:40px; border:4px solid #5f4c29; border-radius:12px 12px 35px 35px; background:#d9bd7b; }
-.practiceCenser::before { content:''; position:absolute; top:-12px; left:14px; width:32px; height:10px; border:3px solid #5f4c29; border-radius:10px 10px 0 0; background:#d9bd7b; }
-#practiceBoardCue { position:absolute; top:0; left:4%; right:4%; text-align:center; font-weight:bold; background:#f5efdf; }
-.practiceMeter { position:absolute; left:10%; right:10%; bottom:12%; height:40px; border:2px solid #253d59; background:#fff; }
-.practiceBand { position:absolute; height:100%; width:24%; left:50%; transform:translateX(-50%); background:#a2d9bd; border-left:2px dashed #253d59; border-right:2px dashed #253d59; }
-#practiceNeedle { position:absolute; top:-8px; height:56px; width:4px; background:#253d59; transform:translateX(-50%); }
-.practiceField { position:absolute; top:20%; left:12%; right:12%; bottom:25%; border:1px dashed #555; }
-#practiceWick, #practiceFlame { position:absolute; font:bold 28px monospace; margin:-14px; }
-#practiceWick { color:#253d59; }
-#practiceWick::after { content:''; display:block; width:20px; height:40px; border:2px solid #90733d; background:#fffaf0; margin-left:-3px; border-radius:3px; }
-#practiceFlame { color:#973500; background:#ffe2a0; border:2px solid #973500; border-radius:50% 50% 20% 20%; line-height:28px; }
-.practiceBalance { position:absolute; bottom:14%; left:12%; right:12%; height:20px; border:2px solid #253d59; background:#fff; }
+#practiceBoard { position:absolute; inset:1rem; background:#f5efdf; border:2px solid #90733d; border-radius:12px; overflow:hidden; box-shadow:inset 0 0 24px #00000010; }
+#practiceRoom.visualPractice #practiceScene { right:calc(min(370px,35vw) + 2.25rem); }
+#practiceRoom.visualPractice #practicePanel { width:min(370px,35vw); }
+#practiceRoom.visualPractice #practiceBoard { overflow:auto; background:#ece3d0; padding:.65rem; }
+#practiceBoard h3 { margin:.35rem 0; text-align:center; font-size:17px; }
+.practiceBoardHeader { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; padding:.25rem .45rem .55rem; border-bottom:1px solid #cfb990; margin-bottom:.5rem; }
+.practiceBoardHeader h3 { margin:0; text-align:left; }
+.practiceBoardHeader span { font-size:.86rem; font-weight:700; color:#4f3e27; background:#f8f1e2; padding:4px 9px; border-radius:999px; border:1px solid #cbb489; }
+
+/* Practice Hub Gallery */
+.practiceHubHeader { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:10px; margin-bottom:.75rem; padding-bottom:.55rem; border-bottom:1px solid #cbb78e; }
+.practiceHubHeader h3 { margin:0; text-align:left; font-size:1.25rem; }
+.practiceHubHeader p { margin:2px 0 0; font-size:.88rem; color:#53422b; }
+.practiceCategoryTabs { display:flex; flex-wrap:wrap; gap:6px; }
+.practiceCategoryTabs button { min-height:36px; padding:5px 11px; border-radius:999px; border:1px solid #9c7e4c; background:#faf4e6; color:#2b2116; font-size:.82rem; font-weight:600; cursor:pointer; }
+.practiceCategoryTabs button[aria-pressed="true"] { background:#1e569c; color:#fff; border-color:#153f74; }
+.practiceHubGrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(225px,1fr)); gap:12px; }
+.practiceHubCard { display:flex; flex-direction:column; text-align:left; padding:0; border-radius:12px; border:2px solid #bda274; background:#fffaf0; color:#241c13; cursor:pointer; overflow:hidden; transition:transform .14s, border-color .15s, box-shadow .15s; min-height:178px; }
+.practiceHubCard:hover { transform:translateY(-2px); border-color:#165ab8; box-shadow:0 6px 16px #0002; }
+.practiceHubCard.cat-orientation { border-top:4px solid #2b5b96; }
+.practiceHubCard.cat-preparation { border-top:4px solid #8c5a2b; }
+.practiceHubCard.cat-handson { border-top:4px solid #b54d1b; }
+.practiceHubCard.completed { border-color:#5b945a; background:linear-gradient(180deg,#fffaf0 0%,#f3faf0 100%); }
+.practiceHubBanner { position:relative; width:100%; height:74px; border-bottom:1px solid #d9c9a8; overflow:hidden; background:#ece2ce; }
+.practiceHubBanner svg { width:100%; height:100%; display:block; }
+.practiceIdPill { position:absolute; top:6px; left:7px; font-size:.7rem; font-weight:800; letter-spacing:.04em; background:rgba(28,43,62,.88); color:#fff; padding:2px 7px; border-radius:999px; }
+.practiceModePill { position:absolute; top:6px; right:7px; font-size:.7rem; font-weight:800; background:rgba(255,250,240,.92); color:#2e2418; padding:2px 8px; border-radius:999px; border:1px solid #b89c6a; }
+.practiceHubBody { display:flex; flex-direction:column; gap:4px; padding:9px 11px 6px; flex:1; }
+.practiceHubTitle { font-size:.98rem; line-height:1.25; }
+.practiceHubDesc { font-size:.79rem; color:#52422d; line-height:1.35; }
+.practiceHubFoot { display:flex; justify-content:space-between; align-items:center; width:100%; padding:6px 11px 8px; border-top:1px dashed #d7c7a8; font-size:.78rem; color:#52422d; font-weight:600; box-sizing:border-box; }
+
+/* MG10 Swing the Thurible */
+.mg10Backdrop { position:relative; height:76%; overflow:hidden; border-radius:8px; }
+.mg10SanctuarySvg { position:absolute; inset:0; width:100%; height:100%; }
+.practiceSmokeLayer { position:absolute; inset:0; pointer-events:none; }
+.practiceSmokeWisp { position:absolute; width:26px; height:26px; margin-left:-13px; border-radius:50%; background:radial-gradient(circle,#ffffffcc 0%,#d7dde288 55%,transparent 100%); pointer-events:none; }
+.practicePendulum { position:relative; height:100%; display:flex; justify-content:center; align-items:flex-start; padding-top:42px; }
+#practiceSwing { width:120px; height:220px; position:relative; transform-origin:50% 6px; will-change:transform; }
+.practiceDirectionBanner { position:absolute; top:34px; left:50%; transform:translateX(-50%); padding:6px 16px; border-radius:999px; font-weight:800; font-size:.95rem; letter-spacing:.03em; background:#fffaf0ee; border:2px solid #253d59; color:#182a40; box-shadow:0 2px 10px #0002; }
+.practiceDirectionBanner.left { border-color:#165ab8; color:#11448d; }
+.practiceDirectionBanner.right { border-color:#8f4a13; color:#77390a; }
+.practiceDirectionBanner.done { border-color:#28733e; color:#1f5e31; }
+.practiceBeatStrip { position:absolute; bottom:10px; left:50%; transform:translateX(-50%); display:flex; gap:6px; background:#fffaf0dd; padding:5px 10px; border-radius:999px; border:1px solid #bfa77b; }
+.practiceBeatPip { width:24px; height:24px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:.75rem; font-weight:700; background:#e5dac2; color:#4f3e27; }
+.practiceBeatPip.active { outline:3px solid #165ab8; background:#fff; }
+.practiceBeatPip.hit { background:#28733e; color:#fff; }
+.practiceBeatPip.partial { background:#d48c20; color:#fff; }
+.practiceBeatPip.miss { background:#b9422c; color:#fff; }
+.practiceFloatingJudge { position:absolute; top:82px; left:50%; transform:translateX(-50%); padding:5px 14px; border-radius:8px; font-weight:800; font-size:.92rem; box-shadow:0 3px 12px #0003; }
+.practiceFloatingJudge.hit { background:#d4f4dc; color:#18592b; border:2px solid #28733e; }
+.practiceFloatingJudge.partial { background:#fff0cc; color:#7a4e07; border:2px solid #d48c20; }
+.practiceFloatingJudge.miss { background:#fddfd9; color:#8d2514; border:2px solid #b9422c; }
+#practiceBoardCue { position:absolute; top:0; left:0; right:0; margin:0; padding:5px 10px; text-align:center; font-weight:bold; background:#f5efdfee; border-bottom:1px solid #d3c09c; font-size:.9rem; }
+.practiceMeter { position:absolute; left:10%; right:10%; bottom:8%; height:44px; border:2px solid #253d59; border-radius:8px; background:linear-gradient(90deg,#f9efe1 0%,#fff 50%,#f9efe1 100%); box-shadow:inset 0 2px 6px #0001; }
+.practiceBand { position:absolute; height:100%; width:24%; left:50%; transform:translateX(-50%); background:#9de0b9; border-left:2px dashed #1f6b3e; border-right:2px dashed #1f6b3e; }
+#practiceNeedle { position:absolute; top:-7px; height:58px; width:5px; border-radius:3px; background:#1c324c; transform:translateX(-50%); box-shadow:0 1px 4px #0004; }
+
+/* MG11 Light the Candle */
+.mg11Tray { position:absolute; top:34px; left:8%; right:8%; display:flex; justify-content:center; gap:12px; z-index:2; }
+.mg11TrayItem { display:flex; align-items:center; gap:6px; padding:3px 10px; border-radius:999px; background:#fffaf0e8; border:1px solid #bea575; font-size:.76rem; font-weight:700; color:#4f3e27; }
+.mg11TrayItem.active { border-color:#165ab8; background:#e7f1ff; color:#113e7b; }
+.mg11TrayItem.lit { border-color:#28733e; background:#e4f5e7; color:#1c5b2f; }
+.practiceField { position:absolute; top:22%; left:10%; right:10%; bottom:24%; border:2px dashed #8a7756; border-radius:10px; background:linear-gradient(180deg,#fdf9ef 0%,#efe3c8 100%); overflow:hidden; }
+#practiceWick { position:absolute; transform:translate(-50%,-18%); pointer-events:none; }
+.practiceTargetHalo { position:absolute; width:44px; height:44px; transform:translate(-50%,-50%); border-radius:50%; border:2px dashed #998055; pointer-events:none; transition:border-color .15s, background .15s; }
+.practiceTargetHalo.warn { border-color:#d48c20; background:#ffeaa744; }
+.practiceTargetHalo.ready { border-color:#28733e; background:#9be5b055; box-shadow:0 0 14px #28733e66; }
+#practiceFlame { position:absolute; transform-origin:50% 30%; margin:-20px 0 0 -21px; pointer-events:none; will-change:transform,left,top; }
+.candleFlameAnim { transform-origin:40px 26px; animation:practiceFlicker .65s infinite alternate ease-in-out; }
+@keyframes practiceFlicker { from{transform:scaleY(1) skewX(-2deg)} to{transform:scaleY(1.09) skewX(2deg)} }
+.practiceHand { position:absolute; left:6px; bottom:6px; max-width:115px; padding:4px 7px; border-radius:6px; font-size:11px; font-weight:700; background:#fff1e8; color:#7c2b00; border:2px dashed #973500; }
+.practiceBalance { position:absolute; bottom:12%; left:12%; right:12%; height:24px; border:2px solid #253d59; border-radius:999px; background:#fff; overflow:visible; }
 .practiceBalance .practiceBand { width:20%; }
-#practiceBalanceNeedle { position:absolute; height:30px; top:-5px; width:4px; background:#253d59; transform:translateX(-50%); }
+.practiceDangerLeft, .practiceDangerRight { position:absolute; top:0; bottom:0; width:12.5%; background:#f8cbc2; }
+.practiceDangerLeft { left:0; border-radius:999px 0 0 999px; }
+.practiceDangerRight { right:0; border-radius:0 999px 999px 0; }
+#practiceBalanceNeedle { position:absolute; height:34px; top:-5px; width:5px; border-radius:3px; background:#1c324c; transform:translateX(-50%); }
 #practiceBalanceText { position:absolute; bottom:4%; width:100%; text-align:center; font-weight:bold; font-size:13px; }
-.practiceHand { position:absolute; left:0; bottom:0; max-width:90px; font-size:12px; border:2px dashed #973500; }
-.practiceCoals { height:75%; display:flex; align-items:center; justify-content:space-evenly; gap:4px; }
-.practiceCoals span { padding:12px; border:3px solid #253d59; border-radius:50%; background:#eee; color:#222; font-weight:bold; }
-.practiceCoals .active { outline:3px dashed #253d59; outline-offset:4px; }
-.practiceCoals .lit { background:#f6cb6a; }
+/* 3D Hands-On Stage HUD (MG10, MG11, MG12) */
+#practiceRoom.stage3d #practiceScene canvas { visibility:visible; touch-action:none; cursor:crosshair; }
+#practiceHud3d { position:absolute; inset:0; pointer-events:none; display:flex; flex-direction:column; justify-content:space-between; padding:14px 18px; }
+.hud3dTop { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; }
+.hud3dTopRight { display:flex; align-items:center; gap:8px; }
+.hud3dTop .practiceDirectionBanner, .hud3dTop .practiceBeatStrip { position:static; transform:none; }
+.practiceDirectionBanner.centre { border-color:#c98a1a; color:#734900; }
+.practiceDirectionBanner.ready { background:#dcfbe5; border-color:#28733e; color:#135527; box-shadow:0 0 14px rgba(60,232,130,.55); }
+.hud3dResetBtn { pointer-events:auto; min-width:40px; min-height:40px; border-radius:50%; border:2px solid rgba(255,232,185,.65); background:rgba(24,20,16,.78); color:#fff4d9; font-size:1.25rem; font-weight:800; line-height:1; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; box-shadow:0 2px 10px #0004; }
+.hud3dResetBtn:hover { background:rgba(40,34,26,.95); border-color:#ffd56b; }
+.hud3dTargets { display:flex; justify-content:center; gap:14px; margin-top:4px; }
+.hud3dTargetBtn { pointer-events:auto; min-height:40px; padding:6px 16px; border-radius:999px; border:2px solid rgba(255,255,255,.35); background:rgba(24,21,17,.65); color:#f2e7ce; font-weight:800; font-size:.86rem; cursor:pointer; transition:transform .12s, background .12s, border-color .12s; }
+.hud3dTargetBtn:hover:not(:disabled) { transform:translateY(-1px); border-color:#ffd56b; }
+.hud3dTargetBtn.active { border-color:#ffd56b; background:rgba(70,54,24,.88); color:#fff4c8; box-shadow:0 0 14px rgba(255,211,92,.4); }
+.hud3dTargetBtn.green { border-color:#3ce882; background:#1c7c41; color:#ffffff; transform:scale(1.07); box-shadow:0 0 18px rgba(60,232,130,.7); }
+.hud3dMidTools { display:flex; justify-content:center; }
+.hud3dTrimBtn { pointer-events:auto; min-height:40px; padding:7px 16px; border-radius:999px; border:2px solid #ffd56b; background:rgba(30,24,18,.88); color:#ffe9a8; font-weight:800; font-size:.88rem; cursor:pointer; box-shadow:0 3px 12px #0005; }
+.hud3dTrimBtn:hover { background:#4b3a22; }
+.mg11TrayItem em { font-style:normal; font-size:.68rem; padding:1px 6px; border-radius:999px; background:rgba(0,0,0,.08); margin-left:3px; }
+.practiceStreakPill { padding:5px 12px; border-radius:999px; background:#23462d; color:#d8ffdf; font-weight:800; font-size:.86rem; border:2px solid #4cc473; box-shadow:0 2px 10px #0005; }
+#practiceHud3d .practiceFloatingJudge { top:108px; }
+.hud3dBottom { display:flex; flex-direction:column; align-items:center; gap:6px; }
+.practiceMeter3d { position:relative; left:auto; right:auto; bottom:auto; width:min(520px,92%); height:36px; background:rgba(255,250,240,.88); border-color:#443622; }
+.practiceMeter3d #practiceNeedle { top:-6px; height:48px; }
+.hud3dHint { padding:4px 12px; border-radius:999px; background:rgba(20,17,14,.74); color:#f9f1de; font-size:.82rem; font-weight:600; text-align:center; }
+.mg11Tray3d, .mg12Tray3d { display:flex; flex-wrap:wrap; gap:8px; }
+.hud3dCandleHint { padding:5px 12px; border-radius:999px; background:rgba(20,17,14,.76); color:#ffe7a8; font-size:.84rem; font-weight:700; border:1px solid rgba(255,215,120,.35); }
+.mg11IgniteWrap { display:flex; align-items:center; gap:8px; width:min(440px,86%); }
+.mg11IgniteLabel { font-size:.78rem; font-weight:800; color:#ffe7a8; text-shadow:0 1px 3px #000; }
+.mg11IgniteTrack { flex:1; height:10px; border-radius:999px; background:rgba(20,17,14,.7); border:1px solid rgba(255,230,170,.35); overflow:hidden; }
+.mg11IgniteFill { height:100%; width:0%; background:linear-gradient(90deg,#f59e0b,#4ade80); border-radius:999px; transition:width .08s linear; }
+.practiceBalance3d { position:relative; left:auto; right:auto; bottom:auto; width:min(440px,86%); height:22px; background:rgba(255,250,240,.9); }
+.practiceBalance3d .practiceBand { width:24%; }
+.hud3dBalanceText { padding:3px 10px; border-radius:999px; background:rgba(20,17,14,.72); color:#f9f1de; font-size:.78rem; font-weight:700; }
+.mg12GlowBar3d { display:flex; align-items:center; gap:10px; width:min(480px,90%); padding:6px 12px; border-radius:999px; background:rgba(20,17,14,.78); border:1px solid rgba(255,215,120,.35); }
+.mg12GlowLbl, .mg12GlowVal { font-size:.8rem; font-weight:800; color:#ffe7a8; white-space:nowrap; }
+.mg12GlowTrack3d { position:relative; flex:1; height:16px; border-radius:999px; background:#2b2520; border:1px solid #6e5a3b; overflow:hidden; }
+.mg12GlowTarget3d { position:absolute; top:0; bottom:0; background:rgba(78,224,138,.36); border-left:2px dashed #4ee08a; border-right:2px dashed #4ee08a; }
+.mg12GlowFill3d { position:absolute; top:2px; bottom:2px; left:0; width:0%; background:linear-gradient(90deg,#d94816,#ff9f2e); border-radius:999px; transition:width .1s ease; }
+.mg12GlowFill3d.matched { background:linear-gradient(90deg,#1f7a44,#4ee08a); }
+.practiceDoneBanner { pointer-events:auto; align-self:center; display:flex; flex-direction:column; align-items:center; gap:6px; padding:14px 20px; border-radius:14px; background:rgba(255,250,240,.96); color:#241c13; border:3px solid #c99a32; box-shadow:0 8px 30px #0006; max-width:min(360px,92%); text-align:center; }
+.practiceDoneBanner[hidden] { display:none; }
+.practiceDoneBanner .practiceStar { font-size:1.7rem; }
+.practiceDoneBanner strong { font-size:1.1rem; }
+.practiceDoneBanner span { font-size:.84rem; color:#52422d; font-weight:600; }
+.practiceDoneBanner button { min-height:40px; padding:6px 14px; border-radius:8px; border:1px solid #a1824e; background:#f7eed9; font-weight:700; cursor:pointer; }
+.practiceDoneBanner button.practicePrimaryBtn { background:#1e569c; color:#fff; border-color:#153f74; }
+
+.practiceDpad { display:grid; grid-template-columns:repeat(3,1fr); gap:4px; margin:6px 0; }
+.practiceDpad .dpadUp { grid-column:2; grid-row:1; }
+.practiceDpad .dpadLeft { grid-column:1; grid-row:2; }
+.practiceDpad .dpadRight { grid-column:3; grid-row:2; }
+.practiceDpad .dpadDown { grid-column:2; grid-row:3; }
+
+/* MG12 Light the Charcoal */
+.mg12Stage { height:76%; display:flex; align-items:center; justify-content:space-evenly; gap:16px; padding:42px 16px 10px; }
+.mg12Bowl { flex:1; max-width:440px; padding:22px 16px; border-radius:26px; background:radial-gradient(ellipse at center,#4d4338 0%,#2b241d 75%); border:4px solid #b88d3a; box-shadow:inset 0 6px 18px #0008, 0 6px 18px #0003; }
+.practiceCoals { display:flex; align-items:center; justify-content:space-evenly; gap:8px; }
+.mg12Coal { display:flex; flex-direction:column; align-items:center; gap:4px; padding:6px; border-radius:14px; color:#f6ecda; font-size:.82rem; font-weight:700; }
+.mg12Coal.active { background:#ffffff18; outline:3px dashed #ffd166; outline-offset:3px; }
+.mg12Coal.lit span { color:#ffd97d; }
+.mg12GlowPanel { width:105px; display:flex; flex-direction:column; align-items:center; gap:8px; background:#fffaf0; padding:10px; border-radius:10px; border:2px solid #9f814e; }
+.mg12GaugeTitle { font-size:.76rem; font-weight:800; text-transform:uppercase; color:#524028; text-align:center; }
+.mg12GaugeTrack { position:relative; width:34px; height:170px; background:#e7decb; border:2px solid #594a34; border-radius:999px; overflow:hidden; }
+.mg12GaugeTarget { position:absolute; left:0; right:0; background:#9be5b099; border-top:2px dashed #1f6b3e; border-bottom:2px dashed #1f6b3e; }
+.mg12GaugeFill { position:absolute; left:4px; right:4px; bottom:0; background:linear-gradient(0deg,#c94c16,#f39a2b); border-radius:999px; transition:height .12s ease; }
+.mg12GaugeFill.matched { background:linear-gradient(0deg,#1f6b3e,#41b36b); }
+.mg12GaugeReadout { font-size:.9rem; color:#2b2116; }
 #practiceStats { font-weight:bold; }
 #openMiniGames { min-height:44px; flex-shrink:0; }
 #openPractice { font-weight:bold; }
-#practiceRoom.visualPractice #practiceScene { right:calc(min(360px,34vw) + 3.25rem); }
-#practiceRoom.visualPractice #practicePanel { width:min(360px,34vw); }
-#practiceRoom.visualPractice #practiceBoard { overflow:auto; background:#e9dfcc; }
-#practiceBoard h3 { margin:.6rem; text-align:center; font-size:17px; }
-.practicePrepGrid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; padding:10px; }
-.practiceZone { min-width:0; padding:5px; background:#faf5e8; border:2px solid #ac9068; border-radius:8px; }
+
+/* MG02 Sacristy Scramble */
+.practicePrepGrid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; padding:4px; }
+.practiceZone { min-width:0; padding:5px; background:#faf5e8; border:2px solid #ac9068; border-radius:8px; transition:border-color .15s, box-shadow .15s; }
+.practiceZone.dropReady { border-color:#165ab8; box-shadow:0 0 0 2px #165ab833; }
 .practiceZone[data-place="cupboard"] { grid-column:1/-1; background:#c6a37f; }
-.practiceDestination { display:flex; align-items:center; gap:5px; width:100%; min-height:64px; background:#f6eddb; color:#33281b; border:1px solid #947750; border-radius:5px; font-size:13px; font-weight:bold; text-align:left; }
+.practiceDestination { display:flex; align-items:center; gap:5px; width:100%; min-height:64px; background:#f6eddb; color:#33281b; border:1px solid #947750; border-radius:5px; font-size:13px; font-weight:bold; text-align:left; cursor:pointer; }
 .practiceDestination svg { width:75px; height:55px; flex-shrink:0; }
 .practiceShelf { display:flex; flex-wrap:wrap; gap:5px; min-height:55px; padding:5px 0; align-content:start; }
 .practiceObject { display:flex; flex-direction:column; align-items:center; justify-content:center; width:76px; min-height:105px; padding:3px; border:2px solid #9a7a48; border-radius:6px; color:#302619; background:#fffaf0; font-size:11px; cursor:grab; }
 .practiceObject svg { width:62px; height:57px; flex-shrink:0; }
 .practiceObject[aria-pressed="true"] { outline:4px solid #165ab8; background:#d9ebff; }
-.practiceObject.placedRight { border-color:#28733e; }
-.practiceObject.placedWrong { border-color:#b14a2a; }
+.practiceObject.placedRight { border-color:#28733e; background:#eff9f0; }
+.practiceObject.placedWrong { border-color:#b14a2a; background:#fdf0ec; }
 .practiceObject small { font-weight:bold; }
-#practiceBoard button:focus-visible { outline:4px solid #165ab8; outline-offset:2px; }
+
+/* MG06 M.C. Spot-Check */
 .practiceChurch { position:relative; min-height:460px; height:calc(100% - 50px); }
 .practiceChurchBack { position:absolute; inset:0; }
 .practiceChurchBack > svg { width:100%; height:100%; }
@@ -66,22 +236,116 @@
 .scene-ambo { bottom:7%; left:3%; }
 .scene-chair { top:2%; right:1%; width:26%; }
 .scene-credence { bottom:4%; right:2%; }
-.practiceFurnishing { position:absolute; bottom:0; left:0; width:100%; height:110px; background:transparent; color:#2d2418; border:1px dashed #806c4b; border-radius:8px; padding:0; }
+.practiceFurnishing { position:absolute; bottom:0; left:0; width:100%; height:110px; background:transparent; color:#2d2418; border:1px dashed #806c4b; border-radius:8px; padding:0; cursor:pointer; transition:border-color .15s, background .15s; }
+.practiceFurnishing:hover:not(:disabled) { border-color:#165ab8; background:#ffffff44; }
 .practiceFurnishing svg { width:100%; height:80px; display:block; }
 .practiceFurnishing span { display:block; background:#fff9e9; border-radius:3px; font-weight:bold; font-size:13px; }
 .practiceSceneObjects { position:absolute; top:-5px; left:0; right:0; display:flex; justify-content:center; gap:4px; pointer-events:none; }
-.practiceInspectObject { pointer-events:auto; background:#fff9e9ee; color:#302619; border:1px solid #957b56; border-radius:5px; width:70px; min-height:84px; padding:2px; font-size:11px; }
+.practiceInspectObject { pointer-events:auto; background:#fff9e9ee; color:#302619; border:1px solid #957b56; border-radius:5px; width:70px; min-height:84px; padding:2px; font-size:11px; cursor:pointer; }
+.practiceInspectObject:hover:not(:disabled) { border-color:#165ab8; transform:translateY(-2px); }
 .practiceInspectObject svg { width:60px; height:57px; display:block; margin:auto; }
 #practiceBoard .inspectionAnswer { outline:4px solid #28733e; opacity:1; background:#e3f3d9; }
-#practiceBoard button:disabled { color:#302619; opacity:.85; }
+#practiceBoard .inspectionWrong { outline:4px solid #b9422c; background:#fadbd5; }
+#practiceBoard button:disabled { color:#302619; opacity:.9; }
+
+/* MG03 Procession Aisle Board */
+.practiceAisleBoard { display:flex; flex-direction:column; gap:8px; background:linear-gradient(90deg,#d8c8a9 0%,#f7f0e0 14%,#f7f0e0 86%,#d8c8a9 100%) !important; }
+.practiceAisleEndpoint { text-align:center; padding:7px 10px; font-weight:800; font-size:.82rem; letter-spacing:.05em; border-radius:8px; }
+.practiceAisleEndpoint.front { background:#2b415c; color:#fff; }
+.practiceAisleEndpoint.back { background:#7c633b; color:#fff; }
+.practiceAisleLane { display:flex; flex-direction:column; gap:8px; width:min(680px,100%); margin:0 auto; }
+.practiceRankCard { display:flex; align-items:center; gap:10px; padding:8px 10px; background:#fffaf0; border:2px solid #a98b59; border-radius:10px; box-shadow:0 2px 6px #0001; cursor:grab; }
+.practiceRankCard.dragging { opacity:.55; }
+.practiceRankCard.dropOver { border-color:#165ab8; background:#e7f1ff; }
+.practiceRankNum { width:30px; height:30px; border-radius:50%; background:#2b3e56; color:#fff; font-weight:800; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
+.practiceRankArt svg { height:52px; width:auto; display:block; }
+.practiceRankInfo { flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; }
+.practiceRankInfo label { font-size:.82rem; font-weight:600; color:#4f3d26; display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.practiceRankInfo select { padding:5px 8px; border-radius:6px; border:1px solid #967746; background:#fff; min-height:38px; max-width:100%; }
+.practiceRankMoves { display:flex; flex-direction:column; gap:4px; }
+.practiceRankMoves button { min-height:34px; padding:4px 9px; border-radius:6px; border:1px solid #9c7e4c; background:#f5ecd8; font-size:.78rem; font-weight:700; cursor:pointer; }
+
+/* MG04 What Comes Next */
+.practiceSequenceBoard { display:flex; flex-direction:column; align-items:center; gap:10px; }
+.practiceSeqCurrent { width:min(640px,100%); background:#fffaf0; border:2px solid #9b7e4c; border-radius:12px; padding:14px 16px; box-shadow:0 3px 12px #0001; }
+.practiceSeqHead { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; }
+.practicePartPill { font-size:.78rem; font-weight:800; background:#2b3e56; color:#fff; padding:3px 10px; border-radius:999px; }
+.practicePostureBadge { display:inline-flex; align-items:center; gap:4px; font-size:.8rem; font-weight:700; background:#f2e5c9; color:#5a4321; padding:3px 9px; border-radius:999px; text-transform:capitalize; }
+.practiceSeqCurrent h3 { text-align:left !important; margin:4px 0 6px !important; font-size:1.15rem !important; }
+.practiceSeqCurrent p { margin:0 0 6px; font-size:.92rem; line-height:1.45; color:#35291c; }
+.practiceSeqCurrent small { color:#6a5539; font-weight:600; }
+.practiceSeqArrow { font-weight:800; font-size:.95rem; color:#1c4b85; padding:4px 12px; background:#e8f0fb; border-radius:999px; border:1px solid #b8cff0; }
+.practiceSeqChoices { width:min(640px,100%); display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.practiceSeqOption { display:flex; align-items:center; gap:10px; text-align:left; padding:12px; border-radius:10px; border:2px solid #a98b59; background:#fffaf0; color:#241c13; cursor:pointer; min-height:74px; }
+.practiceSeqOption:hover:not(:disabled) { border-color:#165ab8; background:#f0f6ff; }
+.practiceChoiceKey { width:28px; height:28px; border-radius:7px; background:#efe2c5; border:1px solid #b59862; font-weight:800; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
+.practiceChoiceBody strong { display:block; font-size:.94rem; }
+.practiceChoiceBody small { color:#5d4930; font-size:.78rem; text-transform:capitalize; }
+.practiceSeqOption.seqCorrect, .practiceSeqOrderCard.seqCorrect { border-color:#28733e; background:#e4f5e7; }
+.practiceSeqOption.seqWrong, .practiceSeqOrderCard.seqWrong { border-color:#b9422c; background:#fcebe7; }
+.practiceSeqOrderHead { text-align:center; }
+.practiceSeqOrderList { width:min(620px,100%); display:flex; flex-direction:column; gap:8px; }
+.practiceSeqOrderCard { display:flex; align-items:center; gap:10px; padding:10px 12px; background:#fffaf0; border:2px solid #a98b59; border-radius:10px; cursor:grab; }
+
+/* MG05 Book-Marker Challenge */
+.practiceRibbonList { display:flex; flex-direction:column; gap:6px; margin:6px 0; }
+.practiceRibbonTask { display:flex; align-items:center; gap:9px; text-align:left; width:100%; padding:6px 9px !important; }
+.practiceRibbonTask.active { outline:3px solid #165ab8; background:#e7f1ff !important; }
+.practiceRibbonTask.placed { border-color:#498a5b !important; }
+.practiceRibbonSwatch { width:16px; height:32px; border-radius:3px 3px 6px 6px; flex-shrink:0; border:1px solid #0003; }
+.practiceRibbonMeta { display:flex; flex-direction:column; }
+.practiceRibbonMeta strong { font-size:.86rem; }
+.practiceRibbonMeta small { font-size:.76rem; color:#55432c; }
+.practiceBookCueBox { padding:10px 12px; background:#f8efda; border:2px solid #b59251; border-radius:9px; margin:6px 0; }
+.practiceBookTabs { display:flex; flex-wrap:wrap; gap:5px; margin-bottom:6px; }
+.practiceBookTab { min-height:36px; padding:5px 10px; border-radius:7px; border:1px solid #9f814e; background:#f7eed9; font-size:.8rem; font-weight:700; cursor:pointer; }
+.practiceBookTab.active { background:#7d211d; color:#fff; border-color:#5a1512; }
+.practiceRibbonBar { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
+.practiceRibbonBookmark { padding:4px 10px 6px; border-radius:4px 4px 8px 8px; border:2px solid var(--ribbon,#999); background:#fffaf0; color:#241c13; font-size:.76rem; font-weight:700; cursor:pointer; border-top-width:6px; }
+.practiceBookSpread { background:#5c3a21; padding:10px; border-radius:10px; box-shadow:0 4px 16px #0003; }
+.practiceBookSpreadHead { display:flex; justify-content:space-between; align-items:center; gap:8px; background:#f8f0dc; padding:7px 10px; border-radius:7px 7px 0 0; border-bottom:2px solid #c7b188; }
+.practiceBookSpreadHead button { min-height:34px; padding:4px 10px; border-radius:6px; border:1px solid #9b7d4c; background:#fff; font-weight:700; cursor:pointer; }
+.practiceBookSections { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; background:#fdf7e7; padding:10px; border-radius:0 0 7px 7px; }
+.practiceBookSection { text-align:left; padding:10px; border:1px solid #ccb892; border-radius:7px; background:#fffcf3; color:#241c13; cursor:pointer; display:flex; flex-direction:column; gap:4px; }
+.practiceBookSection:hover:not(:disabled) { border-color:#165ab8; background:#f2f7ff; }
+.practiceBookSection.omitted { opacity:.72; background:#f2ece0; }
+.practiceBookSection.bookCorrect { outline:4px solid #28733e; background:#e3f3d9; }
+.practiceBookSection.bookWrong { outline:4px solid #b9422c; background:#fadbd5; }
+.practiceBookSecHead { display:flex; justify-content:space-between; align-items:flex-start; gap:6px; }
+.practiceBookSecHead strong { color:#7c1f1a; font-size:.9rem; }
+.practiceBookSection p { margin:0; font-size:.8rem; color:#3d3021; line-height:1.35; }
+.practiceBookSection small { color:#6a573d; font-style:italic; }
+.practiceBookSecRibbons { display:flex; gap:3px; flex-wrap:wrap; }
+.practiceSilkTag { color:#fff; font-size:.68rem; font-weight:800; padding:2px 6px; border-radius:4px; }
+
+/* MG08 Pack Away Properly */
+.practicePackBoard { display:flex; flex-direction:column; gap:10px; }
+.practicePackTray { background:#f8f1e0; border:2px solid #a88a56; border-radius:10px; padding:8px; }
+.practicePackBins { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+.practicePackBin { background:#faf5e8; border:2px solid #ac9068; border-radius:10px; padding:8px; min-height:170px; transition:border-color .15s, box-shadow .15s; }
+.practicePackBin.dropReady { border-color:#165ab8; box-shadow:0 0 0 2px #165ab833; }
+.practicePackBin.bin-do .practiceBinHeader { background:#e3f3e6; border-color:#498a5b; color:#1d542c; }
+.practicePackBin.bin-skip .practiceBinHeader { background:#ece7db; border-color:#8d7f66; color:#423728; }
+.practicePackBin.bin-refuse .practiceBinHeader { background:#fbe9e5; border-color:#ba553f; color:#7a2617; }
+.practiceBinHeader { width:100%; min-height:42px; padding:6px 10px; border-radius:7px; border:1px solid #967746; background:#efe2c7; font-weight:800; font-size:.86rem; cursor:pointer; margin-bottom:8px; text-align:left; }
+.practicePackCards { display:flex; flex-wrap:wrap; gap:6px; align-content:flex-start; }
+.practicePackCard { display:flex; align-items:center; gap:7px; padding:7px 9px; border-radius:8px; border:2px solid #9f814e; background:#fffaf0; color:#241c13; text-align:left; font-size:.8rem; cursor:grab; max-width:250px; }
+.practicePackCard[aria-pressed="true"] { outline:4px solid #165ab8; background:#d9ebff; }
+.practicePackCard.placedRight { border-color:#28733e; background:#eff9f0; }
+.practicePackCard.placedWrong { border-color:#b14a2a; background:#fdf0ec; }
+.practicePackIcon { flex-shrink:0; color:#6d4e1f; }
+.practicePackName { flex:1; line-height:1.25; font-weight:600; }
+.practicePackCard small { font-weight:800; white-space:nowrap; }
+
 @media(max-width:700px) {
   #practiceScene { right:0; bottom:48vh; }
-  #practicePanel { left:.5rem; right:.5rem; top:auto; bottom:.5rem; width:auto; max-height:43vh; padding:.5rem; }
+  #practicePanel { left:.5rem; right:.5rem; top:auto; bottom:.5rem; width:auto; max-height:45vh; padding:.55rem .65rem; }
   .practiceMarker { min-width:44px; min-height:44px; }
   #practiceRoom.visualPractice #practiceScene { right:0; bottom:43vh; }
-  #practiceRoom.visualPractice #practicePanel { width:auto; max-height:38vh; }
-  #practiceRoom.visualPractice #practiceBoard { inset:.4rem; }
-  .practicePrepGrid { grid-template-columns:repeat(2,minmax(0,1fr)); padding:6px; gap:6px; }
+  #practiceRoom.visualPractice #practicePanel { width:auto; max-height:40vh; }
+  #practiceRoom.visualPractice #practiceBoard { inset:.4rem; padding:.45rem; }
+  .practiceHubGrid { grid-template-columns:1fr; }
+  .practicePrepGrid { grid-template-columns:repeat(2,minmax(0,1fr)); padding:4px; gap:6px; }
   .practiceDestination { font-size:12px; }
   .practiceDestination svg { width:52px; }
   .practiceObject { width:67px; min-height:97px; }
@@ -92,4 +356,12 @@
   .scene-chair { width:29%; }
   .practiceInspectObject { width:57px; min-height:76px; font-size:10px; }
   .practiceInspectObject svg { width:49px; height:51px; }
+  .practiceRankCard { flex-wrap:wrap; }
+  .practiceSeqChoices, .practiceBookSections, .practicePackBins { grid-template-columns:1fr; }
+  .mg12Stage { flex-direction:column; padding-top:34px; }
+  .mg12GlowPanel { width:100%; flex-direction:row; justify-content:space-between; }
+  .mg12GaugeTrack { width:34px; height:88px; }
+  #practiceHud3d { padding:8px 10px; }
+  .hud3dHint, .hud3dCandleHint { font-size:.74rem; }
+  .mg11TrayItem { font-size:.68rem; padding:2px 7px; }
 }

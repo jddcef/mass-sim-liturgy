@@ -53,6 +53,16 @@ section p { margin:8px 0; }
 #stepList button { text-align:left; font-size:12px; border:0; background:transparent; padding:6px 8px; }
 #stepList button.active { background:#ded0b4; color:#482f0d; font-weight:600; }
 #stepList h3 { margin:10px 8px 3px; font-size:11px; color:var(--gold); text-transform:uppercase; }
+@media(min-width:901px) {
+  html, body { height:100dvh; overflow:hidden; }
+  body { display:flex; flex-direction:column; }
+  header { flex:0 0 auto; height:auto; min-height:68px; }
+  #layout { flex:1 1 0; min-height:0; height:auto; overflow:hidden; }
+  main { min-height:0; height:100%; overflow:hidden; }
+  #viewport { flex:1 1 0; min-height:0; }
+  #transport, #stepHeading { flex:0 0 auto; }
+  aside { min-height:0; height:100%; overflow:auto; }
+}
 @media(max-width:900px) {
   #layout { display:block; height:auto; }
   #viewport { height:65dvh; min-height:380px; flex:none; }

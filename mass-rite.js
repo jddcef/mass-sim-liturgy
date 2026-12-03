@@ -19,8 +19,8 @@ const ACTORS={
   G1:{name:'Gift-bearer (one of the faithful)',fill:'#9aa86b',stroke:'#444',r:9,txt:'#fff',lab:'G'},
   G2:{name:'Gift-bearer (one of the faithful)',fill:'#9aa86b',stroke:'#444',r:9,txt:'#fff',lab:'G'},
   // Mass with the Bishop only (mass-scenarios.js applyBishop): servers in vimps who carry the insignia.
-  MB:{name:'Mitre-bearer (server in a vimp)',fill:'#fbfbf6',stroke:'#555',r:10,txt:'#333',only:'bishop'},
-  CB:{name:'Crozier-bearer (server in a vimp)',fill:'#fbfbf6',stroke:'#555',r:10,txt:'#333',only:'bishop'},
+  MB:{name:'Mitre-bearer (altar server in a vimp)',fill:'#fbfbf6',stroke:'#555',r:10,txt:'#333',only:'bishop'},
+  CB:{name:'Crozier-bearer (altar server in a vimp)',fill:'#fbfbf6',stroke:'#555',r:10,txt:'#333',only:'bishop'},
   // Confirmation within Mass only (mass-scenarios.js applyConfirmation): one pair stands for every candidate and sponsor.
   K:{name:'Candidate for Confirmation',fill:'#b5524c',stroke:'#5a2624',r:9,txt:'#fff',only:'confirmation'},
   SP:{name:'Sponsor',fill:'#6b6f86',stroke:'#333',r:9,txt:'#fff',only:'confirmation'},
@@ -82,7 +82,7 @@ const STEPS=[
  ref:'Order of Mass 8; GIRM 53',
  say:[['P','Glory to God in the highest…',.03,.22],['ppl','♪ …and on earth peace to people of good will… ♪',.24,1]]},
 {part:'Introductory Rites',title:'Collect',dur:11,posture:'stand',
- text:'With hands joined, the Priest says "Let us pray," and all pray in silence for a while. Then the Priest extends his hands and says the Collect. At its end the people acclaim "Amen." A server may hold the Missal.',
+ text:'With hands joined, the Priest says "Let us pray," and all pray in silence for a while. Then the Priest extends his hands and says the Collect. At its end the people acclaim "Amen." An altar server may hold the Missal.',
  ref:'Order of Mass 9; GIRM 54, 127',
  mv:{S:[M([[850,100]],0,.08),M([[540,82]],.12,.3),M([[850,100]],.88,.96),M([[805,78]],.96,1)]},
  props:{missal:[{by:'S',t:.09},{at:[845,120],a:.95,b:.97}]},

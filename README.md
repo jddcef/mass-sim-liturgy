@@ -77,39 +77,68 @@ universal requirements.
 ### Practice room
 
 Choose **Mini-games** at the top of setup (in every menu layout), or directly
-in the simulator header, for seven optional games in the Practice room:
-**Know your church** (find five targets using numbered markers in the 3D
-scene, with named or description clues and picture hints), **Sacristy scramble**
-(pick up illustrated objects from a cupboard and place them on a preparation
-board, leaving distractors behind), and
-**Line up the procession** (move minister groups and assign their carried objects).
+in the simulator header, for ten optional games in the Practice room. The hub
+displays illustrated cards grouped by **Church & Order**, **Preparation & Care**,
+and **Virtual Coordination**, along with 1–3 star badges, a mastery tracker, and
+offline WebAudio cues:
+
+- **Know your church** (MG01): find five targets using numbered markers in the 3D
+  scene, with named or description clues, framed picture hints, a **Reset view**
+  button and smooth camera focus on found targets.
+- **Sacristy scramble** (MG02): pick up illustrated objects from a cupboard and
+  place them on a preparation board, leaving distractors behind.
+- **Line up the procession** (MG03): arrange illustrated minister rank cards along
+  a visual centre aisle (by clicking Earlier/Later or dragging) and assign their
+  carried objects.
+- **What comes next?** (MG04): six questions across Sunday Mass, Weekday Mass
+  and Sunday Mass with incense mixing "what comes immediately next?" cards
+  (supporting `1`–`4` keys) with 4-step sequence ordering.
+- **Book-marker challenge** (MG05): clip four silk ribbons into an illustrated
+  two-page book spread (Priest Sunday Missal, Priest Weekday Missal, Deacon Book
+  of the Gospels & Prayers, or Congregation Pew Missal), then jump to prompted
+  passages using your bookmarks and Beginner or Expert clues.
+- **M.C. spot-check** (MG06): inspect six illustrated before-Mass scenes for a
+  misplaced book or chalice, a bare altar, or **Nothing wrong**.
+- **Pack away properly** (MG08): sort ten after-Mass tasks into **Do / Put away**,
+  **Not used in this Mass**, or **Refuse / Never do** (catching unsafe or
+  improper actions).
+- **Swing the thurible** (MG10), **Light the candle** (MG11) & **Light the
+  charcoal for the thurible** (MG12): real-time 3D Three.js scenes with direct
+  mouse/touch and keyboard controls, a quick `↻` reset button, an automatic
+  **Finish & Save** / **Play Again** overlay, and **Standard**, **Slow** and
+  untimed **Assisted** modes.
+
 Use touch or keyboard controls; no dragging or fast reactions are required.
-Sacristy objects visibly move between the cupboard and illustrated destinations.
-Pick an object, then tap a destination; Tab and Enter/Space work too. Mouse
-drag-and-drop is optional. Placement feedback uses the existing preparation
-rules; objects can be moved again, or the whole board reset.
+Sacristy and pack-away cards move visibly between trays and destinations: pick a
+card, then tap a destination; Tab and Enter/Space work too, and mouse
+drag-and-drop is optional. Placement feedback uses the existing preparation and
+pack-away rules; cards can be moved again, or the whole board reset.
 
-**M.C. spot-check** presents six illustrated before-Mass scenes: click a
-misplaced book or chalice, or a furnishing missing its preparation. Each round
-includes two correct scenes with a **Nothing wrong** choice. The supported set
-is deliberately limited to the Lectionary at the ambo, Missal near the chair,
-chalice at the credence and white altar cloth. Cross and two candles are
-already in place; other preparation is assumed ready. The Book of the Gospels
-may correctly be on the altar. Optional hints and sourced explanations accompany
-each inspection. It is not a general inspection tool or a missed-cue game.
+M.C. spot-check covers only the Lectionary at the ambo, Missal near the chair,
+chalice at the credence and white altar cloth; cross and two candles are already
+in place, and the Book of the Gospels may correctly be on the altar. Optional
+hints and sourced explanations accompany each inspection. It is not a general
+inspection tool or a missed-cue game.
 
-**Swing the thurible** adds eight rhythm-and-direction beats. Press Left/Right
-or tap a swing button when the repeating marker reaches the centre band.
-**Light the candle** moves a symbolic lighter flame (+) towards each wick (O),
-countering tilt with A/D or balance buttons before pressing L / **Light wick**.
-Arrows or reach buttons move the flame; the Easter Candle is the final target.
-Symbolic hand-zone contact resets reach, without depicting injury.
-**Light the charcoal for the thurible** matches abstract glow numbers and
-timing pulses across three symbols (Left/Right adjusts glow, P sends a pulse).
-All three have **Slow** and **Assisted** options. Assisted freezes time and
-drift; T / **Advance marker +10** steps the timing marker to 50 before acting.
-Changing controls or **Reset round** starts afresh without recording a result.
-**Skip target** and **Finish round now** allow completion at any accuracy.
+In **Swing the thurible**, wait for the shrinking 3D target ring to turn green,
+then click the glowing target (or anywhere in its direction), swipe, or press
+Left / Up / Right; 3D forward swings, incense smoke bursts and thurible chain
+audio celebrate on-beat hits. **Light the candle** progresses from Easy to Hard
+across three distinct 3D candles (Small candle with an open wick, Tall candle
+with a shallow wax well, and Easter Candle with a deep wax crater): guide the
+3D brass taper flame with your pointer or arrow keys and hold steady at each
+wick (or press L / **Light wick**), countering breeze tilt with A/D or balance
+buttons, or use **`✂ Trim wax rim`** (`X`) to trim thick untrimmed wax rims
+without penalty. Symbolic hand-zone contact resets reach without depicting
+injury. **Light the charcoal for the thurible** renders an open 3D brass
+censer bowl with three sculpted charcoal briquettes: adjust the abstract glow
+number (Left/Right or scroll wheel) and click the 3D censer or press P on the
+green band to ignite each coal. All three have **Slow** and **Assisted**
+options. Assisted freezes time and drift; T / **Advance marker +10** steps the
+timing marker to 50 before acting. Changing controls or **Reset round** (`↻`)
+starts afresh without recording a result. **Skip target** and **Finish round
+now** allow completion at any accuracy, and an on-screen banner offers
+**Finish & Save** or **Play Again** as soon as the round completes.
 
 These are virtual coordination games, not incensation rubrics, a ritual candle
 order, or instructions for actual fire or charcoal. Do not copy them with real

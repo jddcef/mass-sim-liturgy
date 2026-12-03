@@ -11,7 +11,11 @@ window.SetupMenus=(()=>{
   const levelCards=Array.from(document.querySelectorAll('#levelCards input[name="level"]')).map(input=>input.closest('label'));
   const celebration=fieldsets[2],gameOptions=fieldsets[3];
   const options=celebration.querySelector('.optionGrid');
-  const optionNodes=Array.from(options.children);
+  const churchPickerGroup=document.getElementById('churchPickerGroup');
+  const churchHomeSlot=document.createElement('div');
+  churchHomeSlot.className='churchHomeSlot';
+  if(churchPickerGroup)churchPickerGroup.before(churchHomeSlot);
+  const optionNodes=Array.from(options.children).filter(node=>node!==churchPickerGroup);
   const gameGrid=gameOptions.querySelector('.optionGrid');
   const gameNodes=Array.from(gameGrid.children);
   const heroActions=form.querySelector('.setupHeroActions');
@@ -58,7 +62,7 @@ window.SetupMenus=(()=>{
 
   const families=[
     ['Ordained ministers','Priest and Deacon',['P','D'],'vestment'],
-    ['Altar & procession','Servers and bearers',['S','X','C1','T','MB','CB'],'candle'],
+    ['Altar & procession','Altar servers and bearers',['S','X','C1','T','MB','CB'],'candle'],
     ['Word & Communion','Readers and EMHC',['L','L2','E'],'book'],
     ['Support & coordination','Preparation and practical duties',['MC','SAC','U','AV'],'sacristy'],
     ['Congregation','Take part from the pews',['PEW'],'people']
@@ -96,6 +100,13 @@ window.SetupMenus=(()=>{
 
   const body=make('div','menuBody');
   fieldsets[0].before(body);
+  const sheetChurchBar=make('section','sheetChurchBar');
+  sheetChurchBar.id='sheetChurchBar';
+  const sheetChurchHead=make('div','sheetChurchBarHead');
+  sheetChurchHead.append(make('strong','','Church building'),make('span','small','Choose one of 124 Cape Town parish churches or keep the generic training church.'));
+  const sheetChurchHost=make('div','sheetChurchHost');
+  sheetChurchBar.append(sheetChurchHead,sheetChurchHost);
+  body.before(sheetChurchBar);
   const groupNav=make('nav','menuFamilyNav');
   groupNav.setAttribute('aria-label','Role families');
   const groups=families.map(([title,subtitle,ids,icon],index)=>{
@@ -319,7 +330,19 @@ window.SetupMenus=(()=>{
   const hudSeasonText=make('span','hudPillLabel');
   hudSeasonPill.append(hudSeasonDot,hudSeasonText);
   hudSeasonPill.addEventListener('click',()=>{if(typeof openBreviary==='function')openBreviary(formValues());});
-  hudTopLeft.append(hudBackSlot,hudRankPill,hudSeasonPill);
+
+  const hudChurchBtn=make('button','hudPill hudChurchPill');
+  hudChurchBtn.id='hudChurchBtn';
+  hudChurchBtn.type='button';
+  hudChurchBtn.title='Choose a real Cape Town parish or the generic church';
+  const hudChurchIcon=make('span','hudPillIcon');
+  hudChurchIcon.innerHTML=iconSvg('church',16);
+  const hudChurchLabel=make('span','hudPillLabel','Church: Generic church');
+  const hudChurchChevron=make('span','hudChevron','▾');
+  hudChurchBtn.append(hudChurchIcon,hudChurchLabel,hudChurchChevron);
+  hudChurchBtn.addEventListener('click',()=>openDrawer('church'));
+
+  hudTopLeft.append(hudBackSlot,hudChurchBtn,hudRankPill,hudSeasonPill);
 
   const hudTopRight=make('div','hudTopGroup hudTopRight');
   const hudLayoutWrap=make('div','hudLayoutWrap');
@@ -444,11 +467,7 @@ window.SetupMenus=(()=>{
   const chipRole=makeLoadoutChip('YOUR ROLE',()=>openDrawer('roles'));
   const chipCeleb=makeLoadoutChip('CELEBRATION',()=>openDrawer('celebration'));
   const chipMode=makeLoadoutChip('INVOLVEMENT',()=>openDrawer('mode'));
-  const chipParish=makeLoadoutChip('CHURCH',()=>{
-    advanced.open=true;
-    openDrawer('settings');
-    document.getElementById('realParishSetup')?.scrollIntoView({block:'nearest'});
-  });
+  const chipParish=makeLoadoutChip('CHURCH',()=>openDrawer('church'));
   hudLoadoutStrip.append(chipRole.btn,chipCeleb.btn,chipMode.btn,chipParish.btn);
 
   // Hero Stage (showcase) two spotlight cards
@@ -494,7 +513,12 @@ window.SetupMenus=(()=>{
   const spotChangeCeleb=make('button','hudTextBtn','Change celebration');
   spotChangeCeleb.type='button';
   spotChangeCeleb.addEventListener('click',()=>openDrawer('celebration'));
-  spotCelebHead.append(spotCelebTag,spotChangeCeleb);
+  const spotChangeChurch=make('button','hudTextBtn','Church');
+  spotChangeChurch.type='button';
+  spotChangeChurch.addEventListener('click',()=>openDrawer('church'));
+  const spotCelebActions=make('div','hudSpotActions');
+  spotCelebActions.append(spotChangeChurch,spotChangeCeleb);
+  spotCelebHead.append(spotCelebTag,spotCelebActions);
   const spotCelebTitle=make('strong','hudSpotTitle');
   const spotCelebBlurb=make('p','hudSpotDesc');
   const spotLevelBar=make('div','hudLevelPills');
@@ -524,10 +548,15 @@ window.SetupMenus=(()=>{
   const arcadeHeroRole=make('strong','hudArcadeRole');
   const arcadeHeroMeta=make('p','hudArcadeMeta');
   arcadeHeroText.append(arcadeHeroRole,arcadeHeroMeta);
+  const arcadeQuickChurch=make('button','hudTextBtn','Church');
+  arcadeQuickChurch.type='button';
+  arcadeQuickChurch.addEventListener('click',()=>openDrawer('church'));
   const arcadeQuickMode=make('button','hudTextBtn','Change');
   arcadeQuickMode.type='button';
   arcadeQuickMode.addEventListener('click',()=>openDrawer('roles'));
-  hudArcadeHero.append(arcadeHeroPortrait,arcadeHeroText,arcadeQuickMode);
+  const arcadeQuickActions=make('div','hudSpotActions');
+  arcadeQuickActions.append(arcadeQuickChurch,arcadeQuickMode);
+  hudArcadeHero.append(arcadeHeroPortrait,arcadeHeroText,arcadeQuickActions);
 
   hudCenterStage.append(hudSceneChip,hudNoteChip,hudLoadoutStrip,hudSpotlightGrid,hudArcadeHero);
 
@@ -572,7 +601,7 @@ window.SetupMenus=(()=>{
   const hudPracticeHub=make('div','hudPracticeHub');
   const phGrid=make('div','hudPracticeGrid');
   const phMiniCard=make('section','hudPracticeCard');
-  phMiniCard.append(make('h3','','Mini-games & Practice Room'),make('p','small','Untimed hands-on preparation, church orientation and server drills.'));
+  phMiniCard.append(make('h3','','Mini-games & Practice Room'),make('p','small','Untimed hands-on preparation, church orientation and altar server drills.'));
   const phPracticeStats=make('p','hudPracticeStats');
   const phPracticeSlot=make('div','hudPracticeSlot');
   phMiniCard.append(phPracticeStats,phPracticeSlot);
@@ -596,7 +625,7 @@ window.SetupMenus=(()=>{
   phTrailerCard.append(phTrailerRow);
 
   const phScoresCard=make('section','hudPracticeCard hudPracticeScores');
-  phScoresCard.append(make('h3','','Device Record'));
+  phScoresCard.append(make('h3','','Saved progress'));
   const phScoresSlot=make('div','hudScoresSlot');
   phScoresCard.append(phScoresSlot);
 
@@ -665,17 +694,21 @@ window.SetupMenus=(()=>{
 
   function returnNodesToStaging(){
     if(!isHud(layout))return;
+    hudDrawerBody.classList.remove('churchDrawerBody');
+    if(churchPickerGroup)churchHomeSlot.append(churchPickerGroup);
     hudStaging.append(fieldsets[0],fieldsets[1],fieldsets[2],fieldsets[3],advanced,preferences,notesEl,scoresEl);
     hudPracticeHub.remove();
   }
 
   function mountDrawerContent(kind){
     returnNodesToStaging();
+    hudDrawerBody.classList.toggle('churchDrawerBody',kind==='church');
     const titles={
       roles:['vestment','Choose Your Role'],
       celebration:['calendar','Choose Celebration'],
       year:['calendar','Celebrations & The Liturgical Year'],
       mode:['choices','Involvement & Challenge'],
+      church:['church','Choose Church & Parish'],
       practice:['star','Mini-Games, The Path & Trailer'],
       settings:['sliders','Church, Voices & Preferences']
     };
@@ -692,6 +725,11 @@ window.SetupMenus=(()=>{
     }else if(kind==='mode'){
       difficulty.open=true;
       hudDrawerBody.replaceChildren(fieldsets[1]);
+    }else if(kind==='church'){
+      const panel=make('div','hudChurchDrawer');
+      panel.append(make('p','small','Filter by deanery or name to celebrate inside a 3D Cape Town parish church, or choose the generic training church.'));
+      if(churchPickerGroup)panel.append(churchPickerGroup);
+      hudDrawerBody.replaceChildren(panel);
     }else if(kind==='practice'){
       refreshPracticeHub();
       phPracticeSlot.append(practiceBtn);
@@ -701,6 +739,7 @@ window.SetupMenus=(()=>{
       advanced.open=true;
       preferences.open=true;
       refreshCelebration();
+      if(churchPickerGroup)churchHomeSlot.append(churchPickerGroup);
       hudDrawerBody.replaceChildren(fieldsets[1],advanced,preferences,notesEl,scoresEl);
       if(layout==='lobby'||layout==='showcase'){
         // Keep Involvement in Mode screen for lobby; only show Challenge inside settings when desired,
@@ -714,13 +753,14 @@ window.SetupMenus=(()=>{
 
   function openDrawer(kind){
     if(!isHud(layout))return;
-    if(layout==='arcade'){
+    if(layout==='arcade'&&kind!=='church'){
       const map={roles:'roles',celebration:'year',mode:'settings',settings:'settings'};
       selectArcadeTab(map[kind]||kind);
       return;
     }
     if(activeDrawer===kind&&!hudDrawer.hidden){
-      closeDrawer();
+      if(layout==='arcade')selectArcadeTab('home');
+      else closeDrawer();
       return;
     }
     activeDrawer=kind;
@@ -729,6 +769,7 @@ window.SetupMenus=(()=>{
     hudShell.classList.add('drawerOpen');
     dockButtonsList.forEach(({btn})=>btn.setAttribute('aria-pressed',String(btn.dataset.dock===kind)));
     showSettingsDock.btn.setAttribute('aria-pressed',String(kind==='settings'));
+    hudChurchBtn.setAttribute('aria-pressed',String(kind==='church'));
     hudDrawerClose.focus({preventScroll:true});
   }
 
@@ -738,6 +779,7 @@ window.SetupMenus=(()=>{
     hudShell.classList.remove('drawerOpen');
     dockButtonsList.forEach(({btn})=>btn.setAttribute('aria-pressed','false'));
     showSettingsDock.btn.setAttribute('aria-pressed','false');
+    hudChurchBtn.setAttribute('aria-pressed','false');
     if(isHud(layout))returnNodesToStaging();
   }
 
@@ -749,11 +791,13 @@ window.SetupMenus=(()=>{
       activeDrawer=null;
       hudDrawer.hidden=true;
       hudShell.classList.remove('drawerOpen');
+      hudChurchBtn.setAttribute('aria-pressed','false');
       returnNodesToStaging();
       hudPracticeMount.append(practiceBtn);
       hudTrailerMount.append(trailerBtn);
     }else{
       activeDrawer=arcadeTab;
+      hudChurchBtn.setAttribute('aria-pressed','false');
       mountDrawerContent(arcadeTab);
       hudDrawer.hidden=false;
       hudShell.classList.add('drawerOpen');
@@ -876,13 +920,21 @@ window.SetupMenus=(()=>{
     chipMode.media.innerHTML=iconSvg(lvlSpec[1],20);
     chipMode.val.textContent=lvlInfo.name;
     const realParish=typeof RealParishShells!=='undefined'?RealParishShells.active():null;
-    chipParish.media.innerHTML=iconSvg('church',20);
-    chipParish.val.textContent=realParish?(realParish.name.split(':').pop().trim()):'Generic church';
+    const shortParish=realParish?(realParish.name.split(':').pop().trim()):'Generic church';
+    const thumbImg=document.createElement('img');
+    thumbImg.className='hudChipThumb';
+    thumbImg.alt='';
+    thumbImg.src='assets/parishes/thumbs/'+(realParish?realParish.slug:'generic')+'.webp';
+    thumbImg.addEventListener('error',()=>{chipParish.media.innerHTML=iconSvg('church',20);},{once:true});
+    chipParish.media.replaceChildren(thumbImg);
+    chipParish.val.textContent=shortParish;
+    hudChurchLabel.textContent='Church: '+shortParish;
+    hudChurchBtn.title=realParish?`Church: ${realParish.name} (${realParish.deanery}) — click to change`:'Generic training church — click to choose a Cape Town parish';
 
     dockRoles.sub.textContent=roleInfo.name;
     dockCeleb.sub.textContent=presetName;
     dockMode.sub.textContent=lvlInfo.name;
-    dockSettings.sub.textContent=realParish?realParish.name.split(':').pop().trim():(soundOn?'Sound on':'Muted');
+    dockSettings.sub.textContent=realParish?shortParish:(soundOn?'Sound on':'Muted');
     showPathDock.sub.textContent=hudRankStars.textContent||'Progress';
     showBrevDock.sub.textContent=brev.colourName;
     showSettingsDock.sub.textContent=soundOn?'Sound on':'Muted';
@@ -897,7 +949,7 @@ window.SetupMenus=(()=>{
 
     // Arcade hero card
     arcadeHeroRole.textContent=`${roleInfo.name} · ${lvlInfo.name}`;
-    arcadeHeroMeta.textContent=presetName;
+    arcadeHeroMeta.textContent=`${presetName} · ${shortParish}`;
 
     const attractActive=typeof MassTrailer!=='undefined'&&MassTrailer.isAttract();
     hudSceneLabel.textContent=attractActive?'Live: '+lastAttractTitle:'Paused game preview';
@@ -990,6 +1042,7 @@ window.SetupMenus=(()=>{
 
     if(hudMode){
       hudShell.hidden=false;
+      sheetChurchBar.hidden=true;
       body.hidden=true;
       toolbar.hidden=true;
       heroActions.hidden=true;
@@ -1000,6 +1053,7 @@ window.SetupMenus=(()=>{
       hudPeekSlot.append(peekBtn);
       hudBackSlot.append(cancelBtn);
       hudStartSlot.append(startBtn);
+      if(churchPickerGroup)churchHomeSlot.append(churchPickerGroup);
       hudStaging.append(fieldsets[0],fieldsets[1],fieldsets[2],fieldsets[3],advanced,preferences,notesEl,scoresEl);
 
       if(layout==='showcase'){
@@ -1021,6 +1075,8 @@ window.SetupMenus=(()=>{
       startBtn.hidden=false;
     }else{
       hudShell.hidden=true;
+      sheetChurchBar.hidden=!churchPickerGroup;
+      if(churchPickerGroup)sheetChurchHost.append(churchPickerGroup);
       body.hidden=false;
       toolbar.hidden=false;
       heroActions.hidden=false;
@@ -1103,6 +1159,7 @@ window.SetupMenus=(()=>{
 
   new MutationObserver(()=>syncHud()).observe(setupModal,{attributes:true,attributeFilter:['hidden']});
   window.addEventListener('realParishChange',()=>refreshHudData());
+  window.addEventListener('practiceRecordsChanged',()=>{refreshPracticeHub();refreshHudData();});
 
   const requestedMenu=new URLSearchParams(location.search).get('menu');
   applyLayout(requestedMenu||loadSavedLayout()||'lobby',false);

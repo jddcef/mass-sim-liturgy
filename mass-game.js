@@ -4,7 +4,7 @@
 const ROLE_BLURBS={
   P:'Celebrant. Vest, lead the procession, say the prayers from the Missal, and keep an eye on the ministers.',
   D:'Carry the Book of the Gospels, proclaim the Gospel, assist at the altar and dismiss the people.',
-  S:'Book, vessels, water, bell: the server who assists the Priest at the chair and altar.',
+  S:'Book, vessels, water, bell: the altar server who assists the Priest at the chair and altar.',
   X:'Carry the processional cross and know where it stands.',
   C1:'Carry a candle in the processions and flank the Gospel.',
   T:'Thurible and boat: incense at the entrance, Gospel, offertory and elevations.',
@@ -784,30 +784,30 @@ const riteWord=()=>isDevotion()?({baptism:'the Baptism',funeral:'the funeral',co
 function describeCelebration(){
   const o=game.options,parts=[];
   if(o.rite==='corpus'){
-    return 'Corpus Christi Eucharistic procession after Mass, with '+o.serverCount+' server'+(o.serverCount===1?'':'s')+
+    return 'Corpus Christi Eucharistic procession after Mass, with '+o.serverCount+' altar server'+(o.serverCount===1?'':'s')+
       (o.incense?', including a thurifer':'')+'. Canopy, procession lights and stations follow local custom.';
   }
   if(isDevotion()&&o.rite==='funeral'){
     parts.push('Funeral liturgy outside Mass, with the '+(o.minister==='deacon'?'Deacon':'Priest'));
-    parts.push(o.serverCount+' server'+(o.serverCount===1?'':'s')+(o.incense?', with incense':''));
+    parts.push(o.serverCount+' altar server'+(o.serverCount===1?'':'s')+(o.incense?', with incense':''));
     parts.push(o.music==='said'?'said':'sung');
     return parts.join(', ')+'.';
   }
   if(isDevotion()&&o.rite==='baptism'){
     parts.push('Baptism of children outside Mass, with the '+(o.minister==='deacon'?'Deacon':'Priest'));
-    parts.push(o.serverCount+' server'+(o.serverCount===1?'':'s'));
+    parts.push(o.serverCount+' altar server'+(o.serverCount===1?'':'s'));
     parts.push(o.music==='said'?'said':'sung');
     return parts.join(', ')+'.';
   }
   if(isDevotion()){
     parts.push(o.minister==='lay'?'adoration led by a lay minister, without the blessing':'Exposition and Benediction with the '+(o.minister==='deacon'?'Deacon':'Priest'));
-    parts.push(o.serverCount+' server'+(o.serverCount===1?'':'s'));
+    parts.push(o.serverCount+' altar server'+(o.serverCount===1?'':'s'));
     parts.push(o.incense?'incense':'no incense');
     return parts.join(', ')+'.';
   }
   parts.push(o.music==='sung'?'sung Mass':'said Mass');
   if(o.deacon)parts.push('Deacon');
-  parts.push(o.serverCount+' server'+(o.serverCount===1?'':'s'));
+  parts.push(o.serverCount+' altar server'+(o.serverCount===1?'':'s'));
   if(o.lector)parts.push('lector');
   parts.push(o.incense?'incense':'no incense');
   if(o.bothKinds)parts.push('Communion under both kinds');
@@ -896,12 +896,80 @@ function ask(decision){
     renderDecision(active);
   });
 }
+function resetDecisionPosition(){
+  const box=$('decision'),reset=$('decisionResetPos');
+  if(!box)return;
+  box.classList.remove('dragged','dragging');
+  box.style.left='';
+  box.style.top='';
+  if(reset)reset.hidden=true;
+}
+function clampDecisionPosition(){
+  const box=$('decision'),vp=$('viewport');
+  if(!box||!vp||box.hidden||!box.classList.contains('dragged'))return;
+  const maxL=Math.max(8,vp.clientWidth-box.offsetWidth-8);
+  const maxT=Math.max(8,vp.clientHeight-box.offsetHeight-8);
+  const curL=parseFloat(box.style.left)||8;
+  const curT=parseFloat(box.style.top)||8;
+  box.style.left=Math.max(8,Math.min(curL,maxL))+'px';
+  box.style.top=Math.max(8,Math.min(curT,maxT))+'px';
+}
+function initDecisionDrag(){
+  const box=$('decision'),head=$('decisionHead'),vp=$('viewport'),reset=$('decisionResetPos');
+  if(!box||!head||!vp)return;
+  let drag=null;
+  const endDrag=()=>{
+    if(!drag)return;
+    box.classList.remove('dragging');
+    drag=null;
+  };
+  head.addEventListener('pointerdown',event=>{
+    if(event.target.closest('button')||(event.pointerType==='mouse'&&event.button!==0))return;
+    const br=box.getBoundingClientRect(),vr=vp.getBoundingClientRect();
+    box.classList.add('dragged','dragging');
+    const left=br.left-vr.left,top=br.top-vr.top;
+    box.style.left=left+'px';
+    box.style.top=top+'px';
+    if(reset)reset.hidden=false;
+    drag={id:event.pointerId,dx:event.clientX-br.left,dy:event.clientY-br.top};
+    try{head.setPointerCapture(event.pointerId);}catch{}
+    event.preventDefault();
+  });
+  head.addEventListener('pointermove',event=>{
+    if(!drag||event.pointerId!==drag.id)return;
+    const vr=vp.getBoundingClientRect();
+    const maxL=Math.max(8,vp.clientWidth-box.offsetWidth-8);
+    const maxT=Math.max(8,vp.clientHeight-box.offsetHeight-8);
+    box.style.left=Math.max(8,Math.min(event.clientX-vr.left-drag.dx,maxL))+'px';
+    box.style.top=Math.max(8,Math.min(event.clientY-vr.top-drag.dy,maxT))+'px';
+  });
+  head.addEventListener('pointerup',endDrag);
+  head.addEventListener('pointercancel',endDrag);
+  head.addEventListener('dblclick',event=>{
+    if(!event.target.closest('button'))resetDecisionPosition();
+  });
+  if(reset)reset.addEventListener('click',event=>{
+    event.stopPropagation();
+    resetDecisionPosition();
+  });
+  window.addEventListener('resize',clampDecisionPosition);
+}
+function toggleBoxClass(box,cls,on){
+  if(box.classList){box.classList.toggle(cls,!!on);return;}
+  const list=new Set((box.className||'').split(/\s+/).filter(Boolean));
+  if(on)list.add(cls);else list.delete(cls);
+  box.className=[...list].join(' ');
+}
 function renderDecision(active){
   const d=active.decision;
   const box=$('decision');
   box.hidden=false;
-  box.className=d.input==='floor'||d.input==='figure'?'floor':'';
-  if(d.sideQuest)box.classList.add('sideQuest');
+  toggleBoxClass(box,'floor',d.input==='floor'||d.input==='figure');
+  toggleBoxClass(box,'sideQuest',!!d.sideQuest);
+  toggleBoxClass(box,'right',false);
+  toggleBoxClass(box,'wrong',false);
+  toggleBoxClass(box,'hinted',false);
+  if(typeof requestAnimationFrame==='function')requestAnimationFrame(clampDecisionPosition);
   document.body.classList.add('deciding');
   $('decisionRole').replaceChildren(iconNode(ROLE_ICONS[game.role]),(d.sideQuest?'Side quest / ':'You: ')+gameRoleName(game.role,game.options));
   $('decisionPortrait').replaceChildren(rolePortrait(game.role));
@@ -1000,7 +1068,10 @@ function answer(value,button){
   if(active.attempt>d.attempts){finish(active,{correct:false,answer:value});return;}
   const where=Array.isArray(value)?' That is '+displayAnswer(value)+'.':'';
   $('decisionFeedback').replaceChildren('Not quite.'+where+' Try again ('+(d.attempts-active.attempt+1)+' left).');
-  $('decision').className=($('decision').className.replace(/\b(right|wrong)\b/g,'')+' wrong').trim();
+  const box=$('decision');
+  toggleBoxClass(box,'right',false);
+  toggleBoxClass(box,'wrong',true);
+  clampDecisionPosition();
   if(d.input==='book')$('bookHint').textContent='Not that one. Look again: '+(d.title||'')+'.';
 }
 function finish(active,result){
@@ -1017,7 +1088,9 @@ function finish(active,result){
   updateScore();
   (result.correct?GameAudio.correct:GameAudio.wrong)();
   const box=$('decision');
-  box.className=(box.className.replace(/\b(right|wrong)\b/g,'')+(result.correct?' right':' wrong')).trim();
+  toggleBoxClass(box,'right',!!result.correct);
+  toggleBoxClass(box,'wrong',!result.correct);
+  if(typeof requestAnimationFrame==='function')requestAnimationFrame(clampDecisionPosition);
   for(const button of $('decisionOptions').querySelectorAll('button')){
     const option=d.options?.find(o=>JSON.stringify(optionValue(o))===button.dataset.value);
     button.disabled=true;
@@ -2209,6 +2282,7 @@ function initialiseGame(){
   buildSetupForm();
   initialiseGameView();
   initialiseGameUi();
+  initDecisionDrag();
   PracticeRoom.initialise();
   $('liturgicalRibbon').onclick=()=>openBreviary();
   $('liturgicalRibbon').onkeydown=event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openBreviary();}};

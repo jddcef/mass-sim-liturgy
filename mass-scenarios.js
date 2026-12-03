@@ -2,7 +2,7 @@ const ORIGINAL_STEPS=JSON.parse(JSON.stringify(STEPS));
 const SERVER_ROLES=['X','C1','C2','T','S'];
 // The Bishop's bearers (Mass with the Bishop only): servers in vimps who carry the mitre and the staff.
 const BEARER_ROLES=['MB','CB'];
-const ROLE_NAMES={P:'Priest',D:'Deacon',X:'Cross-bearer',C1:'Candle-bearer',C2:'Candle-bearer',T:'Thurifer',S:'Server',L:'Lector',L2:'Second reader',Ps:'Psalmist',U:'Collection usher',E:'EMHC',G1:'Gift-bearer',G2:'Gift-bearer',MB:'Mitre-bearer',CB:'Crozier-bearer',K:'Candidate',SP:'Sponsor',BP:'Parent',GP:'Godparent',FD:'Funeral director',FM:'Family member',ppl:'People'};
+const ROLE_NAMES={P:'Priest',D:'Deacon',X:'Cross-bearer',C1:'Candle-bearer',C2:'Candle-bearer',T:'Thurifer',S:'Altar server',L:'Lector',L2:'Second reader',Ps:'Psalmist',U:'Collection usher',E:'EMHC',G1:'Gift-bearer',G2:'Gift-bearer',MB:'Mitre-bearer',CB:'Crozier-bearer',K:'Candidate',SP:'Sponsor',BP:'Parent',GP:'Godparent',FD:'Funeral director',FM:'Family member',ppl:'People'};
 
 // The rite registry: each rite builds its own STEPS and timeline. Mass is the default;
 // other rites (mass-rite-exposition.js) register themselves here and use string step keys,
@@ -74,7 +74,7 @@ function buildMassScenario(requested){
   if(requested.bishop)requested={...requested,deacon:true,lector:true};
   const serverCount=requested.serverCount??(requested.servers?5:0);
   if(!Number.isInteger(serverCount)||serverCount<0||serverCount>5){
-    throw new RangeError('Server count must be an integer from 0 to 5.');
+    throw new RangeError('Altar server count must be an integer from 0 to 5.');
   }
   const options={...requested,rite:'mass',serverCount,servers:serverCount>0,incense:serverCount>0&&requested.incense,bothKinds:requested.deacon&&requested.bothKinds};
   // Optional elements; defaults reproduce the original baseline celebration.
@@ -207,7 +207,7 @@ function buildMassScenario(requested){
     const gifts=at('Presentation of the Gifts');
     gifts.props.wine=[{by:'P',t:.58}];
     gifts.acts.P=[['receives the bread and wine',.53,.62]];
-    describe(gifts,'The faithful bring the bread and wine forward. The Priest receives both gifts, helped by a server if present, and brings them to the altar.','GIRM 140');
+    describe(gifts,'The faithful bring the bread and wine forward. The Priest receives both gifts, helped by an altar server if present, and brings them to the altar.','GIRM 140');
     const offering=at('Offering of the Bread and Wine');
     offering.acts.P.unshift(['pours wine and a little water into the chalice',.5,.62]);
     describe(offering,'The Priest holds the paten slightly raised and prays the blessing over the bread. He pours wine and a little water into the chalice, saying the prescribed prayer quietly, then holds the chalice slightly raised and prays the blessing over the wine. He places it on the corporal and bows profoundly for the quiet prayer.','GIRM 141-143');
@@ -217,7 +217,7 @@ function buildMassScenario(requested){
       incensing.acts.S=incensing.acts.D;
       incensing.props.thurible=incensing.props.thurible.map(e=>({...e,by:e.by==='D'?'S':e.by}));
       incensing.smoke=incensing.smoke.map(([role,...rest])=>[role==='D'?'S':role,...rest]);
-      describe(incensing,'The Priest incenses the offerings, the cross and the altar. A server then incenses the Priest and the people.','GIRM 144');
+      describe(incensing,'The Priest incenses the offerings, the cross and the altar. An altar server then incenses the Priest and the people.','GIRM 144');
     }
     const doxology=at('Concluding Doxology');
     doxology.acts.P=[['raises the paten and chalice together',.1,.72]];
@@ -225,11 +225,11 @@ function buildMassScenario(requested){
     const peace=at('Rite of Peace');
     if(options.servers){
       peace.mv.S=[M([[550,120]],.65,.72),M([HOME.S],.88,1)];
-      peace.acts.P=[['offers the sign of peace to a server',.7,.86]];
+      peace.acts.P=[['offers the sign of peace to an altar server',.7,.86]];
     }else{
       peace.acts.P=[];
     }
-    describe(peace,'The Priest prays for peace, greets the people and, if appropriate, invites them to offer the sign of peace. '+(options.servers?'He may offer the sign to a server while remaining in the sanctuary.':'No minister approaches the altar; the faithful exchange the sign of peace.') ,'GIRM 154');
+    describe(peace,'The Priest prays for peace, greets the people and, if appropriate, invites them to offer the sign of peace. '+(options.servers?'He may offer the sign to an altar server while remaining in the sanctuary.':'No minister approaches the altar; the faithful exchange the sign of peace.') ,'GIRM 154');
     const purification=at('Purification & Sacred Silence');
     purification.mv.P=[
       M([[640,140],[838,140]],.08,.35),
@@ -272,7 +272,7 @@ function buildMassScenario(requested){
     initialProps.ewer={at:[640,126]};
     const collect=at('Collect');
     collect.props={};
-    describe(collect,'At the chair, the Priest says Let us pray with hands joined. All pray silently for a while. With hands extended he says the Collect from a book on a stand beside the chair. The people acclaim Amen. No server holds the book.','GIRM 54, 127');
+    describe(collect,'At the chair, the Priest says Let us pray with hands joined. All pray silently for a while. With hands extended he says the Collect from a book on a stand beside the chair. The people acclaim Amen. No altar server holds the book.','GIRM 54, 127');
     const preparation=at('Preparation of the Altar');
     const minister=options.deacon?'D':'P';
     preparation.mv[minister]=[
@@ -286,15 +286,15 @@ function buildMassScenario(requested){
       chalice:[{by:minister,t:.4},{at:[540,170],a:.74,b:.8}]
     };
     preparation.acts={[minister]:[['prepares the altar and vessels',.68,.85]]};
-    describe(preparation,'With no servers, the '+(options.deacon?'Deacon':'Priest')+' brings the book and vessels from their stands and the credence table, then prepares the altar. The Offertory Chant accompanies the preparation.','GIRM 139, 178');
+    describe(preparation,'With no altar servers, the '+(options.deacon?'Deacon':'Priest')+' brings the book and vessels from their stands and the credence table, then prepares the altar. The Offertory Chant accompanies the preparation.','GIRM 139, 178');
     const offering=at('Offering of the Bread and Wine');
     const mixer=options.deacon?'D':'P';
     offering.props.wine=[{by:mixer,t:.5},{at:[640,142],a:.63,b:.68}];
-    describe(offering,offering.text+' The cruets are within reach on a side stand; no server approaches.');
+    describe(offering,offering.text+' The cruets are within reach on a side stand; no altar server approaches.');
     const washing=at('Washing of Hands');
     washing.mv.P=[M([[630,122]],0,.2),M([ALT_P],.76,.9)];
     washing.props={};
-    describe(washing,'At the side of the altar, the Priest washes his hands, saying the prescribed prayer quietly. With no server to pour, the water, basin and towel are arranged within reach on a side stand. The practical handling is simplified in this animation.','GIRM 145');
+    describe(washing,'At the side of the altar, the Priest washes his hands, saying the prescribed prayer quietly. With no altar server to pour, the water, basin and towel are arranged within reach on a side stand. The practical handling is simplified in this animation.','GIRM 145');
     const purification=at('Purification & Sacred Silence');
     const purifier=options.deacon?'D':'P';
     purification.props.corporal=[{by:purifier,t:.1},{at:[866,120],a:.75,b:.8}];
@@ -316,12 +316,12 @@ function buildMassScenario(requested){
   }
 
   const entrance=at('Entrance Procession');
-  describe(entrance,'The people stand as the Entrance Chant is sung. '+(options.servers?(options.incense?'The thurifer leads, followed by ':'The procession begins with ')+'the cross between two candles. ':'The cross and candles are already in place; no servers process. ')+(options.lector?(options.deacon?'The lector follows. ':'The lector carries the Book of the Gospels. '):'')+(options.deacon?'The Deacon carries the Book of the Gospels, followed by the Priest.':'The Priest comes last; no Deacon is present.'),'GIRM 120-123, 194');
+  describe(entrance,'The people stand as the Entrance Chant is sung. '+(options.servers?(options.incense?'The thurifer leads, followed by ':'The procession begins with ')+'the cross between two candles. ':'The cross and candles are already in place; no altar servers process. ')+(options.lector?(options.deacon?'The lector follows. ':'The lector carries the Book of the Gospels. '):'')+(options.deacon?'The Deacon carries the Book of the Gospels, followed by the Priest.':'The Priest comes last; no Deacon is present.'),'GIRM 120-123, 194');
   if(options.deacon&&!options.servers){
     describe(at('Reverence to the Altar'),'The Priest, Deacon and any other ministers bow profoundly. The Deacon places the Book of the Gospels on the altar. The Priest and Deacon then venerate the altar with a kiss. The cross and candles are already in place.','GIRM 122-123, 173');
   }
   const epiclesis=at('Epiclesis');
-  describe(epiclesis,'The Priest extends his hands over the offerings, invokes the Holy Spirit, and makes the Sign of the Cross over the bread and chalice. The faithful kneel according to the custom illustrated here. '+(options.deacon?'The Deacon kneels from the epiclesis until after the chalice is shown. ':'')+(options.servers?'A server may ring a bell before the consecration.':'No server rings a bell.'),'GIRM 43, 79c, 150, 179');
+  describe(epiclesis,'The Priest extends his hands over the offerings, invokes the Holy Spirit, and makes the Sign of the Cross over the bread and chalice. The faithful kneel according to the custom illustrated here. '+(options.deacon?'The Deacon kneels from the epiclesis until after the chalice is shown. ':'')+(options.servers?'An altar server may ring a bell before the consecration.':'No altar server rings a bell.'),'GIRM 43, 79c, 150, 179');
   const mystery=at('The Mystery of Faith');
   describe(mystery,'The Priest announces the mystery of faith, and the people make the acclamation.'+(options.deacon?' The Deacon rises.':''),'GIRM 151, 179');
   const communion=at('Holy Communion');
@@ -369,7 +369,7 @@ function buildMassScenario(requested){
         if([26,27].includes(step.key)){
           step.bell=[];
           step.acts.S=(step.acts.S||[]).filter(([text])=>!text.includes('rings the bell'));
-          step.text=step.text.replace(/The bell may be rung[^.]*\./g,'The combined server incenses the elevation; the bell is omitted to avoid simultaneous duties.');
+          step.text=step.text.replace(/The bell may be rung[^.]*\./g,'The combined altar server incenses the elevation; the bell is omitted to avoid simultaneous duties.');
         }
       }
       // Park the thurible while the same person handles books, vessels and water.
@@ -401,9 +401,9 @@ function buildMassScenario(requested){
     }
     const entrance=at('Entrance Procession');
     entrance.text='The people stand as the Entrance Chant is sung. '+
-      (options.incense?'The incense server leads. ':'')+
-      (carriedCross?'A server carries the cross. ':'The cross is already in place. ')+
-      (carriedCandles?'Two servers carry candles. ':'The altar candles remain in place. ')+
+      (options.incense?'The incense altar server leads. ':'')+
+      (carriedCross?'An altar server carries the cross. ':'The cross is already in place. ')+
+      (carriedCandles?'Two altar servers carry candles. ':'The altar candles remain in place. ')+
       (options.lector?(options.deacon?'The lector follows. ':'The lector carries the Book of the Gospels. '):'')+
       (options.deacon?'The Deacon carries the Book of the Gospels, followed by the Priest.':'The Priest comes last.');
     const reverence=at('Reverence to the Altar');
@@ -458,10 +458,10 @@ function buildMassScenario(requested){
   STEPS.splice(0,STEPS.length,...filtered);
   rebuildTimeline(initialPos,initialProps);
   const assignments=team.map(role=>{
-    if(role==='S')return 'Server 1: book, vessels, water and bell'+(serverCount<5&&options.incense?'; also incense (no bell during elevations)':'')+'.';
-    if(role==='X')return 'Server 2: processional cross.';
-    if(role==='T')return options.incense?'Server 5: incense.':'Server 5: additional assistant.';
-    return 'Server '+(team.indexOf(role)+1)+': processional candle.';
+    if(role==='S')return 'Altar server 1: book, vessels, water and bell'+(serverCount<5&&options.incense?'; also incense (no bell during elevations)':'')+'.';
+    if(role==='X')return 'Altar server 2: processional cross.';
+    if(role==='T')return options.incense?'Altar server 5: incense.':'Altar server 5: additional assistant.';
+    return 'Altar server '+(team.indexOf(role)+1)+': processional candle.';
   });
   // A Funeral Mass is celebrated in violet here (black or, where permitted, white are also allowed: OCF 39).
   const vesture=options.funeral?{role:'P',roles:['P','D'],cope:false,recolour:true,colour:FUNERAL_VIOLET}:undefined;
@@ -727,7 +727,7 @@ function applyBishop(steps,options,initialProps){
   move(recession,'MB',M([[480,312],[480,860]],.64,1));
   move(recession,'CB',M([[520,312],[520,860]],.64,1));
 
-  entrance.text+=' The Bishop wears the mitre and carries the pastoral staff, followed by the servers who will hold them, wearing vimps.';
+  entrance.text+=' The Bishop wears the mitre and carries the pastoral staff, followed by the altar servers who will hold them, wearing vimps.';
   reverence.text+=' Before the bow the Bishop hands the staff and the mitre to their bearers; they are never placed on the altar.';
   dismissal.text+=' The Bishop lays aside the mitre and staff to kiss the altar.';
   recession.text+=' After the bow the Bishop receives the mitre and the pastoral staff.';
@@ -808,7 +808,7 @@ function applyConfirmation(steps,options,initialProps){
   // A server brings the water; with no servers the Deacon does it.
   const w=options.serverCount>0?'S':'D';
   const washing={key:14.8,part:'Liturgy of the Word',title:'Washing of the Bishop\u2019s Hands',dur:12,posture:'sit',
-    text:'After the anointing the Bishop washes his hands. '+(w==='S'?'A server':'The Deacon')+' brings water, a basin and a towel; by custom lemon and bread may be offered to remove the oil. The mitre is laid aside and the Bishop returns to the cathedra for the universal prayer.',
+    text:'After the anointing the Bishop washes his hands. '+(w==='S'?'An altar server':'The Deacon')+' brings water, a basin and a towel; by custom lemon and bread may be offered to remove the oil. The mitre is laid aside and the Bishop returns to the cathedra for the universal prayer.',
     ref:'Ordo Confirmationis 29; custom',
     mv:{[w]:[M([[850,144]],0,.1),M([[625,262],[540,262]],.12,.32),M([[625,262],[850,144]],.7,.86),M(w==='S'?[HOME.S]:[[700,95],DCHAIR],.88,1)],
       MB:[M([MB_SIDE],.58,.68),M([HOME.MB],.76,.94)],
@@ -996,7 +996,7 @@ function applyAshWednesday(steps,options,initialProps){
   const H_BLESS=[540,268],W_BLESS=[460,268];
 
   const blessing={key:14.3,part:'Liturgy of the Word',title:'Blessing of Ashes',dur:22,posture:'stand',fetchAshes:holder==='P',
-    text:'After the Homily the Priest stands before the people. The ashes, made from the palms blessed the year before, are brought to him'+(holder==='P'?' (with no Deacon or server he brings them from the credence himself)':'')+'. With hands joined he invites the faithful to pray, and after a brief silence he says one of the two prayers of blessing. Then he sprinkles the ashes with holy water, saying nothing.',
+    text:'After the Homily the Priest stands before the people. The ashes, made from the palms blessed the year before, are brought to him'+(holder==='P'?' (with no Deacon or altar server he brings them from the credence himself)':'')+'. With hands joined he invites the faithful to pray, and after a brief silence he says one of the two prayers of blessing. Then he sprinkles the ashes with holy water, saying nothing.',
     ref:'Roman Missal, Ash Wednesday (Blessing and Distribution of Ashes)',
     mv:{P:ashPriestPath(ambo,holder==='P')},
     acts:{P:[['invites all to pray, hands joined',.32,.42],['blesses the ashes \u2720',.5,.72],['sprinkles the ashes with holy water, saying nothing',.76,.92]]},
@@ -1033,7 +1033,7 @@ function applyAshWednesday(steps,options,initialProps){
   }
 
   const washing={key:14.8,part:'Liturgy of the Word',title:'Washing of Hands after the Ashes',dur:14,posture:'sit',
-    text:'After the distribution of ashes the Priest washes his hands'+(hasS?', a server pouring the water,':'')+' and goes to the chair. '+(holder==='P'?'He first puts the ashes back at the credence. ':'The vessel of ashes is taken back to the credence. ')+'The Universal Prayer follows; the Creed is not said.',
+    text:'After the distribution of ashes the Priest washes his hands'+(hasS?', an altar server pouring the water,':'')+' and goes to the chair. '+(holder==='P'?'He first puts the ashes back at the credence. ':'The vessel of ashes is taken back to the credence. ')+'The Universal Prayer follows; the Creed is not said.',
     ref:'Roman Missal, Ash Wednesday (Blessing and Distribution of Ashes)',
     mv:{},acts:{},props:{},say:[]};
   if(hasS){
@@ -1137,7 +1137,7 @@ function applyPalmSunday(steps,options,initialPos,initialProps){
 
   const collect=at(8);
   collect.dur=13;
-  collect.text='At the altar the Priest venerates it'+(incense?' and incenses it':'')+' and goes to the chair. Omitting the greeting and the Penitential Act, he says the Collect. A server may hold the Missal.';
+  collect.text='At the altar the Priest venerates it'+(incense?' and incenses it':'')+' and goes to the chair. Omitting the greeting and the Penitential Act, he says the Collect. An altar server may hold the Missal.';
   collect.ref='Roman Missal, Palm Sunday, n. 17; GIRM 54';
   collect.mv=collect.mv||{};
   collect.mv.P=M([[560,90],CHAIR],0,.24);
@@ -1604,7 +1604,7 @@ function applyGoodFriday(steps,options,initialPos,initialProps){
   // 10. Showing of the Holy Cross (key 16.5)
   const showing={
     key:16.5,part:'The Adoration of the Holy Cross',title:'Showing of the Holy Cross (Ecce lignum Crucis)',dur:36,posture:'stand',
-    text:'The veiled Cross is brought in procession from the sacristy to the altar accompanied by two servers with lighted candles. At the altar, the Priest uncovers the upper part, the right arm, and then the entire Cross, raising it three times and singing: "Behold the wood of the Cross, on which hung the salvation of the world." All respond: "Come, let us adore," and all kneel and adore in silence each time.',
+    text:'The veiled Cross is brought in procession from the sacristy to the altar accompanied by two altar servers with lighted candles. At the altar, the Priest uncovers the upper part, the right arm, and then the entire Cross, raising it three times and singing: "Behold the wood of the Cross, on which hung the salvation of the world." All respond: "Come, let us adore," and all kneel and adore in silence each time.',
     ref:'Roman Missal, Friday of the Passion of the Lord, nn. 14–17',
     mv:{
       P:[
@@ -1708,7 +1708,7 @@ function applyGoodFriday(steps,options,initialPos,initialProps){
   const ordinary=options.deacon?'D':'P';
   const transfer={
     key:17.5,part:'Holy Communion',title:'Bringing the Blessed Sacrament from the Altar of Repose',dur:32,posture:'stand',
-    text:'The Deacon (or Priest) goes to the Altar of Repose where the Blessed Sacrament was reserved on Holy Thursday. Accompanied by two servers carrying lighted candles, he brings the ciborium with the consecrated hosts to the altar and places it on the corporal. The servers place their candles on or near the altar. All stand in reverence.',
+    text:'The Deacon (or Priest) goes to the Altar of Repose where the Blessed Sacrament was reserved on Holy Thursday. Accompanied by two altar servers carrying lighted candles, he brings the ciborium with the consecrated hosts to the altar and places it on the corporal. The altar servers place their candles on or near the altar. All stand in reverence.',
     ref:'Roman Missal, Friday of the Passion of the Lord, n. 22',
     mv:{
       [ordinary]:[
@@ -2357,7 +2357,7 @@ function applyOptionalElements(steps,options,initialProps,find){
     const pick=bearer==='S'?.12:.3;
     gifts.props={bread:[{by:bearer,t:pick},{at:[500,160],a:.48,b:.54}],wine:[{by:bearer,t:pick},{at:[600,165],a:.5,b:.56}]};
     gifts.acts={[bearer]:[['brings the bread and wine from the credence',pick,.56]]};
-    gifts.text='With no procession of the faithful, the bread and wine are brought from the credence table to the altar'+(bearer==='S'?' by a server and received by the Priest.':bearer==='D'?' by the Deacon.':' by the Priest.');
+    gifts.text='With no procession of the faithful, the bread and wine are brought from the credence table to the altar'+(bearer==='S'?' by an altar server and received by the Priest.':bearer==='D'?' by the Deacon.':' by the Priest.');
     gifts.ref='GIRM 73, 118, 139–140';
     const offering=byKey(19);
     delete offering.mv.P;

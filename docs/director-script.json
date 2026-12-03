@@ -107,7 +107,7 @@
       "lab": "G"
     },
     "MB": {
-      "name": "Mitre-bearer (server in a vimp)",
+      "name": "Mitre-bearer (altar server in a vimp)",
       "fill": "#fbfbf6",
       "stroke": "#555",
       "r": 10,
@@ -115,7 +115,7 @@
       "only": "bishop"
     },
     "CB": {
-      "name": "Crozier-bearer (server in a vimp)",
+      "name": "Crozier-bearer (altar server in a vimp)",
       "fill": "#fbfbf6",
       "stroke": "#555",
       "r": 10,
@@ -137,6 +137,38 @@
       "r": 9,
       "txt": "#fff",
       "only": "confirmation"
+    },
+    "BP": {
+      "name": "Parent carrying the child",
+      "fill": "#5d7fa3",
+      "stroke": "#2b3b4d",
+      "r": 9,
+      "txt": "#fff",
+      "only": "baptism"
+    },
+    "GP": {
+      "name": "Godparent",
+      "fill": "#8c6f9e",
+      "stroke": "#3d2f47",
+      "r": 9,
+      "txt": "#fff",
+      "only": "baptism"
+    },
+    "FD": {
+      "name": "Funeral director (with the bearers)",
+      "fill": "#2f3238",
+      "stroke": "#111",
+      "r": 10,
+      "txt": "#fff",
+      "only": "funeral"
+    },
+    "FM": {
+      "name": "Member of the family",
+      "fill": "#4a4f5c",
+      "stroke": "#1f2229",
+      "r": 9,
+      "txt": "#fff",
+      "only": "funeral"
     }
   },
   "initialPositions": {
@@ -210,6 +242,22 @@
     ],
     "SP": [
       675,
+      368
+    ],
+    "BP": [
+      605,
+      402
+    ],
+    "GP": [
+      675,
+      402
+    ],
+    "FD": [
+      440,
+      830
+    ],
+    "FM": [
+      605,
       368
     ]
   },
@@ -332,6 +380,69 @@
       "at": [
         440,
         866
+      ],
+      "h": true
+    },
+    "basin": {
+      "at": [
+        850,
+        144
+      ],
+      "h": true
+    },
+    "infant": {
+      "at": [
+        470,
+        840
+      ],
+      "h": true
+    },
+    "oilCat": {
+      "at": [
+        870,
+        150
+      ],
+      "h": true
+    },
+    "garment": {
+      "at": [
+        372,
+        750
+      ],
+      "h": true
+    },
+    "bcandle": {
+      "at": [
+        380,
+        756
+      ],
+      "h": true
+    },
+    "coffin": {
+      "at": [
+        500,
+        790
+      ],
+      "h": true
+    },
+    "drape": {
+      "at": [
+        500,
+        790
+      ],
+      "h": true
+    },
+    "pall": {
+      "at": [
+        526,
+        820
+      ],
+      "h": true
+    },
+    "holyWater": {
+      "at": [
+        460,
+        345
       ],
       "h": true
     }
@@ -1065,7 +1176,7 @@
       "title": "Collect",
       "dur": 11,
       "posture": "stand",
-      "text": "With hands joined, the Priest says \"Let us pray,\" and all pray in silence for a while. Then the Priest extends his hands and says the Collect. At its end the people acclaim \"Amen.\" A server may hold the Missal.",
+      "text": "With hands joined, the Priest says \"Let us pray,\" and all pray in silence for a while. Then the Priest extends his hands and says the Collect. At its end the people acclaim \"Amen.\" An altar server may hold the Missal.",
       "ref": "Order of Mass 9; GIRM 54, 127",
       "mv": {
         "S": [

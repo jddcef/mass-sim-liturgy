@@ -32,7 +32,7 @@ function expositionSteps({minister,team,incense}){
   if(server){entrance.mv.S=M_([[900,262],K.S],.06,.82);entrance.acts.S=[['genuflects to the tabernacle',.84,.94]];}
   if(thurifer){entrance.mv.T=M_([[900,262],K.T],0,.75);}
   add('entrance',{part:'Exposition',title:'Entrance',dur:10,posture:'stand',
-    text:'When the people have gathered, '+who+(server?' and the servers':'')+' come in from the sacristy'+(thurifer?', the thurifer first with the thurible,':'')+' and go to the front of the altar. A hymn may be sung.',
+    text:'When the people have gathered, '+who+(server?' and the altar servers':'')+' come in from the sacristy'+(thurifer?', the thurifer first with the thurible,':'')+' and go to the front of the altar. A hymn may be sung.',
     ref:'HCWEOM 93',...entrance,say:[['ppl','♪ Opening hymn ♪',.05,1]],smoke:thurifer?[['T',0,1]]:[]});
 
   add('expose',{part:'Exposition',title:'Exposition of the Blessed Sacrament',dur:16,posture:[['stand',0],['kneel',.7]],
@@ -90,7 +90,7 @@ function expositionSteps({minister,team,incense}){
       face:facing(kneelers.filter(r=>r!==M)),blessWith:[[.45,.75]],veil:{[M]:[[.08,.82]]}};
     if(server){blessing.acts.S=[['places the humeral veil on '+who,.02,.1],['rings the bell',.48,.72]];blessing.bell=[[.48,.72]];}
     add('blessing',{part:'Benediction',title:'Benediction',dur:14,posture:'kneel',ref:'HCWEOM 92, 99'+(server?'; custom: the bell':''),
-      text:'With the humeral veil over his shoulders '+who+' genuflects, takes the monstrance and makes the Sign of the Cross over the people with it, saying nothing.'+(server?' A server may ring the bell.':''),
+      text:'With the humeral veil over his shoulders '+who+' genuflects, takes the monstrance and makes the Sign of the Cross over the people with it, saying nothing.'+(server?' An altar server may ring the bell.':''),
       ...blessing,say:[['ppl','(silence)',.45,.75]]});
     add('praises',{part:'Benediction',title:'The Divine Praises',dur:10,posture:'kneel',ref:'Custom (the Divine Praises)',
       text:'Where it is the custom, the Divine Praises are said after the blessing, the people repeating each line.',
@@ -144,7 +144,7 @@ function buildExpositionScenario(requested={}){
   initialProps.lunette={at:[137,85],h:true};
   STEPS.splice(0,STEPS.length,...steps);
   rebuildTimeline(initialPos,initialProps);
-  const assignments=team.map(role=>role==='S'?'Server: humeral veil and bell.':'Thurifer: thurible and incense boat.');
+  const assignments=team.map(role=>role==='S'?'Altar server: humeral veil and bell.':'Thurifer: thurible and incense boat.');
   const note=minister!=='lay'?EXPOSITION_MINISTER_NAMES[minister].replace('the','The')+', in white stole and cope, exposes the Blessed Sacrament and gives Benediction with the humeral veil.':
     'An authorised lay minister exposes and reposes the Blessed Sacrament, without the blessing.';
   // The Priest or Deacon wears the white cope throughout (HCWEOM 92); mass-3d.js dresses the figure.

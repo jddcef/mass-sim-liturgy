@@ -1373,6 +1373,7 @@ function renderFrame(dt=1/60){
   updateWallFade();
   updateSanctuaryRipples(performance.now());
   if(typeof updateParishPreview==='function')updateParishPreview(dt);
+  if(typeof PracticeRoom!=='undefined'&&PracticeRoom.render3D&&PracticeRoom.render3D())return;
   // Returns how much of the church the frame left visible (1 unless highlight mode faded it).
   const draw=()=>{
     if(performanceCheck){renderer.render(scene,camera3d);return 1;}
@@ -1468,11 +1469,11 @@ function applySetup(){
   if(!scenario.options.servers)notes.push('Priest or Deacon prepares the altar; fixtures stay in place. No incense or bell.');
   if(!scenario.options.lector)notes.push('Priest proclaims the readings and leads the Psalm.');
   if(scenario.options.rite!=='mass'){notes.length=0;notes.push(scenario.note);}
-  if(!notes.length)notes.push('Priest, Deacon, lay readers and servers share their proper duties.');
+  if(!notes.length)notes.push('Priest, Deacon, lay readers and altar servers share their proper duties.');
   $('scenarioNote').textContent=notes.join(' ');
   $('serverAssignments').textContent=scenario.assignments.length
     ?scenario.assignments.join(' ')
-    :'No servers: the Priest or Deacon handles the preparation.';
+    :'No altar servers: the Priest or Deacon handles the preparation.';
   for(const role of ['P',...SERVER_ROLES]){
     const text=role==='T'&&!scenario.options.incense?'Assistant':ROLE_NAMES[role];
     // Labels are rebuilt only when the displayed duty changes.
