@@ -1,5 +1,5 @@
 'use strict';
-// Dedicated Three.js r128 stage for 3D hands-on mini-games (MG10, MG11).
+// Dedicated Three.js r128 stage for 3D hands-on mini-games (MG10, MG11, MG12, MG13).
 // Uses its own isolated Scene/Camera and disposes all GPU assets on unmount.
 const Practice3D=(()=>{
   let activeId=null,miniScene=null,miniCam=null,ctx=null;
@@ -394,6 +394,332 @@ const Practice3D=(()=>{
     };
   }
 
+  function buildCorporalTexture(){
+    const c=document.createElement('canvas');c.width=256;c.height=256;
+    const g=c.getContext('2d');
+    g.fillStyle='#faf6ee';g.fillRect(0,0,256,256);
+    g.strokeStyle='#ded5c3';g.lineWidth=3;
+    g.strokeRect(8,8,240,240);
+    // Subtle ninefold linen creases
+    g.strokeStyle='#e4dccb';g.lineWidth=2;
+    for(const k of [85,171]){
+      g.beginPath();g.moveTo(k,12);g.lineTo(k,244);g.stroke();
+      g.beginPath();g.moveTo(12,k);g.lineTo(244,k);g.stroke();
+    }
+    // Embroidered crimson cross near front edge
+    g.fillStyle='#9b2c25';
+    g.fillRect(123,196,10,36);
+    g.fillRect(110,209,36,10);
+    g.strokeStyle='#caa13e';g.lineWidth=2;
+    g.strokeRect(123,196,10,36);
+    const tex=new THREE.CanvasTexture(c);
+    track(tex);
+    return tex;
+  }
+
+  function buildMissalTexture(){
+    const c=document.createElement('canvas');c.width=256;c.height=192;
+    const g=c.getContext('2d');
+    g.fillStyle='#fbf4e4';g.fillRect(0,0,256,192);
+    g.fillStyle='#b8a88b';g.fillRect(126,0,4,192);
+    // Two-column printed red rubrics & dark chant/text lines
+    for(const bx of [16,142]){
+      g.fillStyle='#9e2822';
+      g.fillRect(bx,18,76,6);
+      g.fillRect(bx,88,68,5);
+      g.fillStyle='#3d342a';
+      for(let r=0;r<10;r++){
+        const y=32+r*14;
+        if(r===4||r===5)continue;
+        g.fillRect(bx,y,90-((r%3)*12),4);
+      }
+    }
+    const tex=new THREE.CanvasTexture(c);
+    track(tex);
+    return tex;
+  }
+
+  function buildPriestlyHand(side,skinMat,albMat,chasubleMat,goldMat){
+    // side = -1 (left hand) or +1 (right hand)
+    const root=new THREE.Group();
+    // Chasuble sleeve cuff & gold trim in foreground
+    const sleeve=addPart(root,new THREE.CylinderGeometry(.078,.095,.26,14),chasubleMat,0,-.02,.24);
+    sleeve.rotation.x=Math.PI/2;
+    const trim=addPart(root,new THREE.CylinderGeometry(.081,.081,.028,14),goldMat,0,-.02,.12);
+    trim.rotation.x=Math.PI/2;
+    // Pleated white alb cuff
+    const alb=addPart(root,new THREE.CylinderGeometry(.062,.072,.13,14),albMat,0,-.01,.05);
+    alb.rotation.x=Math.PI/2;
+    // Wrist & palm
+    const handGroup=new THREE.Group();
+    handGroup.position.set(0,0,-.04);
+    root.add(handGroup);
+    addPart(handGroup,new THREE.BoxGeometry(.095,.034,.105),skinMat,0,0,-.045);
+    // Four fingers angled softly forward
+    const fingerGroup=new THREE.Group();
+    fingerGroup.position.set(0,.003,-.095);
+    handGroup.add(fingerGroup);
+    for(let i=0;i<4;i++){
+      const fx=(-0.033+i*0.022)*side;
+      const len=.078-(i===3?.018:i===0?.006:0);
+      const f=addPart(fingerGroup,new THREE.CylinderGeometry(.0095,.011,len,8),skinMat,fx,-0.008,-len/2);
+      f.rotation.x=Math.PI/2+.16;
+    }
+    // Opposable thumb on inner edge
+    const thumb=new THREE.Group();
+    thumb.position.set(-.048*side,-.004,-.04);
+    thumb.rotation.set(.18,.48*side,.22*side);
+    addPart(thumb,new THREE.CylinderGeometry(.011,.013,.068,8),skinMat,0,0,-.03).rotation.x=Math.PI/2;
+    handGroup.add(thumb);
+    return {root,handGroup,fingerGroup,thumb};
+  }
+
+  function buildAltarScene(){
+    miniScene=new THREE.Scene();
+    miniCam=new THREE.PerspectiveCamera(42,16/10,.1,35);
+    miniCam.position.set(0,1.86,1.46);
+    miniCam.lookAt(0,1.02,.04);
+
+    const bg=0x1e1915;
+    miniScene.background=new THREE.Color(bg);
+    miniScene.fog=new THREE.FogExp2(bg,.065);
+
+    const amb=new THREE.AmbientLight(0x9a8973,.9);
+    miniScene.add(amb);
+    const key=new THREE.DirectionalLight(0xffebc8,.88);
+    key.position.set(2.2,5.0,3.2);
+    miniScene.add(key);
+    const overhead=new THREE.SpotLight(0xffe1ae,.9,7,Math.PI/3,.45);
+    overhead.position.set(0,3.1,.2);
+    overhead.target.position.set(0,1.0,.1);
+    miniScene.add(overhead);
+    miniScene.add(overhead.target);
+
+    const stoneMat=mat({color:0x665a4c,roughness:.9});
+    const floorMat=mat({color:0x463a2e,roughness:.88});
+    const altarMat=mat({color:0xd8ccb8,roughness:.62});
+    const clothMat=mat({color:0xf7f2e7,roughness:.88});
+    const goldMat=mat({color:0xd8ae48,metalness:.78,roughness:.24});
+    const wineMat=mat({color:0x5e1018,metalness:.18,roughness:.22,transparent:true,opacity:.94});
+    const hostMat=mat({color:0xfaf0d8,roughness:.85});
+    const skinMat=mat({color:0xe2b696,roughness:.7});
+    const albMat=mat({color:0xf7f3ea,roughness:.86});
+    const chasubleMat=mat({color:0x275b35,roughness:.82});
+    const redLeatherMat=mat({color:0x86211c,roughness:.68});
+
+    // Sanctuary floor, back reredos wall silhouette, altar candles & crucifix
+    addPart(miniScene,new THREE.PlaneGeometry(14,12),floorMat,0,0,-1).rotation.x=-Math.PI/2;
+    addPart(miniScene,new THREE.BoxGeometry(10,5,.3),stoneMat,0,2.5,-3.6);
+    addPart(miniScene,new THREE.BoxGeometry(2.85,1.0,1.35),altarMat,0,.5,0);
+    // Crisp linen mensa cloth draping slightly over front & sides
+    addPart(miniScene,new THREE.BoxGeometry(2.94,.04,1.42),clothMat,0,1.005,0);
+    addPart(miniScene,new THREE.BoxGeometry(2.94,.32,.03),clothMat,0,.84,.71);
+
+    // Subtle flanking altar candlesticks & flames + centre cross at back edge
+    const candleFlames=[];
+    for(const cx of [-1.18,1.18]){
+      addPart(miniScene,new THREE.CylinderGeometry(.07,.10,.16,12),goldMat,cx,1.09,-.44);
+      addPart(miniScene,new THREE.CylinderGeometry(.032,.035,.32,10),clothMat,cx,1.32,-.44);
+      candleFlames.push(makeCandleFlame(miniScene,1.49,0.58));
+      candleFlames[candleFlames.length-1].group.position.set(cx,1.49,-.44);
+    }
+    const crossMat=mat({color:0x5c3c22,roughness:.72});
+    addPart(miniScene,new THREE.CylinderGeometry(.06,.08,.12,10),goldMat,0,1.08,-.56);
+    addPart(miniScene,new THREE.BoxGeometry(.035,.46,.035),crossMat,0,1.34,-.56);
+    addPart(miniScene,new THREE.BoxGeometry(.24,.035,.035),crossMat,0,1.42,-.56);
+
+    // Side staging tray (right foreground/side edge) for unplaced items
+    const trayMat=mat({color:0xebe2d1,roughness:.75});
+    addPart(miniScene,new THREE.BoxGeometry(.52,.02,.96),trayMat,1.16,1.03,.12);
+
+    const corpTex=buildCorporalTexture();
+    const corpMat=mat({map:corpTex,roughness:.88});
+    const missalTex=buildMissalTexture();
+    const missalPageMat=mat({map:missalTex,roughness:.85});
+
+    // Staged (unplaced) items visible before they are placed on the altar
+    const stagedCorporal=new THREE.Group();
+    stagedCorporal.position.set(1.14,1.052,.42);
+    addPart(stagedCorporal,new THREE.BoxGeometry(.18,.024,.18),corpMat,0,0,0);
+    stagedCorporal.userData={altarAction:'select:corporal'};
+    miniScene.add(stagedCorporal);
+
+    const stagedMissal=new THREE.Group();
+    stagedMissal.position.set(-1.12,1.06,.34);
+    addPart(stagedMissal,new THREE.BoxGeometry(.26,.048,.32),redLeatherMat,0,0,0);
+    addPart(stagedMissal,new THREE.BoxGeometry(.23,.036,.29),albMat,.008,.004,0);
+    stagedMissal.userData={altarAction:'select:missal'};
+    miniScene.add(stagedMissal);
+
+    const stagedPurificator=new THREE.Group();
+    stagedPurificator.position.set(1.16,1.048,.16);
+    addPart(stagedPurificator,new THREE.BoxGeometry(.11,.018,.26),clothMat,0,0,0);
+    addPart(stagedPurificator,new THREE.BoxGeometry(.03,.019,.03),redLeatherMat,0,0,.07);
+    stagedPurificator.userData={altarAction:'select:purificator'};
+    miniScene.add(stagedPurificator);
+
+    const stagedVessels=new THREE.Group();
+    stagedVessels.position.set(1.16,1.04,-.16);
+    addPart(stagedVessels,new THREE.CylinderGeometry(.09,.06,.02,16),goldMat,-.02,.01,.16);
+    addPart(stagedVessels,new THREE.CylinderGeometry(.065,.065,.01,16),hostMat,-.02,.024,.16);
+    addPart(stagedVessels,new THREE.CylinderGeometry(.055,.075,.06,14),goldMat,.02,.03,-.06);
+    addPart(stagedVessels,new THREE.CylinderGeometry(.022,.026,.11,12),goldMat,.02,.10,-.06);
+    addPart(stagedVessels,new THREE.CylinderGeometry(.068,.045,.095,16),goldMat,.02,.18,-.06);
+    stagedVessels.userData={altarAction:'select:vessels'};
+    miniScene.add(stagedVessels);
+
+    // Placed items on the altar mensa
+    const placedCorporal=new THREE.Group();
+    placedCorporal.position.set(0,1.028,.12);
+    const flatCorp=addPart(placedCorporal,new THREE.PlaneGeometry(.72,.62),corpMat,0,0,0);
+    flatCorp.rotation.x=-Math.PI/2;
+    placedCorporal.visible=false;
+    miniScene.add(placedCorporal);
+
+    const placedMissal=new THREE.Group();
+    placedMissal.position.set(-.72,1.03,.04);
+    placedMissal.rotation.y=.24;
+    // Cushioned wooden/brass missal stand + open crimson Roman Missal with ribbon
+    const standSlope=addPart(placedMissal,new THREE.BoxGeometry(.44,.02,.32),crossMat,0,.07,0);
+    standSlope.rotation.x=.32;
+    const cover=addPart(placedMissal,new THREE.BoxGeometry(.42,.018,.30),redLeatherMat,0,.085,0);
+    cover.rotation.x=.32;
+    const pages=addPart(placedMissal,new THREE.BoxGeometry(.39,.022,.27),missalPageMat,0,.097,0);
+    pages.rotation.x=.32;
+    addPart(placedMissal,new THREE.BoxGeometry(.012,.005,.18),goldMat,-.05,.11,.14).rotation.x=.38;
+    placedMissal.visible=false;
+    miniScene.add(placedMissal);
+
+    const placedPurificator=new THREE.Group();
+    placedPurificator.position.set(.50,1.032,.14);
+    addPart(placedPurificator,new THREE.BoxGeometry(.12,.014,.34),clothMat,0,0,0);
+    addPart(placedPurificator,new THREE.BoxGeometry(.024,.016,.007),redLeatherMat,0,0,.11);
+    addPart(placedPurificator,new THREE.BoxGeometry(.007,.016,.024),redLeatherMat,0,0,.11);
+    placedPurificator.visible=false;
+    miniScene.add(placedPurificator);
+
+    const placedVessels=new THREE.Group();
+    placedVessels.position.set(0,1.028,.12);
+    // Gold paten
+    addPart(placedVessels,new THREE.CylinderGeometry(.115,.08,.018,22),goldMat,-.06,.009,.06);
+    // Gold chalice via LatheGeometry
+    const lathePts=[
+      new THREE.Vector2(0,0),new THREE.Vector2(.072,0),new THREE.Vector2(.062,.025),
+      new THREE.Vector2(.022,.055),new THREE.Vector2(.035,.105),new THREE.Vector2(.021,.145),
+      new THREE.Vector2(.068,.21),new THREE.Vector2(.075,.275),new THREE.Vector2(.068,.275),
+      new THREE.Vector2(.052,.205),new THREE.Vector2(0,.19)
+    ];
+    const chalice=addPart(placedVessels,new THREE.LatheGeometry(lathePts,22),goldMat,.18,0,-.10);
+    chalice.castShadow=false;
+    // Deep ruby wine surface inside chalice cup
+    const wineDisc=addPart(placedVessels,new THREE.CylinderGeometry(.064,.064,.006,20),wineMat,.18,.245,-.10);
+    // Commingling ripple ring inside wine
+    const rippleMat=basicMat({color:0xfbe6a2,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false});
+    const rippleRing=addPart(placedVessels,new THREE.RingGeometry(.016,.026,20),rippleMat,.18,.250,-.10);
+    rippleRing.rotation.x=-Math.PI/2;
+    placedVessels.visible=false;
+    miniScene.add(placedVessels);
+
+    // Breakable two-piece solid Host (ExtrudeGeometry semicircles so no open inner gap)
+    const hostRadius=.072;
+    const leftShape=new THREE.Shape();
+    leftShape.absarc(0,0,hostRadius,Math.PI/2,Math.PI*1.5,false);
+    leftShape.closePath();
+    const rightShape=new THREE.Shape();
+    rightShape.absarc(0,0,hostRadius,-Math.PI/2,Math.PI/2,false);
+    rightShape.closePath();
+    const extrudeOpts={depth:.009,bevelEnabled:false,curveSegments:18};
+
+    const hostRoot=new THREE.Group();
+    hostRoot.position.set(-.06,1.046,.18);
+    hostRoot.visible=false;
+    miniScene.add(hostRoot);
+
+    const hostLeftGroup=new THREE.Group();
+    const leftHalfMesh=addPart(hostLeftGroup,new THREE.ExtrudeGeometry(leftShape,extrudeOpts),hostMat,0,0,0);
+    leftHalfMesh.rotation.x=-Math.PI/2;
+    hostLeftGroup.userData={altarAction:'action:breakHost'};
+    hostRoot.add(hostLeftGroup);
+
+    const hostRightGroup=new THREE.Group();
+    const rightHalfMesh=addPart(hostRightGroup,new THREE.ExtrudeGeometry(rightShape,extrudeOpts),hostMat,0,0,0);
+    rightHalfMesh.rotation.x=-Math.PI/2;
+    hostRightGroup.userData={altarAction:'action:breakHost'};
+    hostRoot.add(hostRightGroup);
+
+    // Small Host particle for commingling
+    const particleMesh=addPart(miniScene,new THREE.CylinderGeometry(.016,.014,.008,10),hostMat,-.05,1.24,.16);
+    particleMesh.visible=false;
+
+    // Interactive Zone Halos & Hit Meshes
+    const zones={};
+    const hitMeshes=[];
+    function makeZone(key,x,y,z,radius,hitW,hitH,hitD,action){
+      const ringMat=basicMat({color:0xffd35c,transparent:true,opacity:.26,side:THREE.DoubleSide,depthWrite:false});
+      const ring=addPart(miniScene,new THREE.RingGeometry(radius-.022,radius,26),ringMat,x,y,z);
+      ring.rotation.x=-Math.PI/2;
+      const fillMat=basicMat({color:0xffd35c,transparent:true,opacity:.04,side:THREE.DoubleSide,depthWrite:false});
+      const fill=addPart(miniScene,new THREE.CircleGeometry(radius-.022,26),fillMat,x,y-.001,z);
+      fill.rotation.x=-Math.PI/2;
+      const hitMat=basicMat({transparent:true,opacity:0,depthWrite:false});
+      const hit=addPart(miniScene,new THREE.BoxGeometry(hitW,hitH,hitD),hitMat,x,y+hitH*.4,z);
+      hit.userData={altarAction:action,zoneKey:key};
+      hitMeshes.push(hit);
+      zones[key]={ring,ringMat,fill,fillMat,hit,action,pos:new THREE.Vector3(x,y,z)};
+    }
+    makeZone('centre',0,1.033,.12,.30,.64,.14,.56,'zone:centre');
+    makeZone('left',-.72,1.033,.04,.24,.44,.22,.36,'zone:left');
+    makeZone('right',.50,1.033,.14,.20,.26,.14,.38,'zone:right');
+    makeZone('chalice',.18,1.295,.02,.12,.22,.22,.22,'zone:chalice');
+
+    // Add hit proxies on staged items & host halves
+    for(const [grp,act] of [[stagedCorporal,'select:corporal'],[stagedMissal,'select:missal'],[stagedPurificator,'select:purificator'],[stagedVessels,'select:vessels'],[leftHalfMesh,'action:breakHost'],[rightHalfMesh,'action:breakHost']]){
+      if(grp===leftHalfMesh||grp===rightHalfMesh){
+        grp.userData={altarAction:act};
+        hitMeshes.push(grp);
+      }else{
+        const box=addPart(grp,new THREE.BoxGeometry(.26,.16,.30),basicMat({transparent:true,opacity:0,depthWrite:false}),0,.06,0);
+        box.userData={altarAction:act};
+        hitMeshes.push(box);
+      }
+    }
+
+    // Two first-person animated priestly hands in foreground
+    const leftHand=buildPriestlyHand(-1,skinMat,albMat,chasubleMat,goldMat);
+    const rightHand=buildPriestlyHand(1,skinMat,albMat,chasubleMat,goldMat);
+    leftHand.root.position.set(-.34,1.24,.76);
+    rightHand.root.position.set(.34,1.24,.76);
+    miniScene.add(leftHand.root);
+    miniScene.add(rightHand.root);
+
+    const sparkGeom=geom(new THREE.SphereGeometry(.016,6,6));
+    const sparkPool=[];
+    for(let i=0;i<24;i++){
+      const spMat=basicMat({color:0xffe27a,transparent:true,opacity:0,depthWrite:false});
+      const mesh=new THREE.Mesh(sparkGeom,spMat);
+      mesh.visible=false;miniScene.add(mesh);
+      sparkPool.push({mesh,mat:spMat,life:0,maxLife:.55,vel:new THREE.Vector3(),active:false});
+    }
+
+    ctx={
+      id:'MG13',candleFlames,
+      staged:{corporal:stagedCorporal,missal:stagedMissal,purificator:stagedPurificator,vessels:stagedVessels},
+      placed:{corporal:placedCorporal,missal:placedMissal,purificator:placedPurificator,vessels:placedVessels},
+      hostRoot,hostLeftGroup,hostRightGroup,leftHalfMesh,rightHalfMesh,particleMesh,
+      wineDisc,rippleRing,rippleMat,rippleTimer:0,
+      zones,hitMeshes,leftHand,rightHand,sparkPool,
+      pointerWorld:new THREE.Vector3(.24,1.16,.32),
+      hoveredAction:null,
+      lastIndex:-1,
+      lastDone:false,
+      anim:null,
+      handLeftPos:new THREE.Vector3(-.34,1.24,.76),
+      handRightPos:new THREE.Vector3(.34,1.24,.76),
+      handLeftRot:new THREE.Euler(-.06,.16,0),
+      handRightRot:new THREE.Euler(-.06,-.16,0)
+    };
+  }
+
   function spawnSparkBurst(pool,origin,colorHex=0xffe27a){
     for(let i=0;i<18;i++){
       const p=pool.find(s=>!s.active);
@@ -413,6 +739,7 @@ const Practice3D=(()=>{
     if(id==='MG10')buildThuribleScene();
     else if(id==='MG11')buildCandleScene();
     else if(id==='MG12')buildCharcoalScene();
+    else if(id==='MG13')buildAltarScene();
   }
 
   function update(state,dt,now){
@@ -640,6 +967,180 @@ const Practice3D=(()=>{
         s.mesh.position.addScaledVector(s.vel,dt);s.vel.y-=dt*2.4;
         s.mesh.scale.setScalar(Math.max(.1,1-k));s.mat.opacity=1-k;
       }
+    }else if(ctx.id==='MG13'){
+      // Ambient altar candle flame flicker
+      for(let i=0;i<ctx.candleFlames.length;i++){
+        const fl=ctx.candleFlames[i];
+        const flick=1+Math.sin(tSec*12+i*2.3)*.07+Math.cos(tSec*19+i)*.04;
+        fl.outer.scale.set(1,flick,1);
+        fl.inner.scale.set(1,1+(flick-1)*.7,1);
+        fl.light.intensity=fl.baseIntensity*(.94+Math.sin(tSec*15+i)*.06);
+      }
+
+      // Trigger one-shot step animation whenever state.index advances
+      if(ctx.lastIndex>=0&&state.index>ctx.lastIndex){
+        const prevStep=state.steps[ctx.lastIndex];
+        if(prevStep){
+          ctx.anim={id:prevStep.id,t:0,dur:prevStep.id==='commingle'?.85:.62};
+          const burstPos=prevStep.id==='missal'?new THREE.Vector3(-.72,1.12,.04)
+            :prevStep.id==='purificator'?new THREE.Vector3(.50,1.08,.14)
+            :prevStep.id==='commingle'?new THREE.Vector3(.18,1.30,.02)
+            :new THREE.Vector3(-.04,1.18,.18);
+          spawnSparkBurst(ctx.sparkPool,burstPos,prevStep.phase==='fraction'?0xfff1b8:0xffd35c);
+          if(prevStep.id==='commingle')ctx.rippleTimer=1.2;
+        }
+      }
+      ctx.lastIndex=state.index;
+
+      // Placed & staged visibility
+      for(const key of ['corporal','missal','purificator','vessels']){
+        const isPlaced=state.placed.includes(key);
+        ctx.staged[key].visible=!isPlaced;
+        ctx.placed[key].visible=isPlaced;
+      }
+
+      // Host & fraction visibility
+      const showHost=state.placed.includes('vessels');
+      ctx.hostRoot.visible=showHost;
+      const curStep=state.done?null:state.steps[state.index];
+      const inFraction=(curStep&&curStep.phase==='fraction')||state.done;
+      const splitOffset=state.hostBroken?.055:0;
+      const hostLiftY=inFraction?1.245:1.046;
+      const hostLiftZ=inFraction?.30:.18;
+      ctx.hostRoot.position.lerp(new THREE.Vector3(-.06,hostLiftY,hostLiftZ),Math.min(1,dt*8));
+      ctx.hostLeftGroup.position.lerp(new THREE.Vector3(-splitOffset,0,0),Math.min(1,dt*10));
+      ctx.hostRightGroup.position.lerp(new THREE.Vector3(splitOffset,0,0),Math.min(1,dt*10));
+      ctx.hostLeftGroup.rotation.z=THREE.MathUtils.lerp(ctx.hostLeftGroup.rotation.z,state.hostBroken?.12:0,Math.min(1,dt*8));
+      ctx.hostRightGroup.rotation.z=THREE.MathUtils.lerp(ctx.hostRightGroup.rotation.z,state.hostBroken?-.12:0,Math.min(1,dt*8));
+
+      // Dynamic raycast target for Host halves during fraction steps
+      const hostAct=state.hostBroken&&!state.particleBroken?'action:breakParticle':'action:breakHost';
+      ctx.leftHalfMesh.userData.altarAction=hostAct;
+      ctx.rightHalfMesh.userData.altarAction=hostAct;
+
+      // Detachable particle positioning
+      ctx.particleMesh.visible=showHost&&state.particleBroken&&!state.commingled;
+      if(ctx.particleMesh.visible){
+        const pGoal=new THREE.Vector3(.08,1.33,.22);
+        if(ctx.anim&&ctx.anim.id==='breakParticle'){
+          const p=Math.min(1,ctx.anim.t/ctx.anim.dur);
+          pGoal.set(THREE.MathUtils.lerp(-.08,.08,p),1.26+Math.sin(p*Math.PI)*.09,THREE.MathUtils.lerp(.30,.22,p));
+        }
+        ctx.particleMesh.position.lerp(pGoal,Math.min(1,dt*12));
+      }
+
+      // Commingling ripple animation inside chalice wine
+      if(ctx.rippleTimer>0){
+        ctx.rippleTimer=Math.max(0,ctx.rippleTimer-dt);
+        const k=1-ctx.rippleTimer/1.2;
+        ctx.rippleRing.visible=true;
+        ctx.rippleRing.scale.setScalar(.8+k*2.4);
+        ctx.rippleMat.opacity=(1-k)*.85;
+      }else{
+        ctx.rippleRing.visible=false;
+      }
+
+      // Interactive zone rings: subtle baseline, bright when hovered or hint-active
+      const showHint=state.lastFeedback==='hint'||state.hintsUsed>0;
+      const targetAct=curStep?curStep.target:null;
+      for(const [k,z] of Object.entries(ctx.zones)){
+        const isPrepZone=k!=='chalice';
+        const visibleZone=!state.done&&(curStep&&(curStep.phase==='prep'?isPrepZone:(curStep.id==='commingle'&&!isPrepZone)));
+        z.ring.visible=visibleZone;
+        z.fill.visible=visibleZone;
+        z.hit.visible=visibleZone;
+        if(!visibleZone)continue;
+        const hovered=ctx.hoveredAction===z.action;
+        const hinted=showHint&&targetAct===z.action;
+        const pulse=1+.05*Math.sin(tSec*5);
+        z.ring.scale.setScalar(hovered?1.08:pulse);
+        const hex=hovered?0x5fe89a:hinted?0x66e89a:0xffd35c;
+        z.ringMat.color.setHex(hex);
+        z.fillMat.color.setHex(hex);
+        z.ringMat.opacity=hovered?.95:hinted?.88:.34;
+        z.fillMat.opacity=hovered?.20:hinted?.16:.05;
+      }
+
+      // First-person animated priestly hands pose & gesture animation
+      let lTarget=new THREE.Vector3(-.30,1.22,.64);
+      let rTarget=new THREE.Vector3(.30,1.22,.64);
+      let lRot=new THREE.Euler(-.06,.16,0);
+      let rRot=new THREE.Euler(-.06,-.16,0);
+
+      if(ctx.anim){
+        ctx.anim.t+=dt;
+        const p=Math.min(1,ctx.anim.t/ctx.anim.dur);
+        const arc=Math.sin(p*Math.PI);
+        if(ctx.anim.id==='corporal'){
+          lTarget.set(-0.08-p*0.26,1.14+arc*.06,.24);
+          rTarget.set(0.08+p*0.26,1.14+arc*.06,.24);
+        }else if(ctx.anim.id==='missal'){
+          lTarget.set(-.58,1.18+arc*.08,.22);
+          rTarget.set(-.34,1.20+arc*.06,.30);
+        }else if(ctx.anim.id==='purificator'){
+          rTarget.set(.48,1.14+arc*.08,.26);
+          lTarget.set(-.22,1.20,.58);
+        }else if(ctx.anim.id==='vessels'){
+          lTarget.set(-.12,1.18+arc*.08,.28);
+          rTarget.set(.20,1.22+arc*.08,.18);
+        }else if(ctx.anim.id==='breakHost'){
+          lTarget.set(-.14-p*.05,1.27+arc*.04,.38);
+          rTarget.set(.04+p*.05,1.27+arc*.04,.38);
+          lRot.set(.10,.30,.12*p);rRot.set(.10,-.30,-.12*p);
+        }else if(ctx.anim.id==='breakParticle'){
+          lTarget.set(-.17,1.26,.38);
+          rTarget.set(.04+p*.08,1.28+arc*.05,.32);
+        }else if(ctx.anim.id==='commingle'){
+          lTarget.set(-.17,1.26,.38);
+          rTarget.set(THREE.MathUtils.lerp(.04,.18,p),1.36+arc*.09,THREE.MathUtils.lerp(.30,.12,p));
+        }
+        if(p>=1)ctx.anim=null;
+      }else if(!state.done&&curStep){
+        if(curStep.phase==='fraction'){
+          // Both hands naturally raised in prayer/fraction posture over the paten
+          const breath=Math.sin(tSec*2.4)*.008;
+          if(curStep.id==='commingle'){
+            lTarget.set(-.17,1.25+breath,.38);
+            rTarget.set(.12,1.35+breath,.26);
+            lRot.set(.08,.34,.08);rRot.set(-.08,-.18,-.10);
+          }else{
+            lTarget.set(-.16,1.24+breath,.38);
+            rTarget.set(.05,1.24+breath,.38);
+            lRot.set(.08,.36,.06);rRot.set(.08,-.36,-.06);
+          }
+        }else{
+          // Prep phase: right hand gently tracks pointer above the altar while left rests respectfully
+          const px=THREE.MathUtils.clamp(ctx.pointerWorld.x,-.85,.95);
+          const pz=THREE.MathUtils.clamp(ctx.pointerWorld.z,-.25,.65);
+          rTarget.set(px*.68+.16,1.19+Math.sin(tSec*2.1)*.008,Math.max(.26,pz*.55+.36));
+          lTarget.set(-.34,1.20+Math.sin(tSec*2.1+.8)*.008,.60);
+          rRot.set(-.10,-px*.22,-.08);
+        }
+      }
+
+      const blend=Math.min(1,dt*10);
+      ctx.handLeftPos.lerp(lTarget,blend);
+      ctx.handRightPos.lerp(rTarget,blend);
+      ctx.leftHand.root.position.copy(ctx.handLeftPos);
+      ctx.rightHand.root.position.copy(ctx.handRightPos);
+      ctx.leftHand.root.rotation.set(
+        THREE.MathUtils.lerp(ctx.leftHand.root.rotation.x,lRot.x,blend),
+        THREE.MathUtils.lerp(ctx.leftHand.root.rotation.y,lRot.y,blend),
+        THREE.MathUtils.lerp(ctx.leftHand.root.rotation.z,lRot.z,blend)
+      );
+      ctx.rightHand.root.rotation.set(
+        THREE.MathUtils.lerp(ctx.rightHand.root.rotation.x,rRot.x,blend),
+        THREE.MathUtils.lerp(ctx.rightHand.root.rotation.y,rRot.y,blend),
+        THREE.MathUtils.lerp(ctx.rightHand.root.rotation.z,rRot.z,blend)
+      );
+
+      for(const s of ctx.sparkPool){
+        if(!s.active)continue;
+        s.life+=dt;const k=s.life/s.maxLife;
+        if(k>=1){s.active=false;s.mesh.visible=false;continue;}
+        s.mesh.position.addScaledVector(s.vel,dt);s.vel.y-=dt*2.4;
+        s.mesh.scale.setScalar(Math.max(.1,1-k));s.mat.opacity=1-k;
+      }
     }
   }
 
@@ -689,5 +1190,34 @@ const Practice3D=(()=>{
     return nx<.35?'left':nx>.65?'right':'centre';
   }
 
-  return {mount,unmount,isActive:()=>!!ctx,update,render,pickTarget,pickZone,pointerToWorkPlane};
+  function isVisibleTree(obj){
+    for(let cur=obj;cur;cur=cur.parent)if(cur.visible===false)return false;
+    return true;
+  }
+
+  function pickAltar(clientX,clientY,rect){
+    if(!ctx||ctx.id!=='MG13'||!miniCam||!rect||rect.width<=0||rect.height<=0)return null;
+    pointer.x=((clientX-rect.left)/rect.width)*2-1;
+    pointer.y=-((clientY-rect.top)/rect.height)*2+1;
+    raycaster.setFromCamera(pointer,miniCam);
+    const hits=raycaster.intersectObjects(ctx.hitMeshes,false);
+    for(const h of hits){
+      if(!isVisibleTree(h.object))continue;
+      if(h.object.userData&&h.object.userData.altarAction)return h.object.userData.altarAction;
+    }
+    return null;
+  }
+
+  function setAltarPointer(clientX,clientY,rect){
+    if(!ctx||ctx.id!=='MG13'||!miniCam||!rect||rect.width<=0||rect.height<=0)return;
+    pointer.x=((clientX-rect.left)/rect.width)*2-1;
+    pointer.y=-((clientY-rect.top)/rect.height)*2+1;
+    raycaster.setFromCamera(pointer,miniCam);
+    const mensaPlane=new THREE.Plane(new THREE.Vector3(0,1,0),-1.10);
+    const pt=new THREE.Vector3();
+    if(raycaster.ray.intersectPlane(mensaPlane,pt))ctx.pointerWorld.copy(pt);
+    ctx.hoveredAction=pickAltar(clientX,clientY,rect);
+  }
+
+  return {mount,unmount,isActive:()=>!!ctx,update,render,pickTarget,pickZone,pointerToWorkPlane,pickAltar,setAltarPointer};
 })();

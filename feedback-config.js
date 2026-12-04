@@ -1,7 +1,6 @@
 'use strict';
 // Anonymous feedback from the game's Feedback button.
-// Paste a Formspree form endpoint here (https://formspree.io → New form → copy the URL that looks
-// like https://formspree.io/f/abcdwxyz). Basin (https://usebasin.com/f/...) or any service that
-// accepts a JSON POST works too. Leave it empty and the dialog copies the note to the clipboard
-// and offers it as a text file instead.
-const FEEDBACK_ENDPOINT='';
+// Configured for Basin (https://usebasin.com/f/...); Formspree (https://formspree.io/f/...) or
+// similar form endpoints work too. Clear FEEDBACK_ENDPOINT to '' to fall back to copying the
+// note to the clipboard and offering it as a text file instead.
+const FEEDBACK_ENDPOINT='https://usebasin.com/f/3379ad42c36c';

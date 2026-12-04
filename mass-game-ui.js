@@ -221,7 +221,8 @@ function initialiseFeedback(){
   const dialog=$('feedbackDialog');
   if(!dialog)return;
   const status=$('feedbackStatus');
-  $('feedbackButton').onclick=()=>{status.textContent='';$('feedbackText').value='';dialog.showModal();$('feedbackText').focus();};
+  const submitBtn=$('feedbackForm').querySelector('button[type="submit"]');
+  $('feedbackButton').onclick=()=>{status.textContent='';$('feedbackText').value='';if(submitBtn)submitBtn.disabled=false;dialog.showModal();$('feedbackText').focus();};
   $('feedbackCancel').onclick=()=>dialog.close();
   dialog.addEventListener('keydown',event=>event.stopPropagation());
   $('feedbackForm').addEventListener('submit',async event=>{
@@ -232,14 +233,23 @@ function initialiseFeedback(){
     const payload={category:$('feedbackCategory').value,message,app:'Mass-Sim-Liturgy',...($('feedbackContext').checked?{context:JSON.stringify(feedbackContext())}:{})};
     if(FEEDBACK_ENDPOINT){
       status.textContent='Sending...';
+      if(submitBtn)submitBtn.disabled=true;
       try{
-        const response=await fetch(FEEDBACK_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(payload)});
-        if(!response.ok)throw new Error('The feedback service answered '+response.status+'.');
+        const formData=new FormData();
+        for(const [k,v] of Object.entries(payload))formData.append(k,v);
+        formData.append('subject','[Mass-Sim-Liturgy] '+payload.category);
+        const response=await fetch(FEEDBACK_ENDPOINT,{method:'POST',headers:{Accept:'application/json'},body:formData});
+        if(!response.ok){
+          let detail='';
+          try{const data=await response.json();detail=data?.error||data?.message||'';}catch{}
+          throw new Error(detail||'The feedback service answered '+response.status+'.');
+        }
         status.textContent='Thank you, your feedback was sent anonymously.';
         $('feedbackText').value='';
         setTimeout(()=>dialog.close(),1600);
         return;
       }catch(error){status.textContent='Could not send ('+error.message+'). ';}
+      finally{if(submitBtn)submitBtn.disabled=false;}
     }else status.textContent='Online feedback is not set up in this copy. ';
     const text=Object.entries(payload).map(([k,v])=>k+': '+v).join('\n');
     try{await navigator.clipboard.writeText(text);status.textContent+='Your note was copied to the clipboard. ';}catch{}

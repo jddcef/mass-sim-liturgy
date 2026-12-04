@@ -77,7 +77,7 @@ universal requirements.
 ### Practice room
 
 Choose **Mini-games** at the top of setup (in every menu layout), or directly
-in the simulator header, for ten optional games in the Practice room. The hub
+in the simulator header, for eleven optional games in the Practice room. The hub
 displays illustrated cards grouped by **Church & Order**, **Preparation & Care**,
 and **Virtual Coordination**, along with 1–3 star badges, a mastery tracker, and
 offline WebAudio cues:
@@ -107,6 +107,10 @@ offline WebAudio cues:
   mouse/touch and keyboard controls, a quick `↻` reset button, an automatic
   **Finish & Save** / **Play Again** overlay, and **Standard**, **Slow** and
   untimed **Assisted** modes.
+- **At the altar** (MG13): first-person 3D view with two animated priestly
+  hands across three modes (**Full Altar Sequence**, **Preparation of the Altar
+  & Gifts**, and **Fraction & Commingling** during *Agnus Dei*), clickable 3D
+  altar zones and breakable Host halves, HUD quick actions, and prayer cues.
 
 Use touch or keyboard controls; no dragging or fast reactions are required.
 Sacristy and pack-away cards move visibly between trays and destinations: pick a
@@ -757,11 +761,10 @@ On a phone, the top menu folds into a ☰ button, and the camera controls fold i
   running to the side walls with only a centre aisle.
 - Walls between the camera and what it is looking at fade out, so you can
   still see in when the camera is pulled back behind a wall.
-- **💬 Feedback** sends an anonymous note (no name or e-mail). To receive
-  notes online, create a free form at a service such as
-  [Formspree](https://formspree.io) and paste its endpoint URL into
-  `feedback-config.js` (`FEEDBACK_ENDPOINT`). Until then the note is copied
-  to the clipboard and offered as a text file to send by hand.
+- **💬 Feedback** sends an anonymous note (no name or e-mail) to the Basin
+  endpoint configured in `feedback-config.js` (`FEEDBACK_ENDPOINT`). When
+  offline or if `FEEDBACK_ENDPOINT` is cleared, the note is copied to the
+  clipboard and offered as a text file to send by hand.
 ## Repository checks
 
 ```text

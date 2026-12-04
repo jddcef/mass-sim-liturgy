@@ -126,6 +126,7 @@ const PracticeRoom=(()=>{
     if(id==='MG08')return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#efe6d3"/><rect x="18" y="18" width="56" height="44" rx="6" fill="#dff2e3" stroke="#498a5b" stroke-width="2"/><rect x="82" y="18" width="56" height="44" rx="6" fill="#e9e4d8" stroke="#8d7f66" stroke-width="2"/><rect x="146" y="18" width="56" height="44" rx="6" fill="#fbe4df" stroke="#ba553f" stroke-width="2"/><path d="M38 41 L44 47 L55 34" fill="none" stroke="#28733e" stroke-width="3" stroke-linecap="round"/><line x1="100" y1="40" x2="120" y2="40" stroke="#6b5d49" stroke-width="3" stroke-linecap="round"/><path d="M166 32 L182 48 M182 32 L166 48" stroke="#b9422c" stroke-width="3" stroke-linecap="round"/></svg>';
     if(id==='MG10')return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#1f1a15"/><circle cx="46" cy="34" r="13" fill="none" stroke="#ffd35c" stroke-width="2.5" opacity=".7"/><circle cx="110" cy="24" r="15" fill="none" stroke="#3ce882" stroke-width="3"/><circle cx="174" cy="34" r="13" fill="none" stroke="#ffd35c" stroke-width="2.5" opacity=".7"/><line x1="110" y1="6" x2="122" y2="46" stroke="#bfa46b" stroke-width="2"/><path d="M108 46 H136 L130 60 H114Z" fill="#d9b258"/><path d="M108 46 Q122 33 136 46Z" fill="#ecc96e"/><circle cx="102" cy="30" r="6" fill="#e5e0d8" opacity=".4"/><circle cx="112" cy="22" r="8" fill="#e5e0d8" opacity=".35"/></svg>';
     if(id==='MG11')return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#141926"/><rect x="44" y="42" width="18" height="24" rx="2" fill="#fbf1d6"/><path d="M53 26 Q47 34 53 40 Q59 34 53 26Z" fill="#ff9f2e"/><rect x="102" y="26" width="14" height="40" rx="2" fill="#fbf1d6"/><path d="M109 11 Q104 19 109 24 Q114 19 109 11Z" fill="#ff9f2e"/><rect x="156" y="14" width="24" height="52" rx="3" fill="#fbf1d6"/><path d="M168 24 V44 M160 32 H176" stroke="#a82b24" stroke-width="3"/><circle cx="168" cy="12" r="8" fill="none" stroke="#4ee08a" stroke-width="2" stroke-dasharray="3 2"/></svg>';
+    if(id==='MG13')return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#231c17"/><rect x="28" y="42" width="164" height="28" fill="#f7f1e3" stroke="#bfa97c"/><rect x="78" y="42" width="64" height="18" fill="#fffdf8" stroke="#9b2c25" stroke-width="1.2"/><path d="M132 16 H156 L149 28 H139 L144 35 V42 H147 H141 V35 L139 28 Z" fill="#d8ae48" stroke="#7d5d1a"/><path d="M101 24 A11 11 0 0 0 101 44 Z" fill="#faf0d8" stroke="#c8b38a"/><path d="M106 24 A11 11 0 0 1 106 44 Z" fill="#faf0d8" stroke="#c8b38a"/><circle cx="122" cy="24" r="2.6" fill="#faf0d8"/><path d="M44 74 L74 48 L88 53 L64 74Z" fill="#275b35"/><path d="M176 74 L146 48 L132 53 L156 74Z" fill="#275b35"/><circle cx="84" cy="49" r="5" fill="#e2b696"/><circle cx="136" cy="49" r="5" fill="#e2b696"/></svg>';
     return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#1c1816"/><path d="M54 34 H166 L150 64 H70 Z" fill="#c79e43" stroke="#856522" stroke-width="2"/><ellipse cx="110" cy="34" rx="56" ry="10" fill="#3a332d" stroke="#ecc55d" stroke-width="2.5"/><circle cx="82" cy="34" r="10" fill="#ff982b"/><circle cx="110" cy="31" r="11" fill="#e54d1b"/><circle cx="138" cy="34" r="10" fill="#52565e"/><circle cx="110" cy="31" r="17" fill="none" stroke="#4ee08a" stroke-width="2"/></svg>';
   }
   function renderHubCards(grid,filters){
@@ -217,6 +218,7 @@ const PracticeRoom=(()=>{
     round={id,seed:Date.now()+':'+(++serial),scenario:'weekday',placements:{},kits:{},wrong:0,index:0,hints:new Set(),statuses:[]};
     byId('practiceTitle').textContent=PRACTICE_GAMES.find(game=>game[0]===id)[1];
     if(['MG10','MG11','MG12'].includes(id)){renderHandsOn(mode);return;}
+    if(id==='MG13'){renderAltar(mode==='standard'?'full':mode);return;}
     if(id==='MG06'){
       round.inspections=practiceInspectionRound(round.seed);round.answers=[];
       renderInspection();
@@ -242,14 +244,14 @@ const PracticeRoom=(()=>{
   }
 
   // ---------- MG10, MG11, MG12 (3D Three.js Stage) ----------
-  function attachDoneBanner(hud){
+  function attachDoneBanner(hud,onFinish=()=>finish(practiceHandsOnResult(round.hand)),onReplay=()=>renderHandsOn(round.hand.mode)){
     const banner=node('div');banner.id='practiceDoneBanner';banner.className='practiceDoneBanner';banner.hidden=true;
     const stars=node('div');stars.id='practiceDoneStars';
     const msg=node('strong','Round complete!');msg.id='practiceDoneTitle';
     const sub=node('span','');sub.id='practiceDoneSub';
     const row=node('div');row.className='practiceActionRow';
-    const finBtn=button('\u2713 Finish & Save',()=>finish(practiceHandsOnResult(round.hand)));finBtn.className='practicePrimaryBtn';
-    const replayBtn=button('\u21BB Play Again',()=>renderHandsOn(round.hand.mode));
+    const finBtn=button('\u2713 Finish & Save',onFinish);finBtn.className='practicePrimaryBtn';
+    const replayBtn=button('\u21BB Play Again',onReplay);
     row.append(finBtn,replayBtn);
     banner.append(stars,msg,sub,row);
     hud.append(banner);
@@ -590,6 +592,161 @@ const PracticeRoom=(()=>{
   function paintHandsOn(dt=0){
     paintHandsOnVisuals(performance.now(),dt);
     paintHandsOnAria();
+  }
+
+  // ---------- MG13: At the Altar (First-Person 3D) ----------
+  function renderAltar(mode='full'){
+    clear();lastFrame=performance.now();lastPaint=0;
+    round.altar=practiceAltarRound(mode);
+    const content=byId('practiceContent');
+    content.append(select('Altar sequence',
+      Object.entries(PRACTICE_ALTAR_MODES).map(([k,m])=>[k,m.label]),
+      mode,value=>{renderAltar(value);announce('Altar sequence set to '+PRACTICE_ALTAR_MODES[value].label+'.');}));
+    content.append(node('p','First-person priestly view: click glowing altar zones, staged items, or Host halves directly in 3D, or use the quick-action buttons below.'));
+    const stats=node('p');stats.id='practiceStats';content.append(stats);
+
+    const list=node('ol');list.id='practiceAltarList';list.className='practiceAltarList';
+    for(const s of round.altar.steps){
+      const li=node('li',s.title);
+      li.dataset.stepId=s.id;
+      list.append(li);
+    }
+    content.append(list);
+
+    const utilRow=node('div');utilRow.className='practiceActionRow';
+    const hintBtn=button('Hint',()=>altarAction('hint'));
+    const skipBtn=button('Skip step',()=>altarAction('skip'));skipBtn.id='practiceSkip';
+    utilRow.append(hintBtn,skipBtn,button('Finish round now',()=>finish(practiceAltarResult(round.altar))),
+      button('\u21BB Reset round',()=>renderAltar(round.altar.mode)));
+    content.append(utilRow);
+
+    const has3D=typeof Practice3D!=='undefined';
+    round.stage3d=has3D;
+    if(has3D){
+      byId('practiceRoom').classList.add('handsOn','stage3d');
+      byId('practiceScene').setAttribute('aria-label','MG13 first-person 3D altar stage');
+      if(typeof controls!=='undefined')controls.enabled=false;
+      Practice3D.mount('MG13');
+      const hud=node('div');hud.id='practiceHud3d';hud.setAttribute('role','region');
+      hud.setAttribute('aria-label','First-person altar controls');
+      const topBar=node('div');topBar.className='hud3dTop';
+      const dirBanner=node('div','At the altar');dirBanner.id='practiceDirectionBanner';dirBanner.className='practiceDirectionBanner';
+      const topRight=node('div');topRight.className='hud3dTopRight';
+      const stepBadge=node('span','Step 1 / '+round.altar.steps.length);stepBadge.id='practiceAltarBadge';stepBadge.className='practiceStreakPill';
+      const resetIconBtn=button('\u21BB',()=>renderAltar(round.altar.mode));
+      resetIconBtn.id='practiceHudReset';resetIconBtn.className='hud3dResetBtn';
+      resetIconBtn.setAttribute('aria-label','Restart round');resetIconBtn.title='Restart round';
+      topRight.append(stepBadge,resetIconBtn);
+      topBar.append(dirBanner,topRight);
+
+      const midWrap=node('div');midWrap.className='hud3dAltarMid';
+      const prayerRibbon=node('div','');prayerRibbon.id='practiceAltarPrayer';prayerRibbon.className='hud3dPrayerRibbon';
+      midWrap.append(prayerRibbon);
+
+      const bottom=node('div');bottom.className='hud3dBottom';
+      const actionBar=node('div');actionBar.id='practiceAltarBar';actionBar.className='hud3dAltarBar';
+      const altarButtons=[
+        ['prep','zone:left','Missal \u2192 Left (1)'],
+        ['prep','zone:centre','Corporal / Vessels \u2192 Centre (2)'],
+        ['prep','zone:right','Purificator \u2192 Right (3)'],
+        ['fraction','action:breakHost','Break Host (4)'],
+        ['fraction','action:breakParticle','Detach Particle (5)'],
+        ['fraction','zone:chalice','Place in Chalice (6)']
+      ];
+      for(const [phase,act,label] of altarButtons){
+        const b=button(label,()=>altarAction(act));
+        b.className='hud3dTargetBtn';
+        b.dataset.phase=phase;
+        b.dataset.action=act;
+        actionBar.append(b);
+      }
+      const hudHintBtn=button('Hint',()=>altarAction('hint'));
+      hudHintBtn.className='hud3dTargetBtn hud3dAltarHintBtn';
+      actionBar.append(hudHintBtn);
+
+      const hint=node('div','');hint.id='practiceAltarHint';hint.className='hud3dHint';
+      bottom.append(actionBar,hint);
+      hud.append(topBar,midWrap,bottom);
+      attachDoneBanner(hud,()=>finish(practiceAltarResult(round.altar)),()=>renderAltar(round.altar.mode));
+      byId('practiceScene').append(hud);
+    }
+
+    paintAltar();
+    content.querySelector('select').focus();
+    announce(round.altar.message);
+  }
+  function altarAction(action){
+    if(!round?.altar)return;
+    const prev=round.altar;
+    round.altar=practiceAltarAction(prev,action);
+    const next=round.altar;
+    if(next.correct>prev.correct)playCue(next.done?'fanfare':'ok');
+    else if(next.mistakes>prev.mistakes)playCue('bad');
+    else playCue('tick');
+    paintAltar();
+    announce(next.message+' '+byId('practiceStats').textContent);
+  }
+  function paintAltar(){
+    const state=round?.altar;
+    if(!state)return;
+    const total=state.steps.length;
+    const cur=state.done?null:state.steps[state.index];
+    setProgress(state.index,total,state.steps.map((_,i)=>i<state.index?'done':i===state.index&&!state.done?'current':'upcoming'));
+    const statsText=(cur?(cur.phase==='fraction'?'Agnus Dei':'Preparation')+' '+(state.index+1)+'/'+total+': '+cur.title:
+      'All '+total+' altar steps completed.')+' Accuracy: '+state.correct+' / '+Math.max(total,state.attempts)+'.';
+    byId('practiceStats').textContent=statsText;
+    const skipBtn=byId('practiceSkip');
+    if(skipBtn)skipBtn.disabled=state.done;
+
+    const list=byId('practiceAltarList');
+    if(list){
+      [...list.children].forEach((li,i)=>{
+        const step=state.steps[i];
+        li.className=i<state.index?'done':i===state.index&&!state.done?'current':'';
+        li.textContent=(i<state.index?'\u2713 ':'')+(step?step.title:'');
+      });
+    }
+
+    const dirBanner=byId('practiceDirectionBanner');
+    if(dirBanner){
+      dirBanner.textContent=state.done?'Altar rite complete!':(cur.phase==='fraction'?'Agnus Dei: ':'Prep: ')+cur.title;
+      dirBanner.className='practiceDirectionBanner'+(state.done?' done ready':'');
+    }
+    const badge=byId('practiceAltarBadge');
+    if(badge)badge.textContent='Step '+Math.min(state.index+(state.done?0:1),total)+' / '+total;
+    const prayer=byId('practiceAltarPrayer');
+    if(prayer){
+      const pText=cur?(cur.prayer+' \u2014 '+cur.cite):'May this mingling of the Body and Blood of our Lord Jesus Christ bring eternal life to us who receive it. \u2014 GIRM 83, 155';
+      prayer.textContent=pText;
+    }
+    const hintEl=byId('practiceAltarHint');
+    if(hintEl)hintEl.textContent=state.message;
+
+    const bar=byId('practiceAltarBar');
+    if(bar){
+      const curPhase=cur?cur.phase:state.steps[total-1].phase;
+      const showHint=state.lastFeedback==='hint'||state.hintsUsed>0;
+      for(const b of bar.querySelectorAll('button')){
+        if(b.dataset.phase){
+          b.hidden=b.dataset.phase!==curPhase;
+          b.disabled=state.done;
+          b.classList.toggle('green',showHint&&!!cur&&b.dataset.action===cur.target);
+        }else{
+          b.disabled=state.done;
+        }
+      }
+    }
+
+    const doneBanner=byId('practiceDoneBanner');
+    if(doneBanner){
+      doneBanner.hidden=!state.done;
+      if(state.done){
+        const r=practiceAltarResult(state),stars=practiceStars(r.correct,r.total);
+        const dStars=byId('practiceDoneStars'),dSub=byId('practiceDoneSub');
+        if(dStars)dStars.innerHTML=starsHtml(stars,3);
+        if(dSub)dSub.textContent=r.correct+' / '+r.total+' accuracy points \u2014 Save result or play again';
+      }
+    }
   }
 
   // ---------- MG01: Know Your Church ----------
@@ -1337,7 +1494,7 @@ const PracticeRoom=(()=>{
 
   // ---------- Finish & Records ----------
   function finish(result){
-    const stars=practiceStars(result.correct,result.total),id=round.id,mode=round.hand?.mode||'standard';
+    const stars=practiceStars(result.correct,result.total),id=round.id,mode=round.hand?.mode||round.altar?.mode||'standard';
     records=recordPractice(records,id,stars);
     try{localStorage.setItem(PRACTICE_STORAGE_KEY,JSON.stringify(records));}
     catch(error){storageError='Completed this round, but practice records could not be saved: '+error.message;}
@@ -1398,6 +1555,12 @@ const PracticeRoom=(()=>{
       if(now-lastPaint>=100){paintHandsOnAria();lastPaint=now;}
       return;
     }
+    if(round?.altar){
+      const now=performance.now(),dt=Math.min(.1,Math.max(0,(now-lastFrame)/1000));
+      lastFrame=now;
+      if(round.stage3d&&typeof Practice3D!=='undefined')Practice3D.update(round.altar,dt,now);
+      return;
+    }
     if(round?.id!=='MG01')return;
     if(round.camFocus){
       controls.target.lerp(round.camFocus.to,.12);
@@ -1438,9 +1601,15 @@ const PracticeRoom=(()=>{
     byId('practiceMenu').onclick=menu;
     const sceneEl=byId('practiceScene');
     sceneEl.addEventListener('pointerdown',event=>{
-      if(!opened||!round?.stage3d||!round?.hand||round.hand.done)return;
+      if(!opened||!round?.stage3d)return;
       if(event.target.closest('#practicePanel,button,select,#practiceDoneBanner'))return;
       const rect=renderer.domElement.getBoundingClientRect();
+      if(round.altar&&!round.altar.done){
+        const act=Practice3D.pickAltar(event.clientX,event.clientY,rect);
+        if(act)altarAction(act);
+        return;
+      }
+      if(!round.hand||round.hand.done)return;
       if(round.id==='MG10'){
         const hit=Practice3D.pickTarget(event.clientX,event.clientY,rect);
         if(hit){handsAction(hit);round.swipeStart=null;return;}
@@ -1458,8 +1627,13 @@ const PracticeRoom=(()=>{
       handsAction(event.deltaY<0?'more':'less');
     },{passive:false});
     sceneEl.addEventListener('pointermove',event=>{
-      if(!opened||round?.id!=='MG11'||!round?.stage3d||!round?.hand||round.hand.done)return;
+      if(!opened||!round?.stage3d)return;
       if(event.target.closest('#practicePanel,button,select,#practiceDoneBanner'))return;
+      if(round.id==='MG13'&&round.altar&&!round.altar.done){
+        Practice3D.setAltarPointer(event.clientX,event.clientY,renderer.domElement.getBoundingClientRect());
+        return;
+      }
+      if(round.id!=='MG11'||!round.hand||round.hand.done)return;
       round.pointerTarget=Practice3D.pointerToWorkPlane(event.clientX,event.clientY,renderer.domElement.getBoundingClientRect(),round.hand);
     });
     sceneEl.addEventListener('pointerleave',()=>{if(round){round.pointerTarget=null;round.pointerActive=false;}});
@@ -1480,7 +1654,12 @@ const PracticeRoom=(()=>{
     document.addEventListener('keydown',event=>{
       if(!opened)return;
       if(event.key==='Escape'){event.preventDefault();close();}
-      if(round?.hand&&!event.altKey&&!event.ctrlKey&&!event.metaKey&&event.target.tagName!=='SELECT'){
+      if(round?.altar&&!event.altKey&&!event.ctrlKey&&!event.metaKey&&event.target.tagName!=='SELECT'){
+        const akeys={'1':'zone:left',ArrowLeft:'zone:left','2':'zone:centre',ArrowUp:'zone:centre','3':'zone:right',ArrowRight:'zone:right',
+          '4':'action:breakHost',b:'action:breakHost','5':'action:breakParticle',p:'action:breakParticle','6':'zone:chalice',c:'zone:chalice',h:'hint'};
+        const aact=akeys[event.key]||akeys[event.key.toLowerCase()];
+        if(aact){event.preventDefault();if(!event.repeat)altarAction(aact);}
+      }else if(round?.hand&&!event.altKey&&!event.ctrlKey&&!event.metaKey&&event.target.tagName!=='SELECT'){
         const keys=round.id==='MG10'?{ArrowLeft:'left',a:'left',ArrowUp:'centre',w:'centre',ArrowRight:'right',d:'right',t:'step',...(event.target.tagName!=='BUTTON'?{' ':'centre'}:{})}:
           round.id==='MG11'?{ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',a:'balanceLeft',d:'balanceRight',l:'light',x:'trim'}:
           {ArrowLeft:'less',ArrowRight:'more',p:'pulse',t:'step'};

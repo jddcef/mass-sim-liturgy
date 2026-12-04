@@ -338,20 +338,28 @@ function pauseGameForPerformance(){
 function wait(ms){return new Promise(resolve=>gameTimeout(resolve,ms));}
 
 // ---------- setup form ----------
-const SETUP_KEY='massGameSetup',SCORES_KEY='massGameScores',SETUP_VERSION=8;
+const SETUP_KEY='massGameSetup',SCORES_KEY='massGameScores',SETUP_VERSION=9;
+function isCompactViewport(){
+  const query=typeof COMPACT_QUERY==='string'?COMPACT_QUERY:'(max-width: 900px)';
+  return typeof window!=='undefined'&&!!window.matchMedia?.(query)?.matches;
+}
 function buildSetupForm(){
+  const compact=isCompactViewport();
+  const defaultLevel=defaultGameLevel({compact});
   const roleOrder=['P','D','S','X','C1','T','MB','CB','L','L2','U','E','MC','SAC','PEW','AV'];
   $('roleCards').replaceChildren(...roleOrder.map(id=>el('label',{},[
     el('input',{type:'radio',name:'role',value:id,checked:id==='P'}),
     rolePortrait(id),el('strong',{textContent:GAME_ROLES[id].name}),ROLE_BLURBS[id]])));
   $('levelCards').replaceChildren(...Object.values(GAME_LEVELS).map(level=>el('label',{},[
-    el('input',{type:'radio',name:'level',value:level.id,checked:level.id==='choice'}),
+    el('input',{type:'radio',name:'level',value:level.id,checked:level.id===defaultLevel}),
     el('strong',{textContent:level.name}),level.blurb])));
   const form=$('setupForm');
   try{
     const saved=JSON.parse(localStorage.getItem(SETUP_KEY)||'null');
     // Older saves predate the new defaults (bell on, reserved hosts on): let those defaults apply.
     if(saved&&!(saved._v>=7)){delete saved.bellStart;delete saved.reservedCommunion;delete saved.preset;}
+    // Older mobile saves defaulted to Choice; switch them to Guided unless another mode was chosen.
+    if(saved&&!(saved._v>=9)&&compact&&saved.level==='choice')delete saved.level;
     if(saved)for(const [name,value] of Object.entries(saved)){
       const field=form.elements[name];
       if(!field)continue;
@@ -557,7 +565,7 @@ function readForm(){
   raw.minister=saved.minister||presetFields.minister||'priest';
   Object.assign(raw,{readerCount:Number(saved.readerCount),lectorProcession:saved.lectorProcession,collection:saved.collection,emhc:saved.emhc,reservedCommunion:saved.reservedCommunion,deaconCommunion:saved.deaconCommunion!==false,openChurch:saved.openChurch!==false,projector:saved.projector===true,
     corpusCanopy:saved.corpusCanopy,corpusTorches:saved.corpusTorches,corpusStations:saved.corpusStations});
-  return {role:saved.role||'P',level:saved.level||'choice',preset:saved.preset||'custom',firstPerson:saved.firstPerson===true,fpView:saved.fpView||'shoulder',sound:saved.sound!==false,recordedAudio:saved.recordedAudio!==false,raw};
+  return {role:saved.role||'P',level:saved.level||defaultGameLevel({compact:isCompactViewport()}),preset:saved.preset||'custom',firstPerson:saved.firstPerson===true,fpView:saved.fpView||'shoulder',sound:saved.sound!==false,recordedAudio:saved.recordedAudio!==false,raw};
 }
 const ROLE_ICONS={P:'vestment',D:'gospels',S:'bell',X:'cross',C1:'candle',T:'thurible',MB:'mitre',CB:'crozier',L:'lectionary',L2:'lectionary',U:'collection',E:'ciborium',MC:'check',SAC:'sacristy',PEW:'people',AV:'screen'};
 function rolePortrait(role){
@@ -896,6 +904,18 @@ function ask(decision){
     renderDecision(active);
   });
 }
+function setDecisionMinimized(minimized){
+  const box=$('decision'),toggle=$('decisionToggle');
+  if(!box)return;
+  toggleBoxClass(box,'minimized',minimized);
+  if(toggle){
+    toggle.textContent=minimized?'▴':'▾';
+    toggle.title=minimized?'Expand question panel':'Minimise question panel to see the church';
+    toggle.setAttribute('aria-label',minimized?'Expand question panel':'Minimise question panel');
+    toggle.setAttribute('aria-expanded',String(!minimized));
+  }
+  if(typeof requestAnimationFrame==='function')requestAnimationFrame(clampDecisionPosition);
+}
 function resetDecisionPosition(){
   const box=$('decision'),reset=$('decisionResetPos');
   if(!box)return;
@@ -952,6 +972,11 @@ function initDecisionDrag(){
     event.stopPropagation();
     resetDecisionPosition();
   });
+  const toggle=$('decisionToggle');
+  if(toggle)toggle.addEventListener('click',event=>{
+    event.stopPropagation();
+    setDecisionMinimized(!box.classList.contains('minimized'));
+  });
   window.addEventListener('resize',clampDecisionPosition);
 }
 function toggleBoxClass(box,cls,on){
@@ -964,6 +989,7 @@ function renderDecision(active){
   const d=active.decision;
   const box=$('decision');
   box.hidden=false;
+  setDecisionMinimized(false);
   toggleBoxClass(box,'floor',d.input==='floor'||d.input==='figure');
   toggleBoxClass(box,'sideQuest',!!d.sideQuest);
   toggleBoxClass(box,'right',false);
@@ -1132,6 +1158,7 @@ function closeDecision(){
   game.active=null;
   game.hintTarget=null;
   $('decision').hidden=true;
+  setDecisionMinimized(false);
   document.body.classList.remove('deciding');
   clearMarkers();
   setHighlight(null);

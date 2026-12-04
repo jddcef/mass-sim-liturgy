@@ -30,8 +30,9 @@ body.game #layout { height:calc(100dvh - 64px); grid-template-columns:minmax(0,1
 #decision.dragging #decisionHead { cursor:grabbing; }
 .decisionGrip { font-size:13px; letter-spacing:-1px; opacity:.65; margin-right:-4px; user-select:none; flex:none; }
 #decisionStep { margin-left:auto; text-align:right; }
-#decisionResetPos { padding:1px 6px; font-size:12px; line-height:1.2; border-radius:4px; background:#efe5d2; color:#5a4320; border:1px solid #c9b58f; flex:none; }
-#decisionResetPos:hover { background:#e3d4b7; }
+#decisionResetPos, #decisionToggle { padding:1px 6px; font-size:12px; line-height:1.2; border-radius:4px; background:#efe5d2; color:#5a4320; border:1px solid #c9b58f; flex:none; }
+#decisionResetPos:hover, #decisionToggle:hover { background:#e3d4b7; }
+#decision.minimized #decisionPrompt, #decision.minimized #decisionHint, #decision.minimized #decisionOptions, #decision.minimized #decisionTools, #decision.minimized #decisionFeedback { display:none; }
 #decisionTimer { flex:0 0 160px; height:8px; border-radius:4px; background:#e6dccb; overflow:hidden; }
 #decisionTimer:empty, #decisionTimer[hidden] { display:none; }
 #decisionTimer span { display:block; height:100%; width:100%; background:#3f8a5a; transition:width .1s linear; }
@@ -171,8 +172,41 @@ button.primary:hover { background:#36614c; }
 }
 @media(max-width:900px) {
   body.game #layout { display:block; height:auto; }
-  #decision { position:relative; left:auto; transform:none; width:auto; margin:8px; bottom:auto; }
   #headerTools a { display:none; }
+  #decision {
+    position:absolute;
+    left:50%;
+    bottom:6px;
+    transform:translateX(-50%);
+    width:calc(100% - 12px);
+    max-height:44%;
+    padding:6px 8px;
+    border-width:1.5px;
+    border-radius:8px;
+    background:#fbf6ece6;
+    backdrop-filter:blur(4px);
+    box-shadow:0 3px 14px #0004;
+  }
+  #decision.dragged { bottom:auto; transform:none; }
+  #decisionHead { gap:5px; font-size:10.5px; letter-spacing:.3px; }
+  #decisionRole { padding:1px 6px 1px 3px; font-size:10.5px; }
+  #decisionRole .iconWrap svg { width:13px; height:13px; }
+  #decisionStep { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+  #decisionTimer { flex:0 0 68px; height:6px; }
+  #decisionPrompt { font-size:14px; line-height:1.22; margin:3px 0 2px; }
+  #decisionHint { font-size:11px; line-height:1.2; margin:0 0 4px; }
+  #decisionOptions { grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; }
+  #decisionOptions:has(> :only-child) { grid-template-columns:1fr; }
+  #decisionOptions.palette { grid-template-columns:repeat(2,minmax(0,1fr)); font-size:12px; }
+  #decisionOptions.checklist { grid-template-columns:1fr; max-height:22dvh; }
+  #decisionOptions button { padding:5px 7px; font-size:12.5px; line-height:1.2; }
+  #decisionOptions button .key { display:none; }
+  #decisionOptions .iconWrap { margin-right:4px; vertical-align:-3px; }
+  #decisionOptions .iconWrap svg { width:14px; height:14px; }
+  #decisionOptions label { padding:3px 6px; font-size:12.5px; gap:6px; }
+  #decisionTools { gap:5px; margin-top:4px; }
+  #decisionTools button { padding:4px 8px; font-size:12.5px; }
+  #decisionFeedback { margin:4px 0 0; font-size:12px; line-height:1.25; }
 }
 
 /* Symbols beside answers, checklist items and the log */
@@ -271,6 +305,8 @@ body.compactUi #cameraBarToggle { position:absolute; left:8px; bottom:8px; z-ind
 body.compactUi #cameraPadToggle { position:absolute; right:8px; bottom:8px; z-index:4; background:#fffaf1e6; }
 body.compactUi #cameraBar { top:auto; bottom:56px; left:8px; right:8px; width:auto; max-height:calc(100% - 72px); gap:8px 12px; z-index:5; }
 body.compactUi #cameraPad { top:auto; bottom:56px; right:8px; z-index:5; grid-template-columns:repeat(4,40px); gap:6px; }
+body.compactUi.deciding #cameraBarToggle, body.compactUi.deciding #cameraPadToggle { top:8px; bottom:auto; }
+body.compactUi.deciding #cameraBar, body.compactUi.deciding #cameraPad { top:52px; bottom:auto; max-height:calc(100% - 64px); }
 body.compactUi #cameraPad button { width:40px; height:38px; font-size:18px; }
 body.compactUi #hint { display:none; }
 body.compactUi #caption { bottom:56px; width:calc(100% - 112px); font-size:13px; padding:6px 10px; }

@@ -10,6 +10,9 @@ const GAME_LEVELS={
 };
 // Watch behaves like Guided whenever questions are switched back on.
 const isGuided=level=>level==='guided'||level==='watch';
+function defaultGameLevel({compact=false}={}){
+  return compact?'guided':'choice';
+}
 
 const GAME_ROLES={
   P:{name:'Priest',actor:'P',sayRole:'P',start:'sacristy',book:'Roman Missal',nudges:true},
@@ -1633,7 +1636,8 @@ const PRACTICE_GAMES=[
   ['MG01','Know your church'],['MG02','Sacristy scramble'],['MG03','Line up the procession'],
   ['MG04','What comes next?'],['MG05','Book-marker challenge'],['MG06','M.C. spot-check'],
   ['MG08','Pack away properly'],
-  ['MG10','Swing the thurible'],['MG11','Light the candle'],['MG12','Light the charcoal for the thurible']
+  ['MG10','Swing the thurible'],['MG11','Light the candle'],['MG12','Light the charcoal for the thurible'],
+  ['MG13','At the altar']
 ];
 const PRACTICE_GAME_META={
   MG01:{id:'MG01',category:'orientation',categoryLabel:'Church & Order',icon:'church',modeLabel:'3D Scene',tagline:'Locate sanctuary vessels, books, and furnishings in the 3D church.'},
@@ -1645,7 +1649,8 @@ const PRACTICE_GAME_META={
   MG08:{id:'MG08',category:'preparation',categoryLabel:'Preparation & Care',icon:'chalice',modeLabel:'Sorting',tagline:'Sort after-Mass care tasks into put away, unused, or refuse.'},
   MG10:{id:'MG10',category:'handson',categoryLabel:'Virtual Coordination',icon:'thurible',modeLabel:'3D Action',tagline:'Swing a 3D thurible toward glowing sanctuary targets when the ring turns green.'},
   MG11:{id:'MG11',category:'handson',categoryLabel:'Virtual Coordination',icon:'candle',modeLabel:'3D Action',tagline:'Guide a 3D taper flame from easy to deep candles, trimming wax if needed.'},
-  MG12:{id:'MG12',category:'handson',categoryLabel:'Virtual Coordination',icon:'lamp',modeLabel:'3D Action',tagline:'Kindle three 3D charcoals inside a brass censer by matching glow and pulse.'}
+  MG12:{id:'MG12',category:'handson',categoryLabel:'Virtual Coordination',icon:'lamp',modeLabel:'3D Action',tagline:'Kindle three 3D charcoals inside a brass censer by matching glow and pulse.'},
+  MG13:{id:'MG13',category:'handson',categoryLabel:'Virtual Coordination',icon:'altar',modeLabel:'3D First-Person',tagline:'Prepare the corporal and vessels in first-person 3D, then break the Host and mingle a particle at the Agnus Dei.'}
 };
 function practiceHandsOn(id,mode,seed){
   if(!['MG10','MG11','MG12'].includes(id)||!['standard','slow','assisted'].includes(mode))
@@ -1807,6 +1812,112 @@ function practiceHandsOnAction(state,action){
 function practiceHandsOnResult(state){
   const units=state.id==='MG10'?2:1,goals=state.id==='MG10'?8:3;
   return {correct:state.correct,total:Math.max(goals,state.attempts)*units,details:[]};
+}
+const PRACTICE_ALTAR_MODES={
+  full:{id:'full',label:'Full Altar Sequence (Prep & Fraction)'},
+  prep:{id:'prep',label:'Preparation of the Altar & Gifts'},
+  fraction:{id:'fraction',label:'Fraction & Commingling (Agnus Dei)'}
+};
+const PRACTICE_ALTAR_STEPS=[
+  {id:'corporal',phase:'prep',title:'Spread the corporal',target:'zone:centre',object:'corporal',prompt:'Spread the folded linen corporal flat at the centre of the altar.',prayer:'Preparation of the Altar (Order of Mass 21)',cite:'GIRM 73, 139'},
+  {id:'missal',phase:'prep',title:'Place the Roman Missal',target:'zone:left',object:'missal',prompt:'Set the Roman Missal open on the left side of the altar.',prayer:'Preparation of the Altar (Order of Mass 21)',cite:'GIRM 73, 139'},
+  {id:'purificator',phase:'prep',title:'Lay the purificator',target:'zone:right',object:'purificator',prompt:'Place the folded purificator beside the corporal on the right.',prayer:'Preparation of the Altar (Order of Mass 21)',cite:'GIRM 73, 139'},
+  {id:'vessels',phase:'prep',title:'Centre paten and chalice',target:'zone:centre',object:'vessels',prompt:'Bring the paten with bread and the chalice of wine onto the corporal.',prayer:'Blessed are you, Lord God of all creation…',cite:'GIRM 74, 141–142'},
+  {id:'breakHost',phase:'fraction',title:'Break the Host',target:'action:breakHost',object:'host',prompt:'Hold the consecrated Host over the paten with both hands and break it cleanly in two.',prayer:'Lamb of God, you take away the sins of the world…',cite:'GIRM 83, 155'},
+  {id:'breakParticle',phase:'fraction',title:'Detach a small particle',target:'action:breakParticle',object:'hostLeft',prompt:'Break off a small particle from the left half of the Host over the paten.',prayer:'Lamb of God, you take away the sins of the world, grant us peace.',cite:'GIRM 83, 155'},
+  {id:'commingle',phase:'fraction',title:'Place particle in the chalice',target:'zone:chalice',object:'particle',prompt:'Place the small particle into the chalice for the commingling.',prayer:'May this mingling of the Body and Blood of our Lord Jesus Christ bring eternal life to us who receive it.',cite:'GIRM 83, 155'}
+];
+function applyAltarStepState(next,step){
+  if(step.phase==='prep'&&!next.placed.includes(step.id))next.placed=[...next.placed,step.id];
+  else if(step.id==='breakHost')next.hostBroken=true;
+  else if(step.id==='breakParticle')next.particleBroken=true;
+  else if(step.id==='commingle')next.commingled=true;
+}
+function practiceAltarRound(mode='full'){
+  if(!Object.hasOwn(PRACTICE_ALTAR_MODES,mode))throw new RangeError('Unsupported altar practice mode');
+  const steps=PRACTICE_ALTAR_STEPS
+    .filter(s=>mode==='full'||s.phase===mode)
+    .map(s=>({...s}));
+  const initialPlaced=mode==='fraction'?['corporal','missal','purificator','vessels']:[];
+  return {
+    id:'MG13',
+    mode,
+    steps,
+    index:0,
+    placed:initialPlaced,
+    hostBroken:false,
+    particleBroken:false,
+    commingled:false,
+    selectedItem:null,
+    attempts:0,
+    correct:0,
+    mistakes:0,
+    hintsUsed:0,
+    lastFeedback:'',
+    done:false,
+    message:steps[0].prompt
+  };
+}
+function practiceAltarAction(state,action){
+  if(state.done)return {...state};
+  const step=state.steps[state.index];
+  const next={...state,placed:[...state.placed],steps:state.steps};
+  if(action==='hint'){
+    next.hintsUsed++;
+    next.lastFeedback='hint';
+    next.message='Hint: '+step.prompt+' ('+step.cite+')';
+    return next;
+  }
+  if(action==='skip'){
+    applyAltarStepState(next,step);
+    next.attempts++;
+    next.mistakes++;
+    next.index++;
+    next.selectedItem=null;
+    next.lastFeedback='skip';
+    next.done=next.index>=next.steps.length;
+    next.message='Skipped: '+step.title+'.';
+    return next;
+  }
+  if(typeof action==='string'&&action.startsWith('select:')){
+    const item=action.slice(7);
+    if(item===step.object){
+      next.selectedItem=item;
+      next.lastFeedback='selected';
+      next.message='Picked up '+item+': now choose its target on the altar.';
+      return next;
+    }
+    next.attempts++;
+    next.mistakes++;
+    next.lastFeedback='bad';
+    next.message='Wrong order: '+step.title+' comes next ('+step.cite+').';
+    return next;
+  }
+  if((action===step.target||action==='step')&&(!state.selectedItem||state.selectedItem===step.object)){
+    applyAltarStepState(next,step);
+    next.attempts++;
+    next.correct++;
+    next.index++;
+    next.selectedItem=null;
+    next.lastFeedback='ok';
+    next.done=next.index>=next.steps.length;
+    next.message=next.done?'Altar rite complete: '+step.title+'.':'Completed: '+step.title+' ('+step.cite+').';
+    return next;
+  }
+  next.attempts++;
+  next.mistakes++;
+  next.lastFeedback='bad';
+  if(typeof action==='string'&&action.startsWith('zone:')&&step.target.startsWith('zone:')){
+    next.message='Wrong place on the altar — '+step.prompt+' ('+step.cite+')';
+  }else if(typeof action==='string'&&action.startsWith('action:')){
+    next.message='Not that gesture yet — '+step.title+' ('+step.cite+').';
+  }else{
+    next.message='First complete: '+step.title+' ('+step.cite+').';
+  }
+  return next;
+}
+function practiceAltarResult(state){
+  return {correct:state.correct,total:Math.max(state.steps.length,state.attempts),details:[]};
 }
 const PRACTICE_SCENARIOS=[
   {id:'weekday',name:'Weekday Mass - one altar server',fields:{serverCount:1,deacon:false,incense:false,lectorProcession:false,giftsProcession:false}},
@@ -2825,9 +2936,10 @@ function normaliseMenuLayout(id){
   return Object.hasOwn(SETUP_MENU_LAYOUTS,id)?id:'lobby';
 }
 
-if(typeof module!=='undefined')module.exports={GAME_LEVELS,normaliseExposition,EXPOSITION_ROLES,normaliseBaptismRite,BAPTISM_ROLES,normaliseFuneralRite,FUNERAL_ROLES,normaliseCorpusRite,CORPUS_ROLES,RITE_ROLES,isDevotionRite,devotionPreTasks,devotionPostTasks,isGuided,setCrossPlaces,autoAnswer,GAME_ROLES,GAME_PLACES,normaliseGameOptions,deriveDuties,buildDecision,checkAnswer,scoreDecision,planLapses,deriveCues,sacristanSetup,sacristanPackAway,sacristanOpening,cupboardOrder,hintDelay,SACRISTAN_ARRIVAL,CUPBOARD,deriveSoundCues,preProcessionBell,rewindCues,buildBook,preMassTasks,postMassTasks,setPewLayout,inPews,routeBetween,buildSearchIndex,searchEntries,nextUseFor,SEARCH_CATEGORIES,SEARCH_OBJECTS,GAME_PRESETS,applyPreset,matchingPreset,presetForOptions,PATH_BRANCHES,CELEBRATIONS,SENIORITY_RANKS,MARK_NAMES,MARK_STARS,TWO_STAR_PERCENT,THREE_STAR_PERCENT,celebrationById,celebrationAvailable,celebrationForPreset,emptyProgress,normaliseProgress,markFor,recordCelebration,celebrationStatus,seniorityFor,nextRank,nextRecommended,liturgicalBreviary,LITURGICAL_COLOUR_HEX,LITURGICAL_LATIN_NAME,GIRM_COLOUR_RATIONALE};
+if(typeof module!=='undefined')module.exports={GAME_LEVELS,defaultGameLevel,normaliseExposition,EXPOSITION_ROLES,normaliseBaptismRite,BAPTISM_ROLES,normaliseFuneralRite,FUNERAL_ROLES,normaliseCorpusRite,CORPUS_ROLES,RITE_ROLES,isDevotionRite,devotionPreTasks,devotionPostTasks,isGuided,setCrossPlaces,autoAnswer,GAME_ROLES,GAME_PLACES,normaliseGameOptions,deriveDuties,buildDecision,checkAnswer,scoreDecision,planLapses,deriveCues,sacristanSetup,sacristanPackAway,sacristanOpening,cupboardOrder,hintDelay,SACRISTAN_ARRIVAL,CUPBOARD,deriveSoundCues,preProcessionBell,rewindCues,buildBook,preMassTasks,postMassTasks,setPewLayout,inPews,routeBetween,buildSearchIndex,searchEntries,nextUseFor,SEARCH_CATEGORIES,SEARCH_OBJECTS,GAME_PRESETS,applyPreset,matchingPreset,presetForOptions,PATH_BRANCHES,CELEBRATIONS,SENIORITY_RANKS,MARK_NAMES,MARK_STARS,TWO_STAR_PERCENT,THREE_STAR_PERCENT,celebrationById,celebrationAvailable,celebrationForPreset,emptyProgress,normaliseProgress,markFor,recordCelebration,celebrationStatus,seniorityFor,nextRank,nextRecommended,liturgicalBreviary,LITURGICAL_COLOUR_HEX,LITURGICAL_LATIN_NAME,GIRM_COLOUR_RATIONALE};
 if(typeof module!=='undefined')Object.assign(module.exports,{PRACTICE_STORAGE_KEY,PRACTICE_SCENARIOS,
   PRACTICE_GAMES,PRACTICE_GAME_META,practiceHandsOn,practiceHandsOnTick,practiceHandsOnAim,practiceHandsOnAction,practiceHandsOnResult,
+  PRACTICE_ALTAR_MODES,PRACTICE_ALTAR_STEPS,practiceAltarRound,practiceAltarAction,practiceAltarResult,
   practiceOptions,practiceChurchRound,practiceSacristyRound,practiceInspectionRound,practiceInspectionAnswer,practiceProcessionRound,
   practiceSacristyResult,practiceProcessionResult,PRACTICE_SEQUENCE_SCENARIOS,practiceSequenceRound,practiceSequenceAnswer,
   PRACTICE_BOOK_ROLES,PRACTICE_RIBBON_COLOURS,practiceBookRound,practiceBookRibbonResult,practiceBookFindAnswer,

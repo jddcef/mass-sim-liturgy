@@ -91,10 +91,12 @@ The repository is `jddcef/mass-sim-liturgy`, renamed from
 and pull requests; do not commit directly to `main`. Consult the Magisterium MCP
 server for liturgical or Catholic questions and clarifications.
 
-**Next decision number: R267.**
+**Next decision number: R270.**
 
 | Round | PR | Content |
 |---|---|---|
+| 51 | (local) | Added 11th Practice Room mini-game **MG13 (*At the altar*)**: pure 7-step preparation & fraction/commingling state machine in `mass-game-logic.js` (`full`, `prep`, `fraction` modes; GIRM 73–74, 83, 139, 141–142, 155), isolated first-person 3D altar + pointer-reactive animated priestly hands, embroidered corporal, Roman Missal, purificator, paten, chalice, and breakable solid `ExtrudeGeometry` Host halves + particle in `Practice3D` (`mass-game-practice-3d.js`), `#practiceHud3d` quick-action strip, prayer ribbon, SVG hub banner, and `↻` / `#practiceDoneBanner` integration in `mass-game-practice.js` / `mass-game-practice.css` (`R269`). |
+| 50 | (local) | Mobile UX improvements: defaulted compact/mobile viewports (`<= 900px`) to `guided` via `defaultGameLevel({compact})` in `mass-game-logic.js` and `SETUP_VERSION = 9` migration in `mass-game.js`, replaced the mobile `position:relative` `#decision` rule with a dense, translucent `position:absolute` bottom overlay (`max-height:44%`, 2-column option grid, top-corner camera toggles during `.deciding`), and added `#decisionToggle` (`▾`/`▴`) to minimise/expand the question panel (`R268`). |
 | 48 | (local) | Visual Church & Parish thumbnail gallery: generated 125 lightweight `320×200` WebP 3D exterior thumbnails (`generate-parish-thumbs.mjs`, `assets/parishes/thumbs/*.webp`, 420.5 KB total), upgraded `.realParishPicker` in `mass-parish-editor.js` / `mass-parish-editor.css` into a visual gallery with active-church banner, Cutaway/Exterior toggle, deanery filter pills, search, lazy-loaded WebP cards (with SVG fallback), and synced `Quick list & custom .glb`, plus thumbnail preview on Lobby's `CHURCH` chip (`mass-menu-concepts.js`) (`R266`). |
 | 47 | (local) | 3D MG12 (*Light the charcoal*) in `Practice3D` (open brass censer bowl, 3 sculpted emissive charcoals, pulse ring & sparks, wheel/click controls), MG11 progressive Easy→Hard candles with 3D hollow wax wells & penalty-free **`✂ Trim wax rim`** boost, MG10 shrinking green 3D approach ring + click-anywhere swings + target pills, unified **`↻`** reset icon + automatic **Finish & Save / Play Again** completion banner, and unique illustrated SVG scene banners + mode pills on Practice Room hub cards without duration labels (`R263–R265`). |
 | 46 | (local) | 3D recreation of MG10 (*Swing the thurible*) and MG11 (*Light the candle*) via `Practice3D` (`mass-game-practice-3d.js`): isolated Three.js sanctuary stages with clean GPU disposal, continuous cosine pendulum + 3 interactive glowing sanctuary targets + 3D forward swing/smoke bursts (MG10), 3D Small/Tall/Easter candles + smooth camera glide + pointer-steered 3D taper flame + hold-to-ignite + spark bursts (MG11), with full keyboard and Assisted accessibility (`R261–R262`). |
@@ -407,8 +409,8 @@ requests were recorded.
       [`MINI-GAMES.md`](MINI-GAMES.md) (R208).
 
 - [ ] Issue #1: regenerate the congregation audio with the four-voice mix.
-- [ ] Owner: create a Formspree or Basin form and set `FEEDBACK_ENDPOINT` in
-      `feedback-config.js`.
+- [x] Owner: create a Formspree or Basin form and set `FEEDBACK_ENDPOINT` in
+      `feedback-config.js` (configured with Basin).
 - [ ] Optional owner review of other recorded choices in `GAME-DECISIONS.md`.
       R77 (centre aisle without side aisles) and R17 (calendar) are confirmed
       in R206-R207 and need no further decision.

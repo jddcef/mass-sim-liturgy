@@ -140,7 +140,7 @@
 .practiceDangerRight { right:0; border-radius:0 999px 999px 0; }
 #practiceBalanceNeedle { position:absolute; height:34px; top:-5px; width:5px; border-radius:3px; background:#1c324c; transform:translateX(-50%); }
 #practiceBalanceText { position:absolute; bottom:4%; width:100%; text-align:center; font-weight:bold; font-size:13px; }
-/* 3D Hands-On Stage HUD (MG10, MG11, MG12) */
+/* 3D Hands-On Stage HUD (MG10, MG11, MG12, MG13) */
 #practiceRoom.stage3d #practiceScene canvas { visibility:visible; touch-action:none; cursor:crosshair; }
 #practiceHud3d { position:absolute; inset:0; pointer-events:none; display:flex; flex-direction:column; justify-content:space-between; padding:14px 18px; }
 .hud3dTop { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; }
@@ -180,6 +180,13 @@
 .mg12GlowTarget3d { position:absolute; top:0; bottom:0; background:rgba(78,224,138,.36); border-left:2px dashed #4ee08a; border-right:2px dashed #4ee08a; }
 .mg12GlowFill3d { position:absolute; top:2px; bottom:2px; left:0; width:0%; background:linear-gradient(90deg,#d94816,#ff9f2e); border-radius:999px; transition:width .1s ease; }
 .mg12GlowFill3d.matched { background:linear-gradient(90deg,#1f7a44,#4ee08a); }
+.hud3dAltarMid { display:flex; justify-content:center; pointer-events:none; margin-top:4px; }
+.hud3dPrayerRibbon { max-width:min(580px,94%); padding:5px 14px; border-radius:999px; background:rgba(28,22,17,.78); border:1px solid rgba(255,219,138,.45); color:#fff4d8; font-size:.82rem; font-style:italic; text-align:center; box-shadow:0 3px 10px #0004; }
+.hud3dAltarBar { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; max-width:96%; }
+.hud3dAltarHintBtn { border-color:#ffd56b; color:#ffe7a8; }
+.practiceAltarList { margin:6px 0 10px; padding-left:1.3rem; font-size:.86rem; line-height:1.45; }
+.practiceAltarList li.current { font-weight:700; color:#184e94; }
+.practiceAltarList li.done { color:#236636; text-decoration:none; }
 .practiceDoneBanner { pointer-events:auto; align-self:center; display:flex; flex-direction:column; align-items:center; gap:6px; padding:14px 20px; border-radius:14px; background:rgba(255,250,240,.96); color:#241c13; border:3px solid #c99a32; box-shadow:0 8px 30px #0006; max-width:min(360px,92%); text-align:center; }
 .practiceDoneBanner[hidden] { display:none; }
 .practiceDoneBanner .practiceStar { font-size:1.7rem; }
@@ -363,5 +370,7 @@
   .mg12GaugeTrack { width:34px; height:88px; }
   #practiceHud3d { padding:8px 10px; }
   .hud3dHint, .hud3dCandleHint { font-size:.74rem; }
+  .hud3dPrayerRibbon { font-size:.72rem; padding:4px 10px; }
+  .hud3dAltarBar .hud3dTargetBtn { font-size:.76rem; padding:5px 10px; min-height:36px; }
   .mg11TrayItem { font-size:.68rem; padding:2px 7px; }
 }

@@ -244,14 +244,66 @@ const G=name=>run(name);
   assert.equal(saved.games.MG12.completed,2);assert.equal(saved.games.MG12.stars,3);
 }
 
-// MG04, MG05, MG08 and expanded practice metadata
+// MG04, MG05, MG08, MG13 and expanded practice metadata
 {
   const games=G('PRACTICE_GAMES'),meta=G('PRACTICE_GAME_META'),icons=G('GameIcons').PATHS;
-  same(games.map(g=>g[0]),['MG01','MG02','MG03','MG04','MG05','MG06','MG08','MG10','MG11','MG12']);
+  same(games.map(g=>g[0]),['MG01','MG02','MG03','MG04','MG05','MG06','MG08','MG10','MG11','MG12','MG13']);
   for(const [id] of games){
     assert.ok(meta[id]&&meta[id].tagline&&meta[id].modeLabel&&!meta[id].duration&&icons[meta[id].icon],id+' metadata and icon exist');
   }
   assert.throws(()=>G('recordPractice')(null,'MG09',1),/Invalid/);
+
+  // MG13: At the altar (Preparation of the Altar + Fraction & Commingling)
+  const altarModes=G('PRACTICE_ALTAR_MODES'),altarRound=G('practiceAltarRound'),altarAct=G('practiceAltarAction'),altarRes=G('practiceAltarResult');
+  same(Object.keys(altarModes),['full','prep','fraction']);
+  assert.throws(()=>altarRound('bogus'),/Unsupported/);
+
+  // Prep mode has 4 steps; fraction starts directly at Agnus Dei with prep already placed
+  const prep0=altarRound('prep');
+  assert.equal(prep0.steps.length,4);same(prep0.placed,[]);
+  const frac0=altarRound('fraction');
+  assert.equal(frac0.steps.length,3);same(frac0.placed,['corporal','missal','purificator','vessels']);
+
+  // Full 7-step flow with immutability, wrong-order/wrong-zone, select:, hint, skip, and 3-star completion
+  let full=altarRound('full');
+  const snapshot=JSON.stringify(full);
+  assert.equal(full.steps.length,7);assert.equal(full.done,false);
+
+  // Wrong zone on step 1 (corporal expects zone:centre)
+  const badZone=altarAct(full,'zone:left');
+  assert.equal(JSON.stringify(full),snapshot,'practiceAltarAction must not mutate input state');
+  assert.equal(badZone.index,0);assert.equal(badZone.mistakes,1);assert.equal(badZone.attempts,1);assert.match(badZone.message,/Wrong place/);
+
+  // Wrong gesture during prep (cannot breakHost before prep completes)
+  const badGesture=altarAct(badZone,'action:breakHost');
+  assert.equal(badGesture.index,0);assert.equal(badGesture.mistakes,2);assert.match(badGesture.message,/Not that gesture/);
+
+  // Hint does not penalise mistakes or advance step
+  const hinted=altarAct(full,'hint');
+  assert.equal(hinted.hintsUsed,1);assert.equal(hinted.mistakes,0);assert.equal(hinted.index,0);assert.match(hinted.message,/GIRM/);
+
+  // Selecting wrong item penalises order; selecting right item arms placement
+  assert.equal(altarAct(full,'select:missal').mistakes,1);
+  const pickedCorp=altarAct(full,'select:corporal');
+  assert.equal(pickedCorp.selectedItem,'corporal');assert.equal(pickedCorp.mistakes,0);
+
+  // Perfect completion of all 7 steps yields 7/7 (3 stars)
+  const targets=['zone:centre','zone:left','zone:right','zone:centre','action:breakHost','action:breakParticle','zone:chalice'];
+  for(const t of targets)full=altarAct(full,t);
+  assert.equal(full.done,true);
+  assert.equal(full.hostBroken,true);
+  assert.equal(full.particleBroken,true);
+  assert.equal(full.commingled,true);
+  same(full.placed,['corporal','missal','purificator','vessels']);
+  same(altarRes(full),{correct:7,total:7,details:[]});
+  assert.equal(G('practiceStars')(7,7),3);
+
+  // Idempotent once done, and skip advances step cleanly with mistake penalty
+  same(altarAct(full,'hint'),full);
+  const skippedFrac=altarAct(frac0,'skip');
+  assert.equal(skippedFrac.hostBroken,true);assert.equal(skippedFrac.index,1);assert.equal(skippedFrac.mistakes,1);
+  const rec13=G('recordPractice')(null,'MG13',3);
+  assert.equal(rec13.games.MG13.completed,1);assert.equal(rec13.games.MG13.stars,3);
 
   // MG04: What comes next?
   const seqScenarios=G('PRACTICE_SEQUENCE_SCENARIOS'),seqRound=G('practiceSequenceRound'),seqAns=G('practiceSequenceAnswer');
@@ -318,9 +370,9 @@ const G=name=>run(name);
 
   // Record isolation across new IDs
   let rec={_v:1,games:{MG01:{completed:2,stars:3}}};
-  for(const id of ['MG04','MG05','MG08'])rec=G('recordPractice')(rec,id,2);
+  for(const id of ['MG04','MG05','MG08','MG13'])rec=G('recordPractice')(rec,id,2);
   assert.equal(rec.games.MG01.completed,2);assert.equal(rec.games.MG04.stars,2);
-  assert.equal(rec.games.MG05.stars,2);assert.equal(rec.games.MG08.stars,2);
+  assert.equal(rec.games.MG05.stars,2);assert.equal(rec.games.MG08.stars,2);assert.equal(rec.games.MG13.stars,2);
 }
 
 {
@@ -2235,5 +2287,13 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
   for(const name of ['sliders','layout','star','home']){
     assert.ok(icons[name],'menu layout icon '+name+' exists');
   }
+}
+
+// ---- compact/mobile default game level ----
+{
+  const defaultLevel=G('defaultGameLevel');
+  assert.equal(defaultLevel(),'choice');
+  assert.equal(defaultLevel({compact:false}),'choice');
+  assert.equal(defaultLevel({compact:true}),'guided');
 }
 console.log('mass-game tests passed');
