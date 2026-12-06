@@ -2057,51 +2057,109 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
 {
   const breviary=G('liturgicalBreviary');
   const presets=G('GAME_PRESETS');
-  const palm=breviary(presets.palmSunday.fields);
+  const on=d=>new Date(d+'T12:00:00');
+  const ordinarySunday=on('2026-08-02');
+
+  const palm=breviary(presets.palmSunday.fields,ordinarySunday);
   assert.equal(palm.colour,'red');
   assert.equal(palm.latinColour,'Ruber');
   assert.equal(palm.title,'Palm Sunday of the Passion of the Lord');
   assert.equal(palm.preface,'Preface of Palm Sunday (The Passion of the Lord)');
   assert.ok(palm.specialRites.some(r=>/palm branches/.test(r)));
 
-  const ash=breviary(presets.ashWednesday.fields);
+  const ash=breviary(presets.ashWednesday.fields,ordinarySunday);
   assert.equal(ash.colour,'purple');
   assert.equal(ash.latinColour,'Violaceus');
   assert.equal(ash.title,'Ash Wednesday');
   assert.ok(ash.specialRites.some(r=>/ashes/.test(r)));
 
-  const candle=breviary(presets.candlemas.fields);
+  const candle=breviary(presets.candlemas.fields,ordinarySunday);
   assert.equal(candle.colour,'white');
   assert.equal(candle.latinColour,'Albus');
   assert.ok(candle.specialRites.some(r=>/candles/.test(r)));
 
-  const nat=breviary(presets.nativity.fields);
+  const nat=breviary(presets.nativity.fields,ordinarySunday);
   assert.equal(nat.colour,'white');
   assert.equal(nat.latinColour,'Albus');
   assert.equal(nat.season,'Christmas');
 
-  const conf=breviary(presets.confirmation.fields);
+  const conf=breviary(presets.confirmation.fields,ordinarySunday);
   assert.equal(conf.colour,'red');
   assert.equal(conf.latinColour,'Ruber');
   assert.ok(conf.specialRites.some(r=>/Chrism/.test(r)));
 
-  const bish=breviary(presets.pontifical.fields);
+  const bish=breviary(presets.pontifical.fields,ordinarySunday);
   assert.equal(bish.colour,'white');
   assert.equal(bish.latinColour,'Albus');
 
-  const sun=breviary(presets.sunday.fields);
+  const sun=breviary(presets.sunday.fields,ordinarySunday);
+  assert.equal(sun.season,'Ordinary Time');
   assert.equal(sun.colour,'green');
   assert.equal(sun.latinColour,'Viridis');
 
-  const exp=breviary(presets.benediction.fields);
+  // Seasonal Sunday colours across the liturgical year
+  const advent2=breviary(presets.sunday.fields,on('2026-12-06'));
+  assert.equal(advent2.season,'Advent');
+  assert.equal(advent2.colour,'purple');
+  assert.equal(advent2.latinColour,'Violaceus');
+
+  const gaudete=breviary(presets.sunday.fields,on('2026-12-13'));
+  assert.equal(gaudete.season,'Advent');
+  assert.equal(gaudete.colour,'rose');
+  assert.equal(gaudete.latinColour,'Rosaceus');
+
+  const lent1=breviary(presets.sunday.fields,on('2026-02-22'));
+  assert.equal(lent1.season,'Lent');
+  assert.equal(lent1.colour,'purple');
+  assert.equal(lent1.latinColour,'Violaceus');
+  assert.ok(/without Alleluia/.test(lent1.acclamation));
+
+  const laetare=breviary(presets.sunday.fields,on('2026-03-15'));
+  assert.equal(laetare.season,'Lent');
+  assert.equal(laetare.colour,'rose');
+  assert.equal(laetare.latinColour,'Rosaceus');
+
+  const easter2=breviary(presets.sunday.fields,on('2026-04-12'));
+  assert.equal(easter2.season,'Easter');
+  assert.equal(easter2.colour,'white');
+  assert.equal(easter2.latinColour,'Albus');
+
+  const pentecost=breviary(presets.sunday.fields,on('2026-05-24'));
+  assert.equal(pentecost.season,'Easter');
+  assert.equal(pentecost.colour,'red');
+  assert.equal(pentecost.latinColour,'Ruber');
+
+  const christmasSun=breviary(presets.sunday.fields,on('2026-12-27'));
+  assert.equal(christmasSun.season,'Christmas');
+  assert.equal(christmasSun.colour,'white');
+  assert.equal(christmasSun.latinColour,'Albus');
+
+  // Weekday breviary follows the liturgical season for fixed dates
+  const weekdayOrd=breviary(presets.weekday.fields,on('2026-08-05'));
+  assert.equal(weekdayOrd.season,'Ordinary Time');
+  assert.equal(weekdayOrd.colour,'green');
+  assert.equal(weekdayOrd.latinColour,'Viridis');
+
+  const weekdayAdvent=breviary(presets.weekday.fields,on('2026-12-09'));
+  assert.equal(weekdayAdvent.season,'Advent');
+  assert.equal(weekdayAdvent.colour,'purple');
+  assert.equal(weekdayAdvent.latinColour,'Violaceus');
+
+  const weekdayLent=breviary(presets.weekday.fields,on('2026-02-25'));
+  assert.equal(weekdayLent.season,'Lent');
+  assert.equal(weekdayLent.colour,'purple');
+  assert.equal(weekdayLent.latinColour,'Violaceus');
+  assert.ok(/without Alleluia/.test(weekdayLent.acclamation));
+
+  const exp=breviary(presets.benediction.fields,ordinarySunday);
   assert.equal(exp.colour,'white');
   assert.equal(exp.season,'Eucharistic Worship');
 
-  const lay=breviary(presets.adorationLay.fields);
+  const lay=breviary(presets.adorationLay.fields,ordinarySunday);
   assert.equal(lay.colour,'white');
   assert.ok(/Lay-led/.test(lay.title));
 
-  const ht=breviary(presets.holyThursday.fields);
+  const ht=breviary(presets.holyThursday.fields,ordinarySunday);
   assert.equal(ht.colour,'white');
   assert.equal(ht.latinColour,'Albus');
   assert.equal(ht.season,'The Sacred Paschal Triduum');
@@ -2109,7 +2167,7 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
   assert.ok(ht.specialRites.some(r=>/Altar of Repose/.test(r)));
   assert.ok(ht.specialRites.some(r=>/Stripping of the altar/.test(r)));
 
-  const gf=breviary(presets.goodFriday.fields);
+  const gf=breviary(presets.goodFriday.fields,ordinarySunday);
   assert.equal(gf.colour,'red');
   assert.equal(gf.latinColour,'Ruber');
   assert.equal(gf.season,'The Sacred Paschal Triduum');
