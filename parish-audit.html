@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parish 3D Model Accuracy Audit</title>
+<link rel="stylesheet" href="parish-audit.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbarTitle">
+    <h1>Parish 3D Model Accuracy Audit</h1>
+    <p id="auditProgress" aria-live="polite"></p>
+  </div>
+  <div class="topbarActions">
+    <label class="fileBtn">Import overrides JSON<input id="importOverridesInput" type="file" accept=".json,application/json" hidden></label>
+    <button id="exportOverridesBtn" type="button" class="primary">Export model-overrides.json</button>
+    <button id="clearOverridesBtn" type="button">Clear local edits</button>
+    <a class="navLink" href="parish-review.html">Intake Review</a>
+    <a class="navLink" href="mass-3d.html">3D Explorer</a>
+  </div>
+</header>
+
+<div id="fileProtocolBanner" class="banner" hidden>
+  Opened directly via <code>file://</code>: procedural polygon fallback meshes are shown because browser <code>fetch()</code> blocks local <code>.glb</code> loading. Run <code>python3 -m http.server 8000</code> and open <code>http://localhost:8000/parish-audit.html</code> for full <code>.glb</code> inspection.
+</div>
+
+<div class="layout">
+  <aside class="sidebar" aria-label="Parish list">
+    <div class="filterBox">
+      <input id="searchInput" type="search" placeholder="Search parish name or slug..." aria-label="Search parishes">
+      <div class="filterGrid">
+        <label>Priority
+          <select id="fPriority">
+            <option value="">All</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
+        </label>
+        <label>Deanery
+          <select id="fDeanery"><option value="">All</option></select>
+        </label>
+        <label>Flag
+          <select id="fFlag"><option value="">All flags</option></select>
+        </label>
+        <label>Source
+          <select id="fSource">
+            <option value="">All</option>
+            <option value="osm_building">OSM</option>
+            <option value="satellite_segmentation">Satellite</option>
+          </select>
+        </label>
+        <label>Status
+          <select id="fStatus">
+            <option value="">All</option>
+            <option value="unreviewed">Unreviewed</option>
+            <option value="needs-fix">Needs fix</option>
+            <option value="verified">Verified</option>
+            <option value="wrong-building">Wrong building</option>
+            <option value="skip">Skipped</option>
+          </select>
+        </label>
+      </div>
+      <div id="listCount" class="muted"></div>
+    </div>
+    <div id="parishList" class="parishList" role="listbox" aria-label="Filtered parishes"></div>
+  </aside>
+
+  <main class="workspace">
+    <section class="parishHeader">
+      <div>
+        <div class="titleRow">
+          <h2 id="activeName">Loading parishes...</h2>
+          <span id="activePriorityBadge" class="badge"></span>
+          <span id="activeSourceBadge" class="badge subtle"></span>
+          <span id="activeStatusBadge" class="badge"></span>
+        </div>
+        <p id="activeMeta" class="muted"></p>
+        <div id="activeFlags" class="flagChips"></div>
+      </div>
+      <div class="navControls">
+        <button id="prevBtn" type="button" title="Previous (P or Left Arrow)">Prev <kbd>P</kbd></button>
+        <button id="nextBtn" type="button" title="Next (N or Right Arrow)">Next <kbd>N</kbd></button>
+        <button id="quickVerifiedBtn" type="button" class="okBtn" title="Mark verified (V)">Verified <kbd>V</kbd></button>
+        <button id="quickFixBtn" type="button" class="warnBtn" title="Mark needs fix (F)">Needs fix <kbd>F</kbd></button>
+      </div>
+    </section>
+
+    <section class="compareGrid">
+      <div class="panel viewerPanel">
+        <div class="panelHeader">
+          <div class="panelTitle">
+            <strong>Our 3D Model</strong>
+            <span id="modelLoadBadge" class="badge subtle">Loading...</span>
+          </div>
+          <div class="toolbar">
+            <button id="modeExteriorBtn" type="button" class="active">Exterior</button>
+            <button id="modeCutawayBtn" type="button">Cutaway</button>
+            <button id="wireframeBtn" type="button">Wireframe</button>
+            <button id="compassBtn" type="button" class="active">Compass</button>
+            <button id="resetCamBtn" type="button">Reset View</button>
+          </div>
+        </div>
+        <div class="canvasWrap">
+          <canvas id="glCanvas"></canvas>
+          <div id="cameraOverlay" class="cameraOverlay"></div>
+        </div>
+        <div id="metricsStrip" class="metricsStrip"></div>
+      </div>
+
+      <div class="panel refPanel">
+        <div class="panelHeader">
+          <div class="panelTitle">
+            <strong>Real-World Reference</strong>
+            <span class="muted small">Reference-only (not shipped as textures/meshes)</span>
+          </div>
+          <div class="quickLinks">
+            <a id="linkEarth" class="extBtn primary" target="_blank" rel="noopener noreferrer">Google Earth 3D</a>
+            <a id="linkMaps" class="extBtn" target="_blank" rel="noopener noreferrer">Google Maps 3D</a>
+            <a id="linkStreetView" class="extBtn" target="_blank" rel="noopener noreferrer">Street View</a>
+            <a id="linkOsm" class="extBtn" target="_blank" rel="noopener noreferrer">OSM</a>
+          </div>
+        </div>
+        <div class="refTabs" role="tablist">
+          <button id="tabFootprint" type="button" role="tab" aria-selected="true" class="active">Footprint &amp; Compass Plan</button>
+          <button id="tabGoogle3d" type="button" role="tab" aria-selected="false">Google 3D Live (API Key)</button>
+          <button id="tabGis" type="button" role="tab" aria-selected="false">Open GIS (2023 LiDAR &amp; OSM)</button>
+        </div>
+
+        <div id="paneFootprint" class="refPane">
+          <div class="planToolbar">
+            <span id="planInfo" class="muted small"></span>
+            <button id="syncEarthHeadingBtn" type="button" class="smallBtn">Update Earth link to current orbit angle</button>
+          </div>
+          <svg id="footprintSvg" viewBox="-220 -220 440 440" role="img" aria-label="Church footprint and compass orientation"></svg>
+          <p id="archSummary" class="summaryNote"></p>
+        </div>
+
+        <div id="paneGoogle3d" class="refPane" hidden>
+          <div class="apiKeyBar">
+            <input id="gmapsKeyInput" type="password" placeholder="Paste Google Maps JS API key (stored only in your browser)" aria-label="Google Maps JS API key">
+            <button id="loadGoogle3dBtn" type="button" class="primary">Load Google 3D</button>
+            <button id="forgetKeyBtn" type="button">Forget Key</button>
+            <label class="inlineCheck"><input id="syncOrbitCheck" type="checkbox" checked> Sync Orbit Camera</label>
+          </div>
+          <div id="google3dStatus" class="muted small"></div>
+          <div id="google3dContainer" class="google3dContainer"></div>
+          <p class="muted small">Google Photorealistic 3D Tiles via Maps JS API <code>v=beta</code> (<code>&lt;gmp-map-3d&gt;</code>) are streamed live with Google attribution for visual verification only.</p>
+        </div>
+
+        <div id="paneGis" class="refPane" hidden>
+          <div class="gisBar">
+            <button id="queryGisBtn" type="button" class="primary">Query Cape Town 2023 LiDAR &amp; OSM Now</button>
+            <span id="gisStatus" class="muted small"></span>
+          </div>
+          <div id="gisContent" class="gisContent"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel overridePanel">
+      <div class="panelHeader">
+        <div class="panelTitle">
+          <strong>Override &amp; Accuracy Notes (feeds back into <code>adct_archive</code>)</strong>
+          <span id="overrideSavedNote" class="muted small"></span>
+        </div>
+        <div class="toolbar">
+          <button id="resetParishOverrideBtn" type="button">Revert this parish</button>
+        </div>
+      </div>
+      <form id="overrideForm" class="overrideForm">
+        <div class="formGrid">
+          <label>Audit Status
+            <select name="status" id="ov_status">
+              <option value="unreviewed">Unreviewed</option>
+              <option value="verified">Verified accurate</option>
+              <option value="needs-fix">Needs fix</option>
+              <option value="wrong-building">Wrong building / pin</option>
+              <option value="skip">Skip / defer</option>
+            </select>
+          </label>
+          <label>Footprint Issue
+            <select name="footprint_issue" id="ov_footprint_issue">
+              <option value="">(none / ok)</option>
+              <option value="ok">Verified OK</option>
+              <option value="fallback-rect">Generic fallback rectangle</option>
+              <option value="includes-hall">Merged with parish hall / school</option>
+              <option value="wrong-shape">Wrong footprint shape</option>
+              <option value="wrong-location">Pin / footprint wrong location</option>
+            </select>
+          </label>
+          <label>Roof Type
+            <select name="roof_type" id="ov_roof_type">
+              <option value="">(keep current)</option>
+              <option value="gable">gable</option>
+              <option value="hip">hip</option>
+              <option value="stepped_monopitch">stepped_monopitch</option>
+              <option value="octagonal_dome">octagonal_dome</option>
+              <option value="flat">flat</option>
+              <option value="mansard">mansard</option>
+            </select>
+          </label>
+          <label>Roof Pitch (deg)
+            <input type="number" step="0.5" min="0" max="75" name="roof_pitch_deg" id="ov_roof_pitch_deg">
+          </label>
+          <label>Eave Height (m)
+            <input type="number" step="0.1" min="2" max="40" name="eave_height_m" id="ov_eave_height_m">
+          </label>
+          <label>Ridge Height (m)
+            <input type="number" step="0.1" min="2" max="50" name="ridge_height_m" id="ov_ridge_height_m">
+          </label>
+          <label>Has Tower
+            <select name="has_tower" id="ov_has_tower">
+              <option value="">(keep current)</option>
+              <option value="true">true</option>
+              <option value="false">false</option>
+            </select>
+          </label>
+          <label>Tower Shape
+            <select name="tower_shape" id="ov_tower_shape">
+              <option value="">(keep current)</option>
+              <option value="none">none</option>
+              <option value="square_pyramidal">square_pyramidal</option>
+              <option value="square_gable">square_gable</option>
+              <option value="square_crenellated">square_crenellated</option>
+              <option value="spire_fleche">spire_fleche</option>
+              <option value="bellcote">bellcote</option>
+            </select>
+          </label>
+          <label>Tower Position
+            <select name="tower_position" id="ov_tower_position">
+              <option value="">(keep current)</option>
+              <option value="none">none</option>
+              <option value="front_center">front_center</option>
+              <option value="front_left">front_left</option>
+              <option value="front_right">front_right</option>
+              <option value="side_left">side_left</option>
+              <option value="side_right">side_right</option>
+              <option value="ridge_center">ridge_center</option>
+            </select>
+          </label>
+          <label>Tower Height (m)
+            <input type="number" step="0.5" min="0" max="80" name="tower_height_m" id="ov_tower_height_m">
+          </label>
+          <label>Axis Bearing (deg)
+            <input type="number" step="0.5" min="0" max="360" name="axis_bearing_deg" id="ov_axis_bearing_deg">
+          </label>
+          <label>Entrance Flipped (180 deg)
+            <select name="entrance_flipped" id="ov_entrance_flipped">
+              <option value="">(keep current / false)</option>
+              <option value="true">true</option>
+              <option value="false">false</option>
+            </select>
+          </label>
+          <label>Skew Correction (deg)
+            <input type="number" step="0.1" min="-45" max="45" name="skew_correction_deg" id="ov_skew_correction_deg">
+          </label>
+          <label>Window Style
+            <select name="window_style" id="ov_window_style">
+              <option value="">(keep current)</option>
+              <option value="arched_trimmed">arched_trimmed</option>
+              <option value="pointed_lancet">pointed_lancet</option>
+              <option value="rectangular">rectangular</option>
+              <option value="clerestory_ribbon">clerestory_ribbon</option>
+            </select>
+          </label>
+          <label>Parapet Battlements
+            <select name="has_parapet_battlements" id="ov_has_parapet_battlements">
+              <option value="">(keep current)</option>
+              <option value="true">true</option>
+              <option value="false">false</option>
+            </select>
+          </label>
+          <label>Front Porch
+            <select name="has_front_porch" id="ov_has_front_porch">
+              <option value="">(keep current)</option>
+              <option value="true">true</option>
+              <option value="false">false</option>
+            </select>
+          </label>
+          <label>Wall Hex (#rrggbb)
+            <input type="text" name="wall_color_hex" id="ov_wall_color_hex" placeholder="#rrggbb">
+          </label>
+          <label>Roof Hex (#rrggbb)
+            <input type="text" name="roof_color_hex" id="ov_roof_color_hex" placeholder="#rrggbb">
+          </label>
+          <label>Trim Hex (#rrggbb)
+            <input type="text" name="trim_color_hex" id="ov_trim_color_hex" placeholder="#rrggbb">
+          </label>
+        </div>
+        <label class="notesLabel">Inspection Notes (for regenerating in <code>adct_archive</code>)
+          <textarea id="ov_notes" name="notes" rows="2" placeholder="Describe real roof profile, wings/hall separation, tower position, entrance direction, colors..."></textarea>
+        </label>
+      </form>
+      <p class="hint">Shortcuts (outside inputs): <kbd>N</kbd>/<kbd>&rarr;</kbd> Next, <kbd>P</kbd>/<kbd>&larr;</kbd> Prev, <kbd>E</kbd> Exterior/Cutaway, <kbd>V</kbd> Mark Verified, <kbd>F</kbd> Mark Needs Fix.</p>
+    </section>
+  </main>
+</div>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script src="mass-gltf-loader.js"></script>
+<script src="parishes-adct.js"></script>
+<script src="mass-parish-space.js"></script>
+<script src="parishes/model-audit-data.js"></script>
+<script src="parish-audit.js"></script>
+</body>
+</html>

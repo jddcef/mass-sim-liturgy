@@ -28,6 +28,10 @@ jobs:
           node --check parish-intake.js
           node --check parish-intake.cjs
           node --check parish-review.js
+          node --check audit-parish-models.cjs
+          node --check fetch-parish-gis-reference.cjs
+          node --check parish-audit.js
+          node --check parishes/model-audit-data.js
           node --check mass-speech.js
           node --check mass-graphics.js
           node --check mass-people.js
@@ -53,3 +57,5 @@ jobs:
           node mass-corpus.test.cjs
           node mass-people.test.cjs
           node mass-parish-models.test.cjs
+          node parish-audit.test.cjs
+
