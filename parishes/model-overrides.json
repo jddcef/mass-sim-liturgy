@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "targetArchive": "adct_archive/v2_archive",
+  "note": "Supplementary visual/geometric audit overrides for regenerating ADCT models offline. Only directly verified local GLB geometric issues are pre-seeded; unverified real-world dimensions remain null/omitted until inspected against Google 3D / Earth / Street View or open LiDAR/OSM data (see docs/PARISH-INTAKE.md).",
+  "updatedAt": "2026-12-05T00:00:00Z",
+  "overrides": {
+    "cathedral_st_mary_of_the_flight_into_egypt": {
+      "status": "needs-fix",
+      "source": "local-glb-audit",
+      "skew_correction_deg": -22.6,
+      "notes": "Diagonal roof skew across 22.6 deg rotated footprint + floating cross (1.84 m vertical gap above roof). Verify real roof ridge, crenellated parapets, and entrance orientation in Google 3D."
+    },
+    "constantia_our_lady_of_the_visitation": {
+      "status": "needs-fix",
+      "source": "local-glb-audit",
+      "skew_correction_deg": -31.0,
+      "notes": "Stepped monopitch roof slices diagonally across 31.0 deg rotated footprint + floating cross (1.37 m vertical gap). Check in Google 3D whether attached side wings are parish halls or secondary buildings."
+    },
+    "vredenburg_st_jude": {
+      "status": "needs-fix",
+      "source": "local-glb-audit",
+      "skew_correction_deg": -9.4,
+      "notes": "L-shaped footprint (fillRatio 0.50, 9.4 deg skew) with floating cross (2.31 m vertical gap) detached from roof near inner notch. Verify wing extents and cross placement in Google 3D."
+    },
+    "woodstock_st_agnes": {
+      "status": "needs-fix",
+      "source": "local-glb-audit",
+      "notes": "Floating cross (4.50 m vertical gap) suspended above sloped wing + stepped roof gap. Verify roof ridge/transept geometry in Google 3D."
+    }
+  }
+}
