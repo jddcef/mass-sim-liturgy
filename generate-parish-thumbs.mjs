@@ -25,6 +25,8 @@ const MIME = {
   '.js': 'application/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.glb': 'model/gltf-binary',
+  '.jpg': 'image/jpeg',
+  '.png': 'image/png',
 };
 
 const STUDIO_HTML = `<!doctype html>
@@ -206,6 +208,62 @@ const STUDIO_HTML = `<!doctype html>
     return g;
   }
 
+  const bySlug = new Map((typeof ADCT_PARISHES !== 'undefined' ? ADCT_PARISHES : []).map(p => [p.slug, p]));
+  const texCache = new Map();
+  function getTex(file, isSRGB) {
+    const key = file + ':' + (isSRGB ? 1 : 0);
+    if (texCache.has(key)) return texCache.get(key);
+    const p = new Promise(resolve => {
+      const img = new Image();
+      const tex = new THREE.Texture(img);
+      tex.flipY = false;
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.encoding = isSRGB ? THREE.sRGBEncoding : THREE.LinearEncoding;
+      img.onload = () => { tex.needsUpdate = true; resolve(tex); };
+      img.onerror = () => resolve(null);
+      img.src = '/assets/parishes/textures/' + file;
+    });
+    texCache.set(key, p);
+    return p;
+  }
+
+  async function applyParishTextures(root, slug) {
+    const parish = bySlug.get(slug);
+    const wall = parish?.tex?.wall || 'wall_stucco';
+    const roof = parish?.tex?.roof || 'roof_tiles';
+    const specs = {
+      Mat_Walls: { base: wall, n: 0.8 },
+      Mat_Tower: { base: wall, n: 0.8 },
+      Mat_Trim: { base: wall, n: 0.55 },
+      Mat_Roof: { base: roof, n: 0.95 },
+      Mat_Foundation: { base: 'foundation_stone', n: 0.9 },
+      Mat_Glass: { base: 'glass_leaded', n: 0.65 },
+      Mat_Entrance: { base: 'wood_grain', n: 0.75 },
+    };
+    const jobs = [];
+    root.traverse(obj => {
+      if (!obj.isMesh || !obj.visible || !obj.material) return;
+      for (const m of [].concat(obj.material)) {
+        const sp = specs[m.name];
+        if (!sp) continue;
+        jobs.push((async () => {
+          const [d, nrm] = await Promise.all([
+            getTex(sp.base + '_diffuse.jpg', true),
+            getTex(sp.base + '_normal.png', false),
+          ]);
+          if (d) m.map = d;
+          if (nrm) {
+            m.normalMap = nrm;
+            m.normalScale = new THREE.Vector2(sp.n, sp.n);
+          }
+          m.needsUpdate = true;
+        })());
+      }
+    });
+    await Promise.all(jobs);
+  }
+
   window.renderGenericThumb = () => frameAndRender(buildGenericChurch());
 
   window.renderParishThumb = async slug => {
@@ -225,6 +283,7 @@ const STUDIO_HTML = `<!doctype html>
     if (extCount === 0) {
       root.traverse(obj => { if (obj.isMesh) obj.visible = true; });
     }
+    await applyParishTextures(root, slug);
     return frameAndRender(root);
   };
 })();

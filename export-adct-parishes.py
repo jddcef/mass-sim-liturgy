@@ -10,15 +10,18 @@ from __future__ import annotations
 import json
 import math
 import os
+import shutil
 import struct
 import sys
 
 SOURCE_ARCHIVE_ROOT = r"C:\Users\DellUser\OneDrive - Archdiocese of Cape Town\Archdiocese of Cape Town\Parishes and Priests\adct_archive"
 SOURCE_MANIFEST = os.path.join(SOURCE_ARCHIVE_ROOT, "v2_archive", "game_manifest.json")
+SOURCE_TEX_DIR = os.path.join(SOURCE_ARCHIVE_ROOT, "v2_archive", "textures_procedural")
 
 REPO_ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT_ASSETS_DIR = os.path.join(REPO_ROOT, "assets", "parishes")
 OUT_GLB_DIR = os.path.join(OUT_ASSETS_DIR, "glb")
+OUT_TEX_DIR = os.path.join(OUT_ASSETS_DIR, "textures")
 OUT_MANIFEST = os.path.join(OUT_ASSETS_DIR, "manifest.json")
 OUT_JS = os.path.join(REPO_ROOT, "parishes-adct.js")
 
@@ -385,6 +388,13 @@ def main() -> int:
         src = json.load(f)
 
     os.makedirs(OUT_GLB_DIR, exist_ok=True)
+    os.makedirs(OUT_TEX_DIR, exist_ok=True)
+    tex_files = []
+    if os.path.isdir(SOURCE_TEX_DIR):
+        for fname in sorted(os.listdir(SOURCE_TEX_DIR)):
+            if fname.lower().endswith((".jpg", ".jpeg", ".png")):
+                shutil.copy2(os.path.join(SOURCE_TEX_DIR, fname), os.path.join(OUT_TEX_DIR, fname))
+                tex_files.append(fname)
     churches = sorted(src["churches"], key=lambda c: (c.get("name", "").lower(), c.get("deanery", "").lower()))
 
     parishes_js = []
@@ -462,7 +472,17 @@ def main() -> int:
             "parapet": bool(specs_src.get("has_parapet_battlements", False)),
             "winStyle": specs_src.get("window_style", "rectangular"),
             "porch": bool(specs_src.get("has_front_porch", False)),
+            "buttresses": bool(specs_src.get("has_buttresses", False)),
+            "roseWin": bool(specs_src.get("has_rose_window", False)),
+            "apse": bool(specs_src.get("has_apse", False)),
+            "capeDutch": bool(specs_src.get("has_cape_dutch_gable", False)),
+            "transept": bool(specs_src.get("has_transept_cross_gable", False)),
             "summary": specs_src.get("architectural_summary", ""),
+        }
+        tp = c.get("texture_profile") or {}
+        tex_profile = {
+            "wall": tp.get("wall", "wall_stucco"),
+            "roof": tp.get("roof", "roof_tiles"),
         }
         colors = extract_colors(c.get("pbr_textures_by_category"))
 
@@ -480,6 +500,7 @@ def main() -> int:
                 "bearing": round(float(placement["axis_bearing_deg"]), 1),
                 "polygon": poly,
                 "specs": specs,
+                "tex": tex_profile,
                 "colors": colors,
                 "glb": glb_rel,
             }
@@ -498,7 +519,9 @@ def main() -> int:
         )
 
     manifest_doc = {
-        "schemaVersion": 1,
+        "schemaVersion": 2,
+        "texturesDir": "assets/parishes/textures",
+        "textures": tex_files,
         "conventions": {
             "units": "1 unit = 1 meter",
             "sanctuary": "-Z",

@@ -88,9 +88,10 @@ class ChurchGltfLoader{
       const {json,bin,getAccessor}=parsed;
       const textureCache=new Map();
 
-      const loadTexture=texIndex=>{
+      const loadTexture=(texIndex,isSRGB=true)=>{
         if(texIndex==null)return null;
-        if(textureCache.has(texIndex))return textureCache.get(texIndex);
+        const cacheKey=texIndex+':'+(isSRGB?1:0);
+        if(textureCache.has(cacheKey))return textureCache.get(cacheKey);
         const texDef=json.textures?.[texIndex];
         const imgDef=texDef&&json.images?.[texDef.source];
         if(!imgDef||imgDef.bufferView==null)return null;
@@ -101,11 +102,13 @@ class ChurchGltfLoader{
         const img=new Image();
         const tex=new THREE.Texture(img);
         tex.flipY=false;
-        tex.encoding=THREE.sRGBEncoding;
+        tex.wrapS=THREE.RepeatWrapping;
+        tex.wrapT=THREE.RepeatWrapping;
+        tex.encoding=isSRGB?THREE.sRGBEncoding:THREE.LinearEncoding;
         img.onload=()=>{tex.needsUpdate=true;URL.revokeObjectURL(url);};
         img.onerror=()=>URL.revokeObjectURL(url);
         img.src=url;
-        textureCache.set(texIndex,tex);
+        textureCache.set(cacheKey,tex);
         return tex;
       };
 
@@ -125,8 +128,16 @@ class ChurchGltfLoader{
           mat.depthWrite=false;
         }
         if(pbr.baseColorTexture){
-          const tex=loadTexture(pbr.baseColorTexture.index);
+          const tex=loadTexture(pbr.baseColorTexture.index,true);
           if(tex)mat.map=tex;
+        }
+        if(m.normalTexture){
+          const ntex=loadTexture(m.normalTexture.index,false);
+          if(ntex){
+            mat.normalMap=ntex;
+            const sc=m.normalTexture.scale!==undefined?m.normalTexture.scale:1;
+            mat.normalScale=new THREE.Vector2(sc,sc);
+          }
         }
         if(Array.isArray(m.emissiveFactor)){
           mat.emissive.setRGB(m.emissiveFactor[0],m.emissiveFactor[1],m.emissiveFactor[2]);

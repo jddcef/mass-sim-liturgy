@@ -21,9 +21,20 @@ for(let i=1;i<ADCT_PARISHES.length;i++){
 const manifestBySlug=new Map(manifest.churches.map(c=>[c.slug,c]));
 const seenSlugs=new Set();
 
+assert.equal(manifest.schemaVersion,2,'Manifest schemaVersion must be 2');
+assert.ok(Array.isArray(manifest.textures)&&manifest.textures.length===26,'Expected 26 shared procedural textures in manifest');
+for(const fname of manifest.textures){
+  const tpath=path.join(__dirname,manifest.texturesDir||'assets/parishes/textures',fname);
+  assert.ok(fs.existsSync(tpath),'Missing shared texture: '+fname);
+  assert.ok(fs.statSync(tpath).size>500,'Empty shared texture: '+fname);
+}
+
 for(const p of ADCT_PARISHES){
   assert.ok(!seenSlugs.has(p.slug),'Duplicate slug: '+p.slug);
   seenSlugs.add(p.slug);
+  assert.ok(p.tex&&p.tex.wall&&p.tex.roof,'Expected tex profile for '+p.slug);
+  assert.ok(fs.existsSync(path.join(__dirname,'assets/parishes/textures',p.tex.wall+'_diffuse.jpg')),'Missing wall diffuse texture for '+p.slug);
+  assert.ok(fs.existsSync(path.join(__dirname,'assets/parishes/textures',p.tex.roof+'_diffuse.jpg')),'Missing roof diffuse texture for '+p.slug);
   assert.ok(Array.isArray(p.polygon)&&p.polygon.length>=3,'Valid polygon required for '+p.slug);
   for(const pt of p.polygon){
     assert.ok(Array.isArray(pt)&&pt.length===2&&Number.isFinite(pt[0])&&Number.isFinite(pt[1]),'Finite polygon vertex in '+p.slug);
@@ -105,8 +116,10 @@ for(const slug of sampleSlugs){
       }
       const pos=getAccessor(prim.attributes.POSITION);
       const nrm=getAccessor(prim.attributes.NORMAL);
+      const uv=getAccessor(prim.attributes.TEXCOORD_0);
       assert.ok(pos&&pos.length>=9&&pos.length%3===0,'Valid POSITION accessor in '+slug);
       assert.ok(nrm&&nrm.length===pos.length,'Valid NORMAL accessor in '+slug);
+      assert.ok(uv&&uv.length===pos.length/3*2,'Valid TEXCOORD_0 accessor in '+slug);
       for(let i=0;i<pos.length;i++){
         assert.ok(Number.isFinite(pos[i])&&Number.isFinite(nrm[i]),'Finite vertex/normal in '+slug);
       }

@@ -1626,6 +1626,7 @@ function applyGraphics(profile,peopleChoice=PeopleDetail.storedChoice()){
   });
   applyPeopleLevel(peopleChoice);
   ChurchMaterials.configure(scene,renderer,profile);
+  if(typeof RealParishShells!=='undefined')RealParishShells.setTextureQuality(profile);
   if(typeof SceneRealism!=='undefined')SceneRealism.configure({scene,renderer,camera:camera3d,THREE,overlay:sceneLabels,
     windows:()=>windowsGroup,walls:()=>fadingWalls.map(w=>w.mesh),
     dynamic:()=>[...Object.values(figures).map(f=>f.root),...congregation.map(p=>p.figure.root)]},profile);

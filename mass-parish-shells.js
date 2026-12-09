@@ -15,8 +15,102 @@ const RealParishShells=(()=>{
   let modelSource='none';
   let loadEpoch=0;
   let statusListeners=[];
+  let currentTexQuality='medium';
   const glbCache=new Map();
+  const sharedTexCache=new Map();
   const bySlug=new Map((typeof ADCT_PARISHES!=='undefined'?ADCT_PARISHES:[]).map(p=>[p.slug,p]));
+
+  function resolveTexQuality(profile){
+    if(typeof profile==='string')return ['flat','medium','high'].includes(profile)?profile:'medium';
+    if(!profile||!profile.textures)return 'flat';
+    return ((profile.rank||0)>=2||profile.normalMaps)?'high':'medium';
+  }
+
+  function loadSharedTexture(file,isSRGB=true){
+    if(!file||typeof window==='undefined'||!/^https?:$/i.test(window.location.protocol))return null;
+    if(typeof THREE==='undefined')return null;
+    const key=file+':'+(isSRGB?1:0);
+    if(sharedTexCache.has(key))return sharedTexCache.get(key);
+    const img=new Image();
+    const tex=new THREE.Texture(img);
+    tex.flipY=false;
+    tex.wrapS=THREE.RepeatWrapping;
+    tex.wrapT=THREE.RepeatWrapping;
+    tex.encoding=isSRGB?THREE.sRGBEncoding:THREE.LinearEncoding;
+    img.onload=()=>{
+      tex.needsUpdate=true;
+      if(typeof renderFrame==='function')renderFrame();
+    };
+    img.src='assets/parishes/textures/'+file;
+    sharedTexCache.set(key,tex);
+    return tex;
+  }
+
+  function materialTextureSpec(matName,parish){
+    const wall=parish?.tex?.wall||'wall_stucco';
+    const roof=parish?.tex?.roof||'roof_tiles';
+    const map={
+      Mat_Walls:{base:wall,normalScale:0.8},
+      Mat_Tower:{base:wall,normalScale:0.8},
+      Mat_Trim:{base:wall,normalScale:0.55},
+      Mat_Roof:{base:roof,normalScale:0.95},
+      Mat_Foundation:{base:'foundation_stone',normalScale:0.9},
+      Mat_Floor:{base:'floor_tile',normalScale:0.75},
+      Mat_Glass:{base:'glass_leaded',normalScale:0.65},
+      Mat_StainedGlass:{base:'stained_glass_default',normalScale:0.8},
+      Mat_Entrance:{base:'wood_grain',normalScale:0.75}
+    };
+    return map[matName]||null;
+  }
+
+  function applyTextureQualityToMaterial(mat,quality,parish){
+    if(!mat)return;
+    if(!mat.userData.realTexOrig){
+      const spec=materialTextureSpec(mat.name,parish);
+      if(spec){
+        mat.userData.realTexOrig={
+          map:mat.map||loadSharedTexture(spec.base+'_diffuse.jpg',true),
+          normalMap:mat.normalMap||loadSharedTexture(spec.base+'_normal.png',false),
+          normalScale:spec.normalScale
+        };
+      }else if(mat.map||mat.normalMap){
+        mat.userData.realTexOrig={
+          map:mat.map||null,
+          normalMap:mat.normalMap||null,
+          normalScale:mat.normalScale?mat.normalScale.x:1
+        };
+      }else return;
+    }
+    const orig=mat.userData.realTexOrig;
+    const nextMap=quality==='flat'?null:orig.map;
+    const nextNorm=quality==='high'?orig.normalMap:null;
+    let changed=mat.map!==nextMap||mat.normalMap!==nextNorm;
+    mat.map=nextMap;
+    mat.normalMap=nextNorm;
+    if(nextNorm&&typeof THREE!=='undefined'&&THREE.Vector2){
+      const s=orig.normalScale??0.8;
+      if(!mat.normalScale)mat.normalScale=new THREE.Vector2(s,s);
+      else mat.normalScale.set(s,s);
+    }
+    if(changed)mat.needsUpdate=true;
+  }
+
+  function applyTextureQualityToGroup(group,quality=currentTexQuality,parish=activeParish){
+    if(!group)return;
+    group.traverse(obj=>{
+      if(!obj.isMesh||!obj.material)return;
+      for(const m of [].concat(obj.material))applyTextureQualityToMaterial(m,quality,parish);
+    });
+  }
+
+  function setTextureQuality(profileOrLevel){
+    const next=resolveTexQuality(profileOrLevel);
+    if(next===currentTexQuality&&!rootGroup)return;
+    currentTexQuality=next;
+    if(!rootGroup)return;
+    applyTextureQualityToGroup(rootGroup,next,activeParish);
+    if(typeof renderFrame==='function')renderFrame();
+  }
 
   function notifyStatus(){
     for(const fn of statusListeners){
@@ -305,13 +399,21 @@ const RealParishShells=(()=>{
     cloned.traverse(obj=>{
       if(obj.isMesh){
         if(obj.geometry)obj.geometry=obj.geometry.clone();
-        if(obj.material)obj.material=Array.isArray(obj.material)?obj.material.map(m=>m.clone()):obj.material.clone();
+        if(obj.material){
+          const cloneMat=m=>{
+            const c=m.clone();
+            c.userData=Object.assign({},m.userData);
+            delete c.userData.realTexOrig;
+            return c;
+          };
+          obj.material=Array.isArray(obj.material)?obj.material.map(cloneMat):cloneMat(obj.material);
+        }
       }
     });
     return cloned;
   }
 
-  function mountGlbScene(glbScene,space){
+  function mountGlbScene(glbScene,space,parish=activeParish){
     const wrapper=new THREE.Group();
     wrapper.name='Real_GlbShell';
     const cloned=cloneGlbScene(glbScene);
@@ -328,6 +430,7 @@ const RealParishShells=(()=>{
         if(typeof markGlow==='function')markGlow(obj,'window');
       }
     });
+    applyTextureQualityToGroup(cloned,currentTexQuality,parish);
     applyViewModeToGroup(wrapper,viewMode);
     return wrapper;
   }
@@ -441,6 +544,7 @@ const RealParishShells=(()=>{
             registerWall(obj);
           }
         });
+        applyTextureQualityToGroup(gltf.scene,currentTexQuality,activeParish);
         rootGroup=wrapper;
         if(typeof scene!=='undefined'&&scene)scene.add(rootGroup);
         modelSource='local-glb';
@@ -470,12 +574,14 @@ const RealParishShells=(()=>{
     active:()=>activeParish,
     space:()=>activeSpace,
     viewMode:()=>viewMode,
+    textureQuality:()=>currentTexQuality,
     modelSource:()=>modelSource,
     seats:()=>realSeats,
     statusInfo,
     onStatus:fn=>{statusListeners.push(fn);},
     select,
     setViewMode,
+    setTextureQuality,
     rebuildPews,
     loadLocalGlb,
     clear
