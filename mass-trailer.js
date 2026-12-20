@@ -305,10 +305,11 @@ const MassTrailer=(()=>{
     if(!smoothLookPos)smoothLookPos=targetPos.clone();
     else smoothLookPos.lerp(targetPos,1-Math.exp(-Math.min(.1,dt||1/60)*14));
     const look=smoothLookPos.clone().add(new THREE.Vector3(...interp.lookOffset));
-    const cam=smoothLookPos.clone().add(new THREE.Vector3(...interp.camOffset));
+    const frame=typeof fitTrailerFrame==='function'?fitTrailerFrame(interp.fov,camera3d.aspect):{fov:interp.fov,distance:1};
+    const cam=smoothLookPos.clone().add(new THREE.Vector3(...interp.camOffset).multiplyScalar(frame.distance));
     camera3d.position.copy(cam);
     controls.target.copy(look);
-    camera3d.fov=interp.fov;
+    camera3d.fov=frame.fov;
     camera3d.updateProjectionMatrix();
     camera3d.lookAt(look);
   }

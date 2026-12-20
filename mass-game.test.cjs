@@ -2327,6 +2327,15 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
     assert.ok(Math.abs(interp(shot,-1).progress)<1e-9&&Math.abs(interp(shot,2).progress-1)<1e-9);
   }
   function cueRoleOk(r){return ['P','D','L','L2','Ps','E','ppl'].includes(r);}
+  // Portrait screens keep most of the shot's composed width in frame.
+  const fit=G('fitTrailerFrame');
+  same(fit(40,16/9),{fov:40,distance:1});same(fit(40,2.4),{fov:40,distance:1});
+  for(const fov of [18,34,44,65])for(const aspect of [.46,.75,1,1.4]){
+    const f=fit(fov,aspect),rad=Math.PI/180;
+    assert.ok(f.fov>=fov&&f.fov<=Math.max(fov,fov*1.5)&&f.distance>=1&&f.distance<=2.2,'bounded portrait framing');
+    const width=Math.tan(f.fov*rad/2)*aspect*f.distance,reference=Math.tan(fov*rad/2)*16/9;
+    assert.ok(width>=.6*reference||f.distance===2.2,'portrait keeps width for fov '+fov+' aspect '+aspect);
+  }
   setup('P',{});
 }
 
