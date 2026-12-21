@@ -58,7 +58,9 @@ Classic scripts load in this order and share globals:
 | `mass-game-audio.js` | WebAudio bells, thurible, cues and backing tracks. |
 | `mass-game-view.js` | Camera pad, highlight mode, first person, speaker view. |
 | `mass-game-path.js` | The Path map, list and detail panel (`PathView`), progress storage. |
-| `mass-game-practice.js`, `mass-game-practice.css` | Optional Practice room controller and accessible scene markers; pure round/scoring/record rules remain in `mass-game-logic.js`. |
+| `mass-game-practice.js`, `mass-game-practice.css` | Practice room shell (`PracticeRoom`): full-screen layout, hub, how-to-play and result cards, records, input and pausing. |
+| `mass-game-practice-3d.js` | `PracticeStage`: the isolated 3D stage for the mini-games (camera fitted to the free part of the screen, tappable labels, tweens, figures, furniture and vessel models, disposal). |
+| `mass-game-practice-games.js` | `PracticeGames`: the eleven mini-game scenes. Pure rounds, scoring and records remain in `mass-game-logic.js`. |
 | `mass-game-ui.js` | Hover tips, search and index card, feedback dialog. |
 | `feedback-config.js` | `FEEDBACK_ENDPOINT` (empty means offline fallback). |
 | `mass-game.js` | Game controller: setup form, phases, questions, the Missal view, scene extras (sacristy, cupboard, doors). |
@@ -175,32 +177,32 @@ Optional **Practice room** opens through a **Mini-games** button at the top
 of every setup layout and in the simulator header, without submitting setup
 or rebuilding the celebration. Playback, answer time and pending game delays
 pause; closing restores the prior setup visibility, camera and playback state.
-MG01 finds five visible targets in the current 3D church, with named/description
-clues and picture hints. MG02 moves illustrated objects from a cupboard onto a
-visual preparation board, with optional mouse dragging, pick/tap destinations,
-keyboard controls, visible placements, reset and feedback from the shared
-preparation rules. MG03 orders
-minister groups and assigns their carried objects. MG02/MG03 support only their
-four explicitly labelled ordinary Mass arrangements, not special rites or a
-Bishop. Cross and candles are one shared rank. MG06 inspects six illustrated
-ordinary-Mass before-entrance scenes, including two correct scenes. Its supported
-set is Lectionary/ambo, Missal/chair, chalice/credence and white altar cloth;
-cross and two candles are already in place, other preparation assumed ready.
-Correct Book of the Gospels placement on the altar is permitted. Click an
-object or a furnishing missing preparation, or choose Nothing wrong. Hints
-are optional; explanations cite GIRM 117-118 and 306. This is a fixed training
-illustration, not a saved parish inspection or an assessment of missed cues.
-MG10 is abstract rhythm and
-direction timing, not a universal incensation pattern. MG11 balances and moves
-a symbolic lighter flame through three candle targets ending at the Easter
-Candle, not a ritual lighting order. MG12 matches symbolic glow numbers and
-timing pulses, not real ignition procedures or heat/fuel advice. No activity
-instructs real fire handling or depicts injury. These three games have Standard,
-Slow and untimed Assisted modes, button/keyboard controls, reset, replay,
-skip-target and finish-now actions. Assistance does not cap stars; early
-completion leaves unvisited targets unscored. They use the existing render
-hook, no additional animation loops, timers, audio or global input listeners.
-All exercises are keyboard/touch accessible, with untimed alternatives.
+All eleven games are played in 3D on the whole screen. On every screen size:
+
+- one instruction line at the top, and the choices as large buttons (54 px high, or
+  44 px on a sideways phone) at the bottom or, on a sideways phone, at the right;
+- the camera fits the action into the space those leave free, so nothing needed
+  for play is ever covered by a panel;
+- a how-to-play card of at most three steps before the first round, reachable
+  again with **?**, which pauses the game;
+- each scene has named, focusable labels, so touch, mouse, keyboard and screen
+  readers all use the same places.
+
+MG01 uses the simulator's own church and camera; the other ten use an isolated
+scene, during which the simulator's frame is skipped (`PracticeRoom.takeover`).
+MG02 and MG03 support only four labelled ordinary Mass arrangements, not special
+rites or a Bishop; cross and candles are one shared rank. MG06 inspects six
+before-Mass scenes, two of them correct. Its supported set is Lectionary/ambo,
+Missal/chair, chalice/credence and white altar cloth. Correct Book of the Gospels
+placement on the altar is permitted. Tapping the misplaced object, where it stands
+or the place left empty all count as finding the fault. Explanations cite GIRM
+117-118 and 306. This is a fixed training scene, not a saved parish inspection.
+MG10 is rhythm and direction, not a universal incensation pattern. MG11 moves a
+virtual flame to three candles ending at the Easter Candle, not a ritual lighting
+order. MG12 is a hold-and-release game with no real units, ignition procedure or
+heat advice. No activity instructs real fire handling or depicts injury. These
+three have Easy (default), Full speed and No timing modes; the pace does not cap
+stars. Games add no animation loops of their own and pause while a card is open.
 Finishing always counts as completion; performance
 stars use 70%/90% thresholds independently. Best stars and completion counts
 are stored only in versioned `massGamePractice`, never in celebration progress,

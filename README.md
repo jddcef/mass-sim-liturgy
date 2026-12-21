@@ -77,97 +77,63 @@ universal requirements.
 ### Practice room
 
 Choose **Mini-games** at the top of setup (in every menu layout), or directly
-in the simulator header, for eleven optional games in the Practice room. The hub
-displays illustrated cards grouped by **Church & Order**, **Preparation & Care**,
-and **Virtual Coordination**, along with 1–3 star badges, a mastery tracker, and
-offline WebAudio cues:
+in the simulator header, for eleven optional 3D games. Each one fills the whole
+screen: one line at the top says what to do, and large buttons sit under your
+thumbs at the bottom (or on the right when a phone is held sideways). A short
+**how to play** card opens first; the **?** button shows it again and pauses the
+game.
 
-- **Know your church** (MG01): find five targets using numbered markers in the 3D
-  scene, with named or description clues, framed picture hints, a **Reset view**
-  button and smooth camera focus on found targets.
-- **Sacristy scramble** (MG02): pick up illustrated objects from a cupboard and
-  place them on a preparation board, leaving distractors behind.
-- **Line up the procession** (MG03): arrange illustrated minister rank cards along
-  a visual centre aisle (by clicking Earlier/Later or dragging) and assign their
-  carried objects.
-- **What comes next?** (MG04): six questions across Sunday Mass, Weekday Mass
-  and Sunday Mass with incense mixing "what comes immediately next?" cards
-  (supporting `1`–`4` keys) with 4-step sequence ordering.
-- **Book-marker challenge** (MG05): clip four silk ribbons into an illustrated
-  two-page book spread (Priest Sunday Missal, Priest Weekday Missal, Deacon Book
-  of the Gospels & Prayers, or Congregation Pew Missal), then jump to prompted
-  passages using your bookmarks and Beginner or Expert clues.
-- **M.C. spot-check** (MG06): inspect six illustrated before-Mass scenes for a
-  misplaced book or chalice, a bare altar, or **Nothing wrong**.
-- **Pack away properly** (MG08): sort ten after-Mass tasks into **Do / Put away**,
-  **Not used in this Mass**, or **Refuse / Never do** (catching unsafe or
-  improper actions).
-- **Swing the thurible** (MG10), **Light the candle** (MG11) & **Light the
-  charcoal for the thurible** (MG12): real-time 3D Three.js scenes with direct
-  mouse/touch and keyboard controls, a quick `↻` reset button, an automatic
-  **Finish & Save** / **Play Again** overlay, and **Standard**, **Slow** and
-  untimed **Assisted** modes.
-- **At the altar** (MG13): first-person 3D view with two animated priestly
-  hands across three modes (**Full Altar Sequence**, **Preparation of the Altar
-  & Gifts**, and **Fraction & Commingling** during *Agnus Dei*), clickable 3D
-  altar zones and breakable Host halves, HUD quick actions, and prayer cues.
+- **Know your church** (MG01): tap a numbered marker in the simulator's church to
+  fly in, then say whether this is what you were asked to find. Clues by name or
+  by description.
+- **Sacristy scramble** (MG02): one object at a time is in your hand. Tap the place
+  in the church where it belongs, or leave it in the cupboard. A line about
+  today's Mass tells you what is needed.
+- **Line up the procession** (MG03): tap who goes next, choose what they carry, and
+  watch them walk into line. The procession then sets off.
+- **What comes next?** (MG04): ministers act out a moment of the Mass. Say what
+  follows, or tap four moments in order.
+- **Book-marker challenge** (MG05): turn the pages of a 3D book, mark four texts
+  with ribbons, then remember which ribbon opens the book at which text.
+- **M.C. spot-check** (MG06): look around the sanctuary and tap what is wrong, or
+  say that all is correct. The camera shows it being put right.
+- **Pack away properly** (MG08): after Mass, **Do it**, **Not used today** or
+  **Never do this**.
+- **Swing the thurible** (MG10): a ring closes on the left, centre or right. Swing
+  that way when it turns green: tap the ring, swipe, or use the buttons.
+- **Light the candle** (MG11): drag anywhere to carry the flame to the wick and
+  hold it there against the breeze. Trim the wax when it hides the wick.
+- **Light the charcoal for the thurible** (MG12): press and hold to make the coal
+  glow; let go when the marker is in the green.
+- **At the altar** (MG13): through the Priest's eyes, bring the corporal, Missal,
+  purificator and vessels to their places, then break the Host at the *Agnus Dei*.
 
-Use touch or keyboard controls; no dragging or fast reactions are required.
-Sacristy and pack-away cards move visibly between trays and destinations: pick a
-card, then tap a destination; Tab and Enter/Space work too, and mouse
-drag-and-drop is optional. Placement feedback uses the existing preparation and
-pack-away rules; cards can be moved again, or the whole board reset.
+Swing, candle and charcoal open at an **Easy** pace, and also offer **Full speed**
+and **No timing**. Every game works with touch, mouse or keyboard: Tab and Enter
+reach every place and button, `1`-`9` press the buttons at the bottom, arrow keys
+swing, move the flame and turn pages, and the space bar holds the coal. Drag to
+look from the side in the games that place or find things. **Escape** goes back to
+the list of games, and closes the Practice room from there.
 
-M.C. spot-check covers only the Lectionary at the ambo, Missal near the chair,
-chalice at the credence and white altar cloth; cross and two candles are already
-in place, and the Book of the Gospels may correctly be on the altar. Optional
-hints and sourced explanations accompany each inspection. It is not a general
-inspection tool or a missed-cue game.
+These are games, not rubrics, a ritual candle order, or instructions for actual
+fire or charcoal. Do not copy them with real flame, fuel, hot equipment or sacred
+vessels.
 
-In **Swing the thurible**, wait for the shrinking 3D target ring to turn green,
-then click the glowing target (or anywhere in its direction), swipe, or press
-Left / Up / Right; 3D forward swings, incense smoke bursts and thurible chain
-audio celebrate on-beat hits. **Light the candle** progresses from Easy to Hard
-across three distinct 3D candles (Small candle with an open wick, Tall candle
-with a shallow wax well, and Easter Candle with a deep wax crater): guide the
-3D brass taper flame with your pointer or arrow keys and hold steady at each
-wick (or press L / **Light wick**), countering breeze tilt with A/D or balance
-buttons, or use **`✂ Trim wax rim`** (`X`) to trim thick untrimmed wax rims
-without penalty. Symbolic hand-zone contact resets reach without depicting
-injury. **Light the charcoal for the thurible** renders an open 3D brass
-censer bowl with three sculpted charcoal briquettes: adjust the abstract glow
-number (Left/Right or scroll wheel) and click the 3D censer or press P on the
-green band to ignite each coal. All three have **Slow** and **Assisted**
-options. Assisted freezes time and drift; T / **Advance marker +10** steps the
-timing marker to 50 before acting. Changing controls or **Reset round** (`↻`)
-starts afresh without recording a result. **Skip target** and **Finish round
-now** allow completion at any accuracy, and an on-screen banner offers
-**Finish & Save** or **Play Again** as soon as the round completes.
+Preparation and procession support four ordinary Mass arrangements: one server,
+four servers, five servers with incense and a Deacon, or two servers with a
+processing lector. They do not cover special rites or celebrations with a Bishop.
+Spot-check covers only the Lectionary at the ambo, Missal near the chair, chalice
+at the credence and white altar cloth; the Book of the Gospels may correctly be on
+the altar. These are illustrative exercises, not a complete preparation course or
+an approved ceremonial.
 
-These are virtual coordination games, not incensation rubrics, a ritual candle
-order, or instructions for actual fire or charcoal. Do not copy them with real
-flame, fuel or hot equipment. Charcoal numbers and pulses have no physical units
-or meaning.
-
-Preparation and procession currently support four labelled ordinary Mass
-arrangements: one server, four servers, five servers with incense and a Deacon,
-or two servers with a processing lector. They do not cover special rites or
-celebrations with a Bishop. Cross and candles share a rank; spacing and some
-preparation alternatives are schematic. These are illustrative exercises, not a
-complete preparation course or an approved ceremonial.
-
-Every finished round counts as completed. Separate 1-3 stars show accuracy
-(2 at 70%, 3 at 90%); church-finding retries, reveals and hints reduce accuracy.
-Hands-on stars count timing/direction points or successful targets against at
-least the full round's possible points; unsuccessful attempts and symbolic
-contact reduce accuracy. Assistance does not reduce stars. Skipping or finishing
-early never blocks completion, but unvisited targets earn no accuracy points.
-Practice records use their own local save, not celebration milestones, scores
-or settings. Inspection stars count correct first choices across the six scenes;
-hints do not penalise them. Replay freely, or return with **Escape**.
-Practice pauses playback, answer timers and pending choreography callbacks.
-Closing restores the actual prior context: setup stays open if it was open,
-and direct simulator entry returns to the game, retaining camera and settings.
+Every finished round counts as completed. Separate 1-3 stars show accuracy (2 at
+70%, 3 at 90%), based on your first answer or on tries needed; the result card
+lists what is worth another look. In **Know your church** and **Line up the
+procession** a hint counts as a miss. An easier pace never lowers the stars.
+Practice records use their own local save, not celebration milestones, scores or
+settings. Practice pauses playback, answer timers and pending choreography, and
+closing it restores the setup or simulator exactly as you left it.
 
 Found a mistake or have an idea? Use the **💬 Feedback** button in the game.
 It is anonymous.

@@ -27,6 +27,12 @@ const G=name=>run(name);
     const distractor=items.find(i=>!i.needed);
     placements[distractor.id]=distractor.places[0];
     assert.equal(G('practiceSacristyResult')(items,placements).correct,perfect.total-1);
+    const cards=G('practiceSacristyCards')(scenario.id,42),dealt=cards.map(i=>i.id);
+    assert.equal(cards.length,12);
+    for(const pair of [['gospels','gospelsAltar'],['procCross','altarCross']])
+      assert.equal(pair.filter(id=>dealt.includes(id)).length,1,'one copy of '+pair[0]);
+    assert.ok(items.filter(i=>i.needed).every(i=>dealt.includes(i.id)),'every needed object is dealt');
+    assert.equal(G('practiceScenarioBrief')(scenario.id).includes('no incense'),!options.incense);
     const procession=G('practiceProcessionRound')(scenario.id,42);
     const ids=procession.ranks.map(r=>r.id),kits=Object.fromEntries(procession.ranks.map(r=>[r.id,r.kit]));
     const result=G('practiceProcessionResult')(procession.ranks,ids,kits);
@@ -186,13 +192,13 @@ const G=name=>run(name);
   assert.equal(candle.candles[1].difficulty,'Medium');assert.ok(candle.candles[1].wellDepth>0);
   assert.equal(candle.candles[2].difficulty,'Hard');assert.ok(candle.candles[2].wellDepth>candle.candles[1].wellDepth);
   candle=act(candle,'light');assert.equal(candle.correct,0);assert.match(candle.message,/Not at/);
-  let unstable={...candle,x:50,y:56,tilt:29};
-  assert.match(act(unstable,'light').message,/unsteady/);
+  let unstable={...candle,x:42,y:56,tilt:29};
+  assert.match(act(unstable,'light').message,/tipping/);
   const litOne=act({...unstable,tilt:28},'light');
   assert.equal(litOne.correct,1);same(litOne.lit,[0]);
   // Trimming an already-open candle is a safe no-op; trimming Tall candle widens reach & steadiness without penalty
-  assert.match(act(candle,'trim').message,/already open/);
-  const preTrim=act({...candle,x:50,y:56,tilt:0},'light');
+  assert.match(act(candle,'trim').message,/already clear/);
+  const preTrim=act({...candle,x:42,y:56,tilt:0},'light');
   const trimmed=act(preTrim,'trim');
   assert.equal(trimmed.candles[1].trimmed,true);assert.equal(trimmed.candles[1].wellDepth,0);
   assert.ok(trimmed.candles[1].reach>preTrim.candles[1].reach&&trimmed.candles[1].steady>preTrim.candles[1].steady);
@@ -202,7 +208,7 @@ const G=name=>run(name);
   assert.equal(contact.x,24);assert.equal(contact.tilt,0);assert.equal(contact.attempts,candle.attempts+1);
   assert.equal(tick({...candle,mode:'standard',tilt:75,elapsed:.7},.1).tilt,0);
   // Hold-to-ignite auto-lights when steady in reach
-  let hold={...create('MG11','standard',1),x:50,y:56,tilt:0,ignite:0};
+  let hold={...create('MG11','standard',1),x:42,y:56,tilt:0,ignite:0};
   for(let i=0;i<15&&hold.index===0;i++)hold=tick(hold,.1);
   assert.equal(hold.index,1);assert.equal(hold.correct,1);same(hold.lit,[0]);
   // Aim helper moves flame toward target without mutating input
@@ -221,17 +227,32 @@ const G=name=>run(name);
   assert.equal(candle.candles[2].name,'Easter Candle');same(result(candle),{correct:3,total:3,details:[]});
   same(candle.lit,[0,1,2]);
   assert.equal(act({...create('MG11','assisted',1),x:94},'right').x,94);
-  let coal=create('MG12','assisted',1);
-  assert.match(act(coal,'pulse').message,/Glow mismatch/);
-  assert.match(act({...coal,glow:30},'pulse').message,/early/);
-  for(const [phase,success] of [[.38,true],[.62,true],[.379,false],[.621,false]]){
-    assert.equal(act({...coal,phase,glow:20},'pulse').index,success?1:0);
+  // The breeze pushes the flame off the point aimed at, less in Slow.
+  const gust={...create('MG11','standard',1),index:2,wind:1,x:74,y:32};
+  const pushed=aim(gust,50,32,.1).x-50,pushedSlow=aim({...gust,mode:'slow'},50,32,.1).x-50;
+  assert.ok(pushed>pushedSlow&&pushedSlow>0);
+
+  // MG12: hold to brighten, let go in the green
+  let coal=create('MG12','standard',1);
+  same([...coal.glows].sort(),[45,62,80]);
+  assert.ok(coal.band<create('MG12','slow',1).band,'Slow has a wider green zone');
+  coal=act(coal,'hold');assert.equal(coal.holding,true);
+  const brighter=tick(coal,.1);assert.ok(brighter.glow>coal.glow);
+  assert.ok(tick({...brighter,holding:false},.1).glow<brighter.glow,'it dims when let go');
+  same(act({...coal,glow:7},'release').attempts,0,'a brush of the button is not an attempt');
+  const target=coal.glows[0];
+  for(const [glow,ok] of [[target-9,true],[target+9,true],[target-9.1,false],[target+9.1,false]]){
+    const next=act({...coal,glow},'release');
+    assert.equal(next.index,ok?1:0);assert.equal(next.lastPulse.ok,ok);assert.equal(next.attempts,1);
   }
-  assert.equal(act({...coal,phase:.5,glow:19},'pulse').index,0);
+  assert.match(act({...coal,glow:target-20},'release').message,/Too dim/);
+  assert.match(act({...coal,glow:target+15},'release').message,/Too bright/);
+  const over=tick({...coal,glow:99.9},.1);
+  assert.equal(over.glow,0);assert.equal(over.holding,false);assert.equal(over.attempts,1);assert.equal(over.index,0);
+  coal=create('MG12','assisted',1);
   while(!coal.done){
-    while(coal.glow<coal.glows[coal.index])coal=act(coal,'more');
-    for(let i=0;i<5;i++)coal=act(coal,'step');
-    coal=act(coal,'pulse');
+    while(coal.glow<coal.glows[coal.index]-coal.band)coal=act(coal,'more');
+    coal=act(coal,'release');
   }
   same(result(coal),{correct:3,total:3,details:[]});
   same(coal.lit,[0,1,2]);
@@ -332,6 +353,15 @@ const G=name=>run(name);
   }
   assert.throws(()=>seqRound('goodFriday',1),/Unsupported/);
   assert.throws(()=>seqAns({kind:'bad'},'x'),/Unsupported/);
+
+  // MG04 tableau: ministers stand where the rite puts them in the middle of the moment
+  const tableau=G('practiceTableau');
+  same(tableau(9).at.L,[200,222],'the lector is at the ambo for the first reading');
+  assert.equal(tableau(9).posture,'sit');assert.equal(tableau(13).posture,'stand');
+  assert.equal(tableau(26).posture,'kneel');assert.equal(tableau(26).raise,'host');
+  assert.equal(tableau(8).orans,true);
+  for(let k=0;k<41;k++)assert.ok(['stand','sit','kneel'].includes(tableau(k).posture),'posture '+k);
+  assert.throws(()=>tableau(99),/Unsupported/);
 
   // MG05: Book-marker challenge
   const bookRoles=G('PRACTICE_BOOK_ROLES'),bookRound=G('practiceBookRound'),ribbonRes=G('practiceBookRibbonResult'),bookFind=G('practiceBookFindAnswer');

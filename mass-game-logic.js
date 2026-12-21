@@ -1645,17 +1645,17 @@ const PRACTICE_GAMES=[
   ['MG13','At the altar']
 ];
 const PRACTICE_GAME_META={
-  MG01:{id:'MG01',category:'orientation',categoryLabel:'Church & Order',icon:'church',modeLabel:'3D Scene',tagline:'Locate sanctuary vessels, books, and furnishings in the 3D church.'},
-  MG02:{id:'MG02',category:'preparation',categoryLabel:'Preparation & Care',icon:'sacristy',modeLabel:'Board',tagline:'Arrange needed vessels and books from the sacristy cupboard.'},
-  MG03:{id:'MG03',category:'preparation',categoryLabel:'Preparation & Care',icon:'cross',modeLabel:'Order',tagline:'Order the entrance procession ranks and assign carried items.'},
-  MG04:{id:'MG04',category:'orientation',categoryLabel:'Church & Order',icon:'choices',modeLabel:'Quiz',tagline:'Anticipate the next rite and put Mass moments in order.'},
-  MG05:{id:'MG05',category:'orientation',categoryLabel:'Church & Order',icon:'book',modeLabel:'Book',tagline:'Place four silk ribbons in the liturgical book, then find texts on cue.'},
-  MG06:{id:'MG06',category:'preparation',categoryLabel:'Preparation & Care',icon:'eye',modeLabel:'Spot-check',tagline:'Spot misplaced books, vessels, or missing cloths before Mass.'},
-  MG08:{id:'MG08',category:'preparation',categoryLabel:'Preparation & Care',icon:'chalice',modeLabel:'Sorting',tagline:'Sort after-Mass care tasks into put away, unused, or refuse.'},
-  MG10:{id:'MG10',category:'handson',categoryLabel:'Virtual Coordination',icon:'thurible',modeLabel:'3D Action',tagline:'Swing a 3D thurible toward glowing sanctuary targets when the ring turns green.'},
-  MG11:{id:'MG11',category:'handson',categoryLabel:'Virtual Coordination',icon:'candle',modeLabel:'3D Action',tagline:'Guide a 3D taper flame from easy to deep candles, trimming wax if needed.'},
-  MG12:{id:'MG12',category:'handson',categoryLabel:'Virtual Coordination',icon:'lamp',modeLabel:'3D Action',tagline:'Kindle three 3D charcoals inside a brass censer by matching glow and pulse.'},
-  MG13:{id:'MG13',category:'handson',categoryLabel:'Virtual Coordination',icon:'altar',modeLabel:'3D First-Person',tagline:'Prepare the corporal and vessels in first-person 3D, then break the Host and mingle a particle at the Agnus Dei.'}
+  MG01:{id:'MG01',category:'orientation',categoryLabel:'Church & Order',icon:'church',modeLabel:'Explore',tagline:'Fly around the church and find what you are asked for.'},
+  MG02:{id:'MG02',category:'preparation',categoryLabel:'Preparation & Care',icon:'sacristy',modeLabel:'Place it',tagline:'Put each object where it belongs before Mass.'},
+  MG03:{id:'MG03',category:'preparation',categoryLabel:'Preparation & Care',icon:'cross',modeLabel:'Line up',tagline:'Send the ministers up the aisle in the right order.'},
+  MG04:{id:'MG04',category:'orientation',categoryLabel:'Church & Order',icon:'choices',modeLabel:'Quiz',tagline:'Watch a moment of the Mass, then say what happens next.'},
+  MG05:{id:'MG05',category:'orientation',categoryLabel:'Church & Order',icon:'book',modeLabel:'Memory',tagline:'Mark the book with ribbons, then find the pages again.'},
+  MG06:{id:'MG06',category:'preparation',categoryLabel:'Preparation & Care',icon:'eye',modeLabel:'Spot it',tagline:'Something may be out of place. Tap it before Mass begins.'},
+  MG08:{id:'MG08',category:'preparation',categoryLabel:'Preparation & Care',icon:'chalice',modeLabel:'Decide',tagline:'After Mass: do it, skip it, or never do it?'},
+  MG10:{id:'MG10',category:'handson',categoryLabel:'Virtual Coordination',icon:'thurible',modeLabel:'Rhythm',tagline:'Swing the thurible as each ring closes.'},
+  MG11:{id:'MG11',category:'handson',categoryLabel:'Virtual Coordination',icon:'candle',modeLabel:'Steady hand',tagline:'Carry the flame to the wick against the breeze.'},
+  MG12:{id:'MG12',category:'handson',categoryLabel:'Virtual Coordination',icon:'lamp',modeLabel:'Hold & release',tagline:'Hold to make the coal glow. Let go in the green.'},
+  MG13:{id:'MG13',category:'handson',categoryLabel:'Virtual Coordination',icon:'altar',modeLabel:'First person',tagline:'Prepare the altar and break the Host, through the Priest\u2019s eyes.'}
 };
 function practiceHandsOn(id,mode,seed){
   if(!['MG10','MG11','MG12'].includes(id)||!['standard','slow','assisted'].includes(mode))
@@ -1671,11 +1671,11 @@ function practiceHandsOn(id,mode,seed){
     x:24,y:78,tilt:0,ignite:0,wind:0,trimsUsed:0,glow:0,lit:[],pulseSeq:0,lastPulse:null,
     pattern,
     candles:[
-      {name:'Small candle',x:50,y:56,difficulty:'Easy',wellDepth:0,reach:11,steady:28,breeze:.55,trimmed:false},
-      {name:'Tall candle',x:50,y:44,difficulty:'Medium',wellDepth:.45,reach:8.5,steady:24,breeze:1,trimmed:false},
-      {name:'Easter Candle',x:50,y:32,difficulty:'Hard',wellDepth:.9,reach:7,steady:20,breeze:1.45,trimmed:false}
+      {name:'Small candle',x:42,y:56,difficulty:'Easy',wellDepth:0,reach:11,steady:28,breeze:.55,trimmed:false},
+      {name:'Tall candle',x:58,y:44,difficulty:'Medium',wellDepth:.45,reach:8.5,steady:24,breeze:1,trimmed:false},
+      {name:'Easter Candle',x:74,y:32,difficulty:'Hard',wellDepth:.9,reach:7,steady:20,breeze:1.45,trimmed:false}
     ],
-    glows:[30,60,40],message:'Ready. Use the 3D scene or controls below.',done:false};
+    glows:shuffled([45,62,80],random),band:mode==='standard'?9:14,holding:false,message:'Ready.',done:false};
 }
 function practiceHandsOnTick(state,seconds){
   if(state.done||state.mode==='assisted')return state;
@@ -1687,13 +1687,20 @@ function practiceHandsOnTick(state,seconds){
   }
   const speed=state.mode==='slow'?.45:1;
   const next={...state,elapsed:state.elapsed+dt*speed,phase:(state.phase+dt*speed/2)%1};
+  if(state.id==='MG12'){
+    // Held: the coal brightens. Let go: it dims again.
+    next.glow=Math.max(0,state.glow+dt*(state.holding?(state.mode==='slow'?26:46):-40));
+    if(next.glow>=100)return {...next,glow:0,holding:false,attempts:state.attempts+1,
+      pulseSeq:state.pulseSeq+1,lastPulse:{ok:false,index:state.index,seq:state.pulseSeq+1},
+      message:'Too bright! Let go while the marker is in the green.'};
+  }
   if(state.id==='MG11'){
     const target=state.candles[state.index];
     const wind=Math.sin(next.elapsed*1.4+state.index*1.7)*.65+Math.cos(next.elapsed*2.3+state.index)*.35;
     next.wind=wind;
     next.tilt=Math.max(-100,Math.min(100,state.tilt+wind*dt*speed*14*(target?.breeze||1)));
     if(Math.abs(next.tilt)>=75)return {...next,x:24,y:78,tilt:0,ignite:0,attempts:next.attempts+1,
-      message:'Symbolic hand zone reached: the virtual flame is reset. Balance before reaching again.'};
+      message:'The flame tipped too far. Start again from the side.'};
     const reached=target&&Math.hypot(next.x-target.x,next.y-target.y)<=(target.reach||9);
     const balanced=Math.abs(next.tilt)<=(target?.steady||24);
     if(reached&&balanced){
@@ -1703,7 +1710,7 @@ function practiceHandsOnTick(state,seconds){
         next.correct++;next.attempts++;next.index++;
         next.x=24;next.y=78;next.tilt=0;next.ignite=0;
         next.done=next.index>=3;
-        next.message=target.name+' lit in the simulation.';
+        next.message=target.name+' is lit.';
       }
     }else{
       next.ignite=Math.max(0,(state.ignite||0)-dt*1.8);
@@ -1716,14 +1723,16 @@ function practiceHandsOnAim(state,targetX,targetY,seconds){
   const dt=Math.max(0,Math.min(.1,seconds||.016));
   const tx=Math.max(6,Math.min(94,targetX)),ty=Math.max(6,Math.min(94,targetY));
   const step=Math.min(1,dt*11);
-  const nx=state.x+(tx-state.x)*step,ny=state.y+(ty-state.y)*step;
+  // The breeze pushes the flame off the point aimed at, so the player steers against it.
+  const push=(state.wind||0)*(state.candles[state.index]?.breeze||0)*(state.mode==='slow'?2.5:5);
+  const nx=Math.max(6,Math.min(94,state.x+(tx+push-state.x)*step)),ny=state.y+(ty-state.y)*step;
   const dx=nx-state.x;
   let tilt=state.tilt+dx*.35;
   if(Math.abs(dx)<1.2)tilt*=Math.max(0,1-dt*3.2);
   tilt=Math.max(-100,Math.min(100,tilt));
   if(Math.abs(tilt)>=75){
     return {...state,x:24,y:78,tilt:0,ignite:0,attempts:state.attempts+1,
-      message:'Symbolic hand zone reached: virtual flame reset. No injury is depicted.'};
+      message:'The flame tipped too far. Start again from the side.'};
   }
   return {...state,x:nx,y:ny,tilt};
 }
@@ -1738,7 +1747,7 @@ function practiceHandsOnAction(state,action){
   if(action==='skip'){
     next.index++;
     if(state.id==='MG11'){next.x=24;next.y=78;next.tilt=0;next.ignite=0;}
-    next.message='Target skipped; completion remains available.';
+    next.message='Skipped.';
   }else if(state.id==='MG10'&&['left','centre','right'].includes(action)){
     const dist=Math.abs(state.phase-.5);
     const limit=state.mode==='slow'?.28:.20;
@@ -1756,8 +1765,8 @@ function practiceHandsOnAction(state,action){
     next.lastSwing={dir:action,target:expected,timing,direction,quality,seq};
     if(quality==='perfect')next.message='Perfect swing!'+(next.streak>1?' Streak x'+next.streak+'.':'');
     else if(quality==='good')next.message='Good swing!';
-    else if(direction)next.message='Wait for the ring to turn GREEN!';
-    else next.message='Aimed '+action+' \u2014 click the glowing '+expected+' target!';
+    else if(direction)next.message='Right way, but wait for the green.';
+    else next.message='That was '+action+'. The ring was '+expected+'.';
     if(state.mode==='assisted')next.phase=0;
   }else if(state.id==='MG11'){
     const target=state.candles[state.index];
@@ -1766,18 +1775,18 @@ function practiceHandsOnAction(state,action){
       const [dx,dy]=moves[action];
       next.x=Math.max(6,Math.min(94,state.x+dx));next.y=Math.max(6,Math.min(94,state.y+dy));
       next.tilt=Math.max(-100,Math.min(100,state.tilt+dx*.55+dy*.25));
-      next.message='Reach adjusted. Keep steadiness within -'+(target?.steady||24)+' to +'+(target?.steady||24)+' at the wick.';
+      next.message='Flame moved. Hold it steady at the wick.';
     }else if(action==='balanceLeft'||action==='balanceRight'){
       next.tilt=Math.max(-100,Math.min(100,state.tilt+(action==='balanceLeft'?-10:10)));
       next.message='Balance adjusted.';
     }else if(action==='trim'){
       if(!target||target.wellDepth<=0||target.trimmed){
-        next.message='This candle wick is already open and trimmed.';
+        next.message='This wick is already clear.';
         return next;
       }
       next.candles=state.candles.map((c,i)=>i===state.index?{...c,trimmed:true,wellDepth:0,reach:c.reach+3.5,steady:c.steady+6}:c);
       next.trimsUsed=(state.trimsUsed||0)+1;
-      next.message='Wax rim trimmed! '+target.name+' is now easier to light.';
+      next.message='Wax trimmed. '+target.name+' is easier to light now.';
       return next;
     }else if(action==='light'){
       const reached=Math.hypot(state.x-target.x,state.y-target.y)<=(target.reach||9);
@@ -1785,30 +1794,33 @@ function practiceHandsOnAction(state,action){
       next.attempts++;
       if(reached&&balanced){
         next.lit=[...state.lit,state.index];next.correct++;next.index++;
-        next.message=target.name+' lit in the simulation.';
-      }else next.message=!reached?'Not at the wick yet. Guide the flame closer.':'At the wick, but unsteady. Steady within -'+(target.steady||24)+' to +'+(target.steady||24)+'.';
+        next.message=target.name+' is lit.';
+      }else next.message=!reached?'Not at the wick yet. Bring the flame closer.':'At the wick, but tipping. Hold it steady.';
     }
     if(Math.abs(next.tilt)>=75){
       next.x=24;next.y=78;next.tilt=0;next.ignite=0;next.attempts++;
-      next.message='Symbolic hand zone reached: virtual flame reset. No injury is depicted.';
+      next.message='The flame tipped too far. Start again from the side.';
     }
     if(next.index!==state.index){next.x=24;next.y=78;next.tilt=0;next.ignite=0;}
   }else if(state.id==='MG12'){
     if(action==='less'||action==='more'){
-      next.glow=Math.max(0,Math.min(100,state.glow+(action==='less'?-10:10)));
-      next.message='Symbolic glow adjusted. Match the target number.';
-    }else if(action==='pulse'){
-      const glow=Math.abs(state.glow-state.glows[state.index])<=10;
-      const timing=Math.abs(state.phase-.5)<=(state.mode==='slow'?.18:.12)+1e-9;
+      next.glow=Math.max(0,Math.min(100,state.glow+(action==='less'?-5:5)));
+      next.message='Glow changed. Stop in the green.';
+    }else if(action==='hold'){
+      next.holding=true;
+    }else if(action==='release'){
+      next.holding=false;
+      // A brush of the button is not an attempt.
+      if(state.glow<8)return next;
+      const target=state.glows[state.index],ok=Math.abs(state.glow-target)<=state.band;
       const seq=(state.pulseSeq||0)+1;
       next.pulseSeq=seq;
-      next.lastPulse={ok:glow&&timing,index:state.index,seq};
+      next.lastPulse={ok,index:state.index,seq};
       next.attempts++;
-      if(glow&&timing){
-        next.lit=[...state.lit,state.index];next.correct++;next.index++;
-        next.message='Virtual charcoal symbol '+next.index+' glowing.';next.phase=0;next.glow=0;
-      }
-      else next.message=!glow?'Glow mismatch: adjust the symbolic level.':state.phase<.5?'Pulse early: aim for the centre band.':'Pulse late: wait for the next pass.';
+      if(ok){
+        next.lit=[...state.lit,state.index];next.correct++;next.index++;next.glow=0;
+        next.message='Coal '+next.index+' is glowing.';
+      }else next.message=state.glow<target?'Too dim: hold a little longer.':'Too bright: let go a little sooner.';
     }
   }
   next.done=next.index>=(state.id==='MG10'?8:3);
@@ -1889,13 +1901,13 @@ function practiceAltarAction(state,action){
     if(item===step.object){
       next.selectedItem=item;
       next.lastFeedback='selected';
-      next.message='Picked up '+item+': now choose its target on the altar.';
+      next.message='Good. Now tap where it goes.';
       return next;
     }
     next.attempts++;
     next.mistakes++;
     next.lastFeedback='bad';
-    next.message='Wrong order: '+step.title+' comes next ('+step.cite+').';
+    next.message='Not that one yet. Next: '+step.title.toLowerCase()+' ('+step.cite+').';
     return next;
   }
   if((action===step.target||action==='step')&&(!state.selectedItem||state.selectedItem===step.object)){
@@ -1935,6 +1947,27 @@ function practiceOptions(id){
   if(!scenario)throw new RangeError('Unsupported practice scenario');
   return normaliseGameOptions('MC',{...scenario.fields,lector:true,collection:false}).options;
 }
+// The facts of a scenario that decide the answers, in one line.
+function practiceScenarioBrief(id){
+  const o=practiceOptions(id);
+  return [o.serverCount===1?'1 altar server':o.serverCount+' altar servers',o.deacon?'a Deacon':'no Deacon',
+    o.incense?'incense':'no incense',...(o.lectorProcession?['a lector in the procession']:[]),
+    o.giftsProcession?'the people bring up the gifts':'nobody brings up the gifts'].join(' \u00B7 ');
+}
+// Where everyone is in the middle of a moment of the Mass, on the floor plan, for a small 3D tableau.
+function practiceTableau(key){
+  const step=ORIGINAL_STEPS[key];
+  if(!step)throw new RangeError('Unsupported Mass moment');
+  const at=Object.fromEntries(Object.entries(HOME).map(([who,p])=>[who,p.slice()]));
+  for(let k=0;k<=key;k++){
+    for(const [who,moves] of Object.entries(ORIGINAL_STEPS[k].mv||{})){
+      for(const move of Array.isArray(moves)?moves:[moves])
+        if(k<key||move.a<=.55)at[who]=move.p[move.p.length-1].slice();
+    }
+  }
+  const posture=Array.isArray(step.posture)?step.posture.filter(([,t])=>t<=.5).pop()[0]:step.posture;
+  return {key,posture,at,orans:!!step.orans?.P,raise:step.raise?.[0]?.[0]||''};
+}
 function practiceChurchRound(entries,seed){
   const clues={
     altar:['The table at the centre of the Eucharistic celebration.','GIRM 296'],
@@ -1956,6 +1989,17 @@ function practiceSacristyRound(id,seed){
   const pool=new Set(['lectionary','missal','chalice','water','wine','ciborium',
     'procCross','procCandles','altarCross','gospels','gospelsAltar','thurible','chalice2','aspersory']);
   return shuffled(sacristanSetup(options).filter(item=>pool.has(item.id)),seededRandom(seed));
+}
+// One object at a time. Where the same thing is listed twice (carried in, or already in place), only the
+// copy needed today is dealt, so the player is never asked about both.
+function practiceSacristyCards(id,seed){
+  const items=practiceSacristyRound(id,seed),twins=[['gospels','gospelsAltar'],['procCross','altarCross']];
+  const drop=new Set();
+  for(const pair of twins){
+    const [a,b]=pair.map(key=>items.find(item=>item.id===key));
+    if(a&&b)drop.add(a.needed?b.id:a.id);
+  }
+  return items.filter(item=>!drop.has(item.id));
 }
 function practiceInspectionRound(seed){
   const random=seededRandom(seed);
@@ -2962,7 +3006,7 @@ if(typeof module!=='undefined')module.exports={GAME_LEVELS,defaultGameLevel,norm
 if(typeof module!=='undefined')Object.assign(module.exports,{PRACTICE_STORAGE_KEY,PRACTICE_SCENARIOS,
   PRACTICE_GAMES,PRACTICE_GAME_META,practiceHandsOn,practiceHandsOnTick,practiceHandsOnAim,practiceHandsOnAction,practiceHandsOnResult,
   PRACTICE_ALTAR_MODES,PRACTICE_ALTAR_STEPS,practiceAltarRound,practiceAltarAction,practiceAltarResult,
-  practiceOptions,practiceChurchRound,practiceSacristyRound,practiceInspectionRound,practiceInspectionAnswer,practiceProcessionRound,
+  practiceOptions,practiceScenarioBrief,practiceTableau,practiceChurchRound,practiceSacristyRound,practiceSacristyCards,practiceInspectionRound,practiceInspectionAnswer,practiceProcessionRound,
   practiceSacristyResult,practiceProcessionResult,PRACTICE_SEQUENCE_SCENARIOS,practiceSequenceRound,practiceSequenceAnswer,
   PRACTICE_BOOK_ROLES,PRACTICE_RIBBON_COLOURS,practiceBookRound,practiceBookRibbonResult,practiceBookFindAnswer,
   PRACTICE_PACK_BINS,practicePackAwayRound,practicePackAwayResult,
