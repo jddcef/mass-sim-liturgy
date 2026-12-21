@@ -19,10 +19,12 @@ const PEOPLE_LEVELS={
   lifelike:{id:'lifelike',rank:3,name:'Lifelike (skin, cloth and hair materials, shadows, gentle movement; strong graphics card)',around:24,torso:32,head:[48,36],along:4,hand:'fingers',features:3,buckets:'all',idle:true,crowdShadows:true}
 };
 // People level used when the People menu is on Auto, keyed by the Detail level (mass-graphics.js).
+// While Detail is on Auto too, its AUTO_STEPS name the level instead.
 const PEOPLE_FOR_DETAIL={low:'blocks',standard:'natural',high:'natural',ultra:'detailed',realistic:'lifelike',cinematic:'lifelike'};
 
 function choosePeopleLevel(choice='auto',graphicsProfile){
   if(PEOPLE_LEVELS[choice])return PEOPLE_LEVELS[choice];
+  if(PEOPLE_LEVELS[graphicsProfile?.people])return PEOPLE_LEVELS[graphicsProfile.people];
   const detail=typeof graphicsProfile==='string'?graphicsProfile:graphicsProfile?.id;
   return PEOPLE_LEVELS[PEOPLE_FOR_DETAIL[detail]]||PEOPLE_LEVELS.natural;
 }

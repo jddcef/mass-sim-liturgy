@@ -1592,8 +1592,29 @@ function usePerformanceRecommendation(){
   GraphicsDetail.store(detail);PeopleDetail.store(people);
   $('graphicsDetail').value=detail;$('peopleDetail').value=people;
   applyGraphics(GRAPHICS_PROFILES[detail],people);
+  startAutoDetail(detail);
   $('applyPerformance').hidden=true;
   performanceStatus('Recommendation applied and saved. Antialiasing changes take effect after a reload.');
+}
+// Detail on Auto: measure real frames in use and adjust (AutoDetailTuner in mass-graphics.js).
+let autoTuner=null;
+function showAutoDetail(){
+  const option=$('graphicsDetail')?.querySelector('option[value="auto"]');
+  if(option)option.textContent=autoTuner?`Auto (${AUTO_STEPS[autoTuner.step].label})`:'Auto';
+}
+function startAutoDetail(choice){
+  autoTuner=choice==='auto'?GraphicsDetail.autoTuner():null;
+  showAutoDetail();
+}
+function tuneAutoDetail(dt){
+  if(!autoTuner)return;
+  const ready=!performanceCheck&&!document.hidden&&PeopleModels.pending()===0&&
+    !(typeof PracticeRoom!=='undefined'&&PracticeRoom.isOpen());
+  const saved=autoTuner.saved,step=autoTuner.update(dt,ready,!(typeof game!=='undefined'&&game.active));
+  if(autoTuner.saved!==saved)GraphicsDetail.storeAutoResult(autoTuner.saved);
+  if(step===null)return;
+  applyGraphics(AUTO_STEPS[step]);
+  showAutoDetail();
 }
 function applyPeopleLevel(choice){
   if(typeof PeopleModels==='undefined')return;
@@ -1709,7 +1730,8 @@ function initialise(){
   applyGraphics(gfx);
   if($('graphicsDetail')){
     $('graphicsDetail').value=GraphicsDetail.storedChoice();
-    $('graphicsDetail').onchange=event=>{GraphicsDetail.store(event.target.value);applyGraphics(GraphicsDetail.profile(event.target.value));};
+    $('graphicsDetail').onchange=event=>{GraphicsDetail.store(event.target.value);applyGraphics(GraphicsDetail.profile(event.target.value));startAutoDetail(event.target.value);};
+    startAutoDetail(GraphicsDetail.storedChoice());
   }
   if($('peopleDetail')){
     $('peopleDetail').value=PeopleDetail.storedChoice();
@@ -1788,7 +1810,7 @@ function initialise(){
   $('sceneStatus').hidden=true;
   let previousTime=performance.now();
   function frame(now){
-    const dt=Math.min(.1,(now-previousTime)/1000);
+    const frameMs=now-previousTime,dt=Math.min(.1,frameMs/1000);
     previousTime=now;
     if(!performanceCheck&&!(typeof PracticeRoom!=='undefined'&&PracticeRoom.isOpen())&&typeof MassTrailer!=='undefined'&&MassTrailer.isActive()){
       MassTrailer.update(dt);
@@ -1805,6 +1827,7 @@ function initialise(){
     }
     renderFrame(dt);
     samplePerformanceCheck(now);
+    tuneAutoDetail(frameMs);
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);

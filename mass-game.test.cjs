@@ -1259,6 +1259,40 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
   assert.equal(gfx.frameTimeSummary(Array(20).fill(25.01)).smooth,false,'slower than 40 fps fails the frame budget');
   assert.equal(gfx.frameTimeSummary([10,10,10,10,10,10,10,10,40,50]).p90,40,'slow tail is measured, not just average fps');
   for(const samples of [[],[0],[NaN],[Infinity],[-1]])assert.throws(()=>gfx.frameTimeSummary(samples),/positive finite/);
+  // Auto: phones start at Medium, then the tuner follows measured frame times.
+  assert.equal(gfx.autoStartStep({cores:6,width:390,height:844}),2,'a phone starts at Medium');
+  assert.equal(gfx.chooseGraphicsProfile('auto',{cores:6,width:390,height:844}).people,'natural');
+  assert.equal(gfx.autoStartStep({cores:2,width:390,height:844}),0);
+  assert.deepEqual(gfx.AUTO_STEPS.map(s=>s.id),['low','low','low','standard'],'Auto never uses the costly levels');
+  // cost(step, seconds) is the frame time a simulated device needs.
+  const drive=(tuner,cost,seconds,canSwitch=()=>true)=>{
+    const moves=[];
+    for(let t=0;t<seconds*1000;){const dt=cost(tuner.step,t/1000);t+=dt;const step=tuner.update(dt,true,canSwitch(t/1000));if(step!==null)moves.push(step);}
+    return moves;
+  };
+  let tuner=new gfx.AutoDetailTuner({step:2});
+  assert.deepEqual(drive(tuner,()=>16.7,60),[3],'a fast phone climbs to Standard and stays');
+  assert.deepEqual(tuner.saved,{step:3});
+  tuner=new gfx.AutoDetailTuner({step:2});
+  assert.deepEqual(drive(tuner,step=>[10,14,17,45][step],120),[3,2],'a mid-range phone tries Standard once');
+  assert.deepEqual(tuner.saved,{step:2,ceiling:2},'and remembers not to retry it');
+  tuner=new gfx.AutoDetailTuner(tuner.saved);
+  assert.deepEqual(drive(tuner,step=>[10,14,17,45][step],60),[],'the next visit starts settled');
+  assert.deepEqual(tuner.saved,{step:2,ceiling:2},'and still remembers the limit for the visit after that');
+  tuner=new gfx.AutoDetailTuner({step:2});
+  assert.deepEqual(drive(tuner,step=>[24,40,70,140][step],120),[1,0],'a slow phone steps down to Fastest');
+  tuner=new gfx.AutoDetailTuner({step:2});
+  assert.deepEqual(drive(tuner,()=>33.4,120),[1,2],'a 30 fps battery-saver limit does not cost picture quality');
+  tuner=new gfx.AutoDetailTuner({step:2});
+  assert.deepEqual(drive(tuner,(step,t)=>t<30?16.7:step===3?40:20,90),[3,2],'a phone that heats up drops a step');
+  assert.deepEqual(tuner.saved,{step:3},'but the slowdown is not remembered');
+  tuner=new gfx.AutoDetailTuner({step:2});
+  assert.deepEqual(drive(tuner,()=>16.7,30,()=>false),[],'nothing changes while a question is open');
+  tuner=new gfx.AutoDetailTuner({step:2});
+  for(let i=0;i<2000;i++)assert.equal(tuner.update(200,false),null,'frames while rebuilding are ignored');
+  const month=31*24*3600*1000;
+  assert.deepEqual(gfx.readAutoResult(JSON.stringify({step:2,ceiling:2,at:1000}),2000),{step:2,ceiling:2});
+  for(const bad of [null,'','{','{"step":9,"at":1}',JSON.stringify({step:2,at:0})])assert.equal(gfx.readAutoResult(bad,month),null);
   const candidates=gfx.GRAPHICS_CHECK_CANDIDATES;
   assert.deepEqual(candidates[0],{detail:'low',people:'blocks'});
   const check=new gfx.GraphicsPerformanceCheck(candidates.slice(0,2));
