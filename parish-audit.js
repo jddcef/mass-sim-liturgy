@@ -1230,6 +1230,8 @@ const ParishAuditApp = (() => {
     populateFilterDropdowns();
     bindEvents();
     applyFilters();
+    // applyFilters only selects a parish when the active one is filtered out, so show the first one here.
+    if (activeSlug) selectParish(activeSlug);
     updateProgress();
     seedBaselineOverrides();
   }

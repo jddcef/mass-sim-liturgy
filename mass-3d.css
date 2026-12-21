@@ -45,7 +45,8 @@ section h2 { font:19px Georgia,serif; margin:0 0 10px; }
 section h2 small { font:12px system-ui,sans-serif; }
 section p { margin:8px 0; }
 .small { font-size:12px; color:#685e50; }
-.toggles { display:grid; gap:7px; }
+.toggles { display:grid; grid-template-columns:minmax(0,1fr); gap:7px; }
+.toggles select { min-width:0; max-width:100%; }
 .toggles label { display:flex; align-items:center; gap:8px; }
 .toggles label:has(input:disabled) { opacity:.5; }
 #rubric3d { font:15px/1.55 Georgia,serif; color:#782f25; }

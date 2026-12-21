@@ -2363,4 +2363,30 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
   assert.equal(defaultLevel({compact:false}),'choice');
   assert.equal(defaultLevel({compact:true}),'guided');
 }
+
+// ---- every Choice question offers a real choice, in every Mass and for every role ----
+{
+  const presets=G('GAME_PRESETS'),optionsFor=G('applyPreset');
+  let games=0;
+  for(const id of Object.keys(presets)){
+    const base=optionsFor(id,{});
+    if(G('isDevotionRite')(base))continue;
+    for(const role of Object.keys(G('GAME_ROLES'))){
+      const config=setup(role,base),duties=G('deriveDuties')(role,STEPS,config.options);
+      const questions=[
+        ...G('preMassTasks')(role,config.options,config.scenario.team,G('HOME')[role]||[500,700]).filter(t=>t.kind==='task'&&t.options),
+        ...duties.map(duty=>G('buildDecision')(duty,'choice',1,duties))
+      ];
+      for(const q of questions){
+        const labels=q.options.map(o=>o.label),where=id+' / '+role+': '+(q.title||q.prompt);
+        assert.ok(labels.length>=2,'more than one option for '+where);
+        assert.equal(new Set(labels).size,labels.length,'no repeated option for '+where);
+        assert.ok(q.options.some(o=>o.correct),'a correct option for '+where);
+      }
+      games++;
+    }
+  }
+  assert.ok(games>=200);
+  setup('P',{});
+}
 console.log('mass-game tests passed');
