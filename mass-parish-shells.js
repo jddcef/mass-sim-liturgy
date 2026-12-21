@@ -487,6 +487,7 @@ const RealParishShells=(()=>{
       back.castShadow=true;back.receiveShadow=true;
       pewGroup.add(seat,back);
     }
+    if(typeof joinBoxes==='function')joinBoxes(pewGroup);
     scene.add(pewGroup);
     return realSeats;
   }

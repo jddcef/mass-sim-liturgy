@@ -45,6 +45,65 @@ function sphere(parent,x,y,z,r,color,shadow=true){
 function cylinder(parent,x,y,z,top,bottom,height,color,surface=null){
   return mesh(new THREE.CylinderGeometry(top,bottom,height,12),color,parent,x,y,z,true,surface);
 }
+// Boxes that keep still together and look alike are drawn as one mesh: a browser spends far longer
+// starting each draw than on the few triangles in it. Boxes tagged with anything beyond a surface or a
+// glow (walls that fade, for example) are left alone, as is a lone box.
+const JOINABLE=new Set(['surfaceType','glow','parishBase']);
+function joinGeometry(parts,root,geometry=new THREE.BufferGeometry()){
+  const position=[],normal=[],uv=[],index=[],point=new THREE.Vector3(),turn=new THREE.Matrix3();
+  geometry.dispose(); // frees the old copy on the graphics card when the boxes are joined again
+  for(const part of parts){
+    part.updateMatrix();
+    const place=part.matrix.clone(),{attributes:a,index:order}=part.geometry,first=position.length/3;
+    for(let node=part.parent;node&&node!==root;node=node.parent){node.updateMatrix();place.premultiply(node.matrix);}
+    turn.getNormalMatrix(place);
+    for(let i=0;i<a.position.count;i++){
+      point.fromBufferAttribute(a.position,i).applyMatrix4(place);position.push(point.x,point.y,point.z);
+      point.fromBufferAttribute(a.normal,i).applyMatrix3(turn).normalize();normal.push(point.x,point.y,point.z);
+      uv.push(a.uv.getX(i),a.uv.getY(i));
+    }
+    for(let i=0;i<order.count;i++)index.push(first+order.getX(i));
+  }
+  geometry.setAttribute('position',new THREE.Float32BufferAttribute(position,3));
+  geometry.setAttribute('normal',new THREE.Float32BufferAttribute(normal,3));
+  geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+  geometry.setIndex(index);
+  geometry.computeBoundingSphere();geometry.computeBoundingBox();
+  // The boxes' texture coordinates are already laid out for their surface (see ChurchMaterials.mapGeometry).
+  geometry.userData.surfaceUV=true;
+  return geometry;
+}
+function joinBoxes(root,boxes=null){
+  const alike=new Map();
+  if(!boxes){boxes=[];root.traverse(o=>{if(o.isMesh)boxes.push(o);});}
+  for(const o of boxes){
+    if(o.geometry.type!=='BoxGeometry'||o.children.length||Object.keys(o.userData).some(k=>!JOINABLE.has(k)))continue;
+    const base=ChurchMaterials.bases.get(o)||o.material;
+    const key=[base.uuid,o.userData.surfaceType,o.userData.glow,o.castShadow,o.receiveShadow].join();
+    if(!alike.has(key))alike.set(key,{base,parts:[]});
+    alike.get(key).parts.push(o);
+  }
+  const joined=[];
+  for(const {base,parts} of alike.values()){
+    if(parts.length<2)continue;
+    const [{userData:{surfaceType,glow},castShadow,receiveShadow}]=parts;
+    const m=new THREE.Mesh(joinGeometry(parts,root),base);
+    m.castShadow=castShadow;m.receiveShadow=receiveShadow;
+    if(glow)markGlow(m,glow);
+    if(surfaceType)finishSurface(m,surfaceType,base);
+    for(const part of parts){part.parent.remove(part);part.geometry.dispose();}
+    root.add(m);joined.push({mesh:m,parts});
+  }
+  return joined;
+}
+// Everything inside a hidden figure or put-away object can wait: three.js would otherwise still work out
+// where each hidden bone and part is, every frame. They are placed again in the frame they reappear.
+function restWhenHidden(root){
+  root.updateMatrixWorld=function(force){
+    if(this.visible)THREE.Object3D.prototype.updateMatrixWorld.call(this,force);
+  };
+  return root;
+}
 // Tags a light source (flame, lamp, star or window glass) so Ultra and above can make it glow.
 function markGlow(object,kind){
   object.userData.glow=kind;
@@ -240,7 +299,7 @@ function makeFigure(color,skin,role,level=peopleBuildLevel||peopleLevel||PeopleD
   if(name)figure.root.add(name);
   figure.label=name;
   figure.root.userData.role=role;
-  scene.add(figure.root);
+  scene.add(restWhenHidden(figure.root));
   return figure;
 }
 function pose(figure,posture,action,phase,walking=false,orans=false,extra={}){
@@ -490,6 +549,7 @@ function setWindowStyle(style){
     for(const dx of [-W/2-.03,W/2+.03])box(win,dx,0,.04,.07,H+.14,.05,'#caa96e',false);
     windowsGroup.add(win);
   });
+  joinBoxes(windowsGroup);
   scene.add(windowsGroup);
   if(typeof SceneRealism!=='undefined')SceneRealism.refresh({probe:true});
 }
@@ -661,8 +721,10 @@ function buildChurch(){
   sanctuaryFloor=box(genericChurchGroup,0,.14,-7.1,22,.34,7.5,'#c2a27a',false,'sandstone');
   box(genericChurchGroup,0,.07,-3.3,21,.16,.22,'#c6b99e',false,'stone');
   box(genericChurchGroup,0,.025,3.65,1.18,.04,14.3,'#923f38',false);
-  for(let x=-12;x<=12;x+=1.5)box(genericChurchGroup,x,.008,3.5,.012,.014,13,'#cbc1af',false);
-  for(let z=-2.5;z<=10.5;z+=1.5)box(genericChurchGroup,0,.009,z,24,.015,.012,'#cbc1af',false);
+  const joints=[];
+  for(let x=-12;x<=12;x+=1.5)joints.push(box(genericChurchGroup,x,.008,3.5,.012,.014,13,'#cbc1af',false));
+  for(let z=-2.5;z<=10.5;z+=1.5)joints.push(box(genericChurchGroup,0,.009,z,24,.015,.012,'#cbc1af',false));
+  joinBoxes(genericChurchGroup,joints);
   // Cutaway walls leave the nave open to inspection from every camera.
   markWall(box(genericChurchGroup,0,2.6,-10.7,23,5.2,.28,'#c4b69d')).userData.parishBack=true;
   parishExterior=new THREE.Group();
@@ -686,13 +748,15 @@ function buildChurch(){
   genericChurchGroup.add(parishExterior);
   box(genericChurchGroup,0,4.6,-10.52,5,.2,.1,'#967749');
   buildCrucifix();
+  const blocks=[];
   for(const side of [-1,1]){
     for(const z of [-8,-3.5,2,7]){
       cylinder(genericChurchGroup,side*11.6,1.8,z,.23,.3,3.6,'#e7ddca');
-      box(genericChurchGroup,side*11.6,3.63,z,.8,.18,.8,'#a39172');
-      box(genericChurchGroup,side*11.6,.08,z,.7,.16,.7,'#a39172');
+      blocks.push(box(genericChurchGroup,side*11.6,3.63,z,.8,.18,.8,'#a39172'),
+        box(genericChurchGroup,side*11.6,.08,z,.7,.16,.7,'#a39172'));
     }
   }
+  joinBoxes(genericChurchGroup,blocks);
   buildChancel();
   let fixtureStart=scene.children.length;
   const altar=world([500,170]);
@@ -747,6 +811,7 @@ function buildChurch(){
       }
     }
     group.userData.nave=style;
+    group.userData.joined=joinBoxes(group);
     scene.add(group);
     pewGroups.push(group);
   }
@@ -859,10 +924,14 @@ function makeObjects(){
       box(g,0,1.72,.045,.36,.035,.04,'#bba583');
     }else if(name==='mitre'){
       // Two peaks (front and back) of white cloth with gold bands; origin at the brow.
-      for(const z of [-.06,.06]){
-        const peak=box(g,0,.17,z,.3,.34,.03,'#f7f3e6',true);
-        peak.rotation.x=z>0?-.12:.12;
-        box(g,0,.17,z*1.25,.05,.34,.012,'#d7b565',false,'gold');
+      const outline=new THREE.Shape();
+      outline.moveTo(-.15,0);outline.lineTo(.15,0);outline.lineTo(.175,.17);outline.lineTo(0,.38);outline.lineTo(-.175,.17);
+      const panel=new THREE.ExtrudeGeometry(outline,{depth:.02,bevelEnabled:false});
+      for(const side of [-1,1]){
+        const peak=mesh(panel,'#f7f3e6',g,0,0,side*.13-.01,true);
+        peak.rotation.x=side*-.24;
+        const band=box(g,0,.17,side*(.146-.17*.24),.045,.33,.012,'#d7b565',false,'gold');
+        band.rotation.x=side*-.24;
       }
       cylinder(g,0,.03,0,.16,.16,.06,'#d7b565','gold');
       for(const side of [-1,1])box(g,side*.08,-.12,-.12,.04,.26,.01,'#d7b565',false,'gold');
@@ -1019,6 +1088,13 @@ function makeObjects(){
       for(const [x,c] of [[-.04,'#2e7d4f'],[.02,'#b3262d']])box(open,x,.14,.27,.016,.008,.12,c,false);
       g.userData.closed=closed;g.userData.open=open;
     }
+  }
+  // The Missal's closed book and open pages take turns, so each is joined on its own.
+  for(const [name,g] of Object.entries(objects)){
+    if(!Object.hasOwn(PROP_DEF,name))continue;
+    if(g.userData.open){joinBoxes(g.userData.closed);joinBoxes(g.userData.open);}
+    else joinBoxes(g);
+    restWhenHidden(g);
   }
   const smokeMaterial=new THREE.MeshBasicMaterial({color:'#ddd9d0',transparent:true,opacity:.18,depthWrite:false});
   for(let i=0;i<12;i++){
@@ -1203,12 +1279,51 @@ function updatePeople(step,phase){
   });
 }
 
+// ---------- carried objects ----------
+// Who holds what in this frame (plans from PeopleModels.holdPlan), so that the game can move a minister and keep the
+// objects in the hands.
+let heldPlans={},heldSwing=null;
+const inHands=(name,by)=>name!=='coffin'&&name!=='drape'&&!(name==='mitre'&&by==='P');
+function planHeld(step,propStates){
+  const names={},lifts={};
+  for(const [name,state] of Object.entries(propStates))
+    if(state.by&&!state.h&&inHands(name,state.by)&&figures[state.by])(names[state.by]=names[state.by]||[]).push(name);
+  // The elevations: the vessels rise from the altar in the hands and come down again.
+  const raised=(step.raise||[]).find(([,a,b])=>progress3d>=a&&progress3d<=b);
+  if(raised){
+    const [type,a,b]=raised,high=!type.endsWith('-low');
+    const lift=[0,.21+Math.sin(Math.PI*(progress3d-a)/(b-a))*(high?.6:.16),0];
+    const raise=(role,name)=>{(names[role]=names[role]||[]).push(name);lifts[role]=lift;};
+    if(type.startsWith('host'))raise('P',high?'host':'bread');
+    if(type.startsWith('chalice'))raise('P','chalice');
+    if(type==='both'){raise('P','bread');raise(scenario.options.deacon?'D':'P','chalice');}
+  }
+  const blessing=(step.blessWith||[]).find(([a,b])=>progress3d>=a&&progress3d<=b);
+  if(blessing){
+    // Benediction: the monstrance traces the Sign of the Cross, up and down then left and right.
+    const k=(progress3d-blessing[0])/(blessing[1]-blessing[0]);
+    for(const name of ['monstrance','lunette'])if(propStates[name].by)
+      lifts[propStates[name].by]=k<.5?[0,.12+.2*Math.cos(Math.PI*k*2),0]:[.18*Math.sin(Math.PI*(k-.5)*4),.12,0];
+  }
+  return {names,lifts};
+}
+const ownView=new THREE.Vector3();
+function placeHeldObjects(role){
+  const plan=heldPlans[role];if(!plan)return;
+  const figure=figures[role];
+  for(const [name,spot] of Object.entries(plan.at)){
+    PeopleModels.placeHeld(figure,plan,name,objects[name],name==='thurible'?heldSwing:null);
+    // Seen through the bearer's own eyes (their head and body hidden), a cross or candle held at the chest
+    // would fill the view, so it is carried lower, further out and to the side.
+    if(figure.head&&!figure.head.visible){
+      ownView.set(Math.sign(spot.p[0]||1)*.14,-.24,.4).multiplyScalar(figure.root.scale.y).applyQuaternion(figure.root.quaternion);
+      objects[name].position.add(ownView);
+    }
+  }
+}
+
 function objectHeight(name,state,p){
   if(name==='coffin'||name==='drape')return groundAt(p);
-  if(state.by){
-    const owner=figures[state.by];
-    return groundAt(p)+(name==='cross'||name==='staff'?.2:owner.root.scale.y*1.28);
-  }
   if(name==='cross'||name==='staff')return groundAt(p)+(name==='staff'?.05:0);
   if(name==='holyWater')return groundAt(p)+.9;
   if(name.startsWith('cand'))return groundAt(p)+1.35;
@@ -1226,12 +1341,15 @@ function renderFrame(dt=1/60){
   const corpus=scenario.options.rite==='corpus';
   if(tabernacleDoor)tabernacleDoor.rotation.y=((step.tabernacle||[]).some(([a,b])=>progress3d>=a&&progress3d<=b)||step.key===34.5&&progress3d>=.43&&progress3d<=.57||step.key===36&&progress3d>=.24&&progress3d<=.33)?-1.2:0;
   const elapsed=stepStart[cur3d]+step.dur*progress3d;
-  const positions={};
+  const positions={},propStates={};
   const actionTexts=[];
+  for(const role of Object.keys(ACTORS))positions[role]=actorAt(cur3d,role,progress3d);
+  for(const name of Object.keys(PROP_DEF))propStates[name]=propAt(cur3d,name,progress3d,positions);
+  const held=planHeld(step,propStates);
+  heldPlans={};
   for(const role of Object.keys(ACTORS)){
     const figure=figures[role];
-    const p=actorAt(cur3d,role,progress3d);
-    positions[role]=p;
+    const p=positions[role];
     figure.root.visible=scenario.visible.has(role)&&(p[1]<842||corpus);
     if(!figure.root.visible)continue;
     figure.root.position.copy(world(p));
@@ -1264,8 +1382,11 @@ function renderFrame(dt=1/60){
     const kneelingServer=ALB_ROLES.includes(role)&&posture==='kneel'&&!walking;
     const kneeling=!walking&&(step.kneel?.[role]||[]).some(([a,b])=>progress3d>=a&&progress3d<=b);
     const carryingLight=corpus&&scenario.options.corpusTorches&&(role==='C1'||role==='C2');
+    const hold=held.names[role]&&PeopleModels.holdPlan(held.names[role],
+      {action,sitting:seated||layInPew&&posture==='sit',lift:held.lifts[role],pastor:role==='P'});
+    if(hold)heldPlans[role]=hold;
     pose(figure,layInPew?posture:seated?'sit':kneelingServer||kneeling?'kneel':'stand',action,elapsed,walking,orans,
-      {pew:layInPew,handCandle:carryingLight});
+      {pew:layInPew,handCandle:carryingLight,hold});
     if(figure.veil)figure.veil.visible=(step.veil?.[role]||[]).some(([a,b])=>progress3d>=a&&progress3d<=b);
     if(action)actionTexts.push(ROLE_NAMES[role]+': '+action);
   }
@@ -1279,55 +1400,27 @@ function renderFrame(dt=1/60){
   }
   updatePeople(step,elapsed);
   for(const name of Object.keys(PROP_DEF)){
-    const state=propAt(cur3d,name,progress3d,positions);
+    const state=propStates[name];
     const p=resolveProp(state,positions,name);
     const object=objects[name];
     object.visible=!state.h&&(!state.by||scenario.visible.has(state.by))&&(p[1]<842||corpus);
     object.position.copy(world(p));
     object.position.y=objectHeight(name,state,p);
     object.rotation.set(0,0,0);
-    if((name==='gospels'||name==='missal')&&state.by)object.rotation.x=-Math.PI/2;
     if(name==='missal'){
       const open=!state.by&&Math.abs(p[0]-500)<110&&p[1]>130&&p[1]<210;
       object.userData.open.visible=open;object.userData.closed.visible=!open;
     }
-    if(state.by&&name==='thurible')object.rotation.z=Math.sin(elapsed*5)*.25;
     if(name==='bcandle')object.userData.flame.visible=state.by==='GP';
-    object.scale.setScalar(1);
-    if(name==='mitre'&&state.by==='P'&&object.visible){
-      // Worn: the mitre sits on the Bishop's head and follows his bows.
-      const head=figures.P.head;
-      figures.P.root.updateMatrixWorld(true);
-      head.localToWorld(object.position.set(0,1.1,-.01));
-      head.getWorldQuaternion(object.quaternion);
-      object.scale.setScalar(figures.P.root.scale.y);
-    }
-    const blessing=state.by&&(name==='monstrance'||name==='lunette')&&(step.blessWith||[]).find(([a,b])=>progress3d>=a&&progress3d<=b);
-    if(blessing){
-      // Benediction: the monstrance traces the Sign of the Cross, up and down then left and right.
-      const k=(progress3d-blessing[0])/(blessing[1]-blessing[0]);
-      if(k<.5)object.position.y+=.35*Math.cos(Math.PI*k*2)-.05;
-      else object.position.x+=.3*Math.sin(Math.PI*(k-.5)*4);
-    }
+    // The corporal is unfolded only on the altar.
+    object.scale.setScalar(name==='corporal'&&Math.abs(p[0]-500)>120?PeopleModels.CORPORAL_FOLDED:PeopleModels.HELD[name]?.scale||1);
+    if(name==='mitre'&&state.by==='P'&&object.visible)PeopleModels.placeWorn(figures.P,object);
   }
-  const raised=(step.raise||[]).find(([,a,b])=>progress3d>=a&&progress3d<=b);
-  let hostRaised=false;
-  if(raised){
-    const [type,a,b]=raised;
-    const high=!type.endsWith('-low');
-    const lift=Math.sin(Math.PI*(progress3d-a)/(b-a))*(high?1.05:.22);
-    const priest=figures.P.root.position;
-    if(type.startsWith('host')||type==='both'){
-      hostRaised=type.startsWith('host')&&high;
-      const lifted=hostRaised?objects.host:objects.bread;
-      lifted.position.set(priest.x-(type==='both'?.16:0),priest.y+1.38+lift,priest.z+.34);
-      lifted.rotation.x=hostRaised?Math.PI/2:0;
-    }
-    if(type.startsWith('chalice')||type==='both'){
-      const bearer=type==='both'&&scenario.options.deacon?figures.D:figures.P;
-      objects.chalice.position.copy(bearer.root.position).add(new THREE.Vector3(type==='both'?.16:0,1.38+lift,.34));
-    }
-  }
+  // Carried objects swing, turn and rise with the hands that hold them. The thurible swings forwards while incensing.
+  const incensing=(step.acts?.[propStates.thurible.by]||[]).some(([text,a,b])=>progress3d>=a&&progress3d<=b&&/incenses/i.test(text));
+  heldSwing=incensing?[-.35+Math.sin(elapsed*5)*.45,0]:[0,Math.sin(elapsed*5)*.18];
+  for(const role of Object.keys(heldPlans))placeHeldObjects(role);
+  const hostRaised=!!heldPlans.P?.at.host;
   objects.host.visible=objects.bread.visible;
   if(!hostRaised){
     objects.host.position.copy(objects.bread.position).add(new THREE.Vector3(0,.055,0));

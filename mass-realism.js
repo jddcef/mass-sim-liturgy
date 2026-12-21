@@ -416,6 +416,7 @@ const SceneRealism=(()=>{
       blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false});
     windows.updateMatrixWorld(true);
     for(const win of windows.children){
+      if(win.isMesh)continue; // glass and frames joined across the windows, not a window of its own
       const centre=win.getWorldPosition(new THREE.Vector3()),turn=win.getWorldQuaternion(new THREE.Quaternion());
       const axis=(x,y,z)=>new THREE.Vector3(x,y,z).applyQuaternion(turn);
       const mesh=new THREE.Mesh(shaftGeometry(THREE,centre,axis(1,0,0),axis(0,1,0),axis(0,0,1)),material);

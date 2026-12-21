@@ -2423,4 +2423,43 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
   assert.ok(games>=200);
   setup('P',{});
 }
+// Still boxes that look alike are drawn as one mesh, in exactly the place and finish they had apart.
+{
+  const THREE=require('./vendor/three.min.js');
+  const source=fs.readFileSync('mass-3d.js','utf8'),ctx=vm.createContext({THREE,markGlow:(o,kind)=>{o.userData.glow=kind;}});
+  vm.runInContext(fs.readFileSync('mass-materials.js','utf8'),ctx);
+  vm.runInContext(source.slice(source.indexOf('const JOINABLE='),source.indexOf('// Tags a light source'))+'\nthis.join=joinBoxes;this.again=joinGeometry;this.rest=restWhenHidden;',ctx);
+  const surfaces=vm.runInContext('ChurchMaterials',ctx),root=new THREE.Group(),tilted=new THREE.Group();
+  root.position.set(5,0,5);tilted.position.set(0,1,0);tilted.rotation.z=.3;root.add(tilted);
+  const oak=new THREE.MeshStandardMaterial({color:'#8f6842'}),glass=new THREE.MeshStandardMaterial({color:'#9fc3c8'});
+  const block=(parent,material,x,tag={})=>{
+    const m=new THREE.Mesh(new THREE.BoxGeometry(2,.1,.4),material);m.position.x=x;Object.assign(m.userData,tag);parent.add(m);return m;
+  };
+  const benches=[block(root,oak,-3),block(tilted,oak,3)];
+  benches.forEach(b=>surfaces.assign(b,'wood'));
+  const panes=[block(root,glass,1,{glow:'window'}),block(root,glass,2,{glow:'window'})],lone=block(root,glass,0),wall=block(root,oak,4,{fadeMaterial:oak});
+  root.updateMatrixWorld(true);
+  const bounds=()=>{root.updateMatrixWorld(true);return new THREE.Box3().setFromObject(root);};
+  const corner=benches[1].localToWorld(new THREE.Vector3(1,.05,.2)),before=bounds(),joined=ctx.join(root);
+  assert.equal(joined.length,2,'one mesh for the benches, one for the panes');
+  assert.ok(bounds().min.distanceTo(before.min)<1e-5&&bounds().max.distanceTo(before.max)<1e-5,'nothing moves');
+  const bench=joined.find(j=>j.parts.includes(benches[0])).mesh,pane=joined.find(j=>j.parts.includes(panes[0])).mesh;
+  assert.equal(bench.userData.surfaceType,'wood');
+  assert.equal(pane.userData.glow,'window');
+  assert.ok(lone.parent===root&&wall.parent===root,'a lone box and a wall that fades stay as they are');
+  const at=bench.geometry.attributes.position,point=new THREE.Vector3();let nearest=9;
+  for(let i=0;i<at.count;i++)nearest=Math.min(nearest,bench.localToWorld(point.fromBufferAttribute(at,i)).distanceTo(corner));
+  assert.ok(nearest<1e-5,'a tilted box keeps its tilt');
+  assert.deepEqual([...bench.geometry.attributes.uv.array.slice(0,48)],[...benches[0].geometry.attributes.uv.array],'wood grain keeps its scale');
+  // Choosing another parish moves the benches: the same mesh is joined afresh.
+  benches[0].position.x=-6;ctx.again(joined.find(j=>j.mesh===bench).parts,root,bench.geometry);
+  assert.ok(Math.abs(bounds().min.x-(before.min.x-3))<1e-5);
+  // Hidden people cost nothing until they are seen again.
+  const person=ctx.rest(new THREE.Group()),arm=new THREE.Group();person.add(arm);root.add(person);
+  person.visible=false;arm.position.x=2;root.updateMatrixWorld(true);
+  assert.equal(arm.matrixWorld.elements[12],0);
+  person.visible=true;root.updateMatrixWorld(true);
+  assert.equal(arm.matrixWorld.elements[12],7,'in place in the frame they reappear');
+}
+
 console.log('mass-game tests passed');
