@@ -206,8 +206,14 @@ work; rebuilds are spread across frames when switching levels.
 **Blocks** is the fastest choice: plain cuboid people with basic lighting,
 no textures or figure shadows. **Simple** keeps the rounded low-poly figures.
 
-Auto uses memory, CPU-core count and screen-size hints; it does not measure
-processor or rendering speed. Open **Performance** in the view options and
+**Auto** starts from memory, CPU-core and screen-size hints (phones start at
+Medium), then measures real frame times while you use the app. It steps up when
+frames are comfortably fast and down when they are slow, never higher than
+Standard, and never while a question is open. The steps are Fastest, Low,
+Medium (Natural people, a sharper picture and a 35% congregation, without
+shadows or textures) and Standard; the menu shows the current one. The result
+is remembered on the device for 30 days. Choosing any other Detail level turns
+this off. To pick levels yourself, open **Performance** in the view options and
 choose **Check performance** to measure real frame times for both settings.
 The check pauses playback and game timers, briefly tries progressively more
 demanding combinations in a populated whole-church view, then restores your

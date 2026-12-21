@@ -7,7 +7,12 @@ const GameAudio=(()=>{
       const AC=window.AudioContext||window.webkitAudioContext;
       if(!AC)return null;
       ctx=new AC();
-      master=ctx.createGain();master.gain.value=.55;master.connect(ctx.destination);
+      // A gentle limiter keeps overlapping bells from clipping, which is what
+      // lets the quieter cues be set at a sensible level.
+      const limiter=ctx.createDynamicsCompressor();
+      limiter.threshold.value=-14;limiter.knee.value=10;limiter.ratio.value=8;limiter.attack.value=.003;limiter.release.value=.25;
+      limiter.connect(ctx.destination);
+      master=ctx.createGain();master.gain.value=.55;master.connect(limiter);
     }
     if(ctx.state==='suspended')ctx.resume();
     return ctx;
@@ -27,14 +32,24 @@ const GameAudio=(()=>{
   let room=null;
   function reverb(){
     if(room)return room;
-    const seconds=2.6,frames=Math.ceil(ctx.sampleRate*seconds),ir=ctx.createBuffer(2,frames,ctx.sampleRate);
+    // Stone absorbs highs faster than lows, so the tail darkens as it decays;
+    // a few discrete early reflections give the room a size.
+    const sr=ctx.sampleRate,seconds=2.4,frames=Math.ceil(sr*seconds),ir=ctx.createBuffer(2,frames,sr);
     for(let ch=0;ch<2;ch++){
       const data=ir.getChannelData(ch);
-      for(let i=0;i<frames;i++){const x=i/frames;data[i]=(Math.random()*2-1)*Math.pow(1-x,2.2)*(i<ctx.sampleRate*.012?.25:1);}
+      let lp=0;
+      for(let i=0;i<frames;i++){
+        const x=i/frames;
+        lp+=(.55-.47*Math.sqrt(x))*((Math.random()*2-1)-lp);
+        data[i]=i<sr*.018?0:lp*Math.pow(1-x,2.4)*2.2;
+      }
+      for(const [ms,amp] of [[19,.5],[27,.42],[38,.36],[52,.3],[67,.22]]){
+        data[Math.round(sr*(ms+ch*3.5)/1000)]+=amp*(ch?-1:1);
+      }
     }
     const convolver=ctx.createConvolver(),wet=ctx.createGain(),input=ctx.createGain(),tone=ctx.createBiquadFilter();
-    convolver.buffer=ir;wet.gain.value=.32;
-    // Stone rooms swallow the very top end; this also softens the attack.
+    convolver.buffer=ir;wet.gain.value=.42;
+    // Softens the attack and trims the harshest top end.
     tone.type='lowpass';tone.frequency.value=7200;tone.Q.value=.5;
     input.connect(tone);tone.connect(master);tone.connect(convolver).connect(wet).connect(master);
     room=input;
@@ -44,25 +59,33 @@ const GameAudio=(()=>{
   // (altar bell cluster) and a larger church-type bell (sacristy bell).
   const HANDBELL=[[1,1,1],[2.32,.42,.62],[4.25,.2,.38],[6.63,.1,.24],[9.38,.05,.16]];
   const TOWER=[[.5,.55,1.25],[1,.8,1],[1.19,.45,.82],[1.5,.25,.6],[2,.5,.52],[2.51,.18,.36],[2.66,.14,.32],[3.01,.1,.26],[4.17,.05,.18]];
+  let click=null;
+  function clickBuffer(){
+    if(click)return click;
+    const frames=Math.ceil(ctx.sampleRate*.02);
+    click=ctx.createBuffer(1,frames,ctx.sampleRate);
+    const data=click.getChannelData(0);
+    for(let i=0;i<frames;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/frames,6);
+    return click;
+  }
   function strike(f,at,decay,gain,modes=HANDBELL){
     const out=reverb(),bell=ctx.createGain();bell.gain.value=gain;bell.connect(out);
     for(const [ratio,amp,dr] of modes){
       const freq=f*ratio,life=decay*dr;
       if(freq>16000)continue;
-      for(const split of [-1,1]){
+      // Only the lowest partials beat audibly; the rest need one oscillator.
+      for(const split of ratio<3?[-1,1]:[0]){
         const o=ctx.createOscillator(),g=ctx.createGain();
         o.frequency.value=freq*(1+split*(.0007+ratio*.0002));
         g.gain.setValueAtTime(0,at);
-        g.gain.linearRampToValueAtTime(amp*.5,at+.0015+.0006*ratio);
+        g.gain.linearRampToValueAtTime(ratio<3?amp*.5:amp,at+.0015+.0006*ratio);
         g.gain.setTargetAtTime(0,at+.002,life/5);
         o.connect(g).connect(bell);o.start(at);o.stop(at+life+.1);
       }
     }
     // The clapper's metallic tick.
-    const frames=Math.ceil(ctx.sampleRate*.02),buffer=ctx.createBuffer(1,frames,ctx.sampleRate),data=buffer.getChannelData(0);
-    for(let i=0;i<frames;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/frames,6);
     const src=ctx.createBufferSource(),bp=ctx.createBiquadFilter(),g=ctx.createGain();
-    src.buffer=buffer;bp.type='bandpass';bp.frequency.value=Math.min(9000,f*3.1);bp.Q.value=2.5;g.gain.value=.35;
+    src.buffer=clickBuffer();bp.type='bandpass';bp.frequency.value=Math.min(9000,f*3.1);bp.Q.value=2.5;g.gain.value=.35;
     src.connect(bp).connect(g).connect(bell);src.start(at);
   }
   // A cluster of four small bells on one handle, shaken: each shake sets
@@ -76,30 +99,50 @@ const GameAudio=(()=>{
       const order=[0,1,2,3].sort(()=>Math.random()-.5);
       for(let n=0;n<2+(Math.random()<.4?1:0);n++){
         const f=CLUSTER[order[n]]*(1+(Math.random()-.5)*.002);
-        strike(f,at+n*(.006+Math.random()*.02),1.9,(.05+Math.random()*.05)*fadeOut);
+        strike(f,at+n*(.006+Math.random()*.02),1.9,(.021+Math.random()*.021)*fadeOut);
       }
     }
   }
   function sacristyBell(){
     if(!enabled||!ensure())return;
     const now=ctx.currentTime+.02;
-    strike(587,now,4.5,.2,TOWER);strike(587,now+1.05,4.5,.14,TOWER);
-  }  function noiseBurst(at,length,freq,gain){
+    strike(587,now,4.5,.13,TOWER);strike(587,now+1.05,4.5,.09,TOWER);
+  }
+  function noiseBurst(at,length,freq,gain,q=6){
     const frames=Math.ceil(ctx.sampleRate*length),buffer=ctx.createBuffer(1,frames,ctx.sampleRate),data=buffer.getChannelData(0);
     for(let i=0;i<frames;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/frames,3);
     const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),g=ctx.createGain();
-    src.buffer=buffer;filter.type='bandpass';filter.frequency.value=freq;filter.Q.value=6;g.gain.value=gain;
+    src.buffer=buffer;filter.type='bandpass';filter.frequency.value=freq;filter.Q.value=q;g.gain.value=gain;
     src.connect(filter).connect(g).connect(master);src.start(at);
   }
-  // Each swing: the chains clink against the thurible bowl twice.
+  // A short metallic ring: inharmonic partials that die quickly, like a
+  // link of chain or the thurible's lid touching its bowl.
+  function clink(at,base,gain,decay=.12){
+    const bus=ctx.createGain();bus.gain.value=gain;bus.connect(master);bus.connect(reverb());
+    for(const [ratio,amp,dr] of [[1,1,1],[1.51,.6,.7],[2.34,.45,.5],[3.18,.25,.35]]){
+      const o=ctx.createOscillator(),g=ctx.createGain();
+      o.frequency.value=base*ratio*(1+(Math.random()-.5)*.01);
+      g.gain.setValueAtTime(0,at);
+      g.gain.linearRampToValueAtTime(amp,at+.001);
+      g.gain.setTargetAtTime(0,at+.002,decay*dr/4);
+      o.connect(g).connect(bus);o.start(at);o.stop(at+decay*dr*1.6+.05);
+    }
+    const src=ctx.createBufferSource(),hp=ctx.createBiquadFilter(),g=ctx.createGain();
+    src.buffer=clickBuffer();hp.type='highpass';hp.frequency.value=2500;g.gain.value=.5;
+    src.connect(hp).connect(g).connect(bus);src.start(at);
+  }
+  // Each swing: the chains slide, clink against the bowl, then rattle as they settle.
   function thurible(swings=3,interval=.9){
     if(!enabled||!ensure())return;
-    const now=ctx.currentTime;
+    const now=ctx.currentTime+.08;
     for(let i=0;i<swings;i++){
       const at=now+i*interval;
-      noiseBurst(at,.09,3600+Math.random()*900,.9);
-      noiseBurst(at+.11,.07,4600+Math.random()*700,.6);
-      tone(2900+Math.random()*300,at,.25,.03,'triangle');
+      noiseBurst(at-.05,.07,2400,.009,.8);
+      clink(at,2100+Math.random()*500,.085,.16);
+      clink(at+.012,3300+Math.random()*400,.043,.1);
+      tone(190,at,.1,.012);
+      clink(at+.11,2700+Math.random()*500,.05,.1);
+      for(let n=0;n<3;n++)clink(at+.2+n*.035+Math.random()*.02,3600+Math.random()*1800,.014,.05);
     }
   }
   // A soft, slowly swelling hum marks a time of silence without breaking it.
@@ -115,23 +158,36 @@ const GameAudio=(()=>{
       o.connect(g).connect(master);o.start(now);o.stop(now+3.3);
     }
   }
+  // A softened tone: pitch bends slightly, low-passed so it never buzzes.
+  function soft(freq,start,decay,gain,bend=1,cut=2400,type='sine'){
+    const o=ctx.createOscillator(),f=ctx.createBiquadFilter(),g=ctx.createGain();
+    o.type=type;o.frequency.setValueAtTime(freq,start);o.frequency.exponentialRampToValueAtTime(freq*bend,start+decay);
+    f.type='lowpass';f.frequency.value=cut;
+    g.gain.setValueAtTime(0,start);
+    g.gain.linearRampToValueAtTime(gain,start+.006);
+    g.gain.exponentialRampToValueAtTime(.0001,start+decay);
+    o.connect(f).connect(g).connect(master);o.start(start);o.stop(start+decay+.05);
+  }
   // A key turning, then the latch.
   function unlock(){
     if(!enabled||!ensure())return;
-    const now=ctx.currentTime;
-    noiseBurst(now,.05,2600,.5);noiseBurst(now+.18,.06,1800,.7);tone(140,now+.18,.12,.08,'triangle');
+    const now=ctx.currentTime+.01;
+    noiseBurst(now,.05,2600,.27,1.8);noiseBurst(now+.18,.07,1500,.37,1.5);
+    soft(150,now+.18,.14,.075,.8,500,'triangle');clink(now+.19,2300,.06,.08);
   }
+  // A small two-note chime, from the same bell model as the altar bell.
   function correct(){
     if(!enabled||!ensure())return;
-    const now=ctx.currentTime;tone(660,now,.25,.08);tone(990,now+.1,.35,.08);
+    const now=ctx.currentTime+.01;strike(880,now,.6,.08);strike(1319,now+.11,.8,.095);
   }
+  // A muted, falling "no": soft enough to correct without startling.
   function wrong(){
     if(!enabled||!ensure())return;
-    const now=ctx.currentTime;tone(220,now,.3,.08,'triangle');tone(185,now+.12,.35,.07,'triangle');
+    const now=ctx.currentTime+.01;soft(233,now,.3,.25,.93,900,'triangle');soft(185,now+.13,.4,.25,.9,800,'triangle');
   }
   function tick(){
     if(!enabled||!ensure())return;
-    tone(1200,ctx.currentTime,.05,.03,'square');
+    const now=ctx.currentTime+.005;soft(1900,now,.05,.37,.9,5000);noiseBurst(now,.012,3500,.3,.7);
   }
   // Backing track for the screen operator: a soft organ-like chord loop, different for each part.
   // Illustrative only: a parish would play its own licensed recordings.

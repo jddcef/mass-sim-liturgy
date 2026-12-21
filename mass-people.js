@@ -19,10 +19,12 @@ const PEOPLE_LEVELS={
   lifelike:{id:'lifelike',rank:3,name:'Lifelike (skin, cloth and hair materials, shadows, gentle movement; strong graphics card)',around:24,torso:32,head:[48,36],along:4,hand:'fingers',features:3,buckets:'all',idle:true,crowdShadows:true}
 };
 // People level used when the People menu is on Auto, keyed by the Detail level (mass-graphics.js).
+// While Detail is on Auto too, its AUTO_STEPS name the level instead.
 const PEOPLE_FOR_DETAIL={low:'blocks',standard:'natural',high:'natural',ultra:'detailed',realistic:'lifelike',cinematic:'lifelike'};
 
 function choosePeopleLevel(choice='auto',graphicsProfile){
   if(PEOPLE_LEVELS[choice])return PEOPLE_LEVELS[choice];
+  if(PEOPLE_LEVELS[graphicsProfile?.people])return PEOPLE_LEVELS[graphicsProfile.people];
   const detail=typeof graphicsProfile==='string'?graphicsProfile:graphicsProfile?.id;
   return PEOPLE_LEVELS[PEOPLE_FOR_DETAIL[detail]]||PEOPLE_LEVELS.natural;
 }
@@ -184,17 +186,18 @@ const PeopleModels=(()=>{
 
   // Skeleton, in model space (metres, figure facing +z, its left = +x). Bind pose: arms hanging straight.
   const BONES=['hips','spine','chest','neck','head','clavL','armL','foreL','handL','fingL','clavR','armR','foreR','handR','fingR',
-    'thighL','shinL','footL','thighR','shinR','footR'];
-  const PARENT=[-1,0,1,2,3,2,5,6,7,8,2,10,11,12,13,0,15,16,0,18,19];
+    'thighL','shinL','footL','thighR','shinR','footR','swingL','swingR'];
+  // The swing bones follow the upper arms without their twist: cloth hangs from them, and the shoulders blend into them.
+  const PARENT=[-1,0,1,2,3,2,5,6,7,8,2,10,11,12,13,0,15,16,0,18,19,5,10];
   const B=Object.fromEntries(BONES.map((name,i)=>[name,i]));
-  const SIDE={1:{clav:5,arm:6,fore:7,hand:8,fing:9,thigh:15,shin:16,foot:17},[-1]:{clav:10,arm:11,fore:12,hand:13,fing:14,thigh:18,shin:19,foot:20}};
+  const SIDE={1:{clav:5,arm:6,fore:7,hand:8,fing:9,thigh:15,shin:16,foot:17,swing:21},[-1]:{clav:10,arm:11,fore:12,hand:13,fing:14,thigh:18,shin:19,foot:20,swing:22}};
   function rig(app){
     const female=app.sex==='female',build=app.build||{};
     const sx=(female?.17:.185)*(build.shoulder||1)*Math.sqrt(build.w||1),hx=female?.095:.09;
     const P=[[0,.98,0],[0,1.1,0],[0,1.3,0],[0,1.5,0],[0,1.6,0]];
     for(const m of [1,-1]){
       const s=SIDE[m];
-      P[s.clav]=[m*.025,1.47,0];P[s.arm]=[m*sx,1.465,0];P[s.fore]=[m*sx,1.165,0];P[s.hand]=[m*sx,.915,0];P[s.fing]=[m*sx,.81,0];
+      P[s.clav]=[m*.025,1.47,0];P[s.arm]=P[s.swing]=[m*sx,1.465,0];P[s.fore]=[m*sx,1.165,0];P[s.hand]=[m*sx,.915,0];P[s.fing]=[m*sx,.81,0];
       P[s.thigh]=[m*hx,.93,0];P[s.shin]=[m*hx,.51,0];P[s.foot]=[m*hx,.08,0];
     }
     return {P,sx,hx,shoulderY:1.465,elbowY:1.165,wristY:.915,knuckleY:.81};
@@ -580,6 +583,8 @@ const PeopleModels=(()=>{
 
   // Arms hang from the shoulder joint (y 1.465) to inside the hand. Stations: drop below the shoulder, half-width (x),
   // half-depth (z) and the lowest level rank that uses the row. The forearm swells below the elbow and flattens to the wrist.
+  // The upper arm (weight w at height dy below the shoulder) takes up its twist gradually on the way to the elbow.
+  function upperArm(V,side,w,dy){const twist=smooth(-.02,-.26,dy);V.bone(side.swing,w*(1-twist)).bone(side.arm,w*twist);}
   const ARM=[[.03,0,0,0],[.02,.035,.038,1],[.01,.046,.05,0],[0,.051,.055,1],[-.06,.047,.05,0],[-.14,.042,.047,1],[-.22,.039,.042,0],
     [-.28,.036,.038,1],[-.3,.035,.037,0],[-.33,.04,.04,1],[-.4,.039,.037,0],[-.47,.034,.032,1],[-.52,.026,.029,0],[-.55,.019,.028,1],
     [-.57,.017,.026,0],[-.585,0,0,0]];
@@ -618,7 +623,7 @@ const PeopleModels=(()=>{
         V.at(x0+m*rx*s,top+dy,rz*c).paint(paint.slot,crease&&!paint.skin?1-.18*gauss(dy+.31,.025)*smooth(.2,.9,c):1);
         if(b.uv){V.u=theta*.05;V.v=top+dy;}
         const cl=.5*smooth(-.02,.05,dy),f=smooth(-.26,-.34,dy),h=.5*smooth(-.49,-.55,dy);
-        V.bone(side.clav,cl).bone(side.arm,(1-cl)*(1-f)).bone(side.fore,(1-cl)*f*(1-h)).bone(side.hand,(1-cl)*f*h);
+        V.bone(side.clav,cl);upperArm(V,side,(1-cl)*(1-f),dy);V.bone(side.fore,(1-cl)*f*(1-h)).bone(side.hand,(1-cl)*f*h);
       });
     }
   }
@@ -1079,6 +1084,8 @@ const PeopleModels=(()=>{
     return spec;
   }
   const TROUSERS={end:.085,hem:true,straight:true};
+  // Under a skirt the legs start above the knees: higher up they would push through the cloth when sitting.
+  const bareLegs=S=>({slot:S.skin,top:.76});
 
   // Tops and bottoms: a blouse or T-shirt over a skirt, trousers or shorts.
   function separates(ctx,top,bottom){
@@ -1100,7 +1107,7 @@ const PeopleModels=(()=>{
     into(ctx,'limbs');
     arms(ctx,short?[{to:1.31,slot:shirt,off:tee?.014:.008,loose:.052}]
       :[{to:.975,slot:shirt,off:.006,loose:.04},{to:.935,slot:shirt,off:.009,loose:.03}]);
-    legs(ctx,bottom==='skirt'?{slot:S.skin}:bottom==='shorts'?{slot:worn(S.second,.01),off:.01,end:.6}:{slot:lower,off:.012,...TROUSERS});
+    legs(ctx,bottom==='skirt'?bareLegs(S):bottom==='shorts'?{slot:worn(S.second,.01),off:.01,end:.6}:{slot:lower,off:.012,...TROUSERS});
     shoes(ctx);
   }
 
@@ -1152,7 +1159,7 @@ const PeopleModels=(()=>{
       }
       into(ctx,'limbs');
       arms(ctx,[{to:.955,slot:jacket,off:.014,loose:.036},{to:.94,slot:shirt,off:.006,loose:.032}]);
-      legs(ctx,o.skirt?{slot:S.skin}:{slot:lower,off:.012,...TROUSERS});
+      legs(ctx,o.skirt?bareLegs(S):{slot:lower,off:.012,...TROUSERS});
       shoes(ctx);
     },
     shirt(ctx){
@@ -1206,7 +1213,7 @@ const PeopleModels=(()=>{
       }
       into(ctx,'limbs');
       arms(ctx,[{to:.95,slot:knit,off:.02,loose:.042},{to:.93,slot:worn(S.main,.016,{tone:.86}),off:.016,loose:.03}]);
-      legs(ctx,skirted?{slot:S.skin}:{slot:lower,off:.012,...TROUSERS});
+      legs(ctx,skirted?bareLegs(S):{slot:lower,off:.012,...TROUSERS});
       shoes(ctx);
     },
     dress(ctx){
@@ -1216,7 +1223,7 @@ const PeopleModels=(()=>{
       skirt(ctx,skirtSpec(ctx,o.hem||.4,worn(S.main,.012)));
       into(ctx,'limbs');
       arms(ctx,o.sleeves==='short'?[{to:1.31,slot:dress,off:.008,loose:.052}]:[{to:.94,slot:dress,off:.008,loose:.038}]);
-      legs(ctx,{slot:S.skin});
+      legs(ctx,bareLegs(S));
       shoes(ctx);
     },
     blouseSkirt:ctx=>separates(ctx,'blouse','skirt'),
@@ -1309,12 +1316,10 @@ const PeopleModels=(()=>{
     };
     const weigh=(V,phi,x,y)=>{
       weights(V,x,y);
-      const sn=Math.sin(phi),sigma=armK*smooth(.4,.92,Math.abs(sn))*smooth(1.5,1.4,y);
-      if(sigma>1e-3){
-        keep(V,1-sigma);
-        const side=SIDE[sn>=0?1:-1],f=smooth(1.24,1.12,y);
-        V.bone(side.arm,sigma*(1-f)).bone(side.fore,sigma*f);
-      }
+      // The front and sides drape over the arms down to the elbows; the back and everything below hang from the body.
+      const sn=Math.sin(phi),back=smooth(0,-.25,Math.cos(phi));
+      const sigma=armK*smooth(lerp(.55,.85,back),lerp(.9,1.02,back),Math.abs(sn))*smooth(1.5,1.4,y)*smooth(.9,1.2,y);
+      if(sigma>1e-3){keep(V,1-sigma);V.bone(SIDE[sn>=0?1:-1].swing,sigma);}
     };
     // Rows: the neckline tucked in to the body, the bands between top, lines and hem (each border twice, for crisp colours),
     // then the hem folded in and its lining turned up inside.
@@ -1373,21 +1378,22 @@ const PeopleModels=(()=>{
     return phi;
   }
   // A vertical band on a shell (orphreys, clavi) between widths x0 and x1, from the neckline down to `bottom` above the hem.
-  function column(ctx,at,x0,x1,back,s,rows,cols,bottom=.012,lift=.004){
+  function column(ctx,at,x0,x1,back,s,rows,cols,bottom=.012,lift=.012){
     const top=at.top,hem=at.hem;
     patch(ctx,rows,cols,(u,v)=>{
       const x=lerp(x0,x1,u);
       let phi=shellX(at,x,1.45,back),y0=top(phi)-.006;
       phi=shellX(at,x,y0,back);y0=top(phi)-.006;
       const y1=hem(shellX(at,x,.7,back))+bottom,y=lerp(y0,y1,Math.pow(v,1.3));
-      return at(shellX(at,x,y,back),y);
+      // Lower down, where the knees move the cloth, the band lies a little further out.
+      return at(shellX(at,x,y,back),y,.014*smooth(1,.75,y));
     },(V,u,v,p)=>V.paint(s,p.shade),at.weights,lift);
   }
 
   // The chasuble (Priest): a full, bell-shaped vestment falling over the arms, with a gold column orphrey front and back.
   function chasuble(ctx){
     const {S,level}=ctx,rank=level.rank;
-    const at=shell(ctx,{top:scoop(1.48,1.535,1.52),hem:phi=>.42+.43*Math.sin(phi)**2,floor:robeFloor(ctx),armK:.6,slot:S.main,
+    const at=shell(ctx,{top:scoop(1.48,1.535,1.52),hem:phi=>.42+.43*Math.sin(phi)**2,floor:robeFloor(ctx),armK:1,slot:S.main,
       profile:[[.4,.3,.2],[.9,.29,.165],[1.2,.27,.14],[1.4,.2,.11],[1.5,.12,.08],[1.53,.075,.07]],
       flat:phi=>smooth(.25,.6,Math.abs(wrap(phi)))*smooth(.25,.6,Math.abs(wrap(phi-Math.PI)))});
     for(const back of [false,true])column(ctx,at,-.055,.055,back,S.gold,[10,16,24,32][rank],rank>=3?3:2);
@@ -1396,7 +1402,7 @@ const PeopleModels=(()=>{
   // The dalmatic (Deacon): a straighter tunic, open at the sides, with two gold bands (clavi) and a gold band above the hem.
   function dalmatic(ctx){
     const {S,level}=ctx,rank=level.rank,hem=phi=>lerp(.55,1.12,smooth(.82,.97,Math.abs(Math.sin(phi))));
-    const at=shell(ctx,{top:scoop(1.49,1.535,1.52),hem,lines:[phi=>hem(phi)+.1,phi=>hem(phi)+.06],fold:.6,armK:.7,
+    const at=shell(ctx,{top:scoop(1.49,1.535,1.52),hem,lines:[phi=>hem(phi)+.1,phi=>hem(phi)+.06],fold:.6,armK:1,
       floor:robeFloor(ctx),profile:[[.5,.27,.19],[.9,.27,.17],[1.2,.26,.14],[1.4,.2,.11],[1.5,.12,.08],[1.53,.075,.07]],
       flat:phi=>smooth(.4,.7,Math.abs(wrap(phi)))*smooth(.4,.7,Math.abs(wrap(phi-Math.PI))),
       paint:(V,band,phi,y,shade)=>V.paint(band===1?S.gold:S.main,shade)});
@@ -1407,16 +1413,16 @@ const PeopleModels=(()=>{
   // orphreys down the front edges and round the neck, and a shield (hood) on the back.
   function cope(ctx){
     const {S,level}=ctx,rank=level.rank,top=1.535,hem=.1,gap=y=>lerp(.42,.12,smooth(.15,1.38,y)),gold=S.gold;
-    const at=shell(ctx,{top,hem,gap,clear:.026,floor:robeFloor(ctx,.02),armK:.7,slot:S.main,
+    const at=shell(ctx,{top,hem,gap,clear:.026,floor:robeFloor(ctx,.02),armK:1,slot:S.main,
       profile:[[.1,.34,.27],[.9,.31,.2],[1.2,.28,.15],[1.4,.21,.12],[1.5,.13,.09],[1.535,.085,.08]],
       flat:(phi,y)=>{const a=Math.abs(wrap(phi)),g=gap(y);return smooth(g+.3,g+.7,a)*lerp(1,smooth(.7,1,Math.PI-a),smooth(.9,1.05,y));}});
     const rows=[10,16,24,32][rank],paint=(V,u,s,p)=>V.paint(gold,p.shade);
     for(const m of [1,-1])patch(ctx,rows,rank>=3?3:2,(u,s)=>{
       const y=lerp(top-.006,hem+.012,s),g=gap(y),e=at(m>0?g:TAU-g,y),w=u*.09/(Math.hypot(e.x,e.z)||.1);
       return at(m>0?g+w:TAU-g-w,y);
-    },paint,at.weights,.005);
+    },paint,at.weights,.012);
     if(rank>=1)patch(ctx,2,[0,12,18,24][rank],(u,s)=>{const y=lerp(top-.006,top-.06,s),g=gap(y);return at(lerp(g,TAU-g,u),y);},
-      paint,at.weights,.006);
+      paint,at.weights,.013);
     const onShield=(w,d,q)=>{const a=lerp(-Math.PI/2,Math.PI/2,q),x=w*Math.sin(a),y=1.47-d*Math.cos(a);return at(shellX(at,x,y,true),y);};
     patch(ctx,[3,5,8,12][rank],[6,10,14,20][rank],(u,s)=>onShield(s*.17,s*.47,u),(V,u,s,p)=>V.paint(S.main,p.shade*.94),at.weights,.005);
     if(rank>=1)patch(ctx,[0,10,16,24][rank],rank>=3?2:1,(u,s)=>{const k=.025*(1-u);return onShield(.17-k,.47-k,s);},paint,at.weights,.007);
@@ -1491,7 +1497,7 @@ const PeopleModels=(()=>{
   function humeral(ctx,layer,under){
     const {S,level,rig}=ctx;
     into(ctx,'body',layer);
-    shell(ctx,{top:1.535,hem:1.15,gap:.9,clear:.03,fold:.5,armK:.5,slot:S.veil,
+    shell(ctx,{top:1.535,hem:1.15,gap:.9,clear:.03,fold:.5,armK:1,slot:S.veil,
       profile:[[1.15,.3,.2],[1.4,.28,.16],[1.46,.26,.14],[1.5,.17,.11],[1.535,.085,.085]],
       floor:under.length?(phi,y)=>{let r=0;for(const at of under)r=Math.max(r,at.outer(phi,y));return r?r+.01:0;}:null});
     into(ctx,'limbs',layer);
@@ -1499,7 +1505,7 @@ const PeopleModels=(()=>{
       const side=SIDE[m],x=m*rig.sx;
       tube(ctx,[[x,1.4,0],[x,1.05,0],[x,.7,0]],s=>lerp(.07,.075,s),Math.max(8,level.around),V=>V.paint(S.veil),V=>{
         const dy=V.y-rig.shoulderY,cl=.5*smooth(-.02,.05,dy),f=smooth(-.26,-.34,dy),h=smooth(-.5,-.58,dy);
-        V.bone(side.clav,cl).bone(side.arm,(1-cl)*(1-f)).bone(side.fore,(1-cl)*f*(1-h)).bone(side.hand,(1-cl)*f*h);
+        V.bone(side.clav,cl);upperArm(V,side,(1-cl)*(1-f),dy);V.bone(side.fore,(1-cl)*f*(1-h)).bone(side.hand,(1-cl)*f*h);
       },{caps:true});
     }
   }
@@ -1871,7 +1877,7 @@ const PeopleModels=(()=>{
   const temp={v:new T3.Vector3(),a:new T3.Vector3(),b:new T3.Vector3(),c:new T3.Vector3(),d:new T3.Vector3(),
     e0:new T3.Vector3(),e1:new T3.Vector3(),e2:new T3.Vector3(),e3:new T3.Vector3(),e4:new T3.Vector3(),
     q:new T3.Quaternion(),q2:new T3.Quaternion(),q3:new T3.Quaternion(),q4:new T3.Quaternion(),identity:new T3.Quaternion(),
-    matrix:new T3.Matrix4(),e:new T3.Euler(),W:[0,0,0]};
+    matrix:new T3.Matrix4(),e:new T3.Euler(),W:[0,0,0],D:[0,0,0]};
   const POSES={
     prayer:[[.028,1.2,.2],[-.05,.8,.6],[-1,0,0],.05],
     clasped:[[.05,1,.17],[-.8,-.4,.3],[-.2,.4,-1],.6],
@@ -1887,10 +1893,128 @@ const PeopleModels=(()=>{
     hold:[[.16,1.12,.3],[-.25,-.05,1],[-1,0,-.15],1.2],
     shake:[[.17,1.1,.42],[0,-.1,1],[-1,0,0],.3]
   };
+  // Both are made with the right hand: the paths are in the figure's own x, the directions mirrored as in POSES.
   const BLESS_PATH=[[-.14,1.55,.38],[-.14,1.2,.38],[.02,1.37,.38],[-.3,1.37,.38],[-.14,1.55,.38]];
-  const BLESS_TIMES=[0,.35,.45,.8,1],BLESS_DIR=[0,.95,.3],BLESS_NORMAL=[.7,0,.7];
+  const BLESS_TIMES=[0,.35,.45,.8,1],BLESS_DIR=[0,.95,.3],BLESS_NORMAL=[-.7,0,.7];
   const SIGN_PATH=[[-.03,1.64,.21],[-.03,1.2,.24],[.06,1.32,.24],[-.12,1.32,.24],[-.03,1.64,.21]];
-  const SIGN_DIRS=[[0,.75,-.66],[0,.6,-.8],[.35,.6,-.7],[-.2,.6,-.75]],SIGN_NORMAL=[0,0,-1];
+  const SIGN_DIRS=[[0,.75,-.66],[0,.6,-.8],[-.35,.6,-.7],[.2,.6,-.75]],SIGN_NORMAL=[0,0,-1];
+  // ---- Carried objects ----------------------------------------------------------------------------------------------
+  // holdPlan says where the hands go and where each object sits between them, both in the chest's frame (model space at
+  // rest), so an object turns, bows, kneels and sits with its bearer. placeHeld then puts the object there.
+  // How each object is held: `grip`, and w: half its width where the hands are, h: the height of the hands above its origin.
+  //   pole   both fists round an upright pole (free: the left fist only, the right hand stays free)
+  //   stem   the right fist round the stem, the left palm under the foot
+  //   sides  a palm on either side        tray  both palms underneath
+  //   book   upright, a hand at each lower corner, the cover facing forwards
+  //   fist   in the right hand only       chain  hanging from the right hand
+  const HELD={cross:{grip:'pole',w:.03},staff:{grip:'pole',w:.022},cand1:{grip:'stem',w:.035,h:.17},cand2:{grip:'stem',w:.035,h:.17},
+    gospels:{grip:'book',w:.21,h:-.15},missal:{grip:'book',w:.2,h:-.15},thurible:{grip:'chain'},
+    chalice:{grip:'stem',w:.03,h:.12},ciborium:{grip:'stem',w:.03,h:.13},ciborium2:{grip:'stem',w:.03,h:.13},
+    monstrance:{grip:'stem',w:.035,h:.15},chrism:{grip:'stem',w:.05,h:.06},oilCat:{grip:'stem',w:.05,h:.06},
+    lunette:{grip:'sides',w:.12,h:.5},ewer:{grip:'sides',w:.09,h:.1},collection:{grip:'sides',w:.19,h:.12},wine:{grip:'sides',w:.145,h:.09},
+    ashes:{grip:'sides',w:.085,h:.045},basin:{grip:'sides',w:.17,h:.05},holyWater:{grip:'sides',w:.075,h:.07},
+    host:{grip:'sides',w:.095,h:-.05,rx:Math.PI/2},bread:{grip:'tray',w:.09,h:.01},garment:{grip:'tray',w:.09,h:0},
+    pall:{grip:'tray',w:.11,h:-.06},corporal:{grip:'tray',w:.07,h:0},infant:{grip:'tray',w:.11,h:-.08,ry:Math.PI/2},
+    mitre:{grip:'tray',w:.06,h:0,scale:.7},palms:{grip:'fist',w:.02,h:.04},bcandle:{grip:'fist',w:.022,h:.1}};
+  const FIST=[[-.45,-.05,.9],[-.9,0,-.45],1.2],UNDER=[[-.4,0,.92],[0,1,0],.2],BESIDE=[[-.12,.1,1],[-1,0,-.1],.4];
+  const CORPORAL_FOLDED=.15;
+  // A hand (written for the left, like POSES) whose fist or palm is centred on the point g. `flat`: the palm touches g.
+  function grasp(g,[D,N,curl],flat=false){
+    const l=Math.hypot(...D),d=D.map(v=>v/l),k=N[0]*d[0]+N[1]*d[1]+N[2]*d[2],n=N.map((v,i)=>v-k*d[i]),ln=Math.hypot(...n)||1;
+    const out=flat?.018:.03;
+    return [g.map((v,i)=>v-d[i]*.09-n[i]/ln*out),D,N,curl];
+  }
+  // names: the objects one minister carries now. opt: {action, sitting, lift: [x, y, z] added to the usual place}.
+  // Returns {hands: {1: left, -1: right} (missing = free), at: {name: {p: origin, rx, ry, upright, scale}}}, or null.
+  function holdPlan(names,opt={}){
+    const list=names.filter(name=>HELD[name]);if(!list.length)return null;
+    const action=opt.action||'',lift=opt.lift||[0,0,0],hands={},at={};
+    const free=/signs|blesses|distribut|anoints|sprinkles|traces/i.test(action);
+    const put=(name,x,y,z,extra={})=>{
+      const spec=HELD[name];
+      at[name]={p:[x+lift[0],y+lift[1],z+lift[2]],rx:spec.rx||0,ry:spec.ry||0,upright:true,scale:spec.scale||1,...extra};
+      if(name==='corporal'){at[name].scale=CORPORAL_FOLDED;at[name].p[0]-=.5*CORPORAL_FOLDED;}
+    };
+    // x is mirrored for the right hand, as in POSES.
+    const hand=(m,x,y,z,shape,flat)=>{hands[m]=grasp([m*(x+lift[0]),y+lift[1],z+lift[2]],shape,flat);};
+    const one=(name,m,x,y,z)=>{
+      const spec=HELD[name];
+      if(spec.grip==='stem'||spec.grip==='fist'){
+        const out=Math.max(0,spec.w-.03);
+        hand(m,x+m*out,y+spec.h,z,FIST);put(name,x,y,z);
+      }else{const base=name==='pall'?-.06:name==='infant'?-.08:0;hand(m,x,y+base,z,UNDER,true);put(name,x,y,z);}
+    };
+    // The lunette stands in the monstrance; the thurible and a free-standing staff leave the other hand for the rest.
+    let rest=list.slice();
+    const take=name=>{const i=rest.indexOf(name);if(i<0)return false;rest.splice(i,1);return true;};
+    const inside=list.includes('monstrance')&&take('lunette');
+    if(take('thurible')){
+      const swing=/incenses/i.test(action),x=opt.sitting?-.36:swing?-.05:-.19,y=swing?1.32:1.14,z=swing?.42:.3;
+      hand(-1,x,y,z,FIST);put('thurible',x,y,z);
+      if(rest.length){
+        const name=rest[0];
+        if(HELD[name].grip==='book'){hand(1,.24,1.13,.3,BESIDE,true);put(name,.04,1.28,.27,{rx:Math.PI/2,upright:false});}
+        else one(name,1,.16,1.14,.32);
+      }
+    }else if(rest.length===1){
+      const name=rest[0],spec=HELD[name],y=1.14,z=.32;
+      if(spec.grip==='pole'){
+        const side=opt.pastor&&name==='staff'?.27:.12;
+        put(name,side,name==='staff'?.03:.1,.3,{upright:false,pole:true});
+        hand(1,side,opt.pastor?1.2:1,.3,FIST);if(!opt.pastor)hand(-1,side,1.24,.3,FIST);
+      }else if(spec.grip==='book'){
+        put(name,0,1.29,.27,{rx:Math.PI/2,upright:false});
+        hand(1,spec.w,1.29+spec.h,.31,BESIDE,true);if(!free)hand(-1,-spec.w,1.29+spec.h,.31,BESIDE,true);
+      }else if(spec.grip==='fist'){
+        hand(-1,-.12,1.16,.32,FIST);put(name,-.12,1.16-spec.h,.32);
+      }else if(free&&name!=='monstrance'&&name!=='lunette'&&name!=='infant')one(name,1,.13,y,z);
+      else if(spec.grip==='stem'){
+        const out=Math.max(0,spec.w-.03);
+        put(name,0,y,z);hand(-1,-out,y+spec.h,z,FIST);hand(1,.02,y,z,UNDER,true);
+      }else if(spec.grip==='sides'){
+        const c=name==='lunette'?y-spec.h+.05:y;
+        put(name,0,c,z,{pivot:spec.h});for(const m of [1,-1])hand(m,m*spec.w,c+spec.h,z,BESIDE,true);
+      }else{put(name,0,y,z);for(const m of [1,-1])hand(m,m*spec.w,y+spec.h,z,UNDER,true);}
+    }else if(rest.includes('missal')){
+      // The Missal lies flat across both hands and the vessels stand on it.
+      take('missal');put('missal',0,1.08,.42);for(const m of [1,-1])hand(m,m*.12,1.08,.36,UNDER,true);
+      rest.forEach((name,i)=>put(name,name==='corporal'?0:(i%2?1:-1)*.05*(rest.length-1),1.16+(name==='corporal'?0:.012),.42));
+    }else{
+      // One in each hand; a third rests between them.
+      const order=rest.slice().sort((a,b)=>(HELD[b].grip==='stem')-(HELD[a].grip==='stem'));
+      one(order[0],-1,-.17,1.14,.32);one(order[1],1,.17,1.14,.32);
+      order.slice(2).forEach((name,i)=>put(name,0,1.17+i*.06,.32));
+    }
+    if(inside)at.lunette={...at.monstrance};
+    return {hands,at};
+  }
+  // Puts an object where the plan says. swing: [x, z] angles for an object that hangs. Call it after pose().
+  const heldQ=new T3.Quaternion(),heldQ2=new T3.Quaternion(),heldV=new T3.Vector3(),heldE=new T3.Euler();
+  function placeHeld(figure,plan,name,object,swing=null){
+    const spot=plan&&plan.at[name];if(!spot||!figure||figure.disposed)return false;
+    const chest=figure.bones[B.chest];
+    chest.updateWorldMatrix(true,false);chest.getWorldQuaternion(heldQ);
+    // A thing held by its sides stays between the palms, and upright, however far its bearer bows.
+    const pivot=spot.pivot||0;
+    object.position.set(spot.p[0],spot.p[1]+pivot-1.3,spot.p[2]);chest.localToWorld(object.position);
+    object.position.y-=pivot*spot.scale;
+    if(spot.upright){
+      heldV.set(0,0,1).applyQuaternion(heldQ);const yaw=Math.atan2(heldV.x,heldV.z);
+      heldQ.setFromAxisAngle(heldV.set(0,1,0),yaw);
+    }
+    heldE.set(spot.rx+(swing?swing[0]:0),spot.ry,swing?swing[1]:0);
+    object.quaternion.copy(heldQ).multiply(heldQ2.setFromEuler(heldE));
+    // A pole slides up through the hands rather than into the floor when its bearer kneels.
+    if(spot.pole)object.position.y=Math.max(object.position.y,figure.root.position.y+.03);
+    object.scale.setScalar(spot.scale);
+    return true;
+  }
+  // Puts a mitre (origin at the brow) on the head, so that it follows every bow and nod.
+  function placeWorn(figure,object){
+    const head=figure.headBone;
+    head.updateWorldMatrix(true,false);head.localToWorld(object.position.set(0,.205,-.012));
+    head.getWorldQuaternion(object.quaternion);object.scale.setScalar(HELD.mitre.scale*figure.root.scale.y);
+  }
   function rot(bone,x=0,y=0,z=0,order='XYZ'){
     temp.e.set(x,y,z,order);bone.quaternion.setFromEuler(temp.e);
   }
@@ -1908,30 +2032,42 @@ const PeopleModels=(()=>{
     pole.normalize();
     const L1=.3,L2=.25,a=(L1*L1-L2*L2+distance*distance)/(2*distance),h=Math.sqrt(Math.max(0,L1*L1-a*a));
     const elbow=temp.e0.copy(start).addScaledVector(direction,a).addScaledVector(pole,h);
+    // At rest the elbow points back (-z), so each arm bone's z axis faces away from the pole.
     const up=temp.e1.subVectors(elbow,start).normalize().negate();
-    const z=temp.e2.copy(pole).addScaledVector(up,-pole.dot(up));
+    const z=temp.e2.copy(pole).addScaledVector(up,-pole.dot(up)).negate();
     if(z.lengthSq()<1e-8)z.set(0,0,1).addScaledVector(up,-up.z);
     z.normalize();const x=temp.e3.crossVectors(up,z).normalize();
     temp.matrix.makeBasis(x,up,z);const qUpper=temp.q2.setFromRotationMatrix(temp.matrix);
     arm.quaternion.copy(qC).invert().multiply(qUpper);
+    // The swing bone turns with the arm the shortest way, so what hangs from it does not twist.
+    bones[side.swing].quaternion.copy(qC).invert().multiply(temp.q3.setFromUnitVectors(temp.a.set(0,1,0),up));
 
-    const foreDirection=temp.e4.subVectors(target,elbow).normalize();
-    const foreUp=temp.e1.copy(foreDirection).negate();
-    const foreZ=temp.e2.copy(pole).addScaledVector(foreUp,-pole.dot(foreUp)).normalize();
+    // N is the palm's direction for the left hand, mirrored like W and D; at rest the palms face inwards.
+    const handY=temp.e1.set(-m*D[0],-D[1],-D[2]).normalize();
+    const handX=temp.e2.set(-N[0],-m*N[1],-m*N[2]);
+    handX.addScaledVector(handY,-handX.dot(handY));
+    if(handX.lengthSq()<1e-8)handX.set(1,0,0).addScaledVector(handY,-handY.x);
+    handX.normalize();const handZ=temp.e3.crossVectors(handX,handY).normalize();
+    temp.matrix.makeBasis(handX,handY,handZ);const qHand=temp.q4.setFromRotationMatrix(temp.matrix);
+
+    // The forearm takes half of the twist towards the hand, so neither the elbow nor the wrist wrings its sleeve.
+    const foreUp=temp.e4.subVectors(elbow,target).normalize();
+    const foreZ=temp.e2.copy(pole).addScaledVector(foreUp,-pole.dot(foreUp)).negate().normalize();
+    const wanted=temp.a.copy(handZ).addScaledVector(foreUp,-handZ.dot(foreUp));
+    if(wanted.lengthSq()>.04){
+      wanted.normalize();
+      const twist=Math.atan2(temp.e1.crossVectors(foreZ,wanted).dot(foreUp),foreZ.dot(wanted));
+      foreZ.applyAxisAngle(foreUp,twist*.5);
+    }
     const foreX=temp.e3.crossVectors(foreUp,foreZ).normalize();
     temp.matrix.makeBasis(foreX,foreUp,foreZ);const qFore=temp.q3.setFromRotationMatrix(temp.matrix);
     fore.quaternion.copy(qUpper).invert().multiply(qFore);
 
-    const handY=temp.e1.set(-m*D[0],-D[1],-D[2]).normalize();
-    const handX=temp.e2.set(-m*N[0],-N[1],-N[2]).addScaledVector(handY,temp.e2.dot(handY)*-1);
-    if(handX.lengthSq()<1e-8)handX.set(1,0,0).addScaledVector(handY,-handY.x);
-    handX.normalize();const handZ=temp.e3.crossVectors(handX,handY).normalize();
-    handX.crossVectors(handY,handZ).normalize();
-    temp.matrix.makeBasis(handX,handY,handZ);const qHand=temp.q4.setFromRotationMatrix(temp.matrix);
     const relative=temp.identity.copy(qFore).invert().multiply(qHand);
     const angle=2*Math.acos(clamp(Math.abs(relative.w),0,1));
     if(angle>1.45){temp.q.identity();relative.slerp(temp.q,1-1.45/angle);}
-    hand.quaternion.copy(qFore).multiply(relative);
+    // The hand is a child of the forearm, so it takes only the rotation relative to it.
+    hand.quaternion.copy(relative);
     rot(bones[side.fing],0,0,-m*curl);
   }
   function pose(figure,posture='stand',action='',phase=0,walking=false,orans=false,extra={}){
@@ -1980,24 +2116,30 @@ const PeopleModels=(()=>{
       extra.peace?'shake':extra.carry?'carry':sitting?'lap':walking&&!robed?'relaxed':
       robed||kneeling||genuflect?'prayer':app.joined?'prayer':app.phase<50?'clasped':'relaxed';
     if(extra.handCandle||extra.handPalm)key='hold';
+    const held=key==='hold'?null:extra.hold;
+    if(held&&!['bless','sign'].includes(key))key='held';
     const cycle=((phase%3)+3)%3/3;
     for(const m of [1,-1]){
       let p=table[key]||table.prayer;
       if((key==='hold'||key==='shake')&&m>0)p=table.relaxed;
       if((key==='bless'||key==='sign')&&m>0)p=table.breast;
+      if(key==='held')p=robed?table.breast:table.relaxed;
+      const grip=held&&held.hands[m];if(grip)p=grip;
       let W=p[0],D=p[1],N=p[2],curl=p[3];
-      if(key==='bless'&&m<0){
+      if(!grip&&key==='bless'&&m<0){
         let segment=0;
         while(segment<BLESS_TIMES.length-2&&cycle>BLESS_TIMES[segment+1])segment++;
         const t=smooth(0,1,(cycle-BLESS_TIMES[segment])/(BLESS_TIMES[segment+1]-BLESS_TIMES[segment]));
         const point=BLESS_PATH[segment],next=BLESS_PATH[segment+1];
         W=temp.W;W[0]=m*lerp(point[0],next[0],t);W[1]=lerp(point[1],next[1],t);W[2]=lerp(point[2],next[2],t);
         D=BLESS_DIR;N=BLESS_NORMAL;curl=.1;
-      }else if(key==='sign'&&m<0){
+      }else if(!grip&&key==='sign'&&m<0){
         const span=cycle*4,segment=Math.min(3,Math.floor(span)),t=smooth(0,1,span-segment);
         const point=SIGN_PATH[segment],next=SIGN_PATH[segment+1];
         W=temp.W;W[0]=m*lerp(point[0],next[0],t);W[1]=lerp(point[1],next[1],t);W[2]=lerp(point[2],next[2],t);
-        D=SIGN_DIRS[segment];N=SIGN_NORMAL;curl=.1;
+        const from=SIGN_DIRS[segment],to=SIGN_DIRS[(segment+1)%4];
+        D=temp.D;for(let i=0;i<3;i++)D[i]=lerp(from[i],to[i],t);
+        N=SIGN_NORMAL;curl=.1;
       }
       aim(figure,m,W,D,N,curl);
     }
@@ -2009,6 +2151,6 @@ const PeopleModels=(()=>{
     }
     root.userData.peopleBox=sitting?BOXES.sit:kneeling||genuflect?BOXES.kneel:BOXES.stand;
   }
-  return {levels:PEOPLE_LEVELS,appearance:peopleAppearance,buildParts,createFigure,pose,recolour,setColour:recolour,rebuild,schedule,pump,pending,dispose,setEnvironment,BONES,SIDE,EYE:[0,1.76,.1],SEAT:.535,BOXES};
+  return {levels:PEOPLE_LEVELS,appearance:peopleAppearance,buildParts,createFigure,pose,holdPlan,placeHeld,placeWorn,HELD,POSES,CORPORAL_FOLDED,recolour,setColour:recolour,rebuild,schedule,pump,pending,dispose,setEnvironment,BONES,SIDE,EYE:[0,1.76,.1],SEAT:.535,BOXES};
 })();
 if(typeof module!=='undefined')module.exports={PeopleModels,PEOPLE_LEVELS,PEOPLE_FOR_DETAIL,choosePeopleLevel,PeopleDetail,peopleAppearance,peopleSeed,peopleRandom};

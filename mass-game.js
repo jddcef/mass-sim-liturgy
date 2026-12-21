@@ -290,7 +290,7 @@ function placeFigure(key,p,time){
     figure.root.rotation.y=Math.atan2(b[0]-a[0],b[1]-a[1]);
   }else if(game.facing?.[key]!==undefined)figure.root.rotation.y=game.facing[key];
   const kneeling=game.kneel?.[key]>time;
-  pose(figure,kneeling?'kneel':'stand',kneeling?'genuflects':'',time+(w?.phase||0),Boolean(target));
+  pose(figure,kneeling?'kneel':'stand',kneeling?'genuflects':'',time+(w?.phase||0),Boolean(target),false,{hold:heldPlans[key]});
 }
 
 function walk(key,from,to,speed){
@@ -2185,14 +2185,8 @@ function gameBeforeRender(dt,positions){
     }
     if(base){
       // Carried props follow a minister whose position the game has taken over.
-      const shift=world(p).sub(world(base));
-      for(const name of Object.keys(PROP_DEF)){
-        const state=propAt(cur3d,name,progress3d,positions);
-        if(state.by!==key||state.h)continue;
-        objects[name].position.x+=shift.x;objects[name].position.z+=shift.z;
-        objects[name].position.y=world(p).y+(name==='cross'?.2:figures[key].root.scale.y*1.28);
-        objects[name].visible=true;
-      }
+      placeHeldObjects(key);
+      for(const name of Object.keys(heldPlans[key]?.at||{}))if(name!=='host')objects[name].visible=true;
     }
   }
   for(const index of game.hidden)congregation[index].figure.root.visible=false;

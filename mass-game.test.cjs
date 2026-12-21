@@ -1259,6 +1259,40 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
   assert.equal(gfx.frameTimeSummary(Array(20).fill(25.01)).smooth,false,'slower than 40 fps fails the frame budget');
   assert.equal(gfx.frameTimeSummary([10,10,10,10,10,10,10,10,40,50]).p90,40,'slow tail is measured, not just average fps');
   for(const samples of [[],[0],[NaN],[Infinity],[-1]])assert.throws(()=>gfx.frameTimeSummary(samples),/positive finite/);
+  // Auto: phones start at Medium, then the tuner follows measured frame times.
+  assert.equal(gfx.autoStartStep({cores:6,width:390,height:844}),2,'a phone starts at Medium');
+  assert.equal(gfx.chooseGraphicsProfile('auto',{cores:6,width:390,height:844}).people,'natural');
+  assert.equal(gfx.autoStartStep({cores:2,width:390,height:844}),0);
+  assert.deepEqual(gfx.AUTO_STEPS.map(s=>s.id),['low','low','low','standard'],'Auto never uses the costly levels');
+  // cost(step, seconds) is the frame time a simulated device needs.
+  const drive=(tuner,cost,seconds,canSwitch=()=>true)=>{
+    const moves=[];
+    for(let t=0;t<seconds*1000;){const dt=cost(tuner.step,t/1000);t+=dt;const step=tuner.update(dt,true,canSwitch(t/1000));if(step!==null)moves.push(step);}
+    return moves;
+  };
+  let tuner=new gfx.AutoDetailTuner({step:2});
+  assert.deepEqual(drive(tuner,()=>16.7,60),[3],'a fast phone climbs to Standard and stays');
+  assert.deepEqual(tuner.saved,{step:3});
+  tuner=new gfx.AutoDetailTuner({step:2});
+  assert.deepEqual(drive(tuner,step=>[10,14,17,45][step],120),[3,2],'a mid-range phone tries Standard once');
+  assert.deepEqual(tuner.saved,{step:2,ceiling:2},'and remembers not to retry it');
+  tuner=new gfx.AutoDetailTuner(tuner.saved);
+  assert.deepEqual(drive(tuner,step=>[10,14,17,45][step],60),[],'the next visit starts settled');
+  assert.deepEqual(tuner.saved,{step:2,ceiling:2},'and still remembers the limit for the visit after that');
+  tuner=new gfx.AutoDetailTuner({step:2});
+  assert.deepEqual(drive(tuner,step=>[24,40,70,140][step],120),[1,0],'a slow phone steps down to Fastest');
+  tuner=new gfx.AutoDetailTuner({step:2});
+  assert.deepEqual(drive(tuner,()=>33.4,120),[1,2],'a 30 fps battery-saver limit does not cost picture quality');
+  tuner=new gfx.AutoDetailTuner({step:2});
+  assert.deepEqual(drive(tuner,(step,t)=>t<30?16.7:step===3?40:20,90),[3,2],'a phone that heats up drops a step');
+  assert.deepEqual(tuner.saved,{step:3},'but the slowdown is not remembered');
+  tuner=new gfx.AutoDetailTuner({step:2});
+  assert.deepEqual(drive(tuner,()=>16.7,30,()=>false),[],'nothing changes while a question is open');
+  tuner=new gfx.AutoDetailTuner({step:2});
+  for(let i=0;i<2000;i++)assert.equal(tuner.update(200,false),null,'frames while rebuilding are ignored');
+  const month=31*24*3600*1000;
+  assert.deepEqual(gfx.readAutoResult(JSON.stringify({step:2,ceiling:2,at:1000}),2000),{step:2,ceiling:2});
+  for(const bad of [null,'','{','{"step":9,"at":1}',JSON.stringify({step:2,at:0})])assert.equal(gfx.readAutoResult(bad,month),null);
   const candidates=gfx.GRAPHICS_CHECK_CANDIDATES;
   assert.deepEqual(candidates[0],{detail:'low',people:'blocks'});
   const check=new gfx.GraphicsPerformanceCheck(candidates.slice(0,2));
@@ -2327,6 +2361,15 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
     assert.ok(Math.abs(interp(shot,-1).progress)<1e-9&&Math.abs(interp(shot,2).progress-1)<1e-9);
   }
   function cueRoleOk(r){return ['P','D','L','L2','Ps','E','ppl'].includes(r);}
+  // Portrait screens keep most of the shot's composed width in frame.
+  const fit=G('fitTrailerFrame');
+  same(fit(40,16/9),{fov:40,distance:1});same(fit(40,2.4),{fov:40,distance:1});
+  for(const fov of [18,34,44,65])for(const aspect of [.46,.75,1,1.4]){
+    const f=fit(fov,aspect),rad=Math.PI/180;
+    assert.ok(f.fov>=fov&&f.fov<=Math.max(fov,fov*1.5)&&f.distance>=1&&f.distance<=2.2,'bounded portrait framing');
+    const width=Math.tan(f.fov*rad/2)*aspect*f.distance,reference=Math.tan(fov*rad/2)*16/9;
+    assert.ok(width>=.6*reference||f.distance===2.2,'portrait keeps width for fov '+fov+' aspect '+aspect);
+  }
   setup('P',{});
 }
 
@@ -2354,4 +2397,69 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
   assert.equal(defaultLevel({compact:false}),'choice');
   assert.equal(defaultLevel({compact:true}),'guided');
 }
+
+// ---- every Choice question offers a real choice, in every Mass and for every role ----
+{
+  const presets=G('GAME_PRESETS'),optionsFor=G('applyPreset');
+  let games=0;
+  for(const id of Object.keys(presets)){
+    const base=optionsFor(id,{});
+    if(G('isDevotionRite')(base))continue;
+    for(const role of Object.keys(G('GAME_ROLES'))){
+      const config=setup(role,base),duties=G('deriveDuties')(role,STEPS,config.options);
+      const questions=[
+        ...G('preMassTasks')(role,config.options,config.scenario.team,G('HOME')[role]||[500,700]).filter(t=>t.kind==='task'&&t.options),
+        ...duties.map(duty=>G('buildDecision')(duty,'choice',1,duties))
+      ];
+      for(const q of questions){
+        const labels=q.options.map(o=>o.label),where=id+' / '+role+': '+(q.title||q.prompt);
+        assert.ok(labels.length>=2,'more than one option for '+where);
+        assert.equal(new Set(labels).size,labels.length,'no repeated option for '+where);
+        assert.ok(q.options.some(o=>o.correct),'a correct option for '+where);
+      }
+      games++;
+    }
+  }
+  assert.ok(games>=200);
+  setup('P',{});
+}
+// Still boxes that look alike are drawn as one mesh, in exactly the place and finish they had apart.
+{
+  const THREE=require('./vendor/three.min.js');
+  const source=fs.readFileSync('mass-3d.js','utf8'),ctx=vm.createContext({THREE,markGlow:(o,kind)=>{o.userData.glow=kind;}});
+  vm.runInContext(fs.readFileSync('mass-materials.js','utf8'),ctx);
+  vm.runInContext(source.slice(source.indexOf('const JOINABLE='),source.indexOf('// Tags a light source'))+'\nthis.join=joinBoxes;this.again=joinGeometry;this.rest=restWhenHidden;',ctx);
+  const surfaces=vm.runInContext('ChurchMaterials',ctx),root=new THREE.Group(),tilted=new THREE.Group();
+  root.position.set(5,0,5);tilted.position.set(0,1,0);tilted.rotation.z=.3;root.add(tilted);
+  const oak=new THREE.MeshStandardMaterial({color:'#8f6842'}),glass=new THREE.MeshStandardMaterial({color:'#9fc3c8'});
+  const block=(parent,material,x,tag={})=>{
+    const m=new THREE.Mesh(new THREE.BoxGeometry(2,.1,.4),material);m.position.x=x;Object.assign(m.userData,tag);parent.add(m);return m;
+  };
+  const benches=[block(root,oak,-3),block(tilted,oak,3)];
+  benches.forEach(b=>surfaces.assign(b,'wood'));
+  const panes=[block(root,glass,1,{glow:'window'}),block(root,glass,2,{glow:'window'})],lone=block(root,glass,0),wall=block(root,oak,4,{fadeMaterial:oak});
+  root.updateMatrixWorld(true);
+  const bounds=()=>{root.updateMatrixWorld(true);return new THREE.Box3().setFromObject(root);};
+  const corner=benches[1].localToWorld(new THREE.Vector3(1,.05,.2)),before=bounds(),joined=ctx.join(root);
+  assert.equal(joined.length,2,'one mesh for the benches, one for the panes');
+  assert.ok(bounds().min.distanceTo(before.min)<1e-5&&bounds().max.distanceTo(before.max)<1e-5,'nothing moves');
+  const bench=joined.find(j=>j.parts.includes(benches[0])).mesh,pane=joined.find(j=>j.parts.includes(panes[0])).mesh;
+  assert.equal(bench.userData.surfaceType,'wood');
+  assert.equal(pane.userData.glow,'window');
+  assert.ok(lone.parent===root&&wall.parent===root,'a lone box and a wall that fades stay as they are');
+  const at=bench.geometry.attributes.position,point=new THREE.Vector3();let nearest=9;
+  for(let i=0;i<at.count;i++)nearest=Math.min(nearest,bench.localToWorld(point.fromBufferAttribute(at,i)).distanceTo(corner));
+  assert.ok(nearest<1e-5,'a tilted box keeps its tilt');
+  assert.deepEqual([...bench.geometry.attributes.uv.array.slice(0,48)],[...benches[0].geometry.attributes.uv.array],'wood grain keeps its scale');
+  // Choosing another parish moves the benches: the same mesh is joined afresh.
+  benches[0].position.x=-6;ctx.again(joined.find(j=>j.mesh===bench).parts,root,bench.geometry);
+  assert.ok(Math.abs(bounds().min.x-(before.min.x-3))<1e-5);
+  // Hidden people cost nothing until they are seen again.
+  const person=ctx.rest(new THREE.Group()),arm=new THREE.Group();person.add(arm);root.add(person);
+  person.visible=false;arm.position.x=2;root.updateMatrixWorld(true);
+  assert.equal(arm.matrixWorld.elements[12],0);
+  person.visible=true;root.updateMatrixWorld(true);
+  assert.equal(arm.matrixWorld.elements[12],7,'in place in the frame they reappear');
+}
+
 console.log('mass-game tests passed');

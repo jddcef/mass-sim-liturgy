@@ -927,6 +927,8 @@ function actPool(actor){
   return [...new Set([...acts,...GENERIC_ACTS])];
 }
 
+// The EMHC speaks one line at Mass, so its own lines offer nothing else to choose from (GIRM 161).
+const EXTRA_SAY_DISTRACTORS={E:['Receive the Body of Christ.','This is the Body of Christ.','Amen.']};
 function pickDistractors(correct,pool,count,random,avoid=[]){
   const banned=new Set([correct,...avoid].map(x=>String(x).toLowerCase()));
   const result=[];
@@ -975,6 +977,7 @@ function buildDecision(duty,level,seed=1,allDuties=[]){
     const sayRole=GAME_ROLES[duty.role]?.sayRole||duty.role;
     const pool=sayPool(sayRole).filter(l=>Math.abs(l.step-duty.step)<=6).map(l=>l.text);
     distractors=pickDistractors(duty.answer,pool.length>3?pool:sayPool(sayRole).map(l=>l.text),want,random,simultaneous).map(label=>({label}));
+    if(distractors.length<want)distractors.push(...pickDistractors(duty.answer,EXTRA_SAY_DISTRACTORS[sayRole]||[],want-distractors.length,random,[...simultaneous,...distractors.map(d=>d.label)]).map(label=>({label})));
     if(level==='expert')decision.input='book';
   }else{
     const actor=GAME_ROLES[duty.role]?.actor||duty.role;
@@ -1348,9 +1351,11 @@ function preMassTasks(role,options,team=serverTeam(options.serverCount),startPos
   }
   if(role==='MC'){
     const order=procOrder(options,team);
-    const wrong1=[...order].reverse().join(' → ');
-    const wrong2=order.filter(x=>x!=='Priest').concat([]).join(' → ').replace(/^/,'Priest → ');
-    tasks.push({id:'order',kind:'task',prompt:'Line up the procession. Which order is correct?',ref:'GIRM 120, 172',correct:order.join(' → '),options:shuffled([order.join(' → '),wrong1,wrong2],seededRandom('mcorder')).map(label=>({label,correct:label===order.join(' → ')}))});
+    // A Priest who walks in alone has no order to line up; with two people both wrong orders are the same.
+    const correct=order.join(' → ');
+    const wrong=[[...order].reverse(),['Priest',...order.filter(x=>x!=='Priest')]].map(list=>list.join(' → '));
+    const choices=[...new Set([correct,...wrong])];
+    if(choices.length>1)tasks.push({id:'order',kind:'task',prompt:'Line up the procession. Which order is correct?',ref:'GIRM 120, 172',correct,options:shuffled(choices,seededRandom('mcorder')).map(label=>({label,correct:label===correct}))});
     tasks.push({id:'credence',kind:'task',prompt:'Final check of the credence table. What must be there?',ref:'GIRM 118c',correct:'Chalice, corporal, purificator, water, lavabo set',options:[
       'Chalice, corporal, purificator, water, lavabo set','The Book of the Gospels','The thurible','The Lectionary'].map(label=>({label,correct:label.startsWith('Chalice')}))});
   }
@@ -2923,6 +2928,23 @@ function interpolateTrailerShot(shot,shotProgress){
   };
 }
 
+// Trailer shots are composed for a 16:9 screen. With a fixed vertical field of
+// view a portrait phone sees only a narrow slice of that width, so the shot
+// becomes a close-up of a torso. Widen the view a little and pull the camera
+// back along its own offset so most of the composed width stays in frame.
+const TRAILER_REFERENCE_ASPECT=16/9;
+function fitTrailerFrame(fov,aspect){
+  const f=Number(fov)||35,a=Number(aspect);
+  if(!(a>0)||a>=TRAILER_REFERENCE_ASPECT)return {fov:f,distance:1};
+  const rad=Math.PI/180,half=Math.tan(f*rad/2);
+  const shortfall=.8*TRAILER_REFERENCE_ASPECT/a;
+  if(shortfall<=1)return {fov:f,distance:1};
+  // Share the correction between a wider lens and a longer camera distance.
+  const widened=Math.min(Math.max(f,62),f*1.5,2*Math.atan(half*Math.sqrt(shortfall))/rad);
+  const seen=Math.tan(widened*rad/2)/half;
+  return {fov:widened,distance:Math.min(2.2,Math.max(1,shortfall/seen))};
+}
+
 const SETUP_MENU_LAYOUTS={
   lobby:{id:'lobby',name:'Mobile Lobby',short:'Lobby',shell:'hud',description:'Live 3D church centrepiece, side event cards, bottom screen dock and a big Start button.'},
   showcase:{id:'showcase',name:'Hero Stage',short:'Stage',shell:'hud',description:'Full-bleed 3D church with floating Role and Celebration spotlight cards and a slim dock.'},
@@ -2946,4 +2968,4 @@ if(typeof module!=='undefined')Object.assign(module.exports,{PRACTICE_STORAGE_KE
   PRACTICE_PACK_BINS,practicePackAwayRound,practicePackAwayResult,
   practiceStars,normalisePracticeRecords,recordPractice});
 if(typeof module!=='undefined')Object.assign(module.exports,{SETUP_CELEBRATION_GROUPS,SETUP_CELEBRATION_FLAGS,SETUP_CORPUS_FLAGS,setupCelebrationFlags,
-  TRAILER_REELS,TRAILER_SHOTS,trailerShotsForReel,interpolateTrailerShot,SETUP_MENU_LAYOUTS,normaliseMenuLayout});
+  TRAILER_REELS,TRAILER_SHOTS,trailerShotsForReel,interpolateTrailerShot,fitTrailerFrame,SETUP_MENU_LAYOUTS,normaliseMenuLayout});

@@ -43,7 +43,8 @@ function refreshParishScene(){
   if(typeof genericChurchGroup!=='undefined'&&genericChurchGroup)genericChurchGroup.visible=!realActive;
   if(typeof windowsGroup!=='undefined'&&windowsGroup)windowsGroup.visible=!realActive;
   for(const group of pewGroups){
-    for(const mesh of group.children){
+    // The benches are drawn joined together, so move each box and then join them again.
+    for(const mesh of group.userData.joined.flatMap(j=>j.parts)){
       if(!mesh.userData.parishBase)mesh.userData.parishBase={x:mesh.position.x,z:mesh.position.z};
       const b=mesh.userData.parishBase,plan=[b.x/SCALE+500,b.z/SCALE+440];
       const mapped=ChurchProfiles.mapNave(plan);
@@ -57,6 +58,7 @@ function refreshParishScene(){
       mesh.position.z=((front[1]+back[1])/2-440)*SCALE;
       mesh.scale.x=(right[0]-left[0])/w;mesh.scale.z=(back[1]-front[1])/d;
     }
+    for(const {mesh,parts} of group.userData.joined)joinGeometry(parts,group,mesh.geometry);
   }
   if(p){
     churchLayout=parishCopy(p.fixtures);

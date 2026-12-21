@@ -86,4 +86,55 @@ assert.equal(PeopleModels.pump(0),1,'pump must make progress for a zero budget')
 assert.equal(figure.level,PEOPLE_LEVELS.lifelike);
 PeopleModels.dispose(figure);
 assert.equal(PeopleModels.pending(),0);
+
+// Both hands point and turn their palms as the pose tables say: a hand bent back at the wrist, or a right
+// palm facing the wrong way, looks broken on every person at once.
+const degrees=(a,b)=>a.angleTo(b)*180/Math.PI;
+for(const [key,role,vest,posture,action,orans] of [
+  ['prayer','S','alb','stand',''],['orans','P','chasuble','stand','',true],['raises','P','chasuble','stand','raises'],
+  ['shows','P','chasuble','stand','shows'],['extended','P','chasuble','stand','extended over'],['lap','L','lay','sit','']
+]){
+  const look=peopleAppearance({seed:'hands-'+key,role,vest});look.joined=false;look.phase=99;
+  const person=PeopleModels.createFigure({app:look,level:'simple'});
+  PeopleModels.pose(person,posture,action,0,false,!!orans);
+  person.root.updateMatrixWorld(true);
+  const [,D,N]=PeopleModels.POSES[key],turn=person.chest.getWorldQuaternion(new THREE.Quaternion()).invert();
+  for(const m of [1,-1]){
+    const q=turn.clone().multiply(person.bones[PeopleModels.SIDE[m].hand].getWorldQuaternion(new THREE.Quaternion()));
+    const fingers=new THREE.Vector3(m*D[0],D[1],D[2]).normalize(),palm=new THREE.Vector3(m*N[0],N[1],N[2]);
+    palm.addScaledVector(fingers,-palm.dot(fingers)).normalize();
+    const side=key+(m>0?' left':' right')+' hand';
+    assert.ok(degrees(new THREE.Vector3(0,-1,0).applyQuaternion(q),fingers)<5,side+' points the right way');
+    assert.ok(degrees(new THREE.Vector3(-m,0,0).applyQuaternion(q),palm)<5,side+' turns its palm the right way');
+  }
+  PeopleModels.dispose(person);
+}
+
+// Whatever is carried is really in the hands, and in front of the body, at rest, on the move and bowing.
+const bearer=PeopleModels.createFigure({app:peopleAppearance({seed:'bearer',role:'S',vest:'alb'}),level:'simple'});
+bearer.root.position.set(3,.32,-2);bearer.root.rotation.y=2.1;bearer.root.scale.setScalar(.9);
+for(const [name,spec] of Object.entries(PeopleModels.HELD))for(const [posture,action,walking] of [['stand','',false],['stand','',true],['stand','profound bow',false],['sit','',false]]){
+  const plan=PeopleModels.holdPlan([name],{action,sitting:posture==='sit'}),object=new THREE.Object3D(),where=[name,posture,action].join(' ').trim();
+  PeopleModels.pose(bearer,posture,action,.4,walking,false,{hold:plan});
+  assert.ok(PeopleModels.placeHeld(bearer,plan,name,object),where+' can be placed');
+  bearer.root.updateMatrixWorld(true);object.updateMatrixWorld(true);
+  const height=spec.grip==='pole'?null:spec.grip==='chain'?0:spec.h;
+  const gaps=Object.keys(plan.hands).map(m=>{
+    const palm=object.worldToLocal(bearer.bones[PeopleModels.SIDE[m].hand].localToWorld(new THREE.Vector3(0,-.09,0)));
+    // A book lies tilted back: its thickness is the object's own y.
+    return spec.grip==='book'?Math.max(0,Math.abs(palm.x)-spec.w):Math.hypot(palm.x,height===null?0:palm.y-height,palm.z)-(spec.w||0);
+  });
+  assert.ok(Math.min(...gaps)*bearer.root.scale.y<.12,where+' is held: gap '+Math.min(...gaps).toFixed(2)+' m');
+  assert.ok(bearer.chest.worldToLocal(object.getWorldPosition(new THREE.Vector3())).z>.1,where+' is carried in front');
+}
+// A mitre sits on the head and follows its bow.
+const mitre=new THREE.Object3D();
+for(const action of ['','profound bow']){
+  PeopleModels.pose(bearer,'stand',action,.4);
+  PeopleModels.placeWorn(bearer,mitre);
+  bearer.root.updateMatrixWorld(true);
+  const brow=bearer.headBone.worldToLocal(mitre.position.clone());
+  assert.ok(Math.abs(brow.x)<.02&&brow.y>.15&&brow.y<.25&&Math.abs(brow.z)<.05,'the mitre stays on the head');
+}
+PeopleModels.dispose(bearer);
 console.log('Procedural people tiers, skinning, outfit layers and poses passed.');
