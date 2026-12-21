@@ -2150,7 +2150,7 @@ function tweenTowards(key,target,dt,speed=190){
 function gameBeforeRender(dt,positions){
   if(typeof performanceCheck!=='undefined'&&performanceCheck)return;
   if(typeof MassTrailer!=='undefined'&&MassTrailer.isActive())return;
-  if(PracticeRoom.isOpen()){PracticeRoom.frame();return;}
+  if(PracticeRoom.isOpen()){PracticeRoom.frame(dt);return;}
   if(!game||game.phase==='setup')return;
   const now=performance.now()/1000;
   updateWalkers(dt);

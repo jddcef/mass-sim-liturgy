@@ -1336,6 +1336,7 @@ function objectHeight(name,state,p){
 }
 
 function renderFrame(dt=1/60){
+  if(!performanceCheck&&typeof PracticeRoom!=='undefined'&&PracticeRoom.takeover(dt))return;
   PeopleModels.pump(8);
   const step=STEPS[cur3d];
   const corpus=scenario.options.rite==='corpus';
@@ -1466,7 +1467,6 @@ function renderFrame(dt=1/60){
   updateWallFade();
   updateSanctuaryRipples(performance.now());
   if(typeof updateParishPreview==='function')updateParishPreview(dt);
-  if(typeof PracticeRoom!=='undefined'&&PracticeRoom.render3D&&PracticeRoom.render3D())return;
   // Returns how much of the church the frame left visible (1 unless highlight mode faded it).
   const draw=()=>{
     if(performanceCheck){renderer.render(scene,camera3d);return 1;}
