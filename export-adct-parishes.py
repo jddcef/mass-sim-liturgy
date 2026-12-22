@@ -27,6 +27,7 @@ OUT_GLB_DIR = os.path.join(OUT_ASSETS_DIR, "glb")
 OUT_TEX_DIR = os.path.join(OUT_ASSETS_DIR, "textures")
 OUT_MANIFEST = os.path.join(OUT_ASSETS_DIR, "manifest.json")
 OUT_JS = os.path.join(REPO_ROOT, "parishes-adct.js")
+SHARED_BUILDINGS = os.path.join(REPO_ROOT, "parishes", "shared-buildings.json")
 
 STRIP_CUTAWAY_MATS = {"Mat_Wood", "Mat_Marble", "Mat_Altar", "Mat_Gold", "Mat_Cross"}
 CUTAWAY_FLOOR_MATS = {"Mat_Floor", "Mat_Foundation"}
@@ -554,6 +555,8 @@ def main() -> int:
 
     with open(SOURCE_MANIFEST, "r", encoding="utf-8") as f:
         src = json.load(f)
+    with open(SHARED_BUILDINGS, "r", encoding="utf-8") as f:
+        shared_buildings = json.load(f)["parishes"]
 
     os.makedirs(OUT_GLB_DIR, exist_ok=True)
     os.makedirs(OUT_TEX_DIR, exist_ok=True)
@@ -673,6 +676,7 @@ def main() -> int:
                 "tex": tex_profile,
                 "colors": colors,
                 "glb": glb_rel,
+                **({"venue": shared_buildings[slug]} if slug in shared_buildings else {}),
             }
         )
 

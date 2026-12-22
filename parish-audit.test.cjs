@@ -10,6 +10,7 @@ const {
   FLAG_INFO,
   computePolygonSkew,
   inspectGlbGeometry,
+  evaluateParish,
   buildReferenceLinks,
   runAudit
 } = require('./audit-parish-models.cjs');
@@ -118,8 +119,20 @@ assert.equal(candidateGrade('bredasdorp'), 'rejected', 'Anglican church 44 m awa
 assert.equal(candidateGrade('wallacedene_st_elizabeth'), 'rejected', '6.5 m2 structure beside the pin');
 assert.deepEqual(
   audit.parishes.filter(p => p.flags.includes('other-denomination-building')).map(p => p.slug),
-  ['caledon', 'franschhoek']
+  [],
+  'Known shared buildings are not flagged'
 );
+const franschhoek = { ...ADCT_PARISHES.find(p => p.slug === 'franschhoek'), venue: undefined };
+const franschhoekGis = JSON.parse(fs.readFileSync('parishes/gis-reference.json', 'utf8')).parishes.franschhoek;
+assert.ok(
+  evaluateParish(franschhoek, fs.readFileSync(franschhoek.glb), null, franschhoekGis).flags.includes('other-denomination-building'),
+  'The same pin is flagged when no shared building is recorded'
+);
+
+// Parishes without their own church: the catalog must carry the recorded venue.
+const shared = JSON.parse(fs.readFileSync('parishes/shared-buildings.json', 'utf8')).parishes;
+assert.deepEqual(Object.fromEntries(ADCT_PARISHES.filter(p => p.venue).map(p => [p.slug, p.venue])), shared);
+assert.equal(bySlug.get('caledon').priority, 'low');
 
 // 3. Validate parishes/model-overrides.json & parishes/gis-reference.json schema & slugs.
 const adctSlugs = new Set(ADCT_PARISHES.map(p => p.slug));

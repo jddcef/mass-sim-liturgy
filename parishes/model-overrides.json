@@ -22,10 +22,9 @@
       "notes": "Generic rectangle. The nearest mapped church (44.5 m) is All Saints Anglican Church: do not use its outline. Confirm the pin."
     },
     "caledon": {
-      "status": "wrong-building",
-      "footprint_issue": "wrong-location",
-      "source": "gis-cross-check",
-      "notes": "Pin is on the Dutch Reformed church (OSM \"NG Caledon Moedergemeente\") and the footprint is the generic rectangle. Correct the pin first; do not use that outline."
+      "status": "skip",
+      "source": "owner",
+      "notes": "The parish has no church of its own. Keep the model as a stand-in; do not use the NG Caledon Moedergemeente outline (see shared-buildings.json)."
     },
     "cathedral_st_mary_of_the_flight_into_egypt": {
       "status": "needs-fix",
@@ -51,10 +50,9 @@
       "notes": "One wing has a floor but no walls or roof, so 13 of 70 windows hang in the air (up to 10.6 m from any wall)."
     },
     "franschhoek": {
-      "status": "wrong-building",
-      "footprint_issue": "wrong-location",
-      "source": "gis-cross-check",
-      "notes": "Model is built from OSM way 689306149 \"Methodist Church\" (155.1 m2; model 154.7 m2). Confirm whether the parish worships in that building; otherwise correct the pin and footprint."
+      "status": "skip",
+      "source": "owner",
+      "notes": "The parish has no church of its own and probably uses the Methodist church this model is built from. Keep the model (see shared-buildings.json)."
     },
     "lambert_s_bay_st_bartholomew": {
       "status": "needs-fix",

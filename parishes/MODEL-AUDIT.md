@@ -8,9 +8,9 @@ This directory stores supplementary reference and review artifacts; raw Google M
 | Metric | Count |
 | --- | ---: |
 | Total parishes audited | 124 |
-| High priority review | 21 |
+| High priority review | 19 |
 | Medium priority review | 59 |
-| Low priority review | 44 |
+| Low priority review | 46 |
 | OpenStreetMap footprints (`osm_building`) | 94 |
 | Satellite-segmented footprints (`satellite_segmentation`) | 30 |
 | Pre-seeded / saved overrides (`model-overrides.json`) | 18 |
@@ -23,7 +23,7 @@ This directory stores supplementary reference and review artifacts; raw Google M
 | `default-fallback-rect` | high | 14 | Uses generic ~9.96m x 22.02m rectangular fallback footprint instead of mapped building outline. |
 | `skewed-axis` | high | 3 | Footprint edges are rotated >5 deg relative to local X/Z axes; axis-aligned roof generators slice diagonally. |
 | `floating-cross` | high | 0 | Mat_Cross primitive (or a Mat_Gold bell with no belfry above it) sits >0.25m above or completely off supporting roof/tower geometry. |
-| `other-denomination-building` | high | 2 | Parish pin falls inside a building OpenStreetMap tags as a non-Catholic church; the pin or footprint is probably wrong. |
+| `other-denomination-building` | high | 0 | Parish pin falls inside a building OpenStreetMap tags as a non-Catholic church; the pin or footprint is probably wrong. |
 | `bbox-center-outside` | high | 3 | Concave/U-shaped/L-shaped footprint whose bounding-box midpoint falls outside the building polygon. |
 | `satellite-footprint` | medium | 30 | Footprint came from satellite segmentation rather than an OpenStreetMap building outline. |
 | `complex-footprint-wings` | medium | 4 | Low rectangular fill ratio (<0.55); footprint may merge church nave with parish hall or presbytery. |
@@ -87,14 +87,22 @@ These parishes received an unoriented placeholder rectangle (`bearing = 90.0` or
 | Vredenburg: St Jude | `vredenburg_st_jude` | 591.1 | 0.5 | yes | skewed-axis, complex-footprint-wings |
 | Westridge: St John Bosco | `westridge_st_john_bosco` | 782.5 | 0.49 | no | bbox-center-outside, complex-footprint-wings, lidar-height-delta, lidar-area-mismatch, missing-interior-colors |
 
-### 2e. Pins on Another Denomination's Church (2)
+### 2e. Pins on Another Denomination's Church (0)
 
 Someone who knows the parish should confirm where it actually worships before the model is rebuilt:
 
 | Parish | Slug | OSM Building | Denomination | Model Area (m2) | OSM Area (m2) | Google Maps |
 | --- | --- | --- | --- | ---: | ---: | --- |
-| Caledon | `caledon` | NG Caledon Moedergemeente | dutch_reformed | 219.5 | 901.1 | [Check Pin](https://www.google.com/maps/@-34.231277,19.428715,95m/data=!3m1!1e3) |
-| Franschhoek | `franschhoek` | Methodist Church | methodist | 154.7 | 155.1 | [Check Pin](https://www.google.com/maps/@-33.911773,19.129668,95m/data=!3m1!1e3) |
+
+### 2f. Parishes Without Their Own Church (3)
+
+Recorded in `shared-buildings.json`. These are not flagged for standing on another church, and a stand-in for an unknown building stays low priority:
+
+| Parish | Slug | Status | Note |
+| --- | --- | --- | --- |
+| Caledon | `caledon` | unknown | No church of its own. This model is a stand-in; the building used is not known. |
+| Franschhoek | `franschhoek` | shared | No church of its own. Probably uses the Methodist church building. |
+| Sir Lowry's Pass Village | `sir_lowry_s_pass_village` | shared | Uses the Anglican chapel's building. |
 
 ## 3. Open GIS Cross-Check (City of Cape Town 2023 LiDAR & OSM)
 

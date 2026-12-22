@@ -391,7 +391,7 @@ function evaluateParish(parish, glbBuffer, manifestEntry, gisRaw) {
   if (Math.abs(skewDeg) > 5 && skewCoherence > 0.35) flags.push('skewed-axis');
   if (glbMetrics.floatingCrosses.length > 0) flags.push('floating-cross');
   if (!bboxCenterInside) flags.push('bbox-center-outside');
-  if (gis?.onOtherDenominationBuilding) flags.push('other-denomination-building');
+  if (gis?.onOtherDenominationBuilding && !parish.venue) flags.push('other-denomination-building');
 
   if (parish.source === 'satellite_segmentation') flags.push('satellite-footprint');
   if (fillRatio < 0.55) flags.push('complex-footprint-wings');
@@ -421,7 +421,9 @@ function evaluateParish(parish, glbBuffer, manifestEntry, gisRaw) {
   ];
 
   let priority = 'low';
-  if (flags.some(f => highTrigger.includes(f))) priority = 'high';
+  // No known building: there is nothing to correct the stand-in model against.
+  if (parish.venue?.status === 'unknown') priority = 'low';
+  else if (flags.some(f => highTrigger.includes(f))) priority = 'high';
   else if (flags.some(f => medTrigger.includes(f))) priority = 'medium';
 
   return {
@@ -431,6 +433,7 @@ function evaluateParish(parish, glbBuffer, manifestEntry, gisRaw) {
     lat: parish.lat,
     lon: parish.lon,
     source: parish.source,
+    venue: parish.venue || null,
     w: parish.w,
     l: parish.l,
     area: parish.area,
@@ -555,6 +558,16 @@ function buildMarkdownReport(auditDoc, overridesDoc) {
   for (const p of otherChurch) {
     lines.push(`| ${p.name} | \`${p.slug}\` | ${p.gis.osmName ?? 'unnamed'} | ${p.gis.osmDenomination} | ${p.area} | ${p.gis.osmAreaM2} | [Check Pin](${p.links.googleMaps3d}) |`);
   }
+  lines.push('');
+
+  const sharing = parishes.filter(p => p.venue);
+  lines.push(`### 2f. Parishes Without Their Own Church (${sharing.length})`);
+  lines.push('');
+  lines.push('Recorded in `shared-buildings.json`. These are not flagged for standing on another church, and a stand-in for an unknown building stays low priority:');
+  lines.push('');
+  lines.push('| Parish | Slug | Status | Note |');
+  lines.push('| --- | --- | --- | --- |');
+  for (const p of sharing) lines.push(`| ${p.name} | \`${p.slug}\` | ${p.venue.status} | ${p.venue.label} |`);
   lines.push('');
 
   let nextSec = 3;

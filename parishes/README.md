@@ -10,6 +10,7 @@ parishes/
   model-audit.json         generated geometric/metadata audit JSON (audit-parish-models.cjs)
   model-audit-data.js      generated classic-script audit bundle read by parish-audit.html
   model-overrides.json     visual/geometric correction overrides for adct_archive regeneration
+  shared-buildings.json    parishes that use another church's building or have none known
   gis-reference.json       optional PC-fetched City of Cape Town 2023 LiDAR & OSM 3D reference
   <parish-id>/
     spec.json              measurements and descriptions (parish spec v1)
