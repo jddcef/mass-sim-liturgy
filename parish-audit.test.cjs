@@ -9,9 +9,11 @@ const { ADCT_PARISHES } = require('./parishes-adct.js');
 const {
   FLAG_INFO,
   computePolygonSkew,
+  inspectGlbGeometry,
   buildReferenceLinks,
   runAudit
 } = require('./audit-parish-models.cjs');
+const { parseGlbBuffer } = require('./mass-gltf-loader.js');
 const {
   isInCapeTownBounds,
   buildCctQueryUrl,
@@ -43,13 +45,26 @@ for (const slug of [
   const rec = bySlug.get(slug);
   assert.ok(rec, `Missing audit record for ${slug}`);
   assert.ok(rec.flags.includes('skewed-axis'), `${slug} should have skewed-axis flag`);
-  assert.ok(rec.flags.includes('floating-cross'), `${slug} should have floating-cross flag`);
   assert.equal(rec.priority, 'high');
 }
 
-const woodstock = bySlug.get('woodstock_st_agnes');
-assert.ok(woodstock.flags.includes('floating-cross'), 'woodstock_st_agnes should have floating-cross flag');
-assert.ok(woodstock.glbMetrics.floatingCrosses[0].gap >= 4.0, 'woodstock_st_agnes floating cross gap should be ~4.5m');
+// Lift Woodstock's seated cross by 2 m in memory: the detector must notice.
+const woodstock = ADCT_PARISHES.find(p => p.slug === 'woodstock_st_agnes');
+const woodstockGlb = Uint8Array.from(fs.readFileSync(woodstock.glb));
+assert.equal(inspectGlbGeometry(woodstockGlb.buffer, woodstock.polygon).floatingCrosses.length, 0);
+const { json: glbJson } = parseGlbBuffer(woodstockGlb.buffer);
+const crossPrim = glbJson.meshes.flatMap(m => m.primitives).find(p => glbJson.materials[p.material].name === 'Mat_Cross');
+const crossAcc = glbJson.accessors[crossPrim.attributes.POSITION];
+const binStart = 20 + new DataView(woodstockGlb.buffer).getUint32(12, true) + 8;
+const crossStart = binStart + glbJson.bufferViews[crossAcc.bufferView].byteOffset + (crossAcc.byteOffset || 0);
+const glbView = new DataView(woodstockGlb.buffer);
+for (let i = 0; i < crossAcc.count; i++) {
+  const at = crossStart + i * 12 + 4;
+  glbView.setFloat32(at, glbView.getFloat32(at, true) + 2, true);
+}
+const lifted = inspectGlbGeometry(woodstockGlb.buffer, woodstock.polygon).floatingCrosses;
+assert.equal(lifted.length, 1, 'A cross 2 m above the ridge must be flagged');
+assert.ok(Math.abs(lifted[0].gap - 2) < 0.15, `Expected a gap near 2 m, got ${lifted[0].gap}`);
 
 const bredasdorp = bySlug.get('bredasdorp');
 assert.ok(bredasdorp.flags.includes('default-fallback-rect'), 'bredasdorp should be flagged as default-fallback-rect');
@@ -80,6 +95,31 @@ assert.equal(
   JSON.stringify(diskJson.parishes.map(p => p.slug))
 );
 assert.ok(fs.existsSync('parishes/MODEL-AUDIT.md'));
+
+// The saved audit must describe the GLBs in the repository, not an earlier export.
+assert.equal(
+  JSON.stringify(audit.parishes),
+  JSON.stringify(diskJson.parishes),
+  'parishes/model-audit.json is out of date: run node audit-parish-models.cjs'
+);
+assert.deepEqual(
+  audit.parishes.filter(p => p.flags.includes('floating-cross')).map(p => p.slug),
+  [],
+  'Roof crosses must touch the church: run python export-adct-parishes.py --reseat-crosses'
+);
+const grassyPark = audit.parishes.find(p => p.slug === 'grassy_park_our_lady_queen_of_peace');
+assert.equal(grassyPark.glbMetrics.crossCount, 2, 'Grassy Park has a cross and a hung bell');
+
+// A nearby outline is only a footprint candidate when it can be the right church.
+const candidateGrade = slug => audit.parishes.find(p => p.slug === slug).gis.footprintCandidate;
+assert.equal(candidateGrade('paarl_st_augustine'), 'confirmed');
+assert.equal(candidateGrade('makhaza_all_saints'), 'unconfirmed');
+assert.equal(candidateGrade('bredasdorp'), 'rejected', 'Anglican church 44 m away');
+assert.equal(candidateGrade('wallacedene_st_elizabeth'), 'rejected', '6.5 m2 structure beside the pin');
+assert.deepEqual(
+  audit.parishes.filter(p => p.flags.includes('other-denomination-building')).map(p => p.slug),
+  ['caledon', 'franschhoek']
+);
 
 // 3. Validate parishes/model-overrides.json & parishes/gis-reference.json schema & slugs.
 const adctSlugs = new Set(ADCT_PARISHES.map(p => p.slug));

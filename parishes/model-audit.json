@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-06T08:28:13.527Z",
+  "generatedAt": "2026-12-22T05:40:09.871Z",
   "summary": {
     "totalChurches": 124,
     "byPriority": {
-      "high": 34,
-      "medium": 55,
-      "low": 35
+      "high": 21,
+      "medium": 59,
+      "low": 44
     },
     "bySource": {
       "osm_building": 94,
@@ -20,10 +20,10 @@
       "area-outlier": 8,
       "satellite-footprint": 30,
       "pin-off-building": 17,
-      "floating-cross": 20,
       "lidar-height-delta": 12,
       "default-fallback-rect": 14,
       "default-bearing-90": 17,
+      "other-denomination-building": 2,
       "skewed-axis": 3,
       "bbox-center-outside": 3,
       "complex-footprint-wings": 4
@@ -44,7 +44,12 @@
     "floating-cross": {
       "label": "Floating / detached cross",
       "severity": "high",
-      "description": "Mat_Cross or Mat_Gold primitive sits >0.75m above or completely off supporting roof/tower geometry."
+      "description": "Mat_Cross primitive (or a Mat_Gold bell with no belfry above it) sits >0.25m above or completely off supporting roof/tower geometry."
+    },
+    "other-denomination-building": {
+      "label": "Pin on another denomination's church",
+      "severity": "high",
+      "description": "Parish pin falls inside a building OpenStreetMap tags as a non-Catholic church; the pin or footprint is probably wrong."
     },
     "bbox-center-outside": {
       "label": "BBox center outside polygon",
@@ -135,7 +140,7 @@
         "roof": "#a65a2e",
         "trim": "#4a3728"
       },
-      "glbBytes": 99280,
+      "glbBytes": 220172,
       "glbMetrics": {
         "roofMaxY": 17.88,
         "wallMaxY": 13.43,
@@ -164,6 +169,7 @@
         "osmId": 251457400,
         "osmType": "way",
         "osmName": "St. Mary of the Angels Catholic Church",
+        "osmDenomination": "catholic",
         "osmBuilding": "church",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -181,8 +187,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 1.61,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:19:22.754Z"
       },
       "flags": [
@@ -258,6 +266,7 @@
         "osmId": 251456571,
         "osmType": "way",
         "osmName": "St. John the Baptist Catholic Church",
+        "osmDenomination": "catholic",
         "osmBuilding": "church",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -275,8 +284,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 0.71,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:19:14.908Z"
       },
       "flags": [
@@ -322,10 +333,10 @@
         "roof": "#a9a9a9",
         "trim": "#ffffff"
       },
-      "glbBytes": 57124,
+      "glbBytes": 284784,
       "glbMetrics": {
         "roofMaxY": 8.98,
-        "wallMaxY": 8.98,
+        "wallMaxY": 9.1,
         "towerMaxY": null,
         "totalMaxY": 10.68,
         "crossCount": 1,
@@ -351,6 +362,7 @@
         "osmId": 251458365,
         "osmType": "way",
         "osmName": "Regina Coeli Cath. Church",
+        "osmDenomination": "catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -368,8 +380,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 0.8,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:19:21.973Z"
       },
       "flags": [
@@ -416,10 +430,10 @@
         "roof": "#7a6a55",
         "trim": "#ffffff"
       },
-      "glbBytes": 70296,
+      "glbBytes": 235504,
       "glbMetrics": {
         "roofMaxY": 8.98,
-        "wallMaxY": 8.98,
+        "wallMaxY": 9.1,
         "towerMaxY": null,
         "totalMaxY": 10.68,
         "crossCount": 1,
@@ -445,6 +459,7 @@
         "osmId": 251458887,
         "osmType": "way",
         "osmName": "Saints John and Paul Catholic Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -462,8 +477,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 0.28,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:19:24.557Z"
       },
       "flags": [
@@ -511,14 +528,14 @@
         "roof": "#3a3a3a",
         "trim": "#d2b48c"
       },
-      "glbBytes": 89672,
+      "glbBytes": 235992,
       "glbMetrics": {
         "roofMaxY": 7.28,
         "wallMaxY": 7.28,
         "towerMaxY": null,
-        "totalMaxY": 8.98,
+        "totalMaxY": 8.92,
         "crossCount": 1,
-        "crossesOutsidePolygon": 0,
+        "crossesOutsidePolygon": 1,
         "floatingCrosses": []
       },
       "gis": {
@@ -540,6 +557,7 @@
         "osmId": 397182136,
         "osmType": "way",
         "osmName": "Holy Family Cath. Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -557,8 +575,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 1.03,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:19:49.675Z"
       },
       "flags": [],
@@ -602,14 +622,14 @@
         "roof": "#8a7d6e",
         "trim": "#c9b18a"
       },
-      "glbBytes": 96184,
+      "glbBytes": 211016,
       "glbMetrics": {
         "roofMaxY": 7.68,
         "wallMaxY": 7.68,
         "towerMaxY": null,
-        "totalMaxY": 9.38,
+        "totalMaxY": 9.33,
         "crossCount": 1,
-        "crossesOutsidePolygon": 0,
+        "crossesOutsidePolygon": 1,
         "floatingCrosses": []
       },
       "gis": {
@@ -631,6 +651,7 @@
         "osmId": 295732317,
         "osmType": "way",
         "osmName": "Our Lady of Fatima Catholic Church",
+        "osmDenomination": "catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -648,8 +669,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 0.99,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:19:39.793Z"
       },
       "flags": [],
@@ -693,7 +716,7 @@
         "roof": "#b24a2e",
         "trim": "#8b7d6b"
       },
-      "glbBytes": 94852,
+      "glbBytes": 309572,
       "glbMetrics": {
         "roofMaxY": 21.05,
         "wallMaxY": 16.43,
@@ -722,6 +745,7 @@
         "osmId": 222276544,
         "osmType": "way",
         "osmName": "Catholic Church of the Most Holy Redeemer",
+        "osmDenomination": "catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -739,8 +763,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 3,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:19:34.784Z"
       },
       "flags": [
@@ -787,10 +813,10 @@
         "roof": "#3a4a5a",
         "trim": "#ffffff"
       },
-      "glbBytes": 51980,
+      "glbBytes": 140832,
       "glbMetrics": {
         "roofMaxY": 7.78,
-        "wallMaxY": 7.78,
+        "wallMaxY": 7.9,
         "towerMaxY": null,
         "totalMaxY": 9.48,
         "crossCount": 1,
@@ -816,6 +842,7 @@
         "osmId": 689341353,
         "osmType": "way",
         "osmName": "Catholic Church - Our Lady of Montserrat",
+        "osmDenomination": "catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -833,8 +860,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": false,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": null,
-        "hasBetterFootprintCandidate": true,
+        "footprintCandidate": "confirmed",
+        "footprintCandidateReason": "OSM names it Catholic Church - Our Lady of Montserrat",
         "fetchedAt": "2026-12-06T08:28:13.326Z"
       },
       "flags": [
@@ -882,26 +911,15 @@
         "roof": "#b71c1c",
         "trim": "#ffffff"
       },
-      "glbBytes": 102164,
+      "glbBytes": 308620,
       "glbMetrics": {
         "roofMaxY": 6.68,
         "wallMaxY": 6.68,
         "towerMaxY": null,
-        "totalMaxY": 8.38,
+        "totalMaxY": 7.98,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": [
-          {
-            "node": "Exterior_Tower",
-            "mat": "Mat_Cross",
-            "cx": -2.28,
-            "cz": -2.03,
-            "minY": 6.68,
-            "maxY": 8.38,
-            "supportY": 4.75,
-            "gap": 1.93
-          }
-        ]
+        "floatingCrosses": []
       },
       "gis": {
         "cctObjectId": 692438,
@@ -922,6 +940,7 @@
         "osmId": 689092635,
         "osmType": "way",
         "osmName": "St Matthew's Cath. Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -939,15 +958,16 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 0.7,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:19:51.241Z"
       },
       "flags": [
-        "floating-cross",
         "missing-interior-colors"
       ],
-      "priority": "high",
+      "priority": "low",
       "links": {
         "googleEarth3d": "https://earth.google.com/web/@-33.945785,18.55074,40a,110d,35y,163.8h,55t,0r",
         "googleMaps3d": "https://www.google.com/maps/@-33.945785,18.55074,95m/data=!3m1!1e3",
@@ -987,7 +1007,7 @@
         "roof": "#b05a46",
         "trim": "#ffffff"
       },
-      "glbBytes": 85132,
+      "glbBytes": 274280,
       "glbMetrics": {
         "roofMaxY": 9.48,
         "wallMaxY": 16.18,
@@ -1016,6 +1036,7 @@
         "osmId": 252243640,
         "osmType": "way",
         "osmName": "Good Shepherd Cath. Church",
+        "osmDenomination": "catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -1033,8 +1054,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 1.07,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:20:02.359Z"
       },
       "flags": [],
@@ -1078,10 +1101,10 @@
         "roof": "#5d4037",
         "trim": "#ffffff"
       },
-      "glbBytes": 70380,
+      "glbBytes": 209032,
       "glbMetrics": {
         "roofMaxY": 9.78,
-        "wallMaxY": 9.78,
+        "wallMaxY": 9.9,
         "towerMaxY": null,
         "totalMaxY": 11.48,
         "crossCount": 1,
@@ -1107,6 +1130,7 @@
         "osmId": 689093918,
         "osmType": "way",
         "osmName": "All Saints Cath. Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -1124,8 +1148,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 1.03,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:20:15.959Z"
       },
       "flags": [
@@ -1171,10 +1197,10 @@
         "roof": "#8b6b4a",
         "trim": "#2f4f4f"
       },
-      "glbBytes": 52028,
+      "glbBytes": 189948,
       "glbMetrics": {
         "roofMaxY": 7.48,
-        "wallMaxY": 7.48,
+        "wallMaxY": 7.6,
         "towerMaxY": null,
         "totalMaxY": 9.18,
         "crossCount": 1,
@@ -1200,6 +1226,7 @@
         "osmId": 689095369,
         "osmType": "way",
         "osmName": "All Saints Anglican Church",
+        "osmDenomination": "anglican",
         "osmBuilding": "church",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -1217,8 +1244,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": false,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": null,
-        "hasBetterFootprintCandidate": true,
+        "footprintCandidate": "rejected",
+        "footprintCandidateReason": "OSM building is All Saints Anglican Church (anglican)",
         "fetchedAt": "2026-12-06T08:18:45.540Z"
       },
       "flags": [
@@ -1269,10 +1298,10 @@
         "roof": "#7a8a99",
         "trim": "#8b4513"
       },
-      "glbBytes": 90504,
+      "glbBytes": 263448,
       "glbMetrics": {
         "roofMaxY": 10.98,
-        "wallMaxY": 10.98,
+        "wallMaxY": 11.1,
         "towerMaxY": null,
         "totalMaxY": 12.68,
         "crossCount": 1,
@@ -1298,6 +1327,7 @@
         "osmId": 689096261,
         "osmType": "way",
         "osmName": "Our Lady of Good Counsel Cath. Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -1315,8 +1345,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 0.97,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:20:14.947Z"
       },
       "flags": [
@@ -1362,14 +1394,14 @@
         "roof": "#ffffff",
         "trim": "#8b7d6b"
       },
-      "glbBytes": 89348,
+      "glbBytes": 260752,
       "glbMetrics": {
         "roofMaxY": 7.98,
         "wallMaxY": 7.98,
         "towerMaxY": null,
-        "totalMaxY": 9.68,
+        "totalMaxY": 9.62,
         "crossCount": 1,
-        "crossesOutsidePolygon": 0,
+        "crossesOutsidePolygon": 1,
         "floatingCrosses": []
       },
       "gis": {
@@ -1391,6 +1423,7 @@
         "osmId": 689097992,
         "osmType": "way",
         "osmName": "Our Lady of the Assumption Cath. Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -1408,8 +1441,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 1.17,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:20:40.898Z"
       },
       "flags": [
@@ -1455,7 +1490,7 @@
         "roof": "#a8b0b8",
         "trim": "#c8c0b0"
       },
-      "glbBytes": 64180,
+      "glbBytes": 249172,
       "glbMetrics": {
         "roofMaxY": 20.33,
         "wallMaxY": 19.33,
@@ -1484,6 +1519,7 @@
         "osmId": 197368966,
         "osmType": "way",
         "osmName": "NG Caledon Moedergemeente",
+        "osmDenomination": "dutch_reformed",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -1501,12 +1537,15 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": true,
         "areaRatioCct": null,
-        "hasBetterFootprintCandidate": true,
+        "footprintCandidate": "rejected",
+        "footprintCandidateReason": "OSM building is NG Caledon Moedergemeente (dutch_reformed)",
         "fetchedAt": "2026-12-06T08:20:15.719Z"
       },
       "flags": [
         "default-fallback-rect",
+        "other-denomination-building",
         "satellite-footprint",
         "roof-height-delta",
         "default-bearing-90",
@@ -1552,10 +1591,10 @@
         "roof": "#c9b89e",
         "trim": "#8b7355"
       },
-      "glbBytes": 80308,
+      "glbBytes": 212336,
       "glbMetrics": {
         "roofMaxY": 7.48,
-        "wallMaxY": 7.48,
+        "wallMaxY": 7.6,
         "towerMaxY": null,
         "totalMaxY": 9.18,
         "crossCount": 1,
@@ -1581,6 +1620,7 @@
         "osmId": 651680148,
         "osmType": "way",
         "osmName": "St Theresa's Cath. Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -1598,8 +1638,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 1.45,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:20:24.019Z"
       },
       "flags": [
@@ -1645,26 +1687,15 @@
         "roof": "#909090",
         "trim": "#b87333"
       },
-      "glbBytes": 364360,
+      "glbBytes": 649804,
       "glbMetrics": {
         "roofMaxY": 15.98,
-        "wallMaxY": 15.98,
+        "wallMaxY": 16.1,
         "towerMaxY": null,
-        "totalMaxY": 17.68,
+        "totalMaxY": 17.75,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": [
-          {
-            "node": "Exterior_Tower",
-            "mat": "Mat_Cross",
-            "cx": -0.07,
-            "cz": 1.12,
-            "minY": 15.98,
-            "maxY": 17.68,
-            "supportY": 14.14,
-            "gap": 1.84
-          }
-        ]
+        "floatingCrosses": []
       },
       "gis": {
         "cctObjectId": 78161,
@@ -1685,6 +1716,7 @@
         "osmId": 203357878,
         "osmType": "way",
         "osmName": "St Mary's Cathedral",
+        "osmDenomination": "catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -1702,13 +1734,14 @@
         "osmWikipedia": "en:St. Mary's Cathedral, Cape Town",
         "osmWikimediaCommons": "Category:St Mary's Cathedral, Cape Town",
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 1.05,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:18:44.568Z"
       },
       "flags": [
-        "skewed-axis",
-        "floating-cross"
+        "skewed-axis"
       ],
       "priority": "high",
       "links": {
@@ -1750,14 +1783,14 @@
         "roof": "#a8a08c",
         "trim": "#8b4a4a"
       },
-      "glbBytes": 60976,
+      "glbBytes": 96296,
       "glbMetrics": {
         "roofMaxY": 6.68,
         "wallMaxY": 6.68,
         "towerMaxY": null,
-        "totalMaxY": 8.38,
+        "totalMaxY": 8.31,
         "crossCount": 1,
-        "crossesOutsidePolygon": 0,
+        "crossesOutsidePolygon": 1,
         "floatingCrosses": []
       },
       "gis": {
@@ -1779,6 +1812,7 @@
         "osmId": 766409891,
         "osmType": "way",
         "osmName": null,
+        "osmDenomination": null,
         "osmBuilding": "yes",
         "osmAmenity": null,
         "osmHeightM": null,
@@ -1796,8 +1830,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": false,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": null,
-        "hasBetterFootprintCandidate": true,
+        "footprintCandidate": "rejected",
+        "footprintCandidateReason": "Pin is not on it (10.9 m away, 163.1 m2)",
         "fetchedAt": "2026-12-06T08:20:16.334Z"
       },
       "flags": [
@@ -1848,7 +1884,7 @@
         "roof": "#b24a2e",
         "trim": "#8b4513"
       },
-      "glbBytes": 79352,
+      "glbBytes": 260984,
       "glbMetrics": {
         "roofMaxY": 15.98,
         "wallMaxY": 12.43,
@@ -1877,6 +1913,7 @@
         "osmId": 689101157,
         "osmType": "way",
         "osmName": "St Ignatius Catholic Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -1894,8 +1931,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 9.2,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:20:31.465Z"
       },
       "flags": [
@@ -1942,7 +1981,7 @@
         "roof": "#c7c7c7",
         "trim": "#8b4513"
       },
-      "glbBytes": 56944,
+      "glbBytes": 153728,
       "glbMetrics": {
         "roofMaxY": 7.18,
         "wallMaxY": 8.84,
@@ -1971,6 +2010,7 @@
         "osmId": 689101650,
         "osmType": "way",
         "osmName": "All Saints Anglican Church",
+        "osmDenomination": "anglican",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -1988,8 +2028,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": false,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": null,
-        "hasBetterFootprintCandidate": true,
+        "footprintCandidate": "rejected",
+        "footprintCandidateReason": "OSM building is All Saints Anglican Church (anglican)",
         "fetchedAt": "2026-12-06T08:21:03.141Z"
       },
       "flags": [
@@ -2038,26 +2080,15 @@
         "roof": "#3a3a3a",
         "trim": "#000000"
       },
-      "glbBytes": 144560,
+      "glbBytes": 432264,
       "glbMetrics": {
         "roofMaxY": 7.98,
         "wallMaxY": 7.98,
         "towerMaxY": null,
-        "totalMaxY": 9.68,
+        "totalMaxY": 9.28,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": [
-          {
-            "node": "Exterior_Tower",
-            "mat": "Mat_Cross",
-            "cx": -1.05,
-            "cz": 3.44,
-            "minY": 7.98,
-            "maxY": 9.68,
-            "supportY": 6.61,
-            "gap": 1.37
-          }
-        ]
+        "floatingCrosses": []
       },
       "gis": {
         "cctObjectId": 23640,
@@ -2078,6 +2109,7 @@
         "osmId": 251461141,
         "osmType": "way",
         "osmName": "Our Lady of the Visitation Cath. Church",
+        "osmDenomination": "catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -2095,13 +2127,14 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 0.99,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:20:48.698Z"
       },
       "flags": [
         "skewed-axis",
-        "floating-cross",
         "area-outlier",
         "roof-height-delta"
       ],
@@ -2145,10 +2178,10 @@
         "roof": "#5a5a5a",
         "trim": "#8b4513"
       },
-      "glbBytes": 63656,
+      "glbBytes": 109876,
       "glbMetrics": {
         "roofMaxY": 6.98,
-        "wallMaxY": 6.98,
+        "wallMaxY": 7.1,
         "towerMaxY": null,
         "totalMaxY": 8.68,
         "crossCount": 1,
@@ -2174,6 +2207,7 @@
         "osmId": 1387076515,
         "osmType": "way",
         "osmName": null,
+        "osmDenomination": null,
         "osmBuilding": "church",
         "osmAmenity": null,
         "osmHeightM": null,
@@ -2191,8 +2225,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 1,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:20:48.158Z"
       },
       "flags": [
@@ -2238,10 +2274,10 @@
         "roof": "#a52a2a",
         "trim": "#ffffff"
       },
-      "glbBytes": 52036,
+      "glbBytes": 83912,
       "glbMetrics": {
         "roofMaxY": 6.78,
-        "wallMaxY": 6.78,
+        "wallMaxY": 6.9,
         "towerMaxY": null,
         "totalMaxY": 8.48,
         "crossCount": 1,
@@ -2267,6 +2303,7 @@
         "osmId": null,
         "osmType": null,
         "osmName": null,
+        "osmDenomination": null,
         "osmBuilding": null,
         "osmAmenity": null,
         "osmHeightM": null,
@@ -2284,8 +2321,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": false,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": null,
-        "hasBetterFootprintCandidate": true,
+        "footprintCandidate": "rejected",
+        "footprintCandidateReason": "Pin is not on it (14.6 m away, 24.4 m2)",
         "fetchedAt": "2026-12-06T08:21:04.756Z"
       },
       "flags": [
@@ -2335,10 +2374,10 @@
         "roof": "#a84a2e",
         "trim": "#4a3a2e"
       },
-      "glbBytes": 48488,
+      "glbBytes": 123124,
       "glbMetrics": {
         "roofMaxY": 6.78,
-        "wallMaxY": 6.78,
+        "wallMaxY": 6.9,
         "towerMaxY": null,
         "totalMaxY": 8.48,
         "crossCount": 1,
@@ -2364,6 +2403,7 @@
         "osmId": null,
         "osmType": null,
         "osmName": null,
+        "osmDenomination": null,
         "osmBuilding": null,
         "osmAmenity": null,
         "osmHeightM": null,
@@ -2381,8 +2421,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 0.79,
-        "hasBetterFootprintCandidate": true,
+        "footprintCandidate": "unconfirmed",
+        "footprintCandidateReason": "Pin is on it, but nothing identifies it as the church",
         "fetchedAt": "2026-12-06T08:21:04.790Z"
       },
       "flags": [
@@ -2430,26 +2472,15 @@
         "roof": "#9aa0a6",
         "trim": "#c8c8c8"
       },
-      "glbBytes": 95992,
+      "glbBytes": 315228,
       "glbMetrics": {
         "roofMaxY": 7.68,
         "wallMaxY": 7.64,
         "towerMaxY": null,
-        "totalMaxY": 9.38,
+        "totalMaxY": 9.32,
         "crossCount": 1,
-        "crossesOutsidePolygon": 0,
-        "floatingCrosses": [
-          {
-            "node": "Exterior_Tower",
-            "mat": "Mat_Cross",
-            "cx": 8.51,
-            "cz": 9.85,
-            "minY": 7.68,
-            "maxY": 9.38,
-            "supportY": 5.82,
-            "gap": 1.86
-          }
-        ]
+        "crossesOutsidePolygon": 1,
+        "floatingCrosses": []
       },
       "gis": {
         "cctObjectId": 749167,
@@ -2470,6 +2501,7 @@
         "osmId": 1307666314,
         "osmType": "way",
         "osmName": null,
+        "osmDenomination": null,
         "osmBuilding": "yes",
         "osmAmenity": null,
         "osmHeightM": null,
@@ -2487,12 +2519,13 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 0.93,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:21:13.756Z"
       },
       "flags": [
-        "floating-cross",
         "bbox-center-outside",
         "missing-interior-colors"
       ],
@@ -2536,7 +2569,7 @@
         "roof": "#5a6570",
         "trim": "#ffffff"
       },
-      "glbBytes": 75292,
+      "glbBytes": 299632,
       "glbMetrics": {
         "roofMaxY": 10.48,
         "wallMaxY": 11.53,
@@ -2565,6 +2598,7 @@
         "osmId": 687370597,
         "osmType": "way",
         "osmName": "Holy Cross Catholic Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "church",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -2582,8 +2616,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 1.12,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:21:14.031Z"
       },
       "flags": [],
@@ -2627,7 +2663,7 @@
         "roof": "#8a9ba0",
         "trim": "#5d4037"
       },
-      "glbBytes": 89884,
+      "glbBytes": 233644,
       "glbMetrics": {
         "roofMaxY": 6.98,
         "wallMaxY": 18.13,
@@ -2656,6 +2692,7 @@
         "osmId": 252243752,
         "osmType": "way",
         "osmName": "Our Lady of Perpetual Help",
+        "osmDenomination": "catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -2673,8 +2710,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 2.23,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:21:21.867Z"
       },
       "flags": [
@@ -2720,14 +2759,14 @@
         "roof": "#a83226",
         "trim": "#ffffff"
       },
-      "glbBytes": 74452,
+      "glbBytes": 240300,
       "glbMetrics": {
         "roofMaxY": 7.68,
         "wallMaxY": 7.68,
         "towerMaxY": null,
-        "totalMaxY": 9.38,
+        "totalMaxY": 9.32,
         "crossCount": 1,
-        "crossesOutsidePolygon": 0,
+        "crossesOutsidePolygon": 1,
         "floatingCrosses": []
       },
       "gis": {
@@ -2749,6 +2788,7 @@
         "osmId": 689305771,
         "osmType": "way",
         "osmName": "St Clare's Cath. Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -2766,8 +2806,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 0.49,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:21:28.762Z"
       },
       "flags": [
@@ -2814,10 +2856,10 @@
         "roof": "#c04040",
         "trim": "#ffffff"
       },
-      "glbBytes": 66208,
+      "glbBytes": 205296,
       "glbMetrics": {
         "roofMaxY": 9.98,
-        "wallMaxY": 9.98,
+        "wallMaxY": 10.1,
         "towerMaxY": null,
         "totalMaxY": 11.68,
         "crossCount": 1,
@@ -2843,6 +2885,7 @@
         "osmId": 231826476,
         "osmType": "way",
         "osmName": null,
+        "osmDenomination": null,
         "osmBuilding": "yes",
         "osmAmenity": null,
         "osmHeightM": null,
@@ -2860,8 +2903,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 0.87,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:21:55.009Z"
       },
       "flags": [
@@ -2908,7 +2953,7 @@
         "roof": "#c0392b",
         "trim": "#ffffff"
       },
-      "glbBytes": 72716,
+      "glbBytes": 316144,
       "glbMetrics": {
         "roofMaxY": 24.33,
         "wallMaxY": 23.33,
@@ -2937,6 +2982,7 @@
         "osmId": 1063388613,
         "osmType": "way",
         "osmName": null,
+        "osmDenomination": null,
         "osmBuilding": "yes",
         "osmAmenity": null,
         "osmHeightM": null,
@@ -2954,8 +3000,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 0.79,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:22:01.808Z"
       },
       "flags": [
@@ -3002,14 +3050,14 @@
         "roof": "#6b8e5a",
         "trim": "#8b7d6b"
       },
-      "glbBytes": 51240,
+      "glbBytes": 74604,
       "glbMetrics": {
         "roofMaxY": 6.98,
-        "wallMaxY": 6.98,
+        "wallMaxY": 7.45,
         "towerMaxY": null,
-        "totalMaxY": 8.68,
+        "totalMaxY": 8.5,
         "crossCount": 1,
-        "crossesOutsidePolygon": 0,
+        "crossesOutsidePolygon": 1,
         "floatingCrosses": []
       },
       "gis": {
@@ -3031,6 +3079,7 @@
         "osmId": 689306149,
         "osmType": "way",
         "osmName": "Methodist Church",
+        "osmDenomination": "methodist",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -3048,12 +3097,16 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": true,
         "areaRatioCct": null,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:21:29.553Z"
       },
-      "flags": [],
-      "priority": "low",
+      "flags": [
+        "other-denomination-building"
+      ],
+      "priority": "high",
       "links": {
         "googleEarth3d": "https://earth.google.com/web/@-33.911773,19.129668,40a,110d,35y,152.8h,55t,0r",
         "googleMaps3d": "https://www.google.com/maps/@-33.911773,19.129668,95m/data=!3m1!1e3",
@@ -3093,10 +3146,10 @@
         "roof": "#8a8a7a",
         "trim": "#2e5e2e"
       },
-      "glbBytes": 47024,
+      "glbBytes": 66316,
       "glbMetrics": {
         "roofMaxY": 6.78,
-        "wallMaxY": 6.78,
+        "wallMaxY": 6.9,
         "towerMaxY": null,
         "totalMaxY": 8.48,
         "crossCount": 1,
@@ -3122,6 +3175,7 @@
         "osmId": 689335543,
         "osmType": "way",
         "osmName": "St. Peter the Fisherman Cath. Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -3139,8 +3193,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": null,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:21:29.977Z"
       },
       "flags": [
@@ -3187,10 +3243,10 @@
         "roof": "#4a5568",
         "trim": "#c9a679"
       },
-      "glbBytes": 78660,
+      "glbBytes": 316992,
       "glbMetrics": {
         "roofMaxY": 11.48,
-        "wallMaxY": 11.48,
+        "wallMaxY": 11.6,
         "towerMaxY": null,
         "totalMaxY": 13.18,
         "crossCount": 1,
@@ -3216,6 +3272,7 @@
         "osmId": 689336231,
         "osmType": "way",
         "osmName": "St Joseph's Catholic Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -3233,8 +3290,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 3.18,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:21:48.425Z"
       },
       "flags": [
@@ -3281,7 +3340,7 @@
         "roof": "#b0b8b8",
         "trim": "#8b7d6b"
       },
-      "glbBytes": 55120,
+      "glbBytes": 141380,
       "glbMetrics": {
         "roofMaxY": 8.18,
         "wallMaxY": 14.88,
@@ -3310,6 +3369,7 @@
         "osmId": null,
         "osmType": null,
         "osmName": null,
+        "osmDenomination": null,
         "osmBuilding": null,
         "osmAmenity": null,
         "osmHeightM": null,
@@ -3327,8 +3387,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": false,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": null,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:21:49.025Z"
       },
       "flags": [
@@ -3378,10 +3440,10 @@
         "roof": "#5a554f",
         "trim": "#8b7d6b"
       },
-      "glbBytes": 48764,
+      "glbBytes": 123280,
       "glbMetrics": {
         "roofMaxY": 7.98,
-        "wallMaxY": 7.98,
+        "wallMaxY": 8.1,
         "towerMaxY": null,
         "totalMaxY": 9.68,
         "crossCount": 1,
@@ -3407,6 +3469,7 @@
         "osmId": 689336962,
         "osmType": "way",
         "osmName": "Our Lady of Grabouw Cath. Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -3424,8 +3487,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": null,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:22:06.894Z"
       },
       "flags": [
@@ -3472,7 +3537,7 @@
         "roof": "#7a6a5a",
         "trim": "#8b4513"
       },
-      "glbBytes": 79440,
+      "glbBytes": 224356,
       "glbMetrics": {
         "roofMaxY": 7.58,
         "wallMaxY": 17.53,
@@ -3480,18 +3545,7 @@
         "totalMaxY": 19.03,
         "crossCount": 2,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": [
-          {
-            "node": "Exterior_Tower",
-            "mat": "Mat_Gold",
-            "cx": 4.16,
-            "cz": 18.98,
-            "minY": 12.28,
-            "maxY": 12.8,
-            "supportY": 10.43,
-            "gap": 1.86
-          }
-        ]
+        "floatingCrosses": []
       },
       "gis": {
         "cctObjectId": 952365,
@@ -3512,6 +3566,7 @@
         "osmId": 689337816,
         "osmType": "way",
         "osmName": "Our Lady Queen of Peace Cath. Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -3529,14 +3584,14 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 1.13,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:22:29.782Z"
       },
-      "flags": [
-        "floating-cross"
-      ],
-      "priority": "high",
+      "flags": [],
+      "priority": "low",
       "links": {
         "googleEarth3d": "https://earth.google.com/web/@-34.044484,18.500976,40a,110d,35y,52.6h,55t,0r",
         "googleMaps3d": "https://www.google.com/maps/@-34.044484,18.500976,95m/data=!3m1!1e3",
@@ -3576,12 +3631,12 @@
         "roof": "#a64d2e",
         "trim": "#8b7355"
       },
-      "glbBytes": 346132,
+      "glbBytes": 633412,
       "glbMetrics": {
         "roofMaxY": 11.98,
         "wallMaxY": 20.43,
         "towerMaxY": 22.63,
-        "totalMaxY": 24.13,
+        "totalMaxY": 23.88,
         "crossCount": 1,
         "crossesOutsidePolygon": 1,
         "floatingCrosses": []
@@ -3605,6 +3660,7 @@
         "osmId": 134511397,
         "osmType": "way",
         "osmName": "Sacred Heart Catholic Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "church",
         "osmAmenity": "place_of_worship",
         "osmHeightM": 20,
@@ -3622,8 +3678,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 1.88,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:22:10.916Z"
       },
       "flags": [
@@ -3669,7 +3727,7 @@
         "roof": "#a65a2e",
         "trim": "#ffffff"
       },
-      "glbBytes": 107092,
+      "glbBytes": 249088,
       "glbMetrics": {
         "roofMaxY": 20.33,
         "wallMaxY": 19.33,
@@ -3698,6 +3756,7 @@
         "osmId": 579808811,
         "osmType": "way",
         "osmName": "St Margaret Mary Cath. Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -3715,8 +3774,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 1.02,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:22:16.339Z"
       },
       "flags": [
@@ -3762,10 +3823,10 @@
         "roof": "#5a5a5a",
         "trim": "#8a8a8a"
       },
-      "glbBytes": 52048,
+      "glbBytes": 138968,
       "glbMetrics": {
         "roofMaxY": 6.48,
-        "wallMaxY": 6.48,
+        "wallMaxY": 6.6,
         "towerMaxY": null,
         "totalMaxY": 8.18,
         "crossCount": 1,
@@ -3791,6 +3852,7 @@
         "osmId": null,
         "osmType": null,
         "osmName": null,
+        "osmDenomination": null,
         "osmBuilding": null,
         "osmAmenity": null,
         "osmHeightM": null,
@@ -3808,8 +3870,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": false,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": null,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:22:11.305Z"
       },
       "flags": [
@@ -3860,14 +3924,14 @@
         "roof": "#4a7c3a",
         "trim": "#ffffff"
       },
-      "glbBytes": 90600,
+      "glbBytes": 269560,
       "glbMetrics": {
         "roofMaxY": 6.98,
         "wallMaxY": 6.98,
         "towerMaxY": null,
-        "totalMaxY": 8.68,
+        "totalMaxY": 8.63,
         "crossCount": 1,
-        "crossesOutsidePolygon": 0,
+        "crossesOutsidePolygon": 1,
         "floatingCrosses": []
       },
       "gis": {
@@ -3889,6 +3953,7 @@
         "osmId": 689339970,
         "osmType": "way",
         "osmName": "St Gabriel's Cath. Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -3906,8 +3971,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 0.89,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:22:19.715Z"
       },
       "flags": [],
@@ -3951,10 +4018,10 @@
         "roof": "#c0392b",
         "trim": "#ffffff"
       },
-      "glbBytes": 70464,
+      "glbBytes": 221764,
       "glbMetrics": {
         "roofMaxY": 9.78,
-        "wallMaxY": 9.78,
+        "wallMaxY": 9.9,
         "towerMaxY": null,
         "totalMaxY": 11.48,
         "crossCount": 1,
@@ -3980,6 +4047,7 @@
         "osmId": 689340576,
         "osmType": "way",
         "osmName": "Our Lady of the Rosary Cath. Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -3997,8 +4065,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 1.27,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:22:26.702Z"
       },
       "flags": [],
@@ -4042,14 +4112,14 @@
         "roof": "#ffffff",
         "trim": "#ffffff"
       },
-      "glbBytes": 47412,
+      "glbBytes": 62584,
       "glbMetrics": {
         "roofMaxY": 5.98,
         "wallMaxY": 5.98,
         "towerMaxY": null,
-        "totalMaxY": 7.68,
+        "totalMaxY": 7.6,
         "crossCount": 1,
-        "crossesOutsidePolygon": 0,
+        "crossesOutsidePolygon": 1,
         "floatingCrosses": []
       },
       "gis": {
@@ -4071,6 +4141,7 @@
         "osmId": 380065264,
         "osmType": "way",
         "osmName": null,
+        "osmDenomination": null,
         "osmBuilding": "yes",
         "osmAmenity": null,
         "osmHeightM": null,
@@ -4088,8 +4159,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 1.22,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:22:29.534Z"
       },
       "flags": [
@@ -4137,10 +4210,10 @@
         "roof": "#4a3f33",
         "trim": "#8b7d6b"
       },
-      "glbBytes": 52072,
+      "glbBytes": 201776,
       "glbMetrics": {
         "roofMaxY": 9.18,
-        "wallMaxY": 9.18,
+        "wallMaxY": 9.3,
         "towerMaxY": null,
         "totalMaxY": 10.88,
         "crossCount": 1,
@@ -4166,6 +4239,7 @@
         "osmId": 242395626,
         "osmType": "way",
         "osmName": "Our Lady of Light Catholic Church",
+        "osmDenomination": "catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -4183,8 +4257,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": null,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:22:27.549Z"
       },
       "flags": [
@@ -4230,7 +4306,7 @@
         "roof": "#6b8e23",
         "trim": "#4682b4"
       },
-      "glbBytes": 72540,
+      "glbBytes": 116236,
       "glbMetrics": {
         "roofMaxY": 7.18,
         "wallMaxY": 8.94,
@@ -4259,6 +4335,7 @@
         "osmId": 251460751,
         "osmType": "way",
         "osmName": "Our Lady Star of the Sea Cath. Church",
+        "osmDenomination": "catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -4276,8 +4353,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 0.95,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:22:38.055Z"
       },
       "flags": [
@@ -4323,10 +4402,10 @@
         "roof": "#a8b0b4",
         "trim": "#ffffff"
       },
-      "glbBytes": 73188,
+      "glbBytes": 210148,
       "glbMetrics": {
         "roofMaxY": 8.98,
-        "wallMaxY": 8.98,
+        "wallMaxY": 9.1,
         "towerMaxY": null,
         "totalMaxY": 10.68,
         "crossCount": 1,
@@ -4352,6 +4431,7 @@
         "osmId": 251460617,
         "osmType": "way",
         "osmName": "St. Anthony's Cath. Church",
+        "osmDenomination": "catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -4369,8 +4449,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 0.96,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:22:37.851Z"
       },
       "flags": [
@@ -4416,7 +4498,7 @@
         "roof": "#b22222",
         "trim": "#8b4513"
       },
-      "glbBytes": 57104,
+      "glbBytes": 155240,
       "glbMetrics": {
         "roofMaxY": 8.98,
         "wallMaxY": 11.53,
@@ -4445,6 +4527,7 @@
         "osmId": 229674429,
         "osmType": "way",
         "osmName": "St. Mark's Catholic Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -4462,8 +4545,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": null,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:22:49.036Z"
       },
       "flags": [
@@ -4509,26 +4594,15 @@
         "roof": "#b8b8b8",
         "trim": "#8b4513"
       },
-      "glbBytes": 77208,
+      "glbBytes": 110704,
       "glbMetrics": {
         "roofMaxY": 6.04,
-        "wallMaxY": 4.18,
+        "wallMaxY": 7.25,
         "towerMaxY": null,
-        "totalMaxY": 8.48,
+        "totalMaxY": 8.3,
         "crossCount": 1,
-        "crossesOutsidePolygon": 0,
-        "floatingCrosses": [
-          {
-            "node": "Exterior_Tower",
-            "mat": "Mat_Cross",
-            "cx": 0.23,
-            "cz": 8.05,
-            "minY": 6.78,
-            "maxY": 8.48,
-            "supportY": 4.63,
-            "gap": 2.15
-          }
-        ]
+        "crossesOutsidePolygon": 1,
+        "floatingCrosses": []
       },
       "gis": {
         "cctObjectId": null,
@@ -4549,6 +4623,7 @@
         "osmId": 981940328,
         "osmType": "way",
         "osmName": null,
+        "osmDenomination": null,
         "osmBuilding": "yes",
         "osmAmenity": null,
         "osmHeightM": null,
@@ -4566,15 +4641,16 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": null,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:22:48.598Z"
       },
       "flags": [
-        "floating-cross",
         "missing-interior-colors"
       ],
-      "priority": "high",
+      "priority": "low",
       "links": {
         "googleEarth3d": "https://earth.google.com/web/@-33.930172,18.856703,40a,110d,35y,66.8h,55t,0r",
         "googleMaps3d": "https://www.google.com/maps/@-33.930172,18.856703,95m/data=!3m1!1e3",
@@ -4614,10 +4690,10 @@
         "roof": "#a52a2a",
         "trim": "#d2b48c"
       },
-      "glbBytes": 45736,
+      "glbBytes": 67412,
       "glbMetrics": {
         "roofMaxY": 7.18,
-        "wallMaxY": 7.18,
+        "wallMaxY": 7.3,
         "towerMaxY": null,
         "totalMaxY": 8.88,
         "crossCount": 1,
@@ -4643,6 +4719,7 @@
         "osmId": 379597083,
         "osmType": "way",
         "osmName": null,
+        "osmDenomination": null,
         "osmBuilding": "house",
         "osmAmenity": null,
         "osmHeightM": null,
@@ -4660,8 +4737,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 0.9,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:22:50.378Z"
       },
       "flags": [
@@ -4708,7 +4787,7 @@
         "roof": "#b85a3c",
         "trim": "#2a4d6f"
       },
-      "glbBytes": 105296,
+      "glbBytes": 200800,
       "glbMetrics": {
         "roofMaxY": 9.18,
         "wallMaxY": 10.24,
@@ -4737,6 +4816,7 @@
         "osmId": 522428652,
         "osmType": "way",
         "osmName": "St Kizito Roman Catholic Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -4754,8 +4834,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 0.93,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:22:59.826Z"
       },
       "flags": [
@@ -4801,7 +4883,7 @@
         "roof": "#c04020",
         "trim": "#ffffff"
       },
-      "glbBytes": 79484,
+      "glbBytes": 223696,
       "glbMetrics": {
         "roofMaxY": 8.58,
         "wallMaxY": 9.99,
@@ -4830,6 +4912,7 @@
         "osmId": 374194125,
         "osmType": "way",
         "osmName": null,
+        "osmDenomination": null,
         "osmBuilding": "yes",
         "osmAmenity": null,
         "osmHeightM": null,
@@ -4847,8 +4930,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 0.69,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:23:00.043Z"
       },
       "flags": [
@@ -4894,10 +4979,10 @@
         "roof": "#7a7a7a",
         "trim": "#ffffff"
       },
-      "glbBytes": 70304,
+      "glbBytes": 370908,
       "glbMetrics": {
         "roofMaxY": 10.98,
-        "wallMaxY": 10.98,
+        "wallMaxY": 11.1,
         "towerMaxY": null,
         "totalMaxY": 12.68,
         "crossCount": 1,
@@ -4923,6 +5008,7 @@
         "osmId": 251641146,
         "osmType": "way",
         "osmName": "St. Catherine of Siena Catholic Church",
+        "osmDenomination": "catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -4940,8 +5026,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 0.51,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:23:09.035Z"
       },
       "flags": [
@@ -4988,7 +5076,7 @@
         "roof": "#8b4513",
         "trim": "#000000"
       },
-      "glbBytes": 64160,
+      "glbBytes": 243304,
       "glbMetrics": {
         "roofMaxY": 16.33,
         "wallMaxY": 15.33,
@@ -5017,6 +5105,7 @@
         "osmId": null,
         "osmType": null,
         "osmName": null,
+        "osmDenomination": null,
         "osmBuilding": null,
         "osmAmenity": null,
         "osmHeightM": null,
@@ -5034,8 +5123,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": false,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": null,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:23:08.250Z"
       },
       "flags": [
@@ -5086,7 +5177,7 @@
         "roof": "#a52a2a",
         "trim": "#ffffff"
       },
-      "glbBytes": 67592,
+      "glbBytes": 117424,
       "glbMetrics": {
         "roofMaxY": 20.33,
         "wallMaxY": 19.33,
@@ -5115,6 +5206,7 @@
         "osmId": 689716596,
         "osmType": "way",
         "osmName": "St Joseph's Chapel",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -5132,8 +5224,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 1.32,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:23:09.858Z"
       },
       "flags": [
@@ -5181,7 +5275,7 @@
         "roof": "#a64a2e",
         "trim": "#ffffff"
       },
-      "glbBytes": 67240,
+      "glbBytes": 268064,
       "glbMetrics": {
         "roofMaxY": 20.81,
         "wallMaxY": 16.43,
@@ -5210,6 +5304,7 @@
         "osmId": 689716598,
         "osmType": "way",
         "osmName": "St Norbert's Cath. Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -5227,8 +5322,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 2.83,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:23:25.194Z"
       },
       "flags": [
@@ -5277,7 +5374,7 @@
         "roof": "#c0392b",
         "trim": "#ffffff"
       },
-      "glbBytes": 63476,
+      "glbBytes": 188440,
       "glbMetrics": {
         "roofMaxY": 7.18,
         "wallMaxY": 8.84,
@@ -5306,6 +5403,7 @@
         "osmId": 232671114,
         "osmType": "way",
         "osmName": "St. Anthony's Cath. Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -5323,8 +5421,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 0.94,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:23:26.242Z"
       },
       "flags": [
@@ -5370,7 +5470,7 @@
         "roof": "#b74a2e",
         "trim": "#8b4513"
       },
-      "glbBytes": 75792,
+      "glbBytes": 222428,
       "glbMetrics": {
         "roofMaxY": 9.78,
         "wallMaxY": 10.77,
@@ -5399,6 +5499,7 @@
         "osmId": 689713057,
         "osmType": "way",
         "osmName": "St Ninian's Cath. Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -5416,8 +5517,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 1.53,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:23:19.608Z"
       },
       "flags": [
@@ -5463,10 +5566,10 @@
         "roof": "#c46a4d",
         "trim": "#8b4513"
       },
-      "glbBytes": 58264,
+      "glbBytes": 226680,
       "glbMetrics": {
         "roofMaxY": 6.98,
-        "wallMaxY": 6.98,
+        "wallMaxY": 7.1,
         "towerMaxY": null,
         "totalMaxY": 8.68,
         "crossCount": 1,
@@ -5492,6 +5595,7 @@
         "osmId": null,
         "osmType": null,
         "osmName": null,
+        "osmDenomination": null,
         "osmBuilding": null,
         "osmAmenity": null,
         "osmHeightM": null,
@@ -5509,8 +5613,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": false,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": null,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:23:20.262Z"
       },
       "flags": [
@@ -5559,10 +5665,10 @@
         "roof": "#c04020",
         "trim": "#8b4513"
       },
-      "glbBytes": 52048,
+      "glbBytes": 138964,
       "glbMetrics": {
         "roofMaxY": 6.98,
-        "wallMaxY": 6.98,
+        "wallMaxY": 7.1,
         "towerMaxY": null,
         "totalMaxY": 8.68,
         "crossCount": 1,
@@ -5588,6 +5694,7 @@
         "osmId": null,
         "osmType": null,
         "osmName": null,
+        "osmDenomination": null,
         "osmBuilding": null,
         "osmAmenity": null,
         "osmHeightM": null,
@@ -5605,8 +5712,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": false,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": null,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:23:20.668Z"
       },
       "flags": [
@@ -5656,10 +5765,10 @@
         "roof": "#4a6fa5",
         "trim": "#003366"
       },
-      "glbBytes": 63312,
+      "glbBytes": 197988,
       "glbMetrics": {
         "roofMaxY": 7.78,
-        "wallMaxY": 7.78,
+        "wallMaxY": 7.9,
         "towerMaxY": null,
         "totalMaxY": 9.48,
         "crossCount": 1,
@@ -5685,6 +5794,7 @@
         "osmId": 689724238,
         "osmType": "way",
         "osmName": "St Bartholomew Cath. Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -5702,8 +5812,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": null,
-        "hasBetterFootprintCandidate": true,
+        "footprintCandidate": "confirmed",
+        "footprintCandidateReason": "OSM names it St Bartholomew Cath. Church",
         "fetchedAt": "2026-12-06T08:23:21.097Z"
       },
       "flags": [
@@ -5750,7 +5862,7 @@
         "roof": "#5a6b5c",
         "trim": "#ffffff"
       },
-      "glbBytes": 138996,
+      "glbBytes": 274012,
       "glbMetrics": {
         "roofMaxY": 20.33,
         "wallMaxY": 19.33,
@@ -5779,6 +5891,7 @@
         "osmId": 686905115,
         "osmType": "way",
         "osmName": "St. Anthony's Catholic Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "church",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -5796,8 +5909,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 1.79,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:23:32.342Z"
       },
       "flags": [
@@ -5845,10 +5960,10 @@
         "roof": "#a9a9a9",
         "trim": "#8b4513"
       },
-      "glbBytes": 53708,
+      "glbBytes": 148080,
       "glbMetrics": {
         "roofMaxY": 6.78,
-        "wallMaxY": 6.78,
+        "wallMaxY": 6.9,
         "towerMaxY": null,
         "totalMaxY": 8.48,
         "crossCount": 1,
@@ -5874,6 +5989,7 @@
         "osmId": 689727265,
         "osmType": "way",
         "osmName": "Star of the Sea Cath. Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -5891,8 +6007,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": null,
-        "hasBetterFootprintCandidate": true,
+        "footprintCandidate": "confirmed",
+        "footprintCandidateReason": "OSM names it Star of the Sea Cath. Church",
         "fetchedAt": "2026-12-06T08:23:25.599Z"
       },
       "flags": [
@@ -5940,7 +6058,7 @@
         "roof": "#c04020",
         "trim": "#8b4513"
       },
-      "glbBytes": 146992,
+      "glbBytes": 386328,
       "glbMetrics": {
         "roofMaxY": 18.33,
         "wallMaxY": 17.33,
@@ -5969,6 +6087,7 @@
         "osmId": 689733492,
         "osmType": "way",
         "osmName": "Our Lady Help of Christians Catholic Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -5986,8 +6105,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 1,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:23:36.017Z"
       },
       "flags": [
@@ -6033,26 +6154,15 @@
         "roof": "#b24a2e",
         "trim": "#a0522d"
       },
-      "glbBytes": 73468,
+      "glbBytes": 173016,
       "glbMetrics": {
         "roofMaxY": 7.94,
         "wallMaxY": 5.18,
         "towerMaxY": null,
-        "totalMaxY": 10.18,
+        "totalMaxY": 9.58,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": [
-          {
-            "node": "Exterior_Tower",
-            "mat": "Mat_Cross",
-            "cx": 0,
-            "cz": 10.21,
-            "minY": 8.48,
-            "maxY": 10.18,
-            "supportY": 5.78,
-            "gap": 2.7
-          }
-        ]
+        "floatingCrosses": []
       },
       "gis": {
         "cctObjectId": 111727,
@@ -6073,6 +6183,7 @@
         "osmId": 229675407,
         "osmType": "way",
         "osmName": null,
+        "osmDenomination": null,
         "osmBuilding": "yes",
         "osmAmenity": null,
         "osmHeightM": null,
@@ -6090,13 +6201,14 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 2.79,
-        "hasBetterFootprintCandidate": true,
+        "footprintCandidate": "unconfirmed",
+        "footprintCandidateReason": "Pin is on it, but nothing identifies it as the church",
         "fetchedAt": "2026-12-06T08:23:43.207Z"
       },
       "flags": [
         "default-fallback-rect",
-        "floating-cross",
         "satellite-footprint",
         "lidar-area-mismatch",
         "default-bearing-90",
@@ -6142,7 +6254,7 @@
         "roof": "#b23a2e",
         "trim": "#ffffff"
       },
-      "glbBytes": 142360,
+      "glbBytes": 336592,
       "glbMetrics": {
         "roofMaxY": 8.38,
         "wallMaxY": 9.86,
@@ -6171,6 +6283,7 @@
         "osmId": 689735876,
         "osmType": "way",
         "osmName": "St Mary Magdalene Cath. Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -6188,8 +6301,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": null,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:23:44.573Z"
       },
       "flags": [],
@@ -6233,14 +6348,14 @@
         "roof": "#8c96a0",
         "trim": "#5d4037"
       },
-      "glbBytes": 61036,
+      "glbBytes": 96356,
       "glbMetrics": {
         "roofMaxY": 6.68,
         "wallMaxY": 6.68,
         "towerMaxY": null,
-        "totalMaxY": 8.38,
+        "totalMaxY": 8.31,
         "crossCount": 1,
-        "crossesOutsidePolygon": 0,
+        "crossesOutsidePolygon": 1,
         "floatingCrosses": []
       },
       "gis": {
@@ -6262,6 +6377,7 @@
         "osmId": null,
         "osmType": null,
         "osmName": null,
+        "osmDenomination": null,
         "osmBuilding": null,
         "osmAmenity": null,
         "osmHeightM": null,
@@ -6279,8 +6395,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": false,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": null,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:23:47.496Z"
       },
       "flags": [
@@ -6330,10 +6448,10 @@
         "roof": "#b22222",
         "trim": "#ffffff"
       },
-      "glbBytes": 67572,
+      "glbBytes": 180868,
       "glbMetrics": {
         "roofMaxY": 9.78,
-        "wallMaxY": 9.78,
+        "wallMaxY": 9.9,
         "towerMaxY": null,
         "totalMaxY": 11.48,
         "crossCount": 1,
@@ -6359,6 +6477,7 @@
         "osmId": 689737051,
         "osmType": "way",
         "osmName": "St Clement's Cath. Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -6376,8 +6495,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 0.87,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:23:54.409Z"
       },
       "flags": [],
@@ -6421,7 +6542,7 @@
         "roof": "#8b4a3a",
         "trim": "#ffffff"
       },
-      "glbBytes": 111984,
+      "glbBytes": 196796,
       "glbMetrics": {
         "roofMaxY": 11.33,
         "wallMaxY": 10.33,
@@ -6450,6 +6571,7 @@
         "osmId": 689737565,
         "osmType": "way",
         "osmName": "St Monica's Cath. Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -6467,8 +6589,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 0.79,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:23:55.152Z"
       },
       "flags": [
@@ -6515,26 +6639,15 @@
         "roof": "#808080",
         "trim": "#ffffff"
       },
-      "glbBytes": 100552,
+      "glbBytes": 202800,
       "glbMetrics": {
         "roofMaxY": 7.78,
         "wallMaxY": 5.18,
         "towerMaxY": null,
-        "totalMaxY": 10.18,
+        "totalMaxY": 9.42,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": [
-          {
-            "node": "Exterior_Tower",
-            "mat": "Mat_Cross",
-            "cx": -0.03,
-            "cz": 9,
-            "minY": 8.48,
-            "maxY": 10.18,
-            "supportY": 5.54,
-            "gap": 2.94
-          }
-        ]
+        "floatingCrosses": []
       },
       "gis": {
         "cctObjectId": 634360,
@@ -6555,6 +6668,7 @@
         "osmId": 689738910,
         "osmType": "way",
         "osmName": "St Stephen the Martyr Cath. Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -6572,15 +6686,16 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 0.93,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:24:31.381Z"
       },
       "flags": [
-        "floating-cross",
         "missing-interior-colors"
       ],
-      "priority": "high",
+      "priority": "low",
       "links": {
         "googleEarth3d": "https://earth.google.com/web/@-34.064768,18.766797,40a,110d,35y,80.9h,55t,0r",
         "googleMaps3d": "https://www.google.com/maps/@-34.064768,18.766797,95m/data=!3m1!1e3",
@@ -6620,10 +6735,10 @@
         "roof": "#ffffff",
         "trim": "#d2b48c"
       },
-      "glbBytes": 70300,
+      "glbBytes": 270740,
       "glbMetrics": {
         "roofMaxY": 8.98,
-        "wallMaxY": 8.98,
+        "wallMaxY": 9.1,
         "towerMaxY": null,
         "totalMaxY": 10.68,
         "crossCount": 1,
@@ -6649,6 +6764,7 @@
         "osmId": 689742468,
         "osmType": "way",
         "osmName": "St John's Cath. Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -6666,8 +6782,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 4.92,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:24:04.502Z"
       },
       "flags": [
@@ -6713,10 +6831,10 @@
         "roof": "#8b4513",
         "trim": "#5a5a5a"
       },
-      "glbBytes": 48484,
+      "glbBytes": 171480,
       "glbMetrics": {
         "roofMaxY": 7.58,
-        "wallMaxY": 7.58,
+        "wallMaxY": 7.7,
         "towerMaxY": null,
         "totalMaxY": 9.28,
         "crossCount": 1,
@@ -6742,6 +6860,7 @@
         "osmId": 369157502,
         "osmType": "way",
         "osmName": null,
+        "osmDenomination": null,
         "osmBuilding": "yes",
         "osmAmenity": null,
         "osmHeightM": null,
@@ -6759,8 +6878,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 0.91,
-        "hasBetterFootprintCandidate": true,
+        "footprintCandidate": "unconfirmed",
+        "footprintCandidateReason": "Pin is on it, but nothing identifies it as the church",
         "fetchedAt": "2026-12-06T08:24:05.340Z"
       },
       "flags": [
@@ -6808,10 +6929,10 @@
         "roof": "#8a939e",
         "trim": "#5a6b7c"
       },
-      "glbBytes": 48504,
+      "glbBytes": 172660,
       "glbMetrics": {
         "roofMaxY": 8.98,
-        "wallMaxY": 8.98,
+        "wallMaxY": 9.1,
         "towerMaxY": null,
         "totalMaxY": 10.68,
         "crossCount": 1,
@@ -6837,6 +6958,7 @@
         "osmId": 231825867,
         "osmType": "way",
         "osmName": null,
+        "osmDenomination": null,
         "osmBuilding": "house",
         "osmAmenity": null,
         "osmHeightM": null,
@@ -6854,8 +6976,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": null,
-        "hasBetterFootprintCandidate": true,
+        "footprintCandidate": "unconfirmed",
+        "footprintCandidateReason": "Pin is on it, but nothing identifies it as the church; OSM tags it building=house",
         "fetchedAt": "2026-12-06T08:24:13.886Z"
       },
       "flags": [
@@ -6903,7 +7027,7 @@
         "roof": "#6a9a6a",
         "trim": "#4a6a4a"
       },
-      "glbBytes": 93088,
+      "glbBytes": 247904,
       "glbMetrics": {
         "roofMaxY": 11.33,
         "wallMaxY": 10.33,
@@ -6932,6 +7056,7 @@
         "osmId": 248190896,
         "osmType": "way",
         "osmName": "Holy Family of Nazareth Cath. Church",
+        "osmDenomination": "catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -6949,8 +7074,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 0.88,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:24:24.266Z"
       },
       "flags": [
@@ -6997,7 +7124,7 @@
         "roof": "#a0522d",
         "trim": "#2e8b57"
       },
-      "glbBytes": 55928,
+      "glbBytes": 142848,
       "glbMetrics": {
         "roofMaxY": 10.98,
         "wallMaxY": 7.43,
@@ -7026,6 +7153,7 @@
         "osmId": 621987337,
         "osmType": "way",
         "osmName": null,
+        "osmDenomination": null,
         "osmBuilding": "yes",
         "osmAmenity": null,
         "osmHeightM": null,
@@ -7043,8 +7171,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 1.58,
-        "hasBetterFootprintCandidate": true,
+        "footprintCandidate": "unconfirmed",
+        "footprintCandidateReason": "Pin is on it, but nothing identifies it as the church",
         "fetchedAt": "2026-12-06T08:24:20.875Z"
       },
       "flags": [
@@ -7095,7 +7225,7 @@
         "roof": "#b22222",
         "trim": "#f5f5dc"
       },
-      "glbBytes": 91900,
+      "glbBytes": 243608,
       "glbMetrics": {
         "roofMaxY": 16.33,
         "wallMaxY": 15.33,
@@ -7124,6 +7254,7 @@
         "osmId": 690227495,
         "osmType": "way",
         "osmName": "Holy Trinity Cath. Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -7141,8 +7272,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 1.8,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:24:38.096Z"
       },
       "flags": [
@@ -7191,10 +7324,10 @@
         "roof": "#c04020",
         "trim": "#5a3d2b"
       },
-      "glbBytes": 61644,
+      "glbBytes": 188580,
       "glbMetrics": {
         "roofMaxY": 6.98,
-        "wallMaxY": 6.98,
+        "wallMaxY": 7.1,
         "towerMaxY": null,
         "totalMaxY": 8.68,
         "crossCount": 1,
@@ -7220,6 +7353,7 @@
         "osmId": 690227818,
         "osmType": "way",
         "osmName": "St Charles Lwanga Cath. Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -7237,8 +7371,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": null,
-        "hasBetterFootprintCandidate": true,
+        "footprintCandidate": "confirmed",
+        "footprintCandidateReason": "OSM names it St Charles Lwanga Cath. Church",
         "fetchedAt": "2026-12-06T08:24:34.364Z"
       },
       "flags": [
@@ -7286,7 +7422,7 @@
         "roof": "#3a4a5a",
         "trim": "#8b7355"
       },
-      "glbBytes": 82376,
+      "glbBytes": 218240,
       "glbMetrics": {
         "roofMaxY": 6.68,
         "wallMaxY": 8.53,
@@ -7315,6 +7451,7 @@
         "osmId": 690228361,
         "osmType": "way",
         "osmName": "Ascension Catholic Community Centre",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -7332,8 +7469,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 0.98,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:24:44.427Z"
       },
       "flags": [
@@ -7379,10 +7518,10 @@
         "roof": "#a8321e",
         "trim": "#ffffff"
       },
-      "glbBytes": 80100,
+      "glbBytes": 214360,
       "glbMetrics": {
         "roofMaxY": 8.18,
-        "wallMaxY": 8.18,
+        "wallMaxY": 8.3,
         "towerMaxY": null,
         "totalMaxY": 9.88,
         "crossCount": 1,
@@ -7408,6 +7547,7 @@
         "osmId": 690230663,
         "osmType": "way",
         "osmName": "St Matthias' Cath. Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -7425,8 +7565,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 0.46,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:24:45.898Z"
       },
       "flags": [
@@ -7473,10 +7615,10 @@
         "roof": "#8a9399",
         "trim": "#c9a87e"
       },
-      "glbBytes": 87268,
+      "glbBytes": 272624,
       "glbMetrics": {
         "roofMaxY": 8.48,
-        "wallMaxY": 8.48,
+        "wallMaxY": 8.6,
         "towerMaxY": null,
         "totalMaxY": 10.18,
         "crossCount": 1,
@@ -7502,6 +7644,7 @@
         "osmId": 392250810,
         "osmType": "way",
         "osmName": "Our Lady of the Annunciation Cath. Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -7519,8 +7662,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 0.91,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:24:49.157Z"
       },
       "flags": [],
@@ -7564,7 +7709,7 @@
         "roof": "#8b7d6b",
         "trim": "#c9c3b8"
       },
-      "glbBytes": 139584,
+      "glbBytes": 306632,
       "glbMetrics": {
         "roofMaxY": 13.33,
         "wallMaxY": 12.33,
@@ -7593,6 +7738,7 @@
         "osmId": 689735185,
         "osmType": "way",
         "osmName": "St Joseph's Chapel",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -7610,8 +7756,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 22.09,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:24:56.733Z"
       },
       "flags": [
@@ -7661,7 +7809,7 @@
         "roof": "#5a5a5a",
         "trim": "#8b4513"
       },
-      "glbBytes": 84692,
+      "glbBytes": 271424,
       "glbMetrics": {
         "roofMaxY": 23.98,
         "wallMaxY": 20.43,
@@ -7690,6 +7838,7 @@
         "osmId": 690233958,
         "osmType": "way",
         "osmName": "St Patrick's Cath. Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -7707,8 +7856,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 1.27,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:25:04.787Z"
       },
       "flags": [
@@ -7755,12 +7906,12 @@
         "roof": "#8a7d6b",
         "trim": "#d3d3d3"
       },
-      "glbBytes": 267228,
+      "glbBytes": 469404,
       "glbMetrics": {
         "roofMaxY": 9.98,
         "wallMaxY": 16.43,
         "towerMaxY": 18.63,
-        "totalMaxY": 20.13,
+        "totalMaxY": 19.88,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
         "floatingCrosses": []
@@ -7784,6 +7935,7 @@
         "osmId": 690235318,
         "osmType": "way",
         "osmName": "St Bernard's Cath. Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -7801,8 +7953,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 1.06,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:25:00.807Z"
       },
       "flags": [],
@@ -7846,10 +8000,10 @@
         "roof": "#7a8288",
         "trim": "#ffffff"
       },
-      "glbBytes": 72768,
+      "glbBytes": 197096,
       "glbMetrics": {
         "roofMaxY": 8.18,
-        "wallMaxY": 8.18,
+        "wallMaxY": 8.3,
         "towerMaxY": null,
         "totalMaxY": 9.88,
         "crossCount": 1,
@@ -7875,6 +8029,7 @@
         "osmId": 690242991,
         "osmType": "way",
         "osmName": "St Kevin's Cath. Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -7892,8 +8047,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 0.84,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:25:07.278Z"
       },
       "flags": [
@@ -7939,26 +8096,15 @@
         "roof": "#3a3a3a",
         "trim": "#5a5a5a"
       },
-      "glbBytes": 92516,
+      "glbBytes": 215608,
       "glbMetrics": {
         "roofMaxY": 7.58,
         "wallMaxY": 4.78,
         "towerMaxY": null,
-        "totalMaxY": 9.28,
+        "totalMaxY": 9.23,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": [
-          {
-            "node": "Exterior_Tower",
-            "mat": "Mat_Cross",
-            "cx": -0.1,
-            "cz": 8.39,
-            "minY": 7.58,
-            "maxY": 9.28,
-            "supportY": 5.15,
-            "gap": 2.43
-          }
-        ]
+        "floatingCrosses": []
       },
       "gis": {
         "cctObjectId": 1088469,
@@ -7979,6 +8125,7 @@
         "osmId": 690243778,
         "osmType": "way",
         "osmName": "St Mary's Cath. Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -7996,14 +8143,14 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 1.2,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:25:11.190Z"
       },
-      "flags": [
-        "floating-cross"
-      ],
-      "priority": "high",
+      "flags": [],
+      "priority": "low",
       "links": {
         "googleEarth3d": "https://earth.google.com/web/@-34.000692,18.579079,40a,110d,35y,57.1h,55t,0r",
         "googleMaps3d": "https://www.google.com/maps/@-34.000692,18.579079,95m/data=!3m1!1e3",
@@ -8043,7 +8190,7 @@
         "roof": "#c04020",
         "trim": "#8b7d6b"
       },
-      "glbBytes": 79684,
+      "glbBytes": 221456,
       "glbMetrics": {
         "roofMaxY": 20.6,
         "wallMaxY": 16.43,
@@ -8072,6 +8219,7 @@
         "osmId": 686466279,
         "osmType": "way",
         "osmName": "Church of the Holy Name",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "church",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -8089,8 +8237,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 1.33,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:25:14.820Z"
       },
       "flags": [
@@ -8137,26 +8287,15 @@
         "roof": "#5a5a5a",
         "trim": "#ffffff"
       },
-      "glbBytes": 148220,
+      "glbBytes": 219264,
       "glbMetrics": {
         "roofMaxY": 7.78,
         "wallMaxY": 5.18,
         "towerMaxY": null,
-        "totalMaxY": 9.48,
+        "totalMaxY": 9.32,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": [
-          {
-            "node": "Exterior_Tower",
-            "mat": "Mat_Cross",
-            "cx": 1.75,
-            "cz": 19.65,
-            "minY": 7.78,
-            "maxY": 9.48,
-            "supportY": 5.54,
-            "gap": 2.24
-          }
-        ]
+        "floatingCrosses": []
       },
       "gis": {
         "cctObjectId": 1393596,
@@ -8177,6 +8316,7 @@
         "osmId": 690244814,
         "osmType": "way",
         "osmName": "St Andrew's Cath. Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -8194,14 +8334,14 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 0.79,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:25:23.964Z"
       },
-      "flags": [
-        "floating-cross"
-      ],
-      "priority": "high",
+      "flags": [],
+      "priority": "low",
       "links": {
         "googleEarth3d": "https://earth.google.com/web/@-34.145839,18.349916,40a,110d,35y,134.2h,55t,0r",
         "googleMaps3d": "https://www.google.com/maps/@-34.145839,18.349916,95m/data=!3m1!1e3",
@@ -8241,10 +8381,10 @@
         "roof": "#5a5a5a",
         "trim": "#ffffff"
       },
-      "glbBytes": 52016,
+      "glbBytes": 83904,
       "glbMetrics": {
         "roofMaxY": 6.98,
-        "wallMaxY": 6.98,
+        "wallMaxY": 7.1,
         "towerMaxY": null,
         "totalMaxY": 8.68,
         "crossCount": 1,
@@ -8270,6 +8410,7 @@
         "osmId": null,
         "osmType": null,
         "osmName": null,
+        "osmDenomination": null,
         "osmBuilding": null,
         "osmAmenity": null,
         "osmHeightM": null,
@@ -8287,8 +8428,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": false,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": null,
-        "hasBetterFootprintCandidate": true,
+        "footprintCandidate": "rejected",
+        "footprintCandidateReason": "Pin is not on it (42.9 m away, 261.5 m2)",
         "fetchedAt": "2026-12-06T08:25:21.614Z"
       },
       "flags": [
@@ -8339,10 +8482,10 @@
         "roof": "#8b4513",
         "trim": "#ffffff"
       },
-      "glbBytes": 54404,
+      "glbBytes": 139220,
       "glbMetrics": {
         "roofMaxY": 6.78,
-        "wallMaxY": 6.78,
+        "wallMaxY": 6.9,
         "towerMaxY": null,
         "totalMaxY": 8.48,
         "crossCount": 1,
@@ -8368,6 +8511,7 @@
         "osmId": 230180552,
         "osmType": "way",
         "osmName": "Our Lady of Divine Love Catholic Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -8385,8 +8529,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": null,
-        "hasBetterFootprintCandidate": true,
+        "footprintCandidate": "confirmed",
+        "footprintCandidateReason": "OSM names it Our Lady of Divine Love Catholic Church",
         "fetchedAt": "2026-12-06T08:25:25.874Z"
       },
       "flags": [
@@ -8434,10 +8580,10 @@
         "roof": "#c8c0b0",
         "trim": "#5d4037"
       },
-      "glbBytes": 52052,
+      "glbBytes": 138972,
       "glbMetrics": {
         "roofMaxY": 8.58,
-        "wallMaxY": 8.58,
+        "wallMaxY": 8.7,
         "towerMaxY": null,
         "totalMaxY": 10.28,
         "crossCount": 1,
@@ -8463,6 +8609,7 @@
         "osmId": 228415575,
         "osmType": "way",
         "osmName": "St. Augustine's Catholic Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -8480,8 +8627,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": null,
-        "hasBetterFootprintCandidate": true,
+        "footprintCandidate": "confirmed",
+        "footprintCandidateReason": "OSM names it St. Augustine's Catholic Church",
         "fetchedAt": "2026-12-06T08:25:33.258Z"
       },
       "flags": [
@@ -8530,10 +8679,10 @@
         "roof": "#b22222",
         "trim": "#ffffff"
       },
-      "glbBytes": 65104,
+      "glbBytes": 202388,
       "glbMetrics": {
         "roofMaxY": 9.78,
-        "wallMaxY": 9.78,
+        "wallMaxY": 9.9,
         "towerMaxY": null,
         "totalMaxY": 11.48,
         "crossCount": 1,
@@ -8559,6 +8708,7 @@
         "osmId": null,
         "osmType": null,
         "osmName": null,
+        "osmDenomination": null,
         "osmBuilding": null,
         "osmAmenity": null,
         "osmHeightM": null,
@@ -8576,8 +8726,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 0.6,
-        "hasBetterFootprintCandidate": true,
+        "footprintCandidate": "unconfirmed",
+        "footprintCandidateReason": "Pin is on it, but nothing identifies it as the church",
         "fetchedAt": "2026-12-06T08:25:35.097Z"
       },
       "flags": [
@@ -8625,26 +8777,15 @@
         "roof": "#a94a3c",
         "trim": "#ffffff"
       },
-      "glbBytes": 102496,
+      "glbBytes": 205564,
       "glbMetrics": {
         "roofMaxY": 8.16,
         "wallMaxY": 5.18,
         "towerMaxY": null,
-        "totalMaxY": 10.28,
+        "totalMaxY": 9.81,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": [
-          {
-            "node": "Exterior_Tower",
-            "mat": "Mat_Cross",
-            "cx": 0.19,
-            "cz": 11.84,
-            "minY": 8.58,
-            "maxY": 10.28,
-            "supportY": 5.61,
-            "gap": 2.97
-          }
-        ]
+        "floatingCrosses": []
       },
       "gis": {
         "cctObjectId": 666281,
@@ -8665,6 +8806,7 @@
         "osmId": 696681324,
         "osmType": "way",
         "osmName": "Mater Dei Cath. Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "church",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -8682,14 +8824,14 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 0.76,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:25:36.340Z"
       },
-      "flags": [
-        "floating-cross"
-      ],
-      "priority": "high",
+      "flags": [],
+      "priority": "low",
       "links": {
         "googleEarth3d": "https://earth.google.com/web/@-33.915533,18.603029,40a,110d,35y,170.4h,55t,0r",
         "googleMaps3d": "https://www.google.com/maps/@-33.915533,18.603029,95m/data=!3m1!1e3",
@@ -8729,7 +8871,7 @@
         "roof": "#c96a3a",
         "trim": "#d8c7a8"
       },
-      "glbBytes": 104660,
+      "glbBytes": 423932,
       "glbMetrics": {
         "roofMaxY": 24.33,
         "wallMaxY": 23.33,
@@ -8758,6 +8900,7 @@
         "osmId": 690297677,
         "osmType": "way",
         "osmName": "Immaculate Conception Catholic Church",
+        "osmDenomination": "catholic",
         "osmBuilding": "church",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -8775,8 +8918,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": null,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:25:44.640Z"
       },
       "flags": [
@@ -8822,10 +8967,10 @@
         "roof": "#5a5a5a",
         "trim": "#8b4513"
       },
-      "glbBytes": 45040,
+      "glbBytes": 103544,
       "glbMetrics": {
         "roofMaxY": 7.18,
-        "wallMaxY": 7.18,
+        "wallMaxY": 7.3,
         "towerMaxY": null,
         "totalMaxY": 8.88,
         "crossCount": 1,
@@ -8851,6 +8996,7 @@
         "osmId": null,
         "osmType": null,
         "osmName": null,
+        "osmDenomination": null,
         "osmBuilding": null,
         "osmAmenity": null,
         "osmHeightM": null,
@@ -8868,8 +9014,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": false,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": null,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:25:35.467Z"
       },
       "flags": [
@@ -8918,7 +9066,7 @@
         "roof": "#b5654d",
         "trim": "#8b4513"
       },
-      "glbBytes": 98944,
+      "glbBytes": 326488,
       "glbMetrics": {
         "roofMaxY": 14.33,
         "wallMaxY": 13.33,
@@ -8947,6 +9095,7 @@
         "osmId": 690305886,
         "osmType": "way",
         "osmName": "Christ the King Catholic Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -8964,8 +9113,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 1.23,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:25:52.468Z"
       },
       "flags": [
@@ -9012,10 +9163,10 @@
         "roof": "#5a4a3a",
         "trim": "#8b4513"
       },
-      "glbBytes": 87220,
+      "glbBytes": 233660,
       "glbMetrics": {
         "roofMaxY": 11.18,
-        "wallMaxY": 11.18,
+        "wallMaxY": 11.3,
         "towerMaxY": null,
         "totalMaxY": 12.88,
         "crossCount": 1,
@@ -9041,6 +9192,7 @@
         "osmId": 690308784,
         "osmType": "way",
         "osmName": "St Pius X Catholic Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -9058,8 +9210,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 2.02,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:25:46.478Z"
       },
       "flags": [
@@ -9105,7 +9259,7 @@
         "roof": "#b74a2e",
         "trim": "#ffffff"
       },
-      "glbBytes": 80760,
+      "glbBytes": 205524,
       "glbMetrics": {
         "roofMaxY": 10.98,
         "wallMaxY": 12.53,
@@ -9134,6 +9288,7 @@
         "osmId": 690398730,
         "osmType": "way",
         "osmName": "Our Lady of Perpetual Help Cath. Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -9151,8 +9306,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 2.05,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:25:54.281Z"
       },
       "flags": [
@@ -9198,10 +9355,10 @@
         "roof": "#5a4a3a",
         "trim": "#d47a5a"
       },
-      "glbBytes": 91672,
+      "glbBytes": 283944,
       "glbMetrics": {
         "roofMaxY": 8.18,
-        "wallMaxY": 8.18,
+        "wallMaxY": 8.3,
         "towerMaxY": null,
         "totalMaxY": 9.88,
         "crossCount": 1,
@@ -9227,6 +9384,7 @@
         "osmId": 690400135,
         "osmType": "way",
         "osmName": "St Stephen's Cath. Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -9244,8 +9402,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": null,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:25:57.090Z"
       },
       "flags": [],
@@ -9289,7 +9449,7 @@
         "roof": "#5a5a5a",
         "trim": "#ffffff"
       },
-      "glbBytes": 141440,
+      "glbBytes": 321484,
       "glbMetrics": {
         "roofMaxY": 24.33,
         "wallMaxY": 23.33,
@@ -9318,6 +9478,7 @@
         "osmId": 690401953,
         "osmType": "way",
         "osmName": "St. Michael's Catholic Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -9335,8 +9496,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 1,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:25:59.905Z"
       },
       "flags": [
@@ -9383,10 +9546,10 @@
         "roof": "#8b7d6b",
         "trim": "#ffffff"
       },
-      "glbBytes": 66812,
+      "glbBytes": 156952,
       "glbMetrics": {
         "roofMaxY": 8.98,
-        "wallMaxY": 8.98,
+        "wallMaxY": 9.1,
         "towerMaxY": null,
         "totalMaxY": 10.68,
         "crossCount": 1,
@@ -9412,6 +9575,7 @@
         "osmId": 690856458,
         "osmType": "way",
         "osmName": "Our Lady of the Rosary Cath. Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -9429,8 +9593,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 1,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:26:10.875Z"
       },
       "flags": [
@@ -9476,7 +9642,7 @@
         "roof": "#5a5a5a",
         "trim": "#8b7d6b"
       },
-      "glbBytes": 67580,
+      "glbBytes": 284384,
       "glbMetrics": {
         "roofMaxY": 7.28,
         "wallMaxY": 8.94,
@@ -9505,6 +9671,7 @@
         "osmId": null,
         "osmType": null,
         "osmName": null,
+        "osmDenomination": null,
         "osmBuilding": null,
         "osmAmenity": null,
         "osmHeightM": null,
@@ -9522,8 +9689,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": false,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": null,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:25:57.470Z"
       },
       "flags": [
@@ -9573,26 +9742,15 @@
         "roof": "#b55a2e",
         "trim": "#d9c7a8"
       },
-      "glbBytes": 99556,
+      "glbBytes": 209340,
       "glbMetrics": {
         "roofMaxY": 8.61,
         "wallMaxY": 5.48,
         "towerMaxY": null,
-        "totalMaxY": 10.68,
+        "totalMaxY": 9.92,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": [
-          {
-            "node": "Exterior_Tower",
-            "mat": "Mat_Cross",
-            "cx": -0.23,
-            "cz": 13.46,
-            "minY": 8.98,
-            "maxY": 10.68,
-            "supportY": 6.12,
-            "gap": 2.86
-          }
-        ]
+        "floatingCrosses": []
       },
       "gis": {
         "cctObjectId": 76367,
@@ -9613,6 +9771,7 @@
         "osmId": 686465967,
         "osmType": "way",
         "osmName": "St. Francis Catholic Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "church",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -9630,15 +9789,16 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 1.07,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:26:09.290Z"
       },
       "flags": [
-        "floating-cross",
         "missing-interior-colors"
       ],
-      "priority": "high",
+      "priority": "low",
       "links": {
         "googleEarth3d": "https://earth.google.com/web/@-33.932794,18.461046,40a,110d,35y,29h,55t,0r",
         "googleMaps3d": "https://www.google.com/maps/@-33.932794,18.461046,95m/data=!3m1!1e3",
@@ -9678,14 +9838,14 @@
         "roof": "#ffffff",
         "trim": "#ffffff"
       },
-      "glbBytes": 74772,
+      "glbBytes": 130236,
       "glbMetrics": {
         "roofMaxY": 6.68,
         "wallMaxY": 6.68,
         "towerMaxY": null,
-        "totalMaxY": 8.38,
+        "totalMaxY": 8.33,
         "crossCount": 1,
-        "crossesOutsidePolygon": 0,
+        "crossesOutsidePolygon": 1,
         "floatingCrosses": []
       },
       "gis": {
@@ -9707,6 +9867,7 @@
         "osmId": 690859440,
         "osmType": "way",
         "osmName": "St Owen's Cath. Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -9724,8 +9885,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 0.47,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:26:16.192Z"
       },
       "flags": [
@@ -9773,7 +9936,7 @@
         "roof": "#c05a3a",
         "trim": "#d4c9b8"
       },
-      "glbBytes": 238304,
+      "glbBytes": 587512,
       "glbMetrics": {
         "roofMaxY": 17.2,
         "wallMaxY": 12.43,
@@ -9802,6 +9965,7 @@
         "osmId": 295975494,
         "osmType": "way",
         "osmName": "Our Lady of Good Hope Cath. Church",
+        "osmDenomination": "catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -9819,8 +9983,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 5.22,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:26:25.590Z"
       },
       "flags": [
@@ -9870,10 +10036,10 @@
         "roof": "#6b7a8c",
         "trim": "#ffffff"
       },
-      "glbBytes": 55380,
+      "glbBytes": 165000,
       "glbMetrics": {
         "roofMaxY": 8.98,
-        "wallMaxY": 8.98,
+        "wallMaxY": 9.1,
         "towerMaxY": null,
         "totalMaxY": 10.68,
         "crossCount": 1,
@@ -9899,6 +10065,7 @@
         "osmId": 433311107,
         "osmType": "way",
         "osmName": "Sts Simon & Jude Cath. Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -9916,8 +10083,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 2.65,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:26:20.816Z"
       },
       "flags": [
@@ -9963,10 +10132,10 @@
         "roof": "#b8a98a",
         "trim": "#d2b48c"
       },
-      "glbBytes": 46936,
+      "glbBytes": 71280,
       "glbMetrics": {
         "roofMaxY": 6.48,
-        "wallMaxY": 6.48,
+        "wallMaxY": 6.6,
         "towerMaxY": null,
         "totalMaxY": 8.18,
         "crossCount": 1,
@@ -9992,6 +10161,7 @@
         "osmId": null,
         "osmType": null,
         "osmName": null,
+        "osmDenomination": null,
         "osmBuilding": null,
         "osmAmenity": null,
         "osmHeightM": null,
@@ -10009,8 +10179,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 0.95,
-        "hasBetterFootprintCandidate": true,
+        "footprintCandidate": "unconfirmed",
+        "footprintCandidateReason": "Pin is on it, but nothing identifies it as the church",
         "fetchedAt": "2026-12-06T08:26:26.635Z"
       },
       "flags": [
@@ -10058,7 +10230,7 @@
         "roof": "#8a7d6b",
         "trim": "#d9d4c8"
       },
-      "glbBytes": 164956,
+      "glbBytes": 329644,
       "glbMetrics": {
         "roofMaxY": 10.86,
         "wallMaxY": 12.01,
@@ -10087,6 +10259,7 @@
         "osmId": 242396809,
         "osmType": "way",
         "osmName": "St. Paul's Catholic Church",
+        "osmDenomination": "catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -10104,8 +10277,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 1.41,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:26:29.415Z"
       },
       "flags": [
@@ -10151,7 +10326,7 @@
         "roof": "#4a4a4a",
         "trim": "#ffffff"
       },
-      "glbBytes": 76508,
+      "glbBytes": 265280,
       "glbMetrics": {
         "roofMaxY": 16.33,
         "wallMaxY": 15.33,
@@ -10180,6 +10355,7 @@
         "osmId": 690861044,
         "osmType": "way",
         "osmName": "St James' Cath. Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -10197,8 +10373,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 1.49,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:26:37.772Z"
       },
       "flags": [
@@ -10245,10 +10423,10 @@
         "roof": "#8a8a70",
         "trim": "#ffffff"
       },
-      "glbBytes": 67872,
+      "glbBytes": 180596,
       "glbMetrics": {
         "roofMaxY": 9.98,
-        "wallMaxY": 9.98,
+        "wallMaxY": 10.1,
         "towerMaxY": null,
         "totalMaxY": 11.68,
         "crossCount": 1,
@@ -10274,6 +10452,7 @@
         "osmId": 295735848,
         "osmType": "way",
         "osmName": "St Anne's",
+        "osmDenomination": "catholic",
         "osmBuilding": "church",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -10291,8 +10470,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": null,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:26:42.316Z"
       },
       "flags": [],
@@ -10336,14 +10517,14 @@
         "roof": "#5a4a3a",
         "trim": "#8b7d6b"
       },
-      "glbBytes": 69488,
+      "glbBytes": 206624,
       "glbMetrics": {
         "roofMaxY": 8.58,
-        "wallMaxY": 8.58,
+        "wallMaxY": 8.9,
         "towerMaxY": null,
-        "totalMaxY": 10.28,
+        "totalMaxY": 9.95,
         "crossCount": 1,
-        "crossesOutsidePolygon": 0,
+        "crossesOutsidePolygon": 1,
         "floatingCrosses": []
       },
       "gis": {
@@ -10365,6 +10546,7 @@
         "osmId": 229674359,
         "osmType": "way",
         "osmName": null,
+        "osmDenomination": null,
         "osmBuilding": "yes",
         "osmAmenity": null,
         "osmHeightM": null,
@@ -10382,8 +10564,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": false,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": null,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:26:38.605Z"
       },
       "flags": [
@@ -10430,10 +10614,10 @@
         "roof": "#a85a3c",
         "trim": "#ffffff"
       },
-      "glbBytes": 77596,
+      "glbBytes": 328908,
       "glbMetrics": {
         "roofMaxY": 9.98,
-        "wallMaxY": 9.98,
+        "wallMaxY": 10.1,
         "towerMaxY": null,
         "totalMaxY": 11.68,
         "crossCount": 1,
@@ -10459,6 +10643,7 @@
         "osmId": 681975078,
         "osmType": "way",
         "osmName": "St Peter's Catholic Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -10476,8 +10661,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 1,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:26:49.028Z"
       },
       "flags": [],
@@ -10521,10 +10708,10 @@
         "roof": "#6b6b6b",
         "trim": "#ffffff"
       },
-      "glbBytes": 59280,
+      "glbBytes": 147736,
       "glbMetrics": {
         "roofMaxY": 8.38,
-        "wallMaxY": 8.38,
+        "wallMaxY": 8.5,
         "towerMaxY": null,
         "totalMaxY": 10.08,
         "crossCount": 1,
@@ -10550,6 +10737,7 @@
         "osmId": 690861569,
         "osmType": "way",
         "osmName": "St Philip's Catholic Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -10567,8 +10755,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 2.74,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:26:53.902Z"
       },
       "flags": [
@@ -10615,10 +10805,10 @@
         "roof": "#555555",
         "trim": "#8b4513"
       },
-      "glbBytes": 62532,
+      "glbBytes": 179708,
       "glbMetrics": {
         "roofMaxY": 6.78,
-        "wallMaxY": 6.78,
+        "wallMaxY": 6.9,
         "towerMaxY": null,
         "totalMaxY": 8.48,
         "crossCount": 1,
@@ -10644,6 +10834,7 @@
         "osmId": 518020231,
         "osmType": "way",
         "osmName": null,
+        "osmDenomination": null,
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -10661,8 +10852,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 0.85,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:26:53.375Z"
       },
       "flags": [
@@ -10708,26 +10901,15 @@
         "roof": "#5a6b7a",
         "trim": "#ffffff"
       },
-      "glbBytes": 234800,
+      "glbBytes": 586572,
       "glbMetrics": {
         "roofMaxY": 9.18,
         "wallMaxY": 5.78,
         "towerMaxY": null,
-        "totalMaxY": 10.88,
+        "totalMaxY": 10.83,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": [
-          {
-            "node": "Exterior_Tower",
-            "mat": "Mat_Cross",
-            "cx": -0.43,
-            "cz": 25.71,
-            "minY": 9.18,
-            "maxY": 10.88,
-            "supportY": 6.23,
-            "gap": 2.95
-          }
-        ]
+        "floatingCrosses": []
       },
       "gis": {
         "cctObjectId": 232978,
@@ -10748,6 +10930,7 @@
         "osmId": 231826327,
         "osmType": "way",
         "osmName": "Church of the Resurrection Catholic Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "church",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -10765,15 +10948,16 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 0.99,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:27:05.141Z"
       },
       "flags": [
-        "floating-cross",
         "area-outlier"
       ],
-      "priority": "high",
+      "priority": "medium",
       "links": {
         "googleEarth3d": "https://earth.google.com/web/@-33.83037,18.499903,40a,110d,35y,83.7h,55t,0r",
         "googleMaps3d": "https://www.google.com/maps/@-33.83037,18.499903,95m/data=!3m1!1e3",
@@ -10813,26 +10997,15 @@
         "roof": "#3a5a40",
         "trim": "#ffffff"
       },
-      "glbBytes": 129680,
+      "glbBytes": 315924,
       "glbMetrics": {
         "roofMaxY": 7.18,
         "wallMaxY": 4.78,
         "towerMaxY": null,
-        "totalMaxY": 8.88,
+        "totalMaxY": 8.83,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": [
-          {
-            "node": "Exterior_Tower",
-            "mat": "Mat_Cross",
-            "cx": 0.76,
-            "cz": 14.17,
-            "minY": 7.18,
-            "maxY": 8.88,
-            "supportY": 5.14,
-            "gap": 2.04
-          }
-        ]
+        "floatingCrosses": []
       },
       "gis": {
         "cctObjectId": 550923,
@@ -10853,6 +11026,7 @@
         "osmId": 227134039,
         "osmType": "way",
         "osmName": null,
+        "osmDenomination": null,
         "osmBuilding": "public",
         "osmAmenity": null,
         "osmHeightM": null,
@@ -10870,14 +11044,14 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 0.87,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:27:00.811Z"
       },
-      "flags": [
-        "floating-cross"
-      ],
-      "priority": "high",
+      "flags": [],
+      "priority": "low",
       "links": {
         "googleEarth3d": "https://earth.google.com/web/@-34.057073,18.631366,40a,110d,35y,11h,55t,0r",
         "googleMaps3d": "https://www.google.com/maps/@-34.057073,18.631366,95m/data=!3m1!1e3",
@@ -10917,26 +11091,15 @@
         "roof": "#b88a5c",
         "trim": "#8b7355"
       },
-      "glbBytes": 59696,
+      "glbBytes": 112948,
       "glbMetrics": {
         "roofMaxY": 5.72,
         "wallMaxY": 4.48,
         "towerMaxY": null,
-        "totalMaxY": 8.88,
+        "totalMaxY": 7.33,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": [
-          {
-            "node": "Exterior_Tower",
-            "mat": "Mat_Cross",
-            "cx": -0.33,
-            "cz": 5.38,
-            "minY": 7.18,
-            "maxY": 8.88,
-            "supportY": 4.85,
-            "gap": 2.33
-          }
-        ]
+        "floatingCrosses": []
       },
       "gis": {
         "cctObjectId": 77296,
@@ -10957,6 +11120,7 @@
         "osmId": 690862463,
         "osmType": "way",
         "osmName": "Villa Maria Chapel",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -10974,18 +11138,19 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 14.28,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:27:10.222Z"
       },
       "flags": [
-        "floating-cross",
         "area-outlier",
         "lidar-height-delta",
         "lidar-area-mismatch",
         "missing-interior-colors"
       ],
-      "priority": "high",
+      "priority": "medium",
       "links": {
         "googleEarth3d": "https://earth.google.com/web/@-33.930539,18.409438,40a,110d,35y,120.1h,55t,0r",
         "googleMaps3d": "https://www.google.com/maps/@-33.930539,18.409438,95m/data=!3m1!1e3",
@@ -11025,10 +11190,10 @@
         "roof": "#d9d9d9",
         "trim": "#ffffff"
       },
-      "glbBytes": 52016,
+      "glbBytes": 140864,
       "glbMetrics": {
         "roofMaxY": 6.98,
-        "wallMaxY": 6.98,
+        "wallMaxY": 7.1,
         "towerMaxY": null,
         "totalMaxY": 8.68,
         "crossCount": 1,
@@ -11054,6 +11219,7 @@
         "osmId": null,
         "osmType": null,
         "osmName": null,
+        "osmDenomination": null,
         "osmBuilding": null,
         "osmAmenity": null,
         "osmHeightM": null,
@@ -11071,8 +11237,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": false,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": null,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:27:01.586Z"
       },
       "flags": [
@@ -11121,26 +11289,15 @@
         "roof": "#8b6b50",
         "trim": "#a9a090"
       },
-      "glbBytes": 118584,
+      "glbBytes": 332788,
       "glbMetrics": {
         "roofMaxY": 10.48,
         "wallMaxY": 6.48,
         "towerMaxY": null,
-        "totalMaxY": 12.18,
+        "totalMaxY": 12.13,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": [
-          {
-            "node": "Exterior_Tower",
-            "mat": "Mat_Cross",
-            "cx": -0.64,
-            "cz": 15.8,
-            "minY": 10.48,
-            "maxY": 12.18,
-            "supportY": 7.06,
-            "gap": 3.42
-          }
-        ]
+        "floatingCrosses": []
       },
       "gis": {
         "cctObjectId": 74049,
@@ -11161,6 +11318,7 @@
         "osmId": 1080319224,
         "osmType": "way",
         "osmName": "Nazareth House Chapel",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "church",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -11178,17 +11336,18 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 7.42,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:27:10.412Z"
       },
       "flags": [
-        "floating-cross",
         "lidar-height-delta",
         "lidar-area-mismatch",
         "missing-interior-colors"
       ],
-      "priority": "high",
+      "priority": "medium",
       "links": {
         "googleEarth3d": "https://earth.google.com/web/@-33.937622,18.424395,40a,110d,35y,53.4h,55t,0r",
         "googleMaps3d": "https://www.google.com/maps/@-33.937622,18.424395,95m/data=!3m1!1e3",
@@ -11228,26 +11387,15 @@
         "roof": "#5d4037",
         "trim": "#ffffff"
       },
-      "glbBytes": 125584,
+      "glbBytes": 321324,
       "glbMetrics": {
         "roofMaxY": 7.66,
         "wallMaxY": 5.18,
         "towerMaxY": null,
-        "totalMaxY": 9.48,
+        "totalMaxY": 8.51,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": [
-          {
-            "node": "Exterior_Tower",
-            "mat": "Mat_Cross",
-            "cx": 2.63,
-            "cz": 21.03,
-            "minY": 7.78,
-            "maxY": 9.48,
-            "supportY": 5.47,
-            "gap": 2.31
-          }
-        ]
+        "floatingCrosses": []
       },
       "gis": {
         "cctObjectId": null,
@@ -11268,6 +11416,7 @@
         "osmId": 690862772,
         "osmType": "way",
         "osmName": "St Jude Catholic Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -11285,13 +11434,14 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": null,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:27:05.545Z"
       },
       "flags": [
         "skewed-axis",
-        "floating-cross",
         "complex-footprint-wings"
       ],
       "priority": "high",
@@ -11334,14 +11484,14 @@
         "roof": "#d9c7a8",
         "trim": "#ffffff"
       },
-      "glbBytes": 61008,
+      "glbBytes": 96328,
       "glbMetrics": {
         "roofMaxY": 6.98,
         "wallMaxY": 6.98,
         "towerMaxY": null,
-        "totalMaxY": 8.68,
+        "totalMaxY": 8.61,
         "crossCount": 1,
-        "crossesOutsidePolygon": 0,
+        "crossesOutsidePolygon": 1,
         "floatingCrosses": []
       },
       "gis": {
@@ -11363,6 +11513,7 @@
         "osmId": null,
         "osmType": null,
         "osmName": null,
+        "osmDenomination": null,
         "osmBuilding": null,
         "osmAmenity": null,
         "osmHeightM": null,
@@ -11380,8 +11531,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": false,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": null,
-        "hasBetterFootprintCandidate": true,
+        "footprintCandidate": "rejected",
+        "footprintCandidateReason": "Pin is not on it (4.6 m away, 6.5 m2)",
         "fetchedAt": "2026-12-06T08:27:15.826Z"
       },
       "flags": [
@@ -11431,10 +11584,10 @@
         "roof": "#b23a2e",
         "trim": "#8b4513"
       },
-      "glbBytes": 83604,
+      "glbBytes": 209704,
       "glbMetrics": {
         "roofMaxY": 8.58,
-        "wallMaxY": 8.58,
+        "wallMaxY": 8.7,
         "towerMaxY": null,
         "totalMaxY": 10.28,
         "crossCount": 1,
@@ -11460,6 +11613,7 @@
         "osmId": 690862996,
         "osmType": "way",
         "osmName": "St Theresa's Cath. Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "church",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -11477,8 +11631,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 0.99,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:27:21.710Z"
       },
       "flags": [],
@@ -11522,26 +11678,15 @@
         "roof": "#a52a2a",
         "trim": "#d2b48c"
       },
-      "glbBytes": 162652,
+      "glbBytes": 429892,
       "glbMetrics": {
         "roofMaxY": 8.23,
         "wallMaxY": 5.18,
         "towerMaxY": null,
-        "totalMaxY": 10.18,
+        "totalMaxY": 8.23,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": [
-          {
-            "node": "Exterior_Tower",
-            "mat": "Mat_Cross",
-            "cx": -9.52,
-            "cz": 33.85,
-            "minY": 8.48,
-            "maxY": 10.18,
-            "supportY": 5.52,
-            "gap": 2.96
-          }
-        ]
+        "floatingCrosses": []
       },
       "gis": {
         "cctObjectId": 969167,
@@ -11562,6 +11707,7 @@
         "osmId": 690865016,
         "osmType": "way",
         "osmName": "St John Bosco Cath. Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "yes",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -11579,12 +11725,13 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 0.18,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:27:27.936Z"
       },
       "flags": [
-        "floating-cross",
         "bbox-center-outside",
         "complex-footprint-wings",
         "lidar-height-delta",
@@ -11631,26 +11778,15 @@
         "roof": "#3b2f2f",
         "trim": "#d2b48c"
       },
-      "glbBytes": 478016,
+      "glbBytes": 977960,
       "glbMetrics": {
         "roofMaxY": 11.98,
-        "wallMaxY": 11.98,
+        "wallMaxY": 12.1,
         "towerMaxY": null,
-        "totalMaxY": 13.68,
+        "totalMaxY": 13.75,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": [
-          {
-            "node": "Exterior_Tower",
-            "mat": "Mat_Cross",
-            "cx": 8.96,
-            "cz": 6.8,
-            "minY": 11.98,
-            "maxY": 13.68,
-            "supportY": 7.48,
-            "gap": 4.5
-          }
-        ]
+        "floatingCrosses": []
       },
       "gis": {
         "cctObjectId": 78067,
@@ -11671,6 +11807,7 @@
         "osmId": 985610862,
         "osmType": "way",
         "osmName": "St. Agnes' Catholic Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "church",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -11688,14 +11825,14 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": null,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:27:24.876Z"
       },
-      "flags": [
-        "floating-cross"
-      ],
-      "priority": "high",
+      "flags": [],
+      "priority": "low",
       "links": {
         "googleEarth3d": "https://earth.google.com/web/@-33.928675,18.452939,40a,110d,35y,23.2h,55t,0r",
         "googleMaps3d": "https://www.google.com/maps/@-33.928675,18.452939,95m/data=!3m1!1e3",
@@ -11735,7 +11872,7 @@
         "roof": "#a65a2e",
         "trim": "#ffffff"
       },
-      "glbBytes": 174400,
+      "glbBytes": 460296,
       "glbMetrics": {
         "roofMaxY": 24.33,
         "wallMaxY": 23.33,
@@ -11764,6 +11901,7 @@
         "osmId": 690866361,
         "osmType": "way",
         "osmName": "Corpus Christi Catholic Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "church",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -11781,8 +11919,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 2,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:27:30.953Z"
       },
       "flags": [
@@ -11830,10 +11970,10 @@
         "roof": "#5a5a5a",
         "trim": "#ffffff"
       },
-      "glbBytes": 78268,
+      "glbBytes": 255604,
       "glbMetrics": {
         "roofMaxY": 8.98,
-        "wallMaxY": 8.98,
+        "wallMaxY": 9.1,
         "towerMaxY": null,
         "totalMaxY": 10.68,
         "crossCount": 1,
@@ -11859,6 +11999,7 @@
         "osmId": 690866699,
         "osmType": "way",
         "osmName": "St Dominic's Catholic Church",
+        "osmDenomination": "roman_catholic",
         "osmBuilding": "church",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -11876,8 +12017,10 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": 10.48,
-        "hasBetterFootprintCandidate": false,
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:27:33.753Z"
       },
       "flags": [
@@ -11924,26 +12067,15 @@
         "roof": "#8c9296",
         "trim": "#5a3e36"
       },
-      "glbBytes": 74524,
+      "glbBytes": 180224,
       "glbMetrics": {
         "roofMaxY": 6.67,
         "wallMaxY": 4.18,
         "towerMaxY": null,
-        "totalMaxY": 9.48,
+        "totalMaxY": 8.32,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": [
-          {
-            "node": "Exterior_Tower",
-            "mat": "Mat_Cross",
-            "cx": 0,
-            "cz": 8.39,
-            "minY": 7.78,
-            "maxY": 9.48,
-            "supportY": 4.63,
-            "gap": 3.15
-          }
-        ]
+        "floatingCrosses": []
       },
       "gis": {
         "cctObjectId": null,
@@ -11964,6 +12096,7 @@
         "osmId": 1510460759,
         "osmType": "way",
         "osmName": "Martyrs of Africa Catholic Church",
+        "osmDenomination": "catholic",
         "osmBuilding": "church",
         "osmAmenity": "place_of_worship",
         "osmHeightM": null,
@@ -11981,16 +12114,17 @@
         "osmWikipedia": null,
         "osmWikimediaCommons": null,
         "pinOnBuilding": true,
+        "onOtherDenominationBuilding": false,
         "areaRatioCct": null,
-        "hasBetterFootprintCandidate": true,
+        "footprintCandidate": "confirmed",
+        "footprintCandidateReason": "OSM names it Martyrs of Africa Catholic Church",
         "fetchedAt": "2026-12-06T08:27:28.358Z"
       },
       "flags": [
-        "floating-cross",
         "satellite-footprint",
         "simple-rect-footprint"
       ],
-      "priority": "high",
+      "priority": "medium",
       "links": {
         "googleEarth3d": "https://earth.google.com/web/@-34.428446,19.217051,40a,110d,35y,77.7h,55t,0r",
         "googleMaps3d": "https://www.google.com/maps/@-34.428446,19.217051,95m/data=!3m1!1e3",

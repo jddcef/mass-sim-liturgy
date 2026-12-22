@@ -8,12 +8,12 @@ This directory stores supplementary reference and review artifacts; raw Google M
 | Metric | Count |
 | --- | ---: |
 | Total parishes audited | 124 |
-| High priority review | 34 |
-| Medium priority review | 55 |
-| Low priority review | 35 |
+| High priority review | 21 |
+| Medium priority review | 59 |
+| Low priority review | 44 |
 | OpenStreetMap footprints (`osm_building`) | 94 |
 | Satellite-segmented footprints (`satellite_segmentation`) | 30 |
-| Pre-seeded / saved overrides (`model-overrides.json`) | 4 |
+| Pre-seeded / saved overrides (`model-overrides.json`) | 18 |
 | Parishes with external GIS reference merged | 115 |
 
 ### Flag Breakdown
@@ -22,7 +22,8 @@ This directory stores supplementary reference and review artifacts; raw Google M
 | --- | --- | ---: | --- |
 | `default-fallback-rect` | high | 14 | Uses generic ~9.96m x 22.02m rectangular fallback footprint instead of mapped building outline. |
 | `skewed-axis` | high | 3 | Footprint edges are rotated >5 deg relative to local X/Z axes; axis-aligned roof generators slice diagonally. |
-| `floating-cross` | high | 20 | Mat_Cross or Mat_Gold primitive sits >0.75m above or completely off supporting roof/tower geometry. |
+| `floating-cross` | high | 0 | Mat_Cross primitive (or a Mat_Gold bell with no belfry above it) sits >0.25m above or completely off supporting roof/tower geometry. |
+| `other-denomination-building` | high | 2 | Parish pin falls inside a building OpenStreetMap tags as a non-Catholic church; the pin or footprint is probably wrong. |
 | `bbox-center-outside` | high | 3 | Concave/U-shaped/L-shaped footprint whose bounding-box midpoint falls outside the building polygon. |
 | `satellite-footprint` | medium | 30 | Footprint came from satellite segmentation rather than an OpenStreetMap building outline. |
 | `complex-footprint-wings` | medium | 4 | Low rectangular fill ratio (<0.55); footprint may merge church nave with parish hall or presbytery. |
@@ -47,32 +48,12 @@ Polygons whose dominant edges are rotated >5 deg off the local X/Z axes cause ax
 | Cathedral: St Mary of the Flight into Egypt | `cathedral_st_mary_of_the_flight_into_egypt` | 22.6 | 0.72 | 28 | gable |
 | Vredenburg: St Jude | `vredenburg_st_jude` | 9.4 | 0.62 | 7 | hip |
 
-### 2b. Floating / Detached Crosses (20)
+### 2b. Floating / Detached Crosses (0)
 
-`Mat_Cross` / `Mat_Gold` primitives whose XZ center has >0.75 m vertical clearance above (or misses) supporting `Exterior_*` geometry:
+`Mat_Cross` primitives whose XZ center has >0.25 m vertical clearance above (or misses) supporting `Exterior_*` geometry. The exporter reseats these; run `python export-adct-parishes.py --reseat-crosses` if any appear.
 
 | Parish | Slug | Cross minY (m) | Support Y (m) | Gap (m) | Roof Type |
 | --- | --- | ---: | ---: | ---: | --- |
-| Bonteheuwel: St Matthew | `bonteheuwel_st_matthew` | 6.68 | 4.75 | 1.93 | stepped_monopitch |
-| Cathedral: St Mary of the Flight into Egypt | `cathedral_st_mary_of_the_flight_into_egypt` | 15.98 | 14.14 | 1.84 | gable |
-| Constantia: Our Lady of the Visitation | `constantia_our_lady_of_the_visitation` | 7.98 | 6.61 | 1.37 | stepped_monopitch |
-| Delft: Jubilee Church of St Lawrence | `delft_jubilee_church_of_st_lawrence` | 7.68 | 5.82 | 1.86 | stepped_monopitch |
-| Grassy Park: Our Lady Queen of Peace | `grassy_park_our_lady_queen_of_peace` | 12.28 | 10.43 | 1.86 | gable |
-| Khayamnandi | `khayamnandi` | 6.78 | 4.63 | 2.15 | hip |
-| Lavistown: St Martin de Porres | `lavistown_st_martin_de_porres` | 8.48 | 5.78 | 2.7 | hip |
-| Macassar: St Stephen the Martyr | `macassar_st_stephen_the_martyr` | 8.48 | 5.54 | 2.94 | hip |
-| Nyanga: St Mary | `nyanga_st_mary` | 7.58 | 5.15 | 2.43 | hip |
-| Ocean View: St Andrew | `ocean_view_st_andrew` | 7.78 | 5.54 | 2.24 | hip |
-| Parow Valley: Mater Dei | `parow_valley_mater_dei` | 8.58 | 5.61 | 2.97 | hip |
-| Salt River: St Francis | `salt_river_st_francis` | 8.98 | 6.12 | 2.86 | hip |
-| Tableview: Church of the Resurrection | `tableview_church_of_the_resurrection` | 9.18 | 6.23 | 2.95 | hip |
-| Tafelsig: St Timothy | `tafelsig_st_timothy` | 7.18 | 5.14 | 2.04 | hip |
-| Tamboerskloof: Villa Maria | `tamboerskloof_villa_maria` | 7.18 | 4.85 | 2.33 | hip |
-| Vredehoek: Most Sacred Heart of Jesus (Nazareth House) | `vredehoek_most_sacred_heart_of_jesus_nazareth_house` | 10.48 | 7.06 | 3.42 | hip |
-| Vredenburg: St Jude | `vredenburg_st_jude` | 7.78 | 5.47 | 2.31 | hip |
-| Westridge: St John Bosco | `westridge_st_john_bosco` | 8.48 | 5.52 | 2.96 | hip |
-| Woodstock: St Agnes | `woodstock_st_agnes` | 11.98 | 7.48 | 4.5 | gable |
-| Zwelihle: Martyrs of Africa | `zwelihle_martyrs_of_africa` | 7.78 | 4.63 | 3.15 | hip |
 
 ### 2c. Generic ~9.96 x 22.02 m Fallback Rectangles (14)
 
@@ -99,12 +80,21 @@ These parishes received an unoriented placeholder rectangle (`bearing = 90.0` or
 
 | Parish | Slug | Area (m2) | Fill Ratio | BBox Center Inside | Notes |
 | --- | --- | ---: | ---: | --- | --- |
-| Delft: Jubilee Church of St Lawrence | `delft_jubilee_church_of_st_lawrence` | 652.6 | 0.78 | no | floating-cross, bbox-center-outside, missing-interior-colors |
+| Delft: Jubilee Church of St Lawrence | `delft_jubilee_church_of_st_lawrence` | 652.6 | 0.78 | no | bbox-center-outside, missing-interior-colors |
 | Montana: St Joseph's Home | `montana_st_joseph_s_home` | 504.6 | 0.54 | yes | complex-footprint-wings, roof-height-delta, lidar-height-delta, lidar-area-mismatch, missing-interior-colors |
 | Sea Point: Our Lady of Good Hope | `sea_point_our_lady_of_good_hope` | 1319 | 0.47 | yes | complex-footprint-wings, area-outlier, roof-height-delta, lidar-height-delta, lidar-area-mismatch |
 | Stellenbosch: St Nicholas | `stellenbosch_st_nicholas` | 342.9 | 0.9 | no | bbox-center-outside, pin-off-building |
-| Vredenburg: St Jude | `vredenburg_st_jude` | 591.1 | 0.5 | yes | skewed-axis, floating-cross, complex-footprint-wings |
-| Westridge: St John Bosco | `westridge_st_john_bosco` | 782.5 | 0.49 | no | floating-cross, bbox-center-outside, complex-footprint-wings, lidar-height-delta, lidar-area-mismatch, missing-interior-colors |
+| Vredenburg: St Jude | `vredenburg_st_jude` | 591.1 | 0.5 | yes | skewed-axis, complex-footprint-wings |
+| Westridge: St John Bosco | `westridge_st_john_bosco` | 782.5 | 0.49 | no | bbox-center-outside, complex-footprint-wings, lidar-height-delta, lidar-area-mismatch, missing-interior-colors |
+
+### 2e. Pins on Another Denomination's Church (2)
+
+Someone who knows the parish should confirm where it actually worships before the model is rebuilt:
+
+| Parish | Slug | OSM Building | Denomination | Model Area (m2) | OSM Area (m2) | Google Maps |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| Caledon | `caledon` | NG Caledon Moedergemeente | dutch_reformed | 219.5 | 901.1 | [Check Pin](https://www.google.com/maps/@-34.231277,19.428715,95m/data=!3m1!1e3) |
+| Franschhoek | `franschhoek` | Methodist Church | methodist | 154.7 | 155.1 | [Check Pin](https://www.google.com/maps/@-33.911773,19.129668,95m/data=!3m1!1e3) |
 
 ## 3. Open GIS Cross-Check (City of Cape Town 2023 LiDAR & OSM)
 
@@ -116,7 +106,8 @@ Cross-checked against City of Cape Town Layer 11 (2023 LiDAR nDSM), Layer 2 (Pho
 | Pin inside CCT 2023 LiDAR building (Layer 11) | 87 |
 | Pin inside CCT Photogrammetry building (Layer 2) | 50 |
 | Matched OpenStreetMap building | 109 |
-| Satellite / fallback parishes with GIS footprint candidate | 21 |
+| Satellite / fallback parishes with a nearby GIS outline | 21 |
+| ...confirmed as the Catholic church by OSM | 7 |
 
 ### 3a. Largest 2023 LiDAR Height Discrepancies (Top 20)
 
@@ -179,31 +170,33 @@ Cross-checked against City of Cape Town Layer 11 (2023 LiDAR nDSM), Layer 2 (Pho
 | St James: St James | `st_james_st_james` | 244.9 | 364.7 | 1.49 |
 | Parkwood Estate: St Gerard | `parkwood_estate_st_gerard` | 893.2 | 538.7 | 0.6 |
 
-### 3c. Satellite / Fallback Parishes with GIS Footprints Ready (21)
+### 3c. GIS Outlines for Satellite / Fallback Parishes (21)
 
-| Parish | Slug | Current Area (m2) | LiDAR Area (m2) | Photo Area (m2) | LiDAR Verts | OSM Verts |
-| --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Betty's Bay: Our Lady of Montserrat | `betty_s_bay_our_lady_of_montserrat` | 229 | — | — | — | 10 |
-| Bredasdorp | `bredasdorp` | 219.5 | — | — | — | 14 |
-| Caledon | `caledon` | 219.5 | — | — | — | 8 |
-| Clanwilliam | `clanwilliam` | 219.4 | — | — | — | 4 |
-| Cloetesville: All Saints | `cloetesville_all_saints` | 292.4 | — | — | — | 10 |
-| Crossroads (Lower): Our Lady Queen of Africa | `crossroads_lower_our_lady_queen_of_africa` | 219.4 | 24.4 | 40.9 | 4 | — |
-| Crossroads (Old): St Josephine Bakhita | `crossroads_old_st_josephine_bakhita` | 167.7 | 132.5 | — | 6 | — |
-| Lambert's Bay: St Bartholomew | `lambert_s_bay_st_bartholomew` | 451.8 | — | — | — | 6 |
-| Langebaan: Star of the Sea | `langebaan_star_of_the_sea` | 186.4 | — | — | — | 4 |
-| Lavistown: St Martin de Porres | `lavistown_st_martin_de_porres` | 219.4 | 613.1 | — | 12 | 10 |
-| Makhaza: All Saints | `makhaza_all_saints` | 202.6 | 183.6 | — | 4 | 4 |
-| Malmesbury: St Francis de Sales | `malmesbury_st_francis_de_sales` | 178.3 | — | — | — | 4 |
-| Masiphumelele: Bl. Isidore Bakanja | `masiphumelele_bl_isidore_bakanja` | 219.5 | 347.2 | — | 6 | 6 |
-| Mbekweni: St Charles Lwanga | `mbekweni_st_charles_lwanga` | 339.9 | — | — | — | 4 |
-| Ottery: Chapel of Ease | `ottery_chapel_of_ease` | 219.4 | 261.5 | 1306 | 10 | — |
-| Paarl East (Huguenot): Our Lady of Divine Love | `paarl_east_huguenot_our_lady_of_divine_love` | 133.2 | — | — | — | 4 |
-| Paarl: St Augustine | `paarl_st_augustine` | 219.4 | — | — | — | 10 |
-| Parkwood Estate: St Gerard | `parkwood_estate_st_gerard` | 893.2 | 538.7 | — | 8 | — |
-| Sir Lowry's Pass Village | `sir_lowry_s_pass_village` | 124.7 | 118.5 | — | 4 | — |
-| Wallacedene: St Elizabeth | `wallacedene_st_elizabeth` | 219.4 | 6.5 | — | 4 | — |
-| Zwelihle: Martyrs of Africa | `zwelihle_martyrs_of_africa` | 244.5 | — | — | — | 7 |
+Only the **7 confirmed** outlines are safe to use as they are. The **7 unconfirmed** ones need a look at aerial or street imagery first. The **7 rejected** ones are a different building.
+
+| Parish | Slug | Grade | Why | Current Area (m2) | LiDAR Area (m2) | OSM Area (m2) |
+| --- | --- | --- | --- | ---: | ---: | ---: |
+| Betty's Bay: Our Lady of Montserrat | `betty_s_bay_our_lady_of_montserrat` | confirmed | OSM names it Catholic Church - Our Lady of Montserrat | 229 | — | 223.1 |
+| Lambert's Bay: St Bartholomew | `lambert_s_bay_st_bartholomew` | confirmed | OSM names it St Bartholomew Cath. Church | 451.8 | — | 334.7 |
+| Langebaan: Star of the Sea | `langebaan_star_of_the_sea` | confirmed | OSM names it Star of the Sea Cath. Church | 186.4 | — | 298.6 |
+| Mbekweni: St Charles Lwanga | `mbekweni_st_charles_lwanga` | confirmed | OSM names it St Charles Lwanga Cath. Church | 339.9 | — | 351.7 |
+| Paarl East (Huguenot): Our Lady of Divine Love | `paarl_east_huguenot_our_lady_of_divine_love` | confirmed | OSM names it Our Lady of Divine Love Catholic Church | 133.2 | — | 430.1 |
+| Paarl: St Augustine | `paarl_st_augustine` | confirmed | OSM names it St. Augustine's Catholic Church | 219.4 | — | 390.3 |
+| Zwelihle: Martyrs of Africa | `zwelihle_martyrs_of_africa` | confirmed | OSM names it Martyrs of Africa Catholic Church | 244.5 | — | 312.1 |
+| Crossroads (Old): St Josephine Bakhita | `crossroads_old_st_josephine_bakhita` | unconfirmed | Pin is on it, but nothing identifies it as the church | 167.7 | 132.5 | — |
+| Lavistown: St Martin de Porres | `lavistown_st_martin_de_porres` | unconfirmed | Pin is on it, but nothing identifies it as the church | 219.4 | 613.1 | 571.6 |
+| Makhaza: All Saints | `makhaza_all_saints` | unconfirmed | Pin is on it, but nothing identifies it as the church | 202.6 | 183.6 | 176.1 |
+| Malmesbury: St Francis de Sales | `malmesbury_st_francis_de_sales` | unconfirmed | Pin is on it, but nothing identifies it as the church; OSM tags it building=house | 178.3 | — | 200.3 |
+| Masiphumelele: Bl. Isidore Bakanja | `masiphumelele_bl_isidore_bakanja` | unconfirmed | Pin is on it, but nothing identifies it as the church | 219.5 | 347.2 | 389.5 |
+| Parkwood Estate: St Gerard | `parkwood_estate_st_gerard` | unconfirmed | Pin is on it, but nothing identifies it as the church | 893.2 | 538.7 | — |
+| Sir Lowry's Pass Village | `sir_lowry_s_pass_village` | unconfirmed | Pin is on it, but nothing identifies it as the church | 124.7 | 118.5 | — |
+| Bredasdorp | `bredasdorp` | rejected | OSM building is All Saints Anglican Church (anglican) | 219.5 | — | 239.4 |
+| Caledon | `caledon` | rejected | OSM building is NG Caledon Moedergemeente (dutch_reformed) | 219.5 | — | 901.1 |
+| Clanwilliam | `clanwilliam` | rejected | Pin is not on it (10.9 m away, 163.1 m2) | 219.4 | — | 163.1 |
+| Cloetesville: All Saints | `cloetesville_all_saints` | rejected | OSM building is All Saints Anglican Church (anglican) | 292.4 | — | 492.7 |
+| Crossroads (Lower): Our Lady Queen of Africa | `crossroads_lower_our_lady_queen_of_africa` | rejected | Pin is not on it (14.6 m away, 24.4 m2) | 219.4 | 24.4 | — |
+| Ottery: Chapel of Ease | `ottery_chapel_of_ease` | rejected | Pin is not on it (42.9 m away, 261.5 m2) | 219.4 | 261.5 | — |
+| Wallacedene: St Elizabeth | `wallacedene_st_elizabeth` | rejected | Pin is not on it (4.6 m away, 6.5 m2) | 219.4 | 6.5 | — |
 
 ### 3d. Off-Building Pins (17)
 
@@ -229,14 +222,14 @@ Cross-checked against City of Cape Town Layer 11 (2023 LiDAR nDSM), Layer 2 (Pho
 
 ## 4. Visual Thumbnail Spot-Check Notes
 
-Spot-checking generated `.webp` renders in `assets/parishes/thumbs/` confirmed:
-- **Cathedral (`cathedral_st_mary_of_the_flight_into_egypt`)**: 22.6 deg rotated polygon causes roof plane and crenellated parapet to slice diagonally; cross floats 1.84 m above roof.
-- **Constantia (`constantia_our_lady_of_the_visitation`)**: 31.0 deg rotated polygon causes stepped monopitch clerestory bands to run diagonally across wings; cross floats 1.37 m.
-- **Vredenburg (`vredenburg_st_jude`)**: L-shaped polygon (`fillRatio` 0.50, 9.4 deg skew); cross floats 2.31 m in the inner courtyard notch.
-- **Woodstock (`woodstock_st_agnes`)**: Cross floats 4.50 m above a stepped lower wing gap.
-- **Bredasdorp (`bredasdorp`)**: Clean simple gable mesh, but sits on the generic 9.96 x 22.02 m fallback rectangle.
+Defects seen in renders of the exported GLBs that need the source generator (`adct_archive/v2_archive`) to fix:
+- **Cathedral (`cathedral_st_mary_of_the_flight_into_egypt`)**: 22.6 deg rotated polygon makes the roof and crenellated parapet slice diagonally; the rose window hangs 1.8 m off the wall.
+- **Constantia (`constantia_our_lady_of_the_visitation`)**: 31.0 deg rotated polygon makes the stepped monopitch bands run diagonally across the wings.
+- **Vredenburg (`vredenburg_st_jude`)**: L-shaped polygon (`fillRatio` 0.50, 9.4 deg skew).
+- **Delft (`delft_jubilee_church_of_st_lawrence`)**: one wing has a floor but no walls or roof; 13 of its 70 windows hang in the air.
+- **Woodstock (`woodstock_st_agnes`)** and **Wynberg (`wynberg_corpus_christi`)**: rose window hangs 2.9 m and 1.4 m off the wall; Woodstock's roof also has an open slot between the nave and side wing.
+- **Bonteheuwel (`bonteheuwel_st_matthew`)**: front porch stands apart from the building.
 - **Sea Point (`sea_point_our_lady_of_good_hope`)**: 1319.0 m2 multi-wing complex (`fillRatio` 0.47); check whether adjoining wings are parish hall / school buildings.
-- **Durbanville (`durbanville_our_lady_of_perpetual_help`)**: Corner spire and cross sit cleanly on the tower apex (0.0 m gap; verified non-false-positive).
 
 ## 5. PC Workflow: Enriching & Reviewing Against Google 3D / Open GIS
 

@@ -34,7 +34,12 @@ const FLAG_INFO = {
   'floating-cross': {
     label: 'Floating / detached cross',
     severity: 'high',
-    description: 'Mat_Cross or Mat_Gold primitive sits >0.75m above or completely off supporting roof/tower geometry.'
+    description: 'Mat_Cross primitive (or a Mat_Gold bell with no belfry above it) sits >0.25m above or completely off supporting roof/tower geometry.'
+  },
+  'other-denomination-building': {
+    label: "Pin on another denomination's church",
+    severity: 'high',
+    description: 'Parish pin falls inside a building OpenStreetMap tags as a non-Catholic church; the pin or footprint is probably wrong.'
   },
   'bbox-center-outside': {
     label: 'BBox center outside polygon',
@@ -142,6 +147,8 @@ function pointInTri2D(px, pz, ax, az, bx, bz, cx, cz) {
   return null;
 }
 
+const MAX_CROSS_GAP_M = 0.25;
+
 function inspectGlbGeometry(glbBuffer, polygon) {
   const { json, getAccessor } = parseGlbBuffer(glbBuffer);
   let roofMaxY = null;
@@ -224,6 +231,7 @@ function inspectGlbGeometry(glbBuffer, polygon) {
       crossesOutsidePolygon++;
     }
     let bestY = -Infinity;
+    let hasOverhead = false;
     for (const tr of supportTris) {
       const bary = pointInTri2D(cp.cx, cp.cz, tr[0], tr[2], tr[3], tr[5], tr[6], tr[8]);
       if (bary) {
@@ -231,11 +239,14 @@ function inspectGlbGeometry(glbBuffer, polygon) {
         if (y <= cp.minY + 0.6 && y > bestY) {
           bestY = y;
         }
+        if (y >= cp.maxY - 0.05) hasOverhead = true;
       }
     }
+    // Mat_Gold is the bell: it hangs from the belfry above it, not from below.
+    if (cp.mat === 'Mat_Gold' && hasOverhead) continue;
     const supportY = bestY === -Infinity ? null : bestY;
     const gap = supportY == null ? null : cp.minY - supportY;
-    if (supportY == null || gap > 0.75) {
+    if (supportY == null || gap > MAX_CROSS_GAP_M) {
       floatingCrosses.push({
         node: cp.node,
         mat: cp.mat,
@@ -270,6 +281,25 @@ function buildReferenceLinks(lat, lon, bearing) {
   };
 }
 
+const isCatholicOsm = osm => /catholic|\bcath\b/i.test(`${osm?.denomination || ''} ${osm?.name || ''}`);
+const isOtherChurchOsm = osm => Boolean(osm?.denomination) && !isCatholicOsm(osm);
+
+// Grades a satellite/fallback parish's GIS outline. Being mapped nearby is not enough:
+// the nearest building is sometimes another church, a house or a shed.
+function gradeFootprintCandidate(parish, { cct, cctPhoto, osm }) {
+  if (parish.source !== 'satellite_segmentation') return { grade: null, reason: null };
+  const outlines = [cct, cctPhoto, osm].filter(o => o != null && o.vertexCount >= 4);
+  if (!outlines.length) return { grade: null, reason: null };
+  if (isOtherChurchOsm(osm)) return { grade: 'rejected', reason: `OSM building is ${osm.name || 'a church'} (${osm.denomination})` };
+  if (isCatholicOsm(osm)) return { grade: 'confirmed', reason: `OSM names it ${osm.name || 'a Catholic church'}` };
+  if (!outlines.some(o => o.containsPoint)) {
+    const nearest = outlines.reduce((a, b) => (b.distanceM < a.distanceM ? b : a));
+    return { grade: 'rejected', reason: `Pin is not on it (${nearest.distanceM} m away, ${nearest.areaM2} m2)` };
+  }
+  const tag = osm?.building && osm.building !== 'yes' ? `; OSM tags it building=${osm.building}` : '';
+  return { grade: 'unconfirmed', reason: `Pin is on it, but nothing identifies it as the church${tag}` };
+}
+
 function normalizeGisEntry(gisRaw, parish) {
   if (!gisRaw) return null;
   const cct = gisRaw.cct || null;
@@ -287,12 +317,7 @@ function normalizeGisEntry(gisRaw, parish) {
   const areaRatioCct = cctContainsPoint && cctLidarAreaM2 && parish.area > 0
     ? roundN(cctLidarAreaM2 / parish.area, 2)
     : null;
-  const hasBetterFootprintCandidate = gisRaw.summary?.hasBetterFootprintCandidate ?? (
-    parish.source === 'satellite_segmentation' &&
-    ((cct != null && cct.vertexCount >= 4) ||
-     (cctPhoto != null && cctPhoto.vertexCount >= 4) ||
-     (osm != null && osm.vertexCount >= 4))
-  );
+  const candidate = gradeFootprintCandidate(parish, { cct, cctPhoto, osm });
 
   return {
     cctObjectId: cct?.objectId ?? null,
@@ -313,6 +338,7 @@ function normalizeGisEntry(gisRaw, parish) {
     osmId: osm?.osmId ?? null,
     osmType: osm?.osmType || null,
     osmName: osm?.name || null,
+    osmDenomination: osm?.denomination || null,
     osmBuilding: osm?.building || null,
     osmAmenity: osm?.amenity || null,
     osmHeightM: osm && Number.isFinite(osm.heightM) ? roundN(osm.heightM, 2) : null,
@@ -330,8 +356,10 @@ function normalizeGisEntry(gisRaw, parish) {
     osmWikipedia: osm?.wikipedia || null,
     osmWikimediaCommons: osm?.wikimediaCommons || null,
     pinOnBuilding,
+    onOtherDenominationBuilding: isOtherChurchOsm(osm) && Boolean(osm.containsPoint),
     areaRatioCct,
-    hasBetterFootprintCandidate,
+    footprintCandidate: candidate.grade,
+    footprintCandidateReason: candidate.reason,
     fetchedAt: gisRaw.fetchedAt || null
   };
 }
@@ -363,6 +391,7 @@ function evaluateParish(parish, glbBuffer, manifestEntry, gisRaw) {
   if (Math.abs(skewDeg) > 5 && skewCoherence > 0.35) flags.push('skewed-axis');
   if (glbMetrics.floatingCrosses.length > 0) flags.push('floating-cross');
   if (!bboxCenterInside) flags.push('bbox-center-outside');
+  if (gis?.onOtherDenominationBuilding) flags.push('other-denomination-building');
 
   if (parish.source === 'satellite_segmentation') flags.push('satellite-footprint');
   if (fillRatio < 0.55) flags.push('complex-footprint-wings');
@@ -385,7 +414,7 @@ function evaluateParish(parish, glbBuffer, manifestEntry, gisRaw) {
   if (poly.length <= 4) flags.push('simple-rect-footprint');
   if (!parish.colors || Object.keys(parish.colors).length === 0) flags.push('missing-interior-colors');
 
-  const highTrigger = ['default-fallback-rect', 'skewed-axis', 'floating-cross', 'bbox-center-outside'];
+  const highTrigger = ['default-fallback-rect', 'skewed-axis', 'floating-cross', 'bbox-center-outside', 'other-denomination-building'];
   const medTrigger = [
     'satellite-footprint', 'complex-footprint-wings', 'area-outlier',
     'roof-height-delta', 'lidar-height-delta', 'lidar-area-mismatch', 'pin-off-building'
@@ -484,7 +513,7 @@ function buildMarkdownReport(auditDoc, overridesDoc) {
   const floating = parishes.filter(p => p.flags.includes('floating-cross'));
   lines.push(`### 2b. Floating / Detached Crosses (${floating.length})`);
   lines.push('');
-  lines.push('`Mat_Cross` / `Mat_Gold` primitives whose XZ center has >0.75 m vertical clearance above (or misses) supporting `Exterior_*` geometry:');
+  lines.push('`Mat_Cross` primitives whose XZ center has >0.25 m vertical clearance above (or misses) supporting `Exterior_*` geometry. The exporter reseats these; run `python export-adct-parishes.py --reseat-crosses` if any appear.');
   lines.push('');
   lines.push('| Parish | Slug | Cross minY (m) | Support Y (m) | Gap (m) | Roof Type |');
   lines.push('| --- | --- | ---: | ---: | ---: | --- |');
@@ -516,12 +545,25 @@ function buildMarkdownReport(auditDoc, overridesDoc) {
   }
   lines.push('');
 
+  const otherChurch = parishes.filter(p => p.flags.includes('other-denomination-building'));
+  lines.push(`### 2e. Pins on Another Denomination's Church (${otherChurch.length})`);
+  lines.push('');
+  lines.push('Someone who knows the parish should confirm where it actually worships before the model is rebuilt:');
+  lines.push('');
+  lines.push('| Parish | Slug | OSM Building | Denomination | Model Area (m2) | OSM Area (m2) | Google Maps |');
+  lines.push('| --- | --- | --- | --- | ---: | ---: | --- |');
+  for (const p of otherChurch) {
+    lines.push(`| ${p.name} | \`${p.slug}\` | ${p.gis.osmName ?? 'unnamed'} | ${p.gis.osmDenomination} | ${p.area} | ${p.gis.osmAreaM2} | [Check Pin](${p.links.googleMaps3d}) |`);
+  }
+  lines.push('');
+
   let nextSec = 3;
   if (summary.withGisReference > 0) {
     const cctMatched = parishes.filter(p => p.gis?.cctContainsPoint).length;
     const cctPhotoMatched = parishes.filter(p => p.gis?.cctPhotoContainsPoint).length;
     const osmMatched = parishes.filter(p => p.gis?.osmId != null).length;
-    const betterCandidates = parishes.filter(p => p.gis?.hasBetterFootprintCandidate);
+    const betterCandidates = parishes.filter(p => p.gis?.footprintCandidate);
+    const byGrade = grade => betterCandidates.filter(p => p.gis.footprintCandidate === grade).length;
 
     lines.push(`## ${nextSec}. Open GIS Cross-Check (City of Cape Town 2023 LiDAR & OSM)`);
     lines.push('');
@@ -533,7 +575,8 @@ function buildMarkdownReport(auditDoc, overridesDoc) {
     lines.push(`| Pin inside CCT 2023 LiDAR building (Layer 11) | ${cctMatched} |`);
     lines.push(`| Pin inside CCT Photogrammetry building (Layer 2) | ${cctPhotoMatched} |`);
     lines.push(`| Matched OpenStreetMap building | ${osmMatched} |`);
-    lines.push(`| Satellite / fallback parishes with GIS footprint candidate | ${betterCandidates.length} |`);
+    lines.push(`| Satellite / fallback parishes with a nearby GIS outline | ${betterCandidates.length} |`);
+    lines.push(`| ...confirmed as the Catholic church by OSM | ${byGrade('confirmed')} |`);
     lines.push('');
 
     const lidarDeltas = parishes
@@ -566,12 +609,16 @@ function buildMarkdownReport(auditDoc, overridesDoc) {
     }
 
     if (betterCandidates.length) {
-      lines.push(`### ${nextSec}c. Satellite / Fallback Parishes with GIS Footprints Ready (${betterCandidates.length})`);
+      lines.push(`### ${nextSec}c. GIS Outlines for Satellite / Fallback Parishes (${betterCandidates.length})`);
       lines.push('');
-      lines.push('| Parish | Slug | Current Area (m2) | LiDAR Area (m2) | Photo Area (m2) | LiDAR Verts | OSM Verts |');
-      lines.push('| --- | --- | ---: | ---: | ---: | ---: | ---: |');
-      for (const p of betterCandidates) {
-        lines.push(`| ${p.name} | \`${p.slug}\` | ${p.area} | ${p.gis.cctLidarAreaM2 ?? '—'} | ${p.gis.cctPhotoAreaM2 ?? '—'} | ${p.gis.cctVertexCount ?? '—'} | ${p.gis.osmVertexCount ?? '—'} |`);
+      lines.push(`Only the **${byGrade('confirmed')} confirmed** outlines are safe to use as they are. The **${byGrade('unconfirmed')} unconfirmed** ones need a look at aerial or street imagery first. The **${byGrade('rejected')} rejected** ones are a different building.`);
+      lines.push('');
+      lines.push('| Parish | Slug | Grade | Why | Current Area (m2) | LiDAR Area (m2) | OSM Area (m2) |');
+      lines.push('| --- | --- | --- | --- | ---: | ---: | ---: |');
+      for (const grade of ['confirmed', 'unconfirmed', 'rejected']) {
+        for (const p of betterCandidates.filter(c => c.gis.footprintCandidate === grade)) {
+          lines.push(`| ${p.name} | \`${p.slug}\` | ${grade} | ${p.gis.footprintCandidateReason} | ${p.area} | ${p.gis.cctLidarAreaM2 ?? '—'} | ${p.gis.osmAreaM2 ?? '—'} |`);
+        }
       }
       lines.push('');
     }
@@ -592,14 +639,14 @@ function buildMarkdownReport(auditDoc, overridesDoc) {
 
   lines.push(`## ${nextSec}. Visual Thumbnail Spot-Check Notes`);
   lines.push('');
-  lines.push('Spot-checking generated `.webp` renders in `assets/parishes/thumbs/` confirmed:');
-  lines.push('- **Cathedral (`cathedral_st_mary_of_the_flight_into_egypt`)**: 22.6 deg rotated polygon causes roof plane and crenellated parapet to slice diagonally; cross floats 1.84 m above roof.');
-  lines.push('- **Constantia (`constantia_our_lady_of_the_visitation`)**: 31.0 deg rotated polygon causes stepped monopitch clerestory bands to run diagonally across wings; cross floats 1.37 m.');
-  lines.push('- **Vredenburg (`vredenburg_st_jude`)**: L-shaped polygon (`fillRatio` 0.50, 9.4 deg skew); cross floats 2.31 m in the inner courtyard notch.');
-  lines.push('- **Woodstock (`woodstock_st_agnes`)**: Cross floats 4.50 m above a stepped lower wing gap.');
-  lines.push('- **Bredasdorp (`bredasdorp`)**: Clean simple gable mesh, but sits on the generic 9.96 x 22.02 m fallback rectangle.');
+  lines.push('Defects seen in renders of the exported GLBs that need the source generator (`adct_archive/v2_archive`) to fix:');
+  lines.push('- **Cathedral (`cathedral_st_mary_of_the_flight_into_egypt`)**: 22.6 deg rotated polygon makes the roof and crenellated parapet slice diagonally; the rose window hangs 1.8 m off the wall.');
+  lines.push('- **Constantia (`constantia_our_lady_of_the_visitation`)**: 31.0 deg rotated polygon makes the stepped monopitch bands run diagonally across the wings.');
+  lines.push('- **Vredenburg (`vredenburg_st_jude`)**: L-shaped polygon (`fillRatio` 0.50, 9.4 deg skew).');
+  lines.push('- **Delft (`delft_jubilee_church_of_st_lawrence`)**: one wing has a floor but no walls or roof; 13 of its 70 windows hang in the air.');
+  lines.push('- **Woodstock (`woodstock_st_agnes`)** and **Wynberg (`wynberg_corpus_christi`)**: rose window hangs 2.9 m and 1.4 m off the wall; Woodstock\'s roof also has an open slot between the nave and side wing.');
+  lines.push('- **Bonteheuwel (`bonteheuwel_st_matthew`)**: front porch stands apart from the building.');
   lines.push('- **Sea Point (`sea_point_our_lady_of_good_hope`)**: 1319.0 m2 multi-wing complex (`fillRatio` 0.47); check whether adjoining wings are parish hall / school buildings.');
-  lines.push('- **Durbanville (`durbanville_our_lady_of_perpetual_help`)**: Corner spire and cross sit cleanly on the tower apex (0.0 m gap; verified non-false-positive).');
   lines.push('');
   nextSec++;
 
@@ -707,6 +754,7 @@ module.exports = {
   inspectGlbGeometry,
   buildReferenceLinks,
   normalizeGisEntry,
+  gradeFootprintCandidate,
   evaluateParish,
   buildMarkdownReport,
   runAudit

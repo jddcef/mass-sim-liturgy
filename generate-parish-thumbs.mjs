@@ -3,6 +3,7 @@
 
 // Generates 320x200 WebP thumbnails for all 124 ADCT parishes + generic church under assets/parishes/thumbs/.
 // Uses headless Microsoft Edge + Three.js (zero external npm dependencies).
+// Pass slugs to redo only those; set BROWSER_PATH to use another Chromium-based browser.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -16,9 +17,9 @@ const require = createRequire(import.meta.url);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO = __dirname;
 const THUMBS_DIR = path.join(REPO, 'assets', 'parishes', 'thumbs');
-const EDGE = fs.existsSync(String.raw`C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`)
+const EDGE = process.env.BROWSER_PATH || (fs.existsSync(String.raw`C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`)
   ? String.raw`C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`
-  : String.raw`C:\Program Files\Google\Chrome\Application\chrome.exe`;
+  : String.raw`C:\Program Files\Google\Chrome\Application\chrome.exe`);
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -331,6 +332,7 @@ function launchBrowser(userDataDir) {
       '--use-angle=swiftshader',
       '--enable-webgl',
       '--ignore-gpu-blocklist',
+      ...(process.getuid?.() === 0 ? ['--no-sandbox'] : []), // Chromium will not run as root without it
       '--no-first-run',
       '--no-default-browser-check',
       '--remote-debugging-port=0',
@@ -412,6 +414,10 @@ function writeWebpDataUrl(dataUrl, destPath) {
 async function main() {
   fs.mkdirSync(THUMBS_DIR, { recursive: true });
   const { ADCT_PARISHES } = require('./parishes-adct.js');
+  const only = process.argv.slice(2);
+  const unknown = only.filter(slug => !ADCT_PARISHES.some(p => p.slug === slug));
+  if (unknown.length) throw new Error('Unknown parish slugs: ' + unknown.join(', '));
+  const slugs = only.length ? only : ADCT_PARISHES.map(p => p.slug);
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mass-thumbs-'));
   const { server, port } = await startServer();
   let proc, cdp;
@@ -437,16 +443,19 @@ async function main() {
       await new Promise(r => setTimeout(r, 100));
     }
 
-    const genUrl = await cdp.evalExpr(sessionId, `window.renderGenericThumb()`);
-    totalBytes += writeWebpDataUrl(genUrl, path.join(THUMBS_DIR, 'generic.webp'));
+    let count = slugs.length;
+    if (!only.length) {
+      const genUrl = await cdp.evalExpr(sessionId, `window.renderGenericThumb()`);
+      totalBytes += writeWebpDataUrl(genUrl, path.join(THUMBS_DIR, 'generic.webp'));
+      count++;
+    }
 
-    for (let i = 0; i < ADCT_PARISHES.length; i++) {
-      const slug = ADCT_PARISHES[i].slug;
+    for (const slug of slugs) {
       const dataUrl = await cdp.evalExpr(sessionId, `window.renderParishThumb(${JSON.stringify(slug)})`);
       totalBytes += writeWebpDataUrl(dataUrl, path.join(THUMBS_DIR, slug + '.webp'));
     }
 
-    console.log(`Generated ${ADCT_PARISHES.length + 1} WebP thumbnails in ${THUMBS_DIR}: ${(totalBytes / 1024).toFixed(1)} KB total (avg ${(totalBytes / (ADCT_PARISHES.length + 1) / 1024).toFixed(1)} KB)`);
+    console.log(`Generated ${count} WebP thumbnails in ${THUMBS_DIR}: ${(totalBytes / 1024).toFixed(1)} KB total (avg ${(totalBytes / count / 1024).toFixed(1)} KB)`);
   } finally {
     if (cdp) cdp.close();
     if (proc) { try { proc.kill(); } catch {} }

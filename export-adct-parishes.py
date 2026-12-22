@@ -3,6 +3,9 @@
 Exports all 124 Archdiocese of Cape Town church models from adct_archive/v2_archive
 into game-ready multi-node GLBs under assets/parishes/glb/, assets/parishes/manifest.json,
 and the compact classic-script catalog parishes-adct.js.
+
+`--reseat-crosses` needs no archive: it only repairs hovering roof crosses in the
+GLBs already under assets/parishes/glb/ (a normal export applies the same repair).
 """
 
 from __future__ import annotations
@@ -43,6 +46,14 @@ COMPONENT_FMT = {
     5126: ("<f", 4),
 }
 TYPE_COUNTS = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}
+
+# Roof crosses: gap that counts as hovering, how deep a reseated foot sinks into
+# the roof, and the hill climb that finds the nearest ridge or roof peak.
+CROSS_MAX_GAP = 0.1
+CROSS_SINK = 0.05
+CLIMB_STEP = 0.1
+CLIMB_MAX_TRAVEL = 15.0
+CLIMB_MAX_RISE = 0.3  # per step; steeper is a wall or clerestory, not a roof slope
 
 
 def read_glb(path: str) -> tuple[dict, bytes]:
@@ -174,6 +185,174 @@ def split_prim_by_wall(prim: dict, prefix: str, cx_mid: float, cz_mid: float, ha
     for b in buckets.values():
         b.pop("_vmap", None)
     return buckets
+
+
+def triangles(prims: list[dict]) -> list[tuple]:
+    out = []
+    for prim in prims:
+        pos, idx = prim["pos"], prim["idx"]
+        for t in range(0, len(idx) - 2, 3):
+            a, b, c = pos[idx[t]], pos[idx[t + 1]], pos[idx[t + 2]]
+            det = (b[0] - a[0]) * (c[2] - a[2]) - (c[0] - a[0]) * (b[2] - a[2])
+            if abs(det) > 1e-9:  # vertical faces cannot support anything
+                out.append((a, b, c, det))
+    return out
+
+
+def surface_height(tris: list[tuple], x: float, z: float, below: float = math.inf) -> float | None:
+    """Highest surface at (x, z) that is not above `below`; None when nothing is there."""
+    best = None
+    for a, b, c, det in tris:
+        v = ((x - a[0]) * (c[2] - a[2]) - (c[0] - a[0]) * (z - a[2])) / det
+        w = ((b[0] - a[0]) * (z - a[2]) - (x - a[0]) * (b[2] - a[2])) / det
+        if v < -1e-4 or w < -1e-4 or v + w > 1 + 1e-4:
+            continue
+        y = a[1] + v * (b[1] - a[1]) + w * (c[1] - a[1])
+        if y <= below and (best is None or y > best):
+            best = y
+    return best
+
+
+def climb_to_ridge(roof_tris: list[tuple], x: float, z: float) -> tuple[float, float]:
+    """Walk up the roof slope from (x, z) to the nearest ridge or peak."""
+    y = surface_height(roof_tris, x, z)
+    if y is None:
+        return x, z
+    dirs = [(math.cos(k * math.pi / 4), math.sin(k * math.pi / 4)) for k in range(8)]
+    for _ in range(int(CLIMB_MAX_TRAVEL / CLIMB_STEP)):
+        best = None
+        for dx, dz in dirs:
+            nx, nz = x + dx * CLIMB_STEP, z + dz * CLIMB_STEP
+            ny = surface_height(roof_tris, nx, nz)
+            if ny is None or not 1e-3 < ny - y <= CLIMB_MAX_RISE:
+                continue
+            if best is None or ny > best[0]:
+                best = (ny, nx, nz)
+        if best is None:
+            break
+        y, x, z = best
+    return x, z
+
+
+def nearest_at_height(roof_tris: list[tuple], x: float, z: float, min_y: float) -> tuple[float, float] | None:
+    """Closest point on the roof edges that is at least `min_y` high, within the climb range."""
+    best = None
+    for a, b, c, _ in roof_tris:
+        for p, q in ((a, b), (b, c), (c, a)):
+            steps = max(1, int(math.dist(p, q) / CLIMB_STEP))
+            for i in range(steps + 1):
+                t = i / steps
+                if p[1] + t * (q[1] - p[1]) < min_y:
+                    continue
+                px, pz = p[0] + t * (q[0] - p[0]), p[2] + t * (q[2] - p[2])
+                dist = math.hypot(px - x, pz - z)
+                if dist <= CLIMB_MAX_TRAVEL and (best is None or dist < best[0]):
+                    best = (dist, px, pz)
+    return best and best[1:]
+
+
+def reseat_crosses(node_prims: dict[str, list[dict]]) -> list[dict]:
+    """Move crosses that hover over the roof onto the nearest ridge, in place.
+
+    The source generator sets every roof cross at ridge height near the front wall.
+    On hip, stepped and multi-wing roofs the surface there is lower, so it hovers.
+    """
+    exterior = [(n, p) for n, ps in node_prims.items() if n.startswith("Exterior_") for p in ps]
+    crosses = [p for _, p in exterior if p["mat_name"] == "Mat_Cross"]
+    support = triangles([p for _, p in exterior if p["mat_name"] not in ("Mat_Cross", "Mat_Gold")])
+    roof = triangles([p for n, p in exterior if n == "Exterior_Roof"])
+    moved = []
+    for prim in crosses:
+        xs, ys, zs = zip(*prim["pos"])
+        x, z, foot = (min(xs) + max(xs)) / 2, (min(zs) + max(zs)) / 2, min(ys)
+        under = surface_height(support, x, z, foot + 0.6)
+        if under is not None and foot - under <= CROSS_MAX_GAP:
+            continue
+        # A cross above a tower or gable wall belongs there: only lower it.
+        roof_y = surface_height(roof, x, z)
+        on_roof = roof_y is not None and (under is None or under - roof_y <= CROSS_MAX_GAP)
+        nx, nz = climb_to_ridge(roof, x, z) if on_roof else (x, z)
+        seat = surface_height(support, nx, nz)
+        if on_roof and seat is not None and foot - seat > 1.0:
+            # Stuck on a lower wing: use the ridge the cross was made for, if one is near.
+            ridge = nearest_at_height(roof, x, z, foot - CROSS_MAX_GAP)
+            if ridge:
+                nx, nz = ridge
+                seat = surface_height(support, nx, nz)
+        if seat is None:
+            continue
+        dx, dy, dz = nx - x, seat - CROSS_SINK - foot, nz - z
+        prim["pos"] = [(px + dx, py + dy, pz + dz) for px, py, pz in prim["pos"]]
+        moved.append({"gap": None if under is None else foot - under, "dx": dx, "dy": dy, "dz": dz})
+    return moved
+
+
+def reseat_existing_glbs() -> int:
+    """Apply reseat_crosses to the exported GLBs, leaving every other byte of geometry alone."""
+    with open(OUT_MANIFEST, "r", encoding="utf-8") as f:
+        manifest = json.load(f)
+    changed = 0
+    for entry in manifest["churches"]:
+        path = os.path.join(REPO_ROOT, entry["glb"])
+        gltf, bin_chunk = read_glb(path)
+        node_prims: dict[str, list[dict]] = {}
+        for node in gltf["nodes"]:
+            for prim in gltf["meshes"][node["mesh"]]["primitives"]:
+                node_prims.setdefault(node["name"], []).append(
+                    {
+                        "mat_name": gltf["materials"][prim["material"]]["name"],
+                        "pos": read_accessor(gltf, bin_chunk, prim["attributes"]["POSITION"]),
+                        "idx": read_accessor(gltf, bin_chunk, prim["indices"]),
+                        "acc": prim["attributes"]["POSITION"],
+                    }
+                )
+        moves = reseat_crosses(node_prims)
+        if not moves:
+            continue
+        data = bytearray(bin_chunk)
+        for prim in (p for ps in node_prims.values() for p in ps if p["mat_name"] == "Mat_Cross"):
+            acc = gltf["accessors"][prim["acc"]]
+            view = gltf["bufferViews"][acc["bufferView"]]
+            raw = b"".join(struct.pack("<fff", *v) for v in prim["pos"])
+            off = view.get("byteOffset", 0) + acc.get("byteOffset", 0)
+            data[off : off + len(raw)] = raw
+            acc["min"] = [round(min(v[k] for v in prim["pos"]), 5) for k in range(3)]
+            acc["max"] = [round(max(v[k] for v in prim["pos"]), 5) for k in range(3)]
+        entry["bytes"] = write_glb(gltf, bytes(data), path)
+        boxes = [gltf["accessors"][p["acc"]] for ps in node_prims.values() for p in ps]
+        entry["bbox"] = {
+            "min": [round(min(b["min"][k] for b in boxes), 3) for k in range(3)],
+            "max": [round(max(b["max"][k] for b in boxes), 3) for k in range(3)],
+        }
+        changed += 1
+        for m in moves:
+            gap = "off roof" if m["gap"] is None else f"{m['gap']:.2f} m"
+            print(f"{entry['slug']}: hovered {gap}; moved x {m['dx']:+.2f}, y {m['dy']:+.2f}, z {m['dz']:+.2f}")
+    write_manifest(manifest)
+    print(f"Reseated crosses in {changed} of {len(manifest['churches'])} GLBs")
+    return 0
+
+
+def write_glb(gltf_doc: dict, bin_chunk: bytes, out_path: str) -> int:
+    json_bytes = json.dumps(gltf_doc, separators=(",", ":")).encode("utf-8")
+    while len(json_bytes) % 4 != 0:
+        json_bytes += b" "
+
+    total_bytes = 12 + 8 + len(json_bytes) + 8 + len(bin_chunk)
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    with open(out_path, "wb") as f:
+        f.write(struct.pack("<III", 0x46546C67, 2, total_bytes))
+        f.write(struct.pack("<II", len(json_bytes), 0x4E4F534A))
+        f.write(json_bytes)
+        f.write(struct.pack("<II", len(bin_chunk), 0x004E4942))
+        f.write(bin_chunk)
+    return total_bytes
+
+
+def write_manifest(doc: dict) -> None:
+    with open(OUT_MANIFEST, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(doc, f, indent=2)
+        f.write("\n")
 
 
 def write_multi_node_glb(node_prims: dict[str, list[dict]], out_path: str) -> tuple[int, list[str], dict]:
@@ -338,18 +517,7 @@ def write_multi_node_glb(node_prims: dict[str, list[dict]], out_path: str) -> tu
         "buffers": [{"byteLength": len(bin_chunks)}],
     }
 
-    json_bytes = json.dumps(gltf_doc, separators=(",", ":")).encode("utf-8")
-    while len(json_bytes) % 4 != 0:
-        json_bytes += b" "
-
-    total_bytes = 12 + 8 + len(json_bytes) + 8 + len(bin_chunks)
-    os.makedirs(os.path.dirname(out_path), exist_ok=True)
-    with open(out_path, "wb") as f:
-        f.write(struct.pack("<III", 0x46546C67, 2, total_bytes))
-        f.write(struct.pack("<II", len(json_bytes), 0x4E4F534A))
-        f.write(json_bytes)
-        f.write(struct.pack("<II", len(bin_chunks), 0x004E4942))
-        f.write(bin_chunks)
+    total_bytes = write_glb(gltf_doc, bytes(bin_chunks), out_path)
 
     bbox = {
         "min": [round(v, 3) for v in g_min],
@@ -450,6 +618,8 @@ def main() -> int:
             else:
                 node_prims.setdefault("Exterior_Roof", []).append(tp)
 
+        reseat_crosses(node_prims)
+
         glb_rel = f"assets/parishes/glb/{slug}.glb"
         glb_abs = os.path.join(REPO_ROOT, glb_rel)
         glb_bytes, node_names, bbox = write_multi_node_glb(node_prims, glb_abs)
@@ -532,9 +702,7 @@ def main() -> int:
         "totalChurches": len(manifest_entries),
         "churches": manifest_entries,
     }
-    with open(OUT_MANIFEST, "w", encoding="utf-8", newline="\n") as f:
-        json.dump(manifest_doc, f, indent=2)
-        f.write("\n")
+    write_manifest(manifest_doc)
 
     js_payload = json.dumps(parishes_js, separators=(",", ":"))
     js_content = (
@@ -556,4 +724,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(reseat_existing_glbs() if sys.argv[1:] == ["--reseat-crosses"] else main())

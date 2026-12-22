@@ -717,3 +717,15 @@ possible.
 | R273 | How do players learn what to do? | A how-to-play card with at most three steps before the first round, one instruction at a time during play, and an immediate reason after every answer. Safety and "not a rubric" notes move to that card. | Longer help text beside the scene | User request; developer |
 | R274 | Which controls changed because they played badly? | MG11 loses its balance meter: drag anywhere to move the flame, and the breeze pushes it. MG12 is hold and release instead of matching a number and a pulse. MG10 has no combo meter. All three open at the Easy pace. MG02 and MG08 deal one decision at a time, MG03 is tapped instead of reordered with buttons, and MG05 recalls ribbons from memory. Skip and finish-early buttons are removed because every game can now be completed without timing. | Keep the old controls and only restyle them | User request; developer |
 | R275 | How do the isolated games stay smooth on phones? | While a game has its own scene, `renderFrame` returns before preparing the simulator's church (`PracticeRoom.takeover`), and every scene frees its geometry, textures and figures when it closes. | A second renderer; rendering both scenes | Developer |
+
+## Round 54: Parish model repairs
+
+The user passed on a list of open work on the church models. The source archive
+(`adct_archive`) is on the user's PC, so this round covers what can be done from
+the exported GLBs.
+
+| # | Question | Choice | Alternatives considered | Source |
+|---|---|---|---|---|
+| R276 | How should crosses that hover over the roof be repaired? | In the exporter, so that a new export keeps the repair. A cross more than 0.1 m above the roof walks up the slope to the nearest ridge, or to the ridge it was made for when it would end on a lower wing. A cross on a tower is only lowered. `--reseat-crosses` applies the same code to the exported GLBs. | Lower every cross straight down, which leaves it halfway down a hip; wait for the source generator to be fixed | Developer |
+| R277 | Which GIS outlines may replace a placeholder footprint? | Only those OpenStreetMap identifies as the Catholic church (7 of 21). Seven more contain the pin but nothing identifies them, so they need a look first. Seven are a different building, among them Anglican and Dutch Reformed churches, and are rejected. | Apply all 21, as the earlier audit suggested | Developer |
+| R278 | What about parishes whose pin is on another denomination's church (Franschhoek, Caledon)? | Flag them as high priority and leave the models alone until someone who knows the parish confirms where it worships. | Replace the footprint with the placeholder rectangle | Developer; open for the user |
