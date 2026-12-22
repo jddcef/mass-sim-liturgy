@@ -184,13 +184,14 @@ const RealParishSpace=(()=>{
   }
 
   function worldToPlan(wx,wz,space){
-    if(wx>space.sancOuterRight+0.45){
-      const doorZ=planZToWorldZ(215,space);
-      return [960+(wx-(space.sancOuterRight+0.45))/0.025,215+(wz-doorZ)/0.025];
-    }
     const py=worldZToPlanZ(wz,space);
     const [xL,xR]=xSpanForPlanY(py,wz,space);
     const px=40+((wx-xL)/Math.max(0.01,xR-xL))*(960-40);
+    // The nave can reach further right than the sanctuary, so the main floor comes before the sacristy.
+    if(px>960.01&&wx>space.sancOuterRight+0.45){
+      const doorZ=planZToWorldZ(215,space);
+      return [960+(wx-(space.sancOuterRight+0.45))/0.025,215+(wz-doorZ)/0.025];
+    }
     return [px,py];
   }
 

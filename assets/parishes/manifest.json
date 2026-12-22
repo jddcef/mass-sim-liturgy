@@ -274,7 +274,7 @@
       "name": "Betty's Bay: Our Lady of Montserrat",
       "deanery": "Cape Town Metro",
       "glb": "assets/parishes/glb/betty_s_bay_our_lady_of_montserrat.glb",
-      "bytes": 140832,
+      "bytes": 148960,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
@@ -291,14 +291,14 @@
       ],
       "bbox": {
         "min": [
-          -5.374,
+          -6.195,
           -0.47,
-          -11.672
+          -11.493
         ],
         "max": [
-          5.374,
+          10.946,
           9.48,
-          11.672
+          12.532
         ]
       }
     },
@@ -307,7 +307,7 @@
       "name": "Bonteheuwel: St Matthew",
       "deanery": "Central",
       "glb": "assets/parishes/glb/bonteheuwel_st_matthew.glb",
-      "bytes": 308620,
+      "bytes": 309140,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
@@ -324,14 +324,14 @@
       ],
       "bbox": {
         "min": [
-          -10.198,
+          -11.26,
           -0.47,
-          -18.902
+          -18.157
         ],
         "max": [
-          14.271,
-          7.975,
-          21.339
+          14.894,
+          11.18,
+          17.147
         ]
       }
     },
@@ -538,7 +538,7 @@
       "name": "Camps Bay: St Theresa",
       "deanery": "City Bowl",
       "glb": "assets/parishes/glb/camps_bay_st_theresa.glb",
-      "bytes": 212336,
+      "bytes": 212344,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
@@ -562,7 +562,7 @@
         "max": [
           11.851,
           9.18,
-          16.231
+          13.993
         ]
       }
     },
@@ -571,7 +571,7 @@
       "name": "Cathedral: St Mary of the Flight into Egypt",
       "deanery": "City Bowl",
       "glb": "assets/parishes/glb/cathedral_st_mary_of_the_flight_into_egypt.glb",
-      "bytes": 649804,
+      "bytes": 594912,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
@@ -588,14 +588,14 @@
       ],
       "bbox": {
         "min": [
-          -15.153,
+          -18.561,
           -0.47,
-          -22.478
+          -18.748
         ],
         "max": [
-          18.912,
-          17.75,
-          21.274
+          15.953,
+          23.53,
+          21.067
         ]
       }
     },
@@ -703,7 +703,7 @@
       "name": "Constantia: Our Lady of the Visitation",
       "deanery": "Constantiaberg",
       "glb": "assets/parishes/glb/constantia_our_lady_of_the_visitation.glb",
-      "bytes": 432264,
+      "bytes": 430468,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
@@ -720,14 +720,14 @@
       ],
       "bbox": {
         "min": [
-          -21.222,
+          -27.948,
           -0.47,
-          -25.096
+          -21.823
         ],
         "max": [
-          19.133,
+          20.035,
           9.279,
-          28.615
+          25.866
         ]
       }
     },
@@ -835,7 +835,7 @@
       "name": "Delft: Jubilee Church of St Lawrence",
       "deanery": "Northern",
       "glb": "assets/parishes/glb/delft_jubilee_church_of_st_lawrence.glb",
-      "bytes": 315228,
+      "bytes": 317344,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
@@ -1957,7 +1957,7 @@
       "name": "Lambert's Bay: St Bartholomew",
       "deanery": "West Coast",
       "glb": "assets/parishes/glb/lambert_s_bay_st_bartholomew.glb",
-      "bytes": 197988,
+      "bytes": 176772,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
@@ -1974,14 +1974,14 @@
       ],
       "bbox": {
         "min": [
-          -8.27,
+          -6.918,
           -0.47,
-          -14.563
+          -12.218
         ],
         "max": [
-          8.27,
+          8.517,
           9.48,
-          14.563
+          15.614
         ]
       }
     },
@@ -2023,7 +2023,7 @@
       "name": "Langebaan: Star of the Sea",
       "deanery": "West Coast",
       "glb": "assets/parishes/glb/langebaan_star_of_the_sea.glb",
-      "bytes": 148080,
+      "bytes": 158476,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
@@ -2040,14 +2040,14 @@
       ],
       "bbox": {
         "min": [
-          -3.979,
+          -6.268,
           -0.47,
-          -13.066
+          -12.795
         ],
         "max": [
-          3.979,
+          6.268,
           8.48,
-          13.066
+          12.795
         ]
       }
     },
@@ -2485,7 +2485,7 @@
       "name": "Mbekweni: St Charles Lwanga",
       "deanery": "Cape Town Metro",
       "glb": "assets/parishes/glb/mbekweni_st_charles_lwanga.glb",
-      "bytes": 188580,
+      "bytes": 188092,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
@@ -2502,14 +2502,14 @@
       ],
       "bbox": {
         "min": [
-          -7.56,
+          -7.766,
           -0.47,
-          -12.073
+          -12.119
         ],
         "max": [
-          7.56,
+          7.766,
           8.68,
-          12.073
+          12.119
         ]
       }
     },
@@ -2551,7 +2551,7 @@
       "name": "Mfuleni: St Matthias",
       "deanery": "Northern",
       "glb": "assets/parishes/glb/mfuleni_st_matthias.glb",
-      "bytes": 214360,
+      "bytes": 214364,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
@@ -2683,7 +2683,7 @@
       "name": "Newlands: St Bernard",
       "deanery": "Cape Town Metro",
       "glb": "assets/parishes/glb/newlands_st_bernard.glb",
-      "bytes": 469404,
+      "bytes": 470016,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
@@ -2881,7 +2881,7 @@
       "name": "Paarl East (Huguenot): Our Lady of Divine Love",
       "deanery": "Northern",
       "glb": "assets/parishes/glb/paarl_east_huguenot_our_lady_of_divine_love.glb",
-      "bytes": 139220,
+      "bytes": 174304,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
@@ -2898,14 +2898,14 @@
       ],
       "bbox": {
         "min": [
-          -3.45,
+          -6.991,
           -0.47,
-          -10.96
+          -16.485
         ],
         "max": [
-          3.45,
+          6.991,
           8.48,
-          14.04
+          19.564
         ]
       }
     },
@@ -2914,7 +2914,7 @@
       "name": "Paarl: St Augustine",
       "deanery": "Northern",
       "glb": "assets/parishes/glb/paarl_st_augustine.glb",
-      "bytes": 138972,
+      "bytes": 236460,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
@@ -2931,14 +2931,14 @@
       ],
       "bbox": {
         "min": [
-          -5.302,
+          -10.824,
           -0.47,
-          -11.331
+          -14.224
         ],
         "max": [
-          5.302,
+          9.665,
           10.28,
-          11.331
+          17.226
         ]
       }
     },
@@ -3079,7 +3079,7 @@
       "name": "Pinelands: Christ the King",
       "deanery": "Central",
       "glb": "assets/parishes/glb/pinelands_christ_the_king.glb",
-      "bytes": 326488,
+      "bytes": 326044,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
@@ -3098,7 +3098,7 @@
         "min": [
           -13.149,
           -0.47,
-          -18.535
+          -15.267
         ],
         "max": [
           15.949,
@@ -3574,7 +3574,7 @@
       "name": "Stellenbosch: St Nicholas",
       "deanery": "Northern",
       "glb": "assets/parishes/glb/stellenbosch_st_nicholas.glb",
-      "bytes": 206624,
+      "bytes": 207596,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
@@ -3772,7 +3772,7 @@
       "name": "Tamboerskloof: Villa Maria",
       "deanery": "City Bowl",
       "glb": "assets/parishes/glb/tamboerskloof_villa_maria.glb",
-      "bytes": 112948,
+      "bytes": 116032,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
@@ -3789,14 +3789,14 @@
       ],
       "bbox": {
         "min": [
-          -4.004,
+          -4.412,
           -0.47,
-          -7.13
+          -6.885
         ],
         "max": [
-          5.188,
-          7.335,
-          6.527
+          5.222,
+          7.343,
+          6.378
         ]
       }
     },
@@ -4003,7 +4003,7 @@
       "name": "Woodstock: St Agnes",
       "deanery": "City Bowl",
       "glb": "assets/parishes/glb/woodstock_st_agnes.glb",
-      "bytes": 977960,
+      "bytes": 570676,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
@@ -4020,13 +4020,13 @@
       ],
       "bbox": {
         "min": [
-          -17.523,
+          -17.157,
           -0.47,
-          -19.554
+          -15.954
         ],
         "max": [
-          17.116,
-          13.75,
+          17.147,
+          16.03,
           23.825
         ]
       }
@@ -4036,7 +4036,7 @@
       "name": "Wynberg: Corpus Christi",
       "deanery": "Constantiaberg",
       "glb": "assets/parishes/glb/wynberg_corpus_christi.glb",
-      "bytes": 460296,
+      "bytes": 356552,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
@@ -4053,14 +4053,14 @@
       ],
       "bbox": {
         "min": [
-          -12.899,
+          -12.721,
           -0.47,
-          -24.571
+          -20.63
         ],
         "max": [
-          12.721,
-          26.53,
-          23.71
+          12.899,
+          19.428,
+          24.091
         ]
       }
     },
@@ -4069,7 +4069,7 @@
       "name": "Wynberg: St Dominic",
       "deanery": "Constantiaberg",
       "glb": "assets/parishes/glb/wynberg_st_dominic.glb",
-      "bytes": 255604,
+      "bytes": 254836,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
@@ -4088,7 +4088,7 @@
         "min": [
           -6.993,
           -0.47,
-          -13.714
+          -12.915
         ],
         "max": [
           9.995,
@@ -4102,7 +4102,7 @@
       "name": "Zwelihle: Martyrs of Africa",
       "deanery": "Cape Town Metro",
       "glb": "assets/parishes/glb/zwelihle_martyrs_of_africa.glb",
-      "bytes": 180224,
+      "bytes": 198080,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
@@ -4119,14 +4119,14 @@
       ],
       "bbox": {
         "min": [
-          -6.983,
+          -7.324,
           -0.47,
-          -9.508
+          -12.408
         ],
         "max": [
-          6.983,
-          8.315,
-          9.508
+          8.43,
+          8.959,
+          11.007
         ]
       }
     }

@@ -36,6 +36,10 @@ const FLAG_INFO = {
     severity: 'high',
     description: 'Mat_Cross primitive (or a Mat_Gold bell with no belfry above it) sits >0.25m above or completely off supporting roof/tower geometry.'
   },
+  'detached-detail': {
+    severity: 'high',
+    description: 'Windows or doors more than 0.6 m from any wall: a wall is missing or a detail was placed off the facade.'
+  },
   'other-denomination-building': {
     label: "Pin on another denomination's church",
     severity: 'high',
@@ -148,6 +152,55 @@ function pointInTri2D(px, pz, ax, az, bx, bz, cx, cz) {
 }
 
 const MAX_CROSS_GAP_M = 0.25;
+const MAX_DETAIL_GAP_M = 0.6;
+
+// Centres of the separate panes and doors in a primitive (triangles joined by shared corners).
+function pieceCentres(pos, idx, count) {
+  const parent = new Map();
+  const find = k => { while (parent.get(k) !== k) k = parent.get(k); return k; };
+  const key = i => { const k = [0, 1, 2].map(a => pos[i * 3 + a].toFixed(2)).join(); if (!parent.has(k)) parent.set(k, k); return k; };
+  const at = t => (idx ? idx[t] : t);
+  for (let t = 0; t + 2 < count; t += 3) {
+    const root = find(key(at(t)));
+    parent.set(find(key(at(t + 1))), root);
+    parent.set(find(key(at(t + 2))), find(root));
+  }
+  const boxes = new Map();
+  for (const k of parent.keys()) {
+    const p = k.split(',').map(Number), root = find(k);
+    if (!boxes.has(root)) boxes.set(root, p.map(v => [v, v]));
+    boxes.get(root).forEach((r, a) => { r[0] = Math.min(r[0], p[a]); r[1] = Math.max(r[1], p[a]); });
+  }
+  return [...boxes.values()].map(b => b.map(([lo, hi]) => (lo + hi) / 2));
+}
+
+function pointTriangleDistance(p, t) {
+  const sub = (u, v) => [u[0] - v[0], u[1] - v[1], u[2] - v[2]];
+  const dot = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+  const a = t.slice(0, 3), b = t.slice(3, 6), c = t.slice(6, 9);
+  const ab = sub(b, a), ac = sub(c, a), ap = sub(p, a);
+  const d00 = dot(ab, ab), d01 = dot(ab, ac), d11 = dot(ac, ac), d20 = dot(ap, ab), d21 = dot(ap, ac);
+  const den = d00 * d11 - d01 * d01;
+  const v = (d11 * d20 - d01 * d21) / den, w = (d00 * d21 - d01 * d20) / den;
+  const gap = (o, e, s) => Math.hypot(...[0, 1, 2].map(i => p[i] - o[i] - e[i] * s));
+  if (den > 1e-12 && v >= 0 && w >= 0 && v + w <= 1) return Math.hypot(...[0, 1, 2].map(i => ap[i] - ab[i] * v - ac[i] * w));
+  const edge = (o, e) => gap(o, e, Math.max(0, Math.min(1, dot(sub(p, o), e) / (dot(e, e) || 1))));
+  return Math.min(edge(a, ab), edge(a, ac), edge(b, sub(c, b)));
+}
+
+// One primitive can hold several crosses (one per tower): group points within 1 m on plan.
+function splitCrossBoxes(pos) {
+  let groups = [];
+  for (let i = 0; i + 2 < pos.length; i += 3) {
+    const near = groups.filter(g => g.some(k => Math.hypot(pos[i] - pos[k], pos[i + 2] - pos[k + 2]) <= 1));
+    groups = groups.filter(g => !near.includes(g)).concat([near.flat().concat(i)]);
+  }
+  return groups.map(g => {
+    const range = axis => [Math.min(...g.map(k => pos[k + axis])), Math.max(...g.map(k => pos[k + axis]))];
+    const [x0, x1] = range(0), [minY, maxY] = range(1), [z0, z1] = range(2);
+    return { cx: (x0 + x1) * 0.5, cz: (z0 + z1) * 0.5, minY, maxY };
+  });
+}
 
 function inspectGlbGeometry(glbBuffer, polygon) {
   const { json, getAccessor } = parseGlbBuffer(glbBuffer);
@@ -158,6 +211,8 @@ function inspectGlbGeometry(glbBuffer, polygon) {
 
   const supportTris = [];
   const crossPrims = [];
+  const wallTris = [];
+  const detailCentres = [];
 
   for (const node of json.nodes || []) {
     if (node.mesh === undefined || !node.name) continue;
@@ -199,16 +254,11 @@ function inspectGlbGeometry(glbBuffer, polygon) {
       }
 
       if (isExt && (matName === 'Mat_Cross' || matName === 'Mat_Gold')) {
-        crossPrims.push({
-          node: node.name,
-          mat: matName,
-          cx: (minX + maxX) * 0.5,
-          cz: (minZ + maxZ) * 0.5,
-          minY,
-          maxY
-        });
+        for (const box of splitCrossBoxes(pos)) crossPrims.push({ node: node.name, mat: matName, ...box });
       } else if (isExt) {
         const nIdx = idx ? idx.length : pos.length / 3;
+        if (matName === 'Mat_Glass' || matName === 'Mat_Entrance') detailCentres.push(...pieceCentres(pos, idx, nIdx));
+        const isWallMat = matName === 'Mat_Walls' || matName === 'Mat_Tower';
         for (let t = 0; t + 2 < nIdx; t += 3) {
           const i0 = (idx ? idx[t] : t) * 3;
           const i1 = (idx ? idx[t + 1] : t + 1) * 3;
@@ -218,6 +268,7 @@ function inspectGlbGeometry(glbBuffer, polygon) {
             pos[i1], pos[i1 + 1], pos[i1 + 2],
             pos[i2], pos[i2 + 1], pos[i2 + 2]
           ]);
+          if (isWallMat) wallTris.push(supportTris[supportTris.length - 1]);
         }
       }
     }
@@ -267,7 +318,8 @@ function inspectGlbGeometry(glbBuffer, polygon) {
     totalMaxY: roundN(totalMaxY, 2),
     crossCount: crossPrims.length,
     crossesOutsidePolygon,
-    floatingCrosses
+    floatingCrosses,
+    detachedDetails: detailCentres.filter(c => !wallTris.some(t => pointTriangleDistance(c, t) <= MAX_DETAIL_GAP_M)).length
   };
 }
 
@@ -388,8 +440,11 @@ function evaluateParish(parish, glbBuffer, manifestEntry, gisRaw) {
   const flags = [];
   const s = parish.specs || {};
   if (Math.abs(parish.w - 9.96) < 0.25 && Math.abs(parish.l - 22.02) < 0.25) flags.push('default-fallback-rect');
-  if (Math.abs(skewDeg) > 5 && skewCoherence > 0.35) flags.push('skewed-axis');
+  // Hip and dome roofs follow the outline itself, so only roofs built along the axes can slice.
+  const axisRoof = !['hip', 'octagonal_dome'].includes(s.roofType);
+  if (axisRoof && Math.abs(skewDeg) > 5 && skewCoherence > 0.35) flags.push('skewed-axis');
   if (glbMetrics.floatingCrosses.length > 0) flags.push('floating-cross');
+  if (glbMetrics.detachedDetails > 0) flags.push('detached-detail');
   if (!bboxCenterInside) flags.push('bbox-center-outside');
   if (gis?.onOtherDenominationBuilding && !parish.venue) flags.push('other-denomination-building');
 
@@ -414,7 +469,7 @@ function evaluateParish(parish, glbBuffer, manifestEntry, gisRaw) {
   if (poly.length <= 4) flags.push('simple-rect-footprint');
   if (!parish.colors || Object.keys(parish.colors).length === 0) flags.push('missing-interior-colors');
 
-  const highTrigger = ['default-fallback-rect', 'skewed-axis', 'floating-cross', 'bbox-center-outside', 'other-denomination-building'];
+  const highTrigger = ['default-fallback-rect', 'skewed-axis', 'floating-cross', 'detached-detail', 'bbox-center-outside', 'other-denomination-building'];
   const medTrigger = [
     'satellite-footprint', 'complex-footprint-wings', 'area-outlier',
     'roof-height-delta', 'lidar-height-delta', 'lidar-area-mismatch', 'pin-off-building'
@@ -652,13 +707,11 @@ function buildMarkdownReport(auditDoc, overridesDoc) {
 
   lines.push(`## ${nextSec}. Visual Thumbnail Spot-Check Notes`);
   lines.push('');
-  lines.push('Defects seen in renders of the exported GLBs that need the source generator (`adct_archive/v2_archive`) to fix:');
-  lines.push('- **Cathedral (`cathedral_st_mary_of_the_flight_into_egypt`)**: 22.6 deg rotated polygon makes the roof and crenellated parapet slice diagonally; the rose window hangs 1.8 m off the wall.');
-  lines.push('- **Constantia (`constantia_our_lady_of_the_visitation`)**: 31.0 deg rotated polygon makes the stepped monopitch bands run diagonally across the wings.');
-  lines.push('- **Vredenburg (`vredenburg_st_jude`)**: L-shaped polygon (`fillRatio` 0.50, 9.4 deg skew).');
-  lines.push('- **Delft (`delft_jubilee_church_of_st_lawrence`)**: one wing has a floor but no walls or roof; 13 of its 70 windows hang in the air.');
-  lines.push('- **Woodstock (`woodstock_st_agnes`)** and **Wynberg (`wynberg_corpus_christi`)**: rose window hangs 2.9 m and 1.4 m off the wall; Woodstock\'s roof also has an open slot between the nave and side wing.');
-  lines.push('- **Bonteheuwel (`bonteheuwel_st_matthew`)**: front porch stands apart from the building.');
+  lines.push('Still open:');
+  lines.push('- **Delft (`delft_jubilee_church_of_st_lawrence`)**: probably the wrong building. The outline is an unnamed U-shaped building 120 m from the parish pin; the parish photo shows one long gabled building beside a paved car park.');
+  lines.push('- **Stellenbosch (`stellenbosch_st_nicholas`)**: the outline is an unnamed U-shaped building beside the pin. The grounds have several long white buildings; confirm which one is the church.');
+  lines.push('- **Constantia (`constantia_our_lady_of_the_visitation`)**: aligned to its walls, but the real roof is mostly flat with one raised, glazed hall.');
+  lines.push('- **Camps Bay (`camps_bay_st_theresa`)**: one roof covers both the small gabled chapel and the modern hall beside it.');
   lines.push('- **Sea Point (`sea_point_our_lady_of_good_hope`)**: 1319.0 m2 multi-wing complex (`fillRatio` 0.47); check whether adjoining wings are parish hall / school buildings.');
   lines.push('');
   nextSec++;

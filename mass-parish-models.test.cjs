@@ -69,6 +69,12 @@ for(const p of ADCT_PARISHES){
     assert.ok(err<0.05,`Roundtrip error ${err} too high for ${p.slug} at [${pt}]`);
   }
 
+  // A nave wider than its sanctuary must not be read as the sacristy, and the sacristy still must be.
+  for(const px of [40,500,960,1000,1110])for(const py of px>960?[60,150,215,300]:[60,320,600,860,960]){
+    const [rx,ry]=RealParishSpace.worldToPlan(...RealParishSpace.planToWorld([px,py],space),space);
+    assert.ok(Math.hypot(rx-px,ry-py)<0.05,`[${px},${py}] came back as [${rx},${ry}] in ${p.slug}`);
+  }
+
   for(const fx of defaultFixtures){
     const [wx,wz]=RealParishSpace.planToWorld(fx,space);
     assert.ok(RealParishSpace.pointInPolygon(wx,wz,p.polygon),`Fixture [${fx}] outside polygon in ${p.slug}`);

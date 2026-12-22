@@ -17,7 +17,7 @@ import shutil
 import struct
 import sys
 
-SOURCE_ARCHIVE_ROOT = r"C:\Users\DellUser\OneDrive - Archdiocese of Cape Town\Archdiocese of Cape Town\Parishes and Priests\adct_archive"
+SOURCE_ARCHIVE_ROOT = os.environ.get("ADCT_ARCHIVE_ROOT") or r"C:\Users\DellUser\OneDrive - Archdiocese of Cape Town\Archdiocese of Cape Town\Parishes and Priests\adct_archive"
 SOURCE_MANIFEST = os.path.join(SOURCE_ARCHIVE_ROOT, "v2_archive", "game_manifest.json")
 SOURCE_TEX_DIR = os.path.join(SOURCE_ARCHIVE_ROOT, "v2_archive", "textures_procedural")
 
@@ -52,6 +52,7 @@ TYPE_COUNTS = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}
 # the roof, and the hill climb that finds the nearest ridge or roof peak.
 CROSS_MAX_GAP = 0.1
 CROSS_SINK = 0.05
+CROSS_SPLIT = 1.0  # points further apart than this on plan are different crosses
 CLIMB_STEP = 0.1
 CLIMB_MAX_TRAVEL = 15.0
 CLIMB_MAX_RISE = 0.3  # per step; steeper is a wall or clerestory, not a roof slope
@@ -252,6 +253,15 @@ def nearest_at_height(roof_tris: list[tuple], x: float, z: float, min_y: float) 
     return best and best[1:]
 
 
+def split_crosses(pos: list[tuple]) -> list[list[int]]:
+    """Vertex indices of each cross: a church with two towers has both in one primitive."""
+    groups: list[list[int]] = []
+    for i, (x, _, z) in enumerate(pos):
+        near = [g for g in groups if any(math.hypot(x - pos[j][0], z - pos[j][2]) <= CROSS_SPLIT for j in g)]
+        groups = [g for g in groups if g not in near] + [sum(near, []) + [i]]
+    return sorted(groups)
+
+
 def reseat_crosses(node_prims: dict[str, list[dict]]) -> list[dict]:
     """Move crosses that hover over the roof onto the nearest ridge, in place.
 
@@ -263,8 +273,8 @@ def reseat_crosses(node_prims: dict[str, list[dict]]) -> list[dict]:
     support = triangles([p for _, p in exterior if p["mat_name"] not in ("Mat_Cross", "Mat_Gold")])
     roof = triangles([p for n, p in exterior if n == "Exterior_Roof"])
     moved = []
-    for prim in crosses:
-        xs, ys, zs = zip(*prim["pos"])
+    for prim, members in [(p, g) for p in crosses for g in split_crosses(p["pos"])]:
+        xs, ys, zs = zip(*(prim["pos"][i] for i in members))
         x, z, foot = (min(xs) + max(xs)) / 2, (min(zs) + max(zs)) / 2, min(ys)
         under = surface_height(support, x, z, foot + 0.6)
         if under is not None and foot - under <= CROSS_MAX_GAP:
@@ -283,7 +293,9 @@ def reseat_crosses(node_prims: dict[str, list[dict]]) -> list[dict]:
         if seat is None:
             continue
         dx, dy, dz = nx - x, seat - CROSS_SINK - foot, nz - z
-        prim["pos"] = [(px + dx, py + dy, pz + dz) for px, py, pz in prim["pos"]]
+        for i in members:
+            px, py, pz = prim["pos"][i]
+            prim["pos"][i] = (px + dx, py + dy, pz + dz)
         moved.append({"gap": None if under is None else foot - under, "dx": dx, "dy": dy, "dz": dz})
     return moved
 

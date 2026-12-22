@@ -1,31 +1,30 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-22T05:53:03.157Z",
+  "generatedAt": "2026-12-22T06:11:39.314Z",
   "summary": {
     "totalChurches": 124,
     "byPriority": {
-      "high": 19,
-      "medium": 59,
-      "low": 46
+      "high": 15,
+      "medium": 57,
+      "low": 52
     },
     "bySource": {
-      "osm_building": 94,
-      "satellite_segmentation": 30
+      "osm_building": 101,
+      "satellite_segmentation": 23
     },
     "byFlag": {
-      "roof-height-delta": 26,
+      "roof-height-delta": 27,
       "lidar-area-mismatch": 31,
       "missing-interior-colors": 51,
-      "simple-rect-footprint": 46,
+      "simple-rect-footprint": 42,
       "area-outlier": 8,
-      "satellite-footprint": 30,
       "pin-off-building": 17,
-      "lidar-height-delta": 12,
-      "default-fallback-rect": 14,
-      "default-bearing-90": 17,
-      "skewed-axis": 3,
-      "bbox-center-outside": 3,
-      "complex-footprint-wings": 4
+      "lidar-height-delta": 11,
+      "default-fallback-rect": 13,
+      "satellite-footprint": 23,
+      "default-bearing-90": 16,
+      "complex-footprint-wings": 5,
+      "bbox-center-outside": 3
     },
     "withGisReference": 115
   },
@@ -44,6 +43,10 @@
       "label": "Floating / detached cross",
       "severity": "high",
       "description": "Mat_Cross primitive (or a Mat_Gold bell with no belfry above it) sits >0.25m above or completely off supporting roof/tower geometry."
+    },
+    "detached-detail": {
+      "severity": "high",
+      "description": "Windows or doors more than 0.6 m from any wall: a wall is missing or a detail was placed off the facade."
     },
     "other-denomination-building": {
       "label": "Pin on another denomination's church",
@@ -148,7 +151,8 @@
         "totalMaxY": 19.88,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 85942,
@@ -246,7 +250,8 @@
         "totalMaxY": 10.85,
         "crossCount": 2,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 485277,
@@ -343,7 +348,8 @@
         "totalMaxY": 10.68,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 96330,
@@ -441,7 +447,8 @@
         "totalMaxY": 10.68,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 779642,
@@ -540,7 +547,8 @@
         "totalMaxY": 8.92,
         "crossCount": 1,
         "crossesOutsidePolygon": 1,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 131304,
@@ -635,7 +643,8 @@
         "totalMaxY": 9.33,
         "crossCount": 1,
         "crossesOutsidePolygon": 1,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 122574,
@@ -730,7 +739,8 @@
         "totalMaxY": 23.05,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 16926,
@@ -791,18 +801,18 @@
       "slug": "betty_s_bay_our_lady_of_montserrat",
       "name": "Betty's Bay: Our Lady of Montserrat",
       "deanery": "Cape Town Metro",
-      "lat": -34.352027,
-      "lon": 18.930552,
-      "source": "satellite_segmentation",
+      "lat": -34.351964,
+      "lon": 18.930592,
+      "source": "osm_building",
       "venue": null,
-      "w": 10.11,
-      "l": 22.7,
-      "area": 229,
-      "bearing": 129.7,
-      "vertexCount": 4,
-      "fillRatio": 1,
+      "w": 16.5,
+      "l": 23.38,
+      "area": 222.8,
+      "bearing": 110,
+      "vertexCount": 10,
+      "fillRatio": 0.58,
       "bboxCenterInside": true,
-      "skewDeg": 0.1,
+      "skewDeg": 0.2,
       "skewCoherence": 1,
       "specs": {
         "roofType": "gable",
@@ -820,7 +830,7 @@
         "roof": "#3a4a5a",
         "trim": "#ffffff"
       },
-      "glbBytes": 140832,
+      "glbBytes": 148960,
       "glbMetrics": {
         "roofMaxY": 7.78,
         "wallMaxY": 7.9,
@@ -828,7 +838,8 @@
         "totalMaxY": 9.48,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": null,
@@ -869,21 +880,19 @@
         "pinOnBuilding": false,
         "onOtherDenominationBuilding": false,
         "areaRatioCct": null,
-        "footprintCandidate": "confirmed",
-        "footprintCandidateReason": "OSM names it Catholic Church - Our Lady of Montserrat",
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:28:13.326Z"
       },
       "flags": [
-        "satellite-footprint",
-        "pin-off-building",
-        "simple-rect-footprint"
+        "pin-off-building"
       ],
       "priority": "medium",
       "links": {
-        "googleEarth3d": "https://earth.google.com/web/@-34.352027,18.930552,40a,110d,35y,129.7h,55t,0r",
-        "googleMaps3d": "https://www.google.com/maps/@-34.352027,18.930552,95m/data=!3m1!1e3",
-        "googleStreetView": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-34.352027,18.930552",
-        "openStreetMap": "https://www.openstreetmap.org/?mlat=-34.352027&mlon=18.930552#map=19/-34.352027/18.930552"
+        "googleEarth3d": "https://earth.google.com/web/@-34.351964,18.930592,40a,110d,35y,110h,55t,0r",
+        "googleMaps3d": "https://www.google.com/maps/@-34.351964,18.930592,95m/data=!3m1!1e3",
+        "googleStreetView": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-34.351964,18.930592",
+        "openStreetMap": "https://www.openstreetmap.org/?mlat=-34.351964&mlon=18.930592#map=19/-34.351964/18.930592"
       }
     },
     {
@@ -894,46 +903,47 @@
       "lon": 18.55074,
       "source": "osm_building",
       "venue": null,
-      "w": 23.93,
-      "l": 36.57,
+      "w": 25.59,
+      "l": 34.71,
       "area": 551.6,
-      "bearing": 163.8,
+      "bearing": 168.2,
       "vertexCount": 14,
-      "fillRatio": 0.63,
+      "fillRatio": 0.62,
       "bboxCenterInside": true,
-      "skewDeg": 4.4,
+      "skewDeg": 0,
       "skewCoherence": 1,
       "specs": {
-        "roofType": "stepped_monopitch",
+        "roofType": "gable",
         "pitch": 14,
-        "eaveH": 4.2,
-        "ridgeH": 6.8,
+        "eaveH": 4,
+        "ridgeH": 9.5,
         "tower": false,
         "towerShape": "none",
         "towerPos": "none",
         "towerH": 0,
         "parapet": false,
         "winStyle": "arched_trimmed",
-        "porch": true,
+        "porch": false,
         "wall": "#c9a88a",
         "roof": "#b71c1c",
         "trim": "#ffffff"
       },
-      "glbBytes": 308620,
+      "glbBytes": 309140,
       "glbMetrics": {
-        "roofMaxY": 6.68,
-        "wallMaxY": 6.68,
+        "roofMaxY": 9.48,
+        "wallMaxY": 9.6,
         "towerMaxY": null,
-        "totalMaxY": 7.98,
+        "totalMaxY": 11.18,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 692438,
         "cctLidarHeightM": 6.5,
-        "cctDeltaMidM": 1,
-        "cctDeltaRidgeM": -0.3,
+        "cctDeltaMidM": -0.25,
+        "cctDeltaRidgeM": -3,
         "cctLidarAreaM2": 387.7,
         "cctContainsPoint": true,
         "cctDistanceM": 2.9,
@@ -977,7 +987,7 @@
       ],
       "priority": "low",
       "links": {
-        "googleEarth3d": "https://earth.google.com/web/@-33.945785,18.55074,40a,110d,35y,163.8h,55t,0r",
+        "googleEarth3d": "https://earth.google.com/web/@-33.945785,18.55074,40a,110d,35y,168.2h,55t,0r",
         "googleMaps3d": "https://www.google.com/maps/@-33.945785,18.55074,95m/data=!3m1!1e3",
         "googleStreetView": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-33.945785,18.55074",
         "openStreetMap": "https://www.openstreetmap.org/?mlat=-33.945785&mlon=18.55074#map=19/-33.945785/18.55074"
@@ -1024,7 +1034,8 @@
         "totalMaxY": 17.68,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 225814,
@@ -1119,7 +1130,8 @@
         "totalMaxY": 11.48,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 187858,
@@ -1216,7 +1228,8 @@
         "totalMaxY": 9.18,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": null,
@@ -1318,7 +1331,8 @@
         "totalMaxY": 12.68,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 97398,
@@ -1415,7 +1429,8 @@
         "totalMaxY": 9.62,
         "crossCount": 1,
         "crossesOutsidePolygon": 1,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 203877,
@@ -1515,7 +1530,8 @@
         "totalMaxY": 22.53,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": null,
@@ -1608,7 +1624,7 @@
         "roof": "#c9b89e",
         "trim": "#8b7355"
       },
-      "glbBytes": 212336,
+      "glbBytes": 212344,
       "glbMetrics": {
         "roofMaxY": 7.48,
         "wallMaxY": 7.6,
@@ -1616,7 +1632,8 @@
         "totalMaxY": 9.18,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 65354,
@@ -1680,24 +1697,24 @@
       "lon": 18.419447,
       "source": "osm_building",
       "venue": null,
-      "w": 33.41,
-      "l": 39.51,
+      "w": 34.01,
+      "l": 38.88,
       "area": 796.9,
-      "bearing": 17.5,
+      "bearing": 40,
       "vertexCount": 28,
       "fillRatio": 0.6,
       "bboxCenterInside": true,
-      "skewDeg": 22.6,
+      "skewDeg": 0.1,
       "skewCoherence": 0.72,
       "specs": {
         "roofType": "gable",
         "pitch": 45,
-        "eaveH": 9.5,
+        "eaveH": 12.5,
         "ridgeH": 16,
-        "tower": false,
-        "towerShape": "none",
-        "towerPos": "none",
-        "towerH": 0,
+        "tower": true,
+        "towerShape": "square_gable",
+        "towerPos": "front_center",
+        "towerH": 19,
         "parapet": true,
         "winStyle": "pointed_lancet",
         "porch": false,
@@ -1705,20 +1722,21 @@
         "roof": "#909090",
         "trim": "#b87333"
       },
-      "glbBytes": 649804,
+      "glbBytes": 594912,
       "glbMetrics": {
-        "roofMaxY": 15.98,
-        "wallMaxY": 16.1,
-        "towerMaxY": null,
-        "totalMaxY": 17.75,
+        "roofMaxY": 21.33,
+        "wallMaxY": 20.33,
+        "towerMaxY": 21.22,
+        "totalMaxY": 23.53,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 78161,
         "cctLidarHeightM": 15.6,
-        "cctDeltaMidM": 2.85,
+        "cctDeltaMidM": 1.35,
         "cctDeltaRidgeM": -0.4,
         "cctLidarAreaM2": 834.2,
         "cctContainsPoint": true,
@@ -1759,11 +1777,11 @@
         "fetchedAt": "2026-12-06T08:18:44.568Z"
       },
       "flags": [
-        "skewed-axis"
+        "roof-height-delta"
       ],
-      "priority": "high",
+      "priority": "medium",
       "links": {
-        "googleEarth3d": "https://earth.google.com/web/@-33.928317,18.419447,40a,110d,35y,17.5h,55t,0r",
+        "googleEarth3d": "https://earth.google.com/web/@-33.928317,18.419447,40a,110d,35y,40h,55t,0r",
         "googleMaps3d": "https://www.google.com/maps/@-33.928317,18.419447,95m/data=!3m1!1e3",
         "googleStreetView": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-33.928317,18.419447",
         "openStreetMap": "https://www.openstreetmap.org/?mlat=-33.928317&mlon=18.419447#map=19/-33.928317/18.419447"
@@ -1810,7 +1828,8 @@
         "totalMaxY": 8.31,
         "crossCount": 1,
         "crossesOutsidePolygon": 1,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": null,
@@ -1912,7 +1931,8 @@
         "totalMaxY": 17.98,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 33043,
@@ -2010,7 +2030,8 @@
         "totalMaxY": 10.34,
         "crossCount": 2,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": null,
@@ -2077,14 +2098,14 @@
       "lon": 18.42289,
       "source": "osm_building",
       "venue": null,
-      "w": 39.67,
-      "l": 53.03,
+      "w": 47.48,
+      "l": 47.19,
       "area": 1172.9,
-      "bearing": 32,
+      "bearing": 63,
       "vertexCount": 30,
-      "fillRatio": 0.56,
+      "fillRatio": 0.52,
       "bboxCenterInside": true,
-      "skewDeg": 31,
+      "skewDeg": 0,
       "skewCoherence": 1,
       "specs": {
         "roofType": "stepped_monopitch",
@@ -2102,7 +2123,7 @@
         "roof": "#3a3a3a",
         "trim": "#000000"
       },
-      "glbBytes": 432264,
+      "glbBytes": 430468,
       "glbMetrics": {
         "roofMaxY": 7.98,
         "wallMaxY": 7.98,
@@ -2110,7 +2131,8 @@
         "totalMaxY": 9.28,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 23640,
@@ -2156,13 +2178,13 @@
         "fetchedAt": "2026-12-06T08:20:48.698Z"
       },
       "flags": [
-        "skewed-axis",
+        "complex-footprint-wings",
         "area-outlier",
         "roof-height-delta"
       ],
-      "priority": "high",
+      "priority": "medium",
       "links": {
-        "googleEarth3d": "https://earth.google.com/web/@-34.021944,18.42289,40a,110d,35y,32h,55t,0r",
+        "googleEarth3d": "https://earth.google.com/web/@-34.021944,18.42289,40a,110d,35y,63h,55t,0r",
         "googleMaps3d": "https://www.google.com/maps/@-34.021944,18.42289,95m/data=!3m1!1e3",
         "googleStreetView": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-34.021944,18.42289",
         "openStreetMap": "https://www.openstreetmap.org/?mlat=-34.021944&mlon=18.42289#map=19/-34.021944/18.42289"
@@ -2209,7 +2231,8 @@
         "totalMaxY": 8.68,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 22772,
@@ -2306,7 +2329,8 @@
         "totalMaxY": 8.48,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 1086782,
@@ -2407,7 +2431,8 @@
         "totalMaxY": 8.48,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 1090965,
@@ -2498,15 +2523,16 @@
         "roof": "#9aa0a6",
         "trim": "#c8c8c8"
       },
-      "glbBytes": 315228,
+      "glbBytes": 317344,
       "glbMetrics": {
         "roofMaxY": 7.68,
-        "wallMaxY": 7.64,
+        "wallMaxY": 7.68,
         "towerMaxY": null,
         "totalMaxY": 9.32,
         "crossCount": 1,
         "crossesOutsidePolygon": 1,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 749167,
@@ -2604,7 +2630,8 @@
         "totalMaxY": 13.03,
         "crossCount": 2,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 76279,
@@ -2699,7 +2726,8 @@
         "totalMaxY": 19.63,
         "crossCount": 1,
         "crossesOutsidePolygon": 1,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 273662,
@@ -2796,7 +2824,8 @@
         "totalMaxY": 9.32,
         "crossCount": 1,
         "crossesOutsidePolygon": 1,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 650304,
@@ -2894,7 +2923,8 @@
         "totalMaxY": 11.68,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 652568,
@@ -2992,7 +3022,8 @@
         "totalMaxY": 26.53,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 324861,
@@ -3093,7 +3124,8 @@
         "totalMaxY": 8.5,
         "crossCount": 1,
         "crossesOutsidePolygon": 1,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": null,
@@ -3188,7 +3220,8 @@
         "totalMaxY": 8.48,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": null,
@@ -3286,7 +3319,8 @@
         "totalMaxY": 13.18,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 106896,
@@ -3384,7 +3418,8 @@
         "totalMaxY": 16.38,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": null,
@@ -3485,7 +3520,8 @@
         "totalMaxY": 9.68,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": null,
@@ -3583,7 +3619,8 @@
         "totalMaxY": 19.03,
         "crossCount": 2,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 952365,
@@ -3678,7 +3715,8 @@
         "totalMaxY": 23.88,
         "crossCount": 1,
         "crossesOutsidePolygon": 1,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 80194,
@@ -3775,7 +3813,8 @@
         "totalMaxY": 22.53,
         "crossCount": 1,
         "crossesOutsidePolygon": 1,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 81063,
@@ -3872,7 +3911,8 @@
         "totalMaxY": 8.18,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": null,
@@ -3974,7 +4014,8 @@
         "totalMaxY": 8.63,
         "crossCount": 1,
         "crossesOutsidePolygon": 1,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 1168591,
@@ -4069,7 +4110,8 @@
         "totalMaxY": 11.48,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 58619,
@@ -4164,7 +4206,8 @@
         "totalMaxY": 7.6,
         "crossCount": 1,
         "crossesOutsidePolygon": 1,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 943247,
@@ -4263,7 +4306,8 @@
         "totalMaxY": 10.88,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": null,
@@ -4360,7 +4404,8 @@
         "totalMaxY": 10.44,
         "crossCount": 2,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 977332,
@@ -4457,7 +4502,8 @@
         "totalMaxY": 10.68,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 4942,
@@ -4554,7 +4600,8 @@
         "totalMaxY": 13.03,
         "crossCount": 2,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": null,
@@ -4651,7 +4698,8 @@
         "totalMaxY": 8.3,
         "crossCount": 1,
         "crossesOutsidePolygon": 1,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": null,
@@ -4748,7 +4796,8 @@
         "totalMaxY": 8.88,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 1220849,
@@ -4846,7 +4895,8 @@
         "totalMaxY": 11.74,
         "crossCount": 2,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 544354,
@@ -4943,7 +4993,8 @@
         "totalMaxY": 11.49,
         "crossCount": 2,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 1185310,
@@ -5040,7 +5091,8 @@
         "totalMaxY": 12.68,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 891842,
@@ -5138,7 +5190,8 @@
         "totalMaxY": 18.53,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": null,
@@ -5240,7 +5293,8 @@
         "totalMaxY": 22.53,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 333169,
@@ -5339,7 +5393,8 @@
         "totalMaxY": 22.81,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 314745,
@@ -5439,7 +5494,8 @@
         "totalMaxY": 10.34,
         "crossCount": 2,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 381259,
@@ -5536,7 +5592,8 @@
         "totalMaxY": 12.27,
         "crossCount": 2,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 176273,
@@ -5633,7 +5690,8 @@
         "totalMaxY": 8.68,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": null,
@@ -5733,7 +5791,8 @@
         "totalMaxY": 8.68,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": null,
@@ -5797,18 +5856,18 @@
       "slug": "lambert_s_bay_st_bartholomew",
       "name": "Lambert's Bay: St Bartholomew",
       "deanery": "West Coast",
-      "lat": -32.092605,
-      "lon": 18.307029,
-      "source": "satellite_segmentation",
+      "lat": -32.092595,
+      "lon": 18.306999,
+      "source": "osm_building",
       "venue": null,
-      "w": 15.9,
-      "l": 28.48,
-      "area": 451.8,
-      "bearing": 57.4,
-      "vertexCount": 4,
-      "fillRatio": 1,
+      "w": 14.79,
+      "l": 27.19,
+      "area": 334.6,
+      "bearing": 54.4,
+      "vertexCount": 6,
+      "fillRatio": 0.83,
       "bboxCenterInside": true,
-      "skewDeg": -0.1,
+      "skewDeg": 0,
       "skewCoherence": 1,
       "specs": {
         "roofType": "gable",
@@ -5826,7 +5885,7 @@
         "roof": "#4a6fa5",
         "trim": "#003366"
       },
-      "glbBytes": 197988,
+      "glbBytes": 176772,
       "glbMetrics": {
         "roofMaxY": 7.78,
         "wallMaxY": 7.9,
@@ -5834,7 +5893,8 @@
         "totalMaxY": 9.48,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": null,
@@ -5875,20 +5935,17 @@
         "pinOnBuilding": true,
         "onOtherDenominationBuilding": false,
         "areaRatioCct": null,
-        "footprintCandidate": "confirmed",
-        "footprintCandidateReason": "OSM names it St Bartholomew Cath. Church",
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:23:21.097Z"
       },
-      "flags": [
-        "satellite-footprint",
-        "simple-rect-footprint"
-      ],
-      "priority": "medium",
+      "flags": [],
+      "priority": "low",
       "links": {
-        "googleEarth3d": "https://earth.google.com/web/@-32.092605,18.307029,40a,110d,35y,57.4h,55t,0r",
-        "googleMaps3d": "https://www.google.com/maps/@-32.092605,18.307029,95m/data=!3m1!1e3",
-        "googleStreetView": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-32.092605,18.307029",
-        "openStreetMap": "https://www.openstreetmap.org/?mlat=-32.092605&mlon=18.307029#map=19/-32.092605/18.307029"
+        "googleEarth3d": "https://earth.google.com/web/@-32.092595,18.306999,40a,110d,35y,54.4h,55t,0r",
+        "googleMaps3d": "https://www.google.com/maps/@-32.092595,18.306999,95m/data=!3m1!1e3",
+        "googleStreetView": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-32.092595,18.306999",
+        "openStreetMap": "https://www.openstreetmap.org/?mlat=-32.092595&mlon=18.306999#map=19/-32.092595/18.306999"
       }
     },
     {
@@ -5932,7 +5989,8 @@
         "totalMaxY": 22.53,
         "crossCount": 1,
         "crossesOutsidePolygon": 1,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 99104,
@@ -5994,14 +6052,14 @@
       "slug": "langebaan_star_of_the_sea",
       "name": "Langebaan: Star of the Sea",
       "deanery": "West Coast",
-      "lat": -33.084275,
-      "lon": 18.032212,
-      "source": "satellite_segmentation",
+      "lat": -33.084271,
+      "lon": 18.032238,
+      "source": "osm_building",
       "venue": null,
-      "w": 7.32,
-      "l": 25.49,
-      "area": 186.4,
-      "bearing": 14.5,
+      "w": 11.9,
+      "l": 24.95,
+      "area": 296.7,
+      "bearing": 15.2,
       "vertexCount": 4,
       "fillRatio": 1,
       "bboxCenterInside": true,
@@ -6023,7 +6081,7 @@
         "roof": "#a9a9a9",
         "trim": "#8b4513"
       },
-      "glbBytes": 148080,
+      "glbBytes": 158476,
       "glbMetrics": {
         "roofMaxY": 6.78,
         "wallMaxY": 6.9,
@@ -6031,7 +6089,8 @@
         "totalMaxY": 8.48,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": null,
@@ -6072,21 +6131,20 @@
         "pinOnBuilding": true,
         "onOtherDenominationBuilding": false,
         "areaRatioCct": null,
-        "footprintCandidate": "confirmed",
-        "footprintCandidateReason": "OSM names it Star of the Sea Cath. Church",
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:23:25.599Z"
       },
       "flags": [
-        "satellite-footprint",
         "simple-rect-footprint",
         "missing-interior-colors"
       ],
-      "priority": "medium",
+      "priority": "low",
       "links": {
-        "googleEarth3d": "https://earth.google.com/web/@-33.084275,18.032212,40a,110d,35y,14.5h,55t,0r",
-        "googleMaps3d": "https://www.google.com/maps/@-33.084275,18.032212,95m/data=!3m1!1e3",
-        "googleStreetView": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-33.084275,18.032212",
-        "openStreetMap": "https://www.openstreetmap.org/?mlat=-33.084275&mlon=18.032212#map=19/-33.084275/18.032212"
+        "googleEarth3d": "https://earth.google.com/web/@-33.084271,18.032238,40a,110d,35y,15.2h,55t,0r",
+        "googleMaps3d": "https://www.google.com/maps/@-33.084271,18.032238,95m/data=!3m1!1e3",
+        "googleStreetView": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-33.084271,18.032238",
+        "openStreetMap": "https://www.openstreetmap.org/?mlat=-33.084271&mlon=18.032238#map=19/-33.084271/18.032238"
       }
     },
     {
@@ -6130,7 +6188,8 @@
         "totalMaxY": 20.53,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 51942,
@@ -6227,7 +6286,8 @@
         "totalMaxY": 9.58,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 111727,
@@ -6328,7 +6388,8 @@
         "totalMaxY": 11.36,
         "crossCount": 2,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 1121625,
@@ -6423,7 +6484,8 @@
         "totalMaxY": 8.31,
         "crossCount": 1,
         "crossesOutsidePolygon": 1,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": null,
@@ -6524,7 +6586,8 @@
         "totalMaxY": 11.48,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 960975,
@@ -6619,7 +6682,8 @@
         "totalMaxY": 13.53,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 914829,
@@ -6717,7 +6781,8 @@
         "totalMaxY": 9.42,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 634360,
@@ -6814,7 +6879,8 @@
         "totalMaxY": 10.68,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 101906,
@@ -6911,7 +6977,8 @@
         "totalMaxY": 9.28,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 602696,
@@ -7010,7 +7077,8 @@
         "totalMaxY": 10.68,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": null,
@@ -7109,7 +7177,8 @@
         "totalMaxY": 13.53,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 1418297,
@@ -7207,7 +7276,8 @@
         "totalMaxY": 12.98,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 1045158,
@@ -7309,7 +7379,8 @@
         "totalMaxY": 18.53,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 112533,
@@ -7373,13 +7444,13 @@
       "name": "Mbekweni: St Charles Lwanga",
       "deanery": "Cape Town Metro",
       "lat": -33.67824,
-      "lon": 18.99479,
-      "source": "satellite_segmentation",
+      "lon": 18.994793,
+      "source": "osm_building",
       "venue": null,
-      "w": 14.48,
-      "l": 23.5,
-      "area": 339.9,
-      "bearing": 78.2,
+      "w": 14.89,
+      "l": 23.6,
+      "area": 351.3,
+      "bearing": 82.2,
       "vertexCount": 4,
       "fillRatio": 1,
       "bboxCenterInside": true,
@@ -7401,7 +7472,7 @@
         "roof": "#c04020",
         "trim": "#5a3d2b"
       },
-      "glbBytes": 188580,
+      "glbBytes": 188092,
       "glbMetrics": {
         "roofMaxY": 6.98,
         "wallMaxY": 7.1,
@@ -7409,7 +7480,8 @@
         "totalMaxY": 8.68,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": null,
@@ -7450,21 +7522,20 @@
         "pinOnBuilding": true,
         "onOtherDenominationBuilding": false,
         "areaRatioCct": null,
-        "footprintCandidate": "confirmed",
-        "footprintCandidateReason": "OSM names it St Charles Lwanga Cath. Church",
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:24:34.364Z"
       },
       "flags": [
-        "satellite-footprint",
         "simple-rect-footprint",
         "missing-interior-colors"
       ],
-      "priority": "medium",
+      "priority": "low",
       "links": {
-        "googleEarth3d": "https://earth.google.com/web/@-33.67824,18.99479,40a,110d,35y,78.2h,55t,0r",
-        "googleMaps3d": "https://www.google.com/maps/@-33.67824,18.99479,95m/data=!3m1!1e3",
-        "googleStreetView": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-33.67824,18.99479",
-        "openStreetMap": "https://www.openstreetmap.org/?mlat=-33.67824&mlon=18.99479#map=19/-33.67824/18.99479"
+        "googleEarth3d": "https://earth.google.com/web/@-33.67824,18.994793,40a,110d,35y,82.2h,55t,0r",
+        "googleMaps3d": "https://www.google.com/maps/@-33.67824,18.994793,95m/data=!3m1!1e3",
+        "googleStreetView": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-33.67824,18.994793",
+        "openStreetMap": "https://www.openstreetmap.org/?mlat=-33.67824&mlon=18.994793#map=19/-33.67824/18.994793"
       }
     },
     {
@@ -7508,7 +7579,8 @@
         "totalMaxY": 10.03,
         "crossCount": 2,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 282190,
@@ -7597,7 +7669,7 @@
         "roof": "#a8321e",
         "trim": "#ffffff"
       },
-      "glbBytes": 214360,
+      "glbBytes": 214364,
       "glbMetrics": {
         "roofMaxY": 8.18,
         "wallMaxY": 8.3,
@@ -7605,7 +7677,8 @@
         "totalMaxY": 9.88,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 873205,
@@ -7703,7 +7776,8 @@
         "totalMaxY": 10.18,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 207087,
@@ -7798,7 +7872,8 @@
         "totalMaxY": 15.53,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 110788,
@@ -7899,7 +7974,8 @@
         "totalMaxY": 25.98,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 89672,
@@ -7989,7 +8065,7 @@
         "roof": "#8a7d6b",
         "trim": "#d3d3d3"
       },
-      "glbBytes": 469404,
+      "glbBytes": 470016,
       "glbMetrics": {
         "roofMaxY": 9.98,
         "wallMaxY": 16.43,
@@ -7997,7 +8073,8 @@
         "totalMaxY": 19.88,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 34170,
@@ -8092,7 +8169,8 @@
         "totalMaxY": 9.88,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 354429,
@@ -8189,7 +8267,8 @@
         "totalMaxY": 9.23,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 1088469,
@@ -8284,7 +8363,8 @@
         "totalMaxY": 22.6,
         "crossCount": 1,
         "crossesOutsidePolygon": 1,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 73390,
@@ -8382,7 +8462,8 @@
         "totalMaxY": 9.32,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 1393596,
@@ -8477,7 +8558,8 @@
         "totalMaxY": 8.68,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 45966,
@@ -8542,14 +8624,14 @@
       "slug": "paarl_east_huguenot_our_lady_of_divine_love",
       "name": "Paarl East (Huguenot): Our Lady of Divine Love",
       "deanery": "Northern",
-      "lat": -33.730086,
-      "lon": 18.985382,
-      "source": "satellite_segmentation",
+      "lat": -33.730111,
+      "lon": 18.985325,
+      "source": "osm_building",
       "venue": null,
-      "w": 6.26,
-      "l": 21.28,
-      "area": 133.2,
-      "bearing": 97.3,
+      "w": 13.34,
+      "l": 32.33,
+      "area": 431,
+      "bearing": 101.1,
       "vertexCount": 4,
       "fillRatio": 1,
       "bboxCenterInside": true,
@@ -8571,7 +8653,7 @@
         "roof": "#8b4513",
         "trim": "#ffffff"
       },
-      "glbBytes": 139220,
+      "glbBytes": 174304,
       "glbMetrics": {
         "roofMaxY": 6.78,
         "wallMaxY": 6.9,
@@ -8579,7 +8661,8 @@
         "totalMaxY": 8.48,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": null,
@@ -8620,40 +8703,39 @@
         "pinOnBuilding": true,
         "onOtherDenominationBuilding": false,
         "areaRatioCct": null,
-        "footprintCandidate": "confirmed",
-        "footprintCandidateReason": "OSM names it Our Lady of Divine Love Catholic Church",
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:25:25.874Z"
       },
       "flags": [
-        "satellite-footprint",
         "simple-rect-footprint",
         "missing-interior-colors"
       ],
-      "priority": "medium",
+      "priority": "low",
       "links": {
-        "googleEarth3d": "https://earth.google.com/web/@-33.730086,18.985382,40a,110d,35y,97.3h,55t,0r",
-        "googleMaps3d": "https://www.google.com/maps/@-33.730086,18.985382,95m/data=!3m1!1e3",
-        "googleStreetView": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-33.730086,18.985382",
-        "openStreetMap": "https://www.openstreetmap.org/?mlat=-33.730086&mlon=18.985382#map=19/-33.730086/18.985382"
+        "googleEarth3d": "https://earth.google.com/web/@-33.730111,18.985325,40a,110d,35y,101.1h,55t,0r",
+        "googleMaps3d": "https://www.google.com/maps/@-33.730111,18.985325,95m/data=!3m1!1e3",
+        "googleStreetView": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-33.730111,18.985325",
+        "openStreetMap": "https://www.openstreetmap.org/?mlat=-33.730111&mlon=18.985325#map=19/-33.730111/18.985325"
       }
     },
     {
       "slug": "paarl_st_augustine",
       "name": "Paarl: St Augustine",
       "deanery": "Northern",
-      "lat": -33.733244,
-      "lon": 18.964667,
-      "source": "satellite_segmentation",
+      "lat": -33.733339,
+      "lon": 18.964613,
+      "source": "osm_building",
       "venue": null,
-      "w": 9.96,
-      "l": 22.02,
-      "area": 219.4,
-      "bearing": 90,
-      "vertexCount": 4,
-      "fillRatio": 1,
+      "w": 19.84,
+      "l": 30.8,
+      "area": 389.5,
+      "bearing": 177.7,
+      "vertexCount": 10,
+      "fillRatio": 0.64,
       "bboxCenterInside": true,
-      "skewDeg": 0,
-      "skewCoherence": 1,
+      "skewDeg": -0.2,
+      "skewCoherence": 0.88,
       "specs": {
         "roofType": "gable",
         "pitch": 22,
@@ -8670,7 +8752,7 @@
         "roof": "#c8c0b0",
         "trim": "#5d4037"
       },
-      "glbBytes": 138972,
+      "glbBytes": 236460,
       "glbMetrics": {
         "roofMaxY": 8.58,
         "wallMaxY": 8.7,
@@ -8678,7 +8760,8 @@
         "totalMaxY": 10.28,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": null,
@@ -8719,22 +8802,17 @@
         "pinOnBuilding": true,
         "onOtherDenominationBuilding": false,
         "areaRatioCct": null,
-        "footprintCandidate": "confirmed",
-        "footprintCandidateReason": "OSM names it St. Augustine's Catholic Church",
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:25:33.258Z"
       },
-      "flags": [
-        "default-fallback-rect",
-        "satellite-footprint",
-        "default-bearing-90",
-        "simple-rect-footprint"
-      ],
-      "priority": "high",
+      "flags": [],
+      "priority": "low",
       "links": {
-        "googleEarth3d": "https://earth.google.com/web/@-33.733244,18.964667,40a,110d,35y,90h,55t,0r",
-        "googleMaps3d": "https://www.google.com/maps/@-33.733244,18.964667,95m/data=!3m1!1e3",
-        "googleStreetView": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-33.733244,18.964667",
-        "openStreetMap": "https://www.openstreetmap.org/?mlat=-33.733244&mlon=18.964667#map=19/-33.733244/18.964667"
+        "googleEarth3d": "https://earth.google.com/web/@-33.733339,18.964613,40a,110d,35y,177.7h,55t,0r",
+        "googleMaps3d": "https://www.google.com/maps/@-33.733339,18.964613,95m/data=!3m1!1e3",
+        "googleStreetView": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-33.733339,18.964613",
+        "openStreetMap": "https://www.openstreetmap.org/?mlat=-33.733339&mlon=18.964613#map=19/-33.733339/18.964613"
       }
     },
     {
@@ -8778,7 +8856,8 @@
         "totalMaxY": 11.48,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 1107474,
@@ -8877,7 +8956,8 @@
         "totalMaxY": 9.81,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 666281,
@@ -8972,7 +9052,8 @@
         "totalMaxY": 26.53,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 1261792,
@@ -9069,7 +9150,8 @@
         "totalMaxY": 8.88,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": null,
@@ -9161,7 +9243,7 @@
         "roof": "#b5654d",
         "trim": "#8b4513"
       },
-      "glbBytes": 326488,
+      "glbBytes": 326044,
       "glbMetrics": {
         "roofMaxY": 14.33,
         "wallMaxY": 13.33,
@@ -9169,7 +9251,8 @@
         "totalMaxY": 16.53,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 92584,
@@ -9267,7 +9350,8 @@
         "totalMaxY": 12.88,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 39056,
@@ -9364,7 +9448,8 @@
         "totalMaxY": 14.03,
         "crossCount": 2,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 35871,
@@ -9461,7 +9546,8 @@
         "totalMaxY": 9.88,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 1036651,
@@ -9556,7 +9642,8 @@
         "totalMaxY": 26.53,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 69619,
@@ -9654,7 +9741,8 @@
         "totalMaxY": 10.68,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 117215,
@@ -9751,7 +9839,8 @@
         "totalMaxY": 10.44,
         "crossCount": 2,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": null,
@@ -9852,7 +9941,8 @@
         "totalMaxY": 9.92,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 76367,
@@ -9949,7 +10039,8 @@
         "totalMaxY": 8.33,
         "crossCount": 1,
         "crossesOutsidePolygon": 1,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 365922,
@@ -10048,7 +10139,8 @@
         "totalMaxY": 19.2,
         "crossCount": 1,
         "crossesOutsidePolygon": 1,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 67409,
@@ -10149,7 +10241,8 @@
         "totalMaxY": 10.68,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 313851,
@@ -10249,7 +10342,8 @@
         "totalMaxY": 8.18,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 642137,
@@ -10348,7 +10442,8 @@
         "totalMaxY": 13.51,
         "crossCount": 2,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 145608,
@@ -10445,7 +10540,8 @@
         "totalMaxY": 18.53,
         "crossCount": 1,
         "crossesOutsidePolygon": 1,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 329973,
@@ -10543,7 +10639,8 @@
         "totalMaxY": 11.68,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 995145,
@@ -10630,7 +10727,7 @@
         "roof": "#5a4a3a",
         "trim": "#8b7d6b"
       },
-      "glbBytes": 206624,
+      "glbBytes": 207596,
       "glbMetrics": {
         "roofMaxY": 8.58,
         "wallMaxY": 8.9,
@@ -10638,7 +10735,8 @@
         "totalMaxY": 9.95,
         "crossCount": 1,
         "crossesOutsidePolygon": 1,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": null,
@@ -10736,7 +10834,8 @@
         "totalMaxY": 11.68,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 336184,
@@ -10831,7 +10930,8 @@
         "totalMaxY": 10.08,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 61160,
@@ -10929,7 +11029,8 @@
         "totalMaxY": 8.48,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 318869,
@@ -11026,7 +11127,8 @@
         "totalMaxY": 10.83,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 232978,
@@ -11123,7 +11225,8 @@
         "totalMaxY": 8.83,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 550923,
@@ -11185,14 +11288,14 @@
       "lon": 18.409438,
       "source": "osm_building",
       "venue": null,
-      "w": 8.53,
-      "l": 12.97,
+      "w": 8.97,
+      "l": 12.61,
       "area": 90.9,
-      "bearing": 120.1,
+      "bearing": 123.4,
       "vertexCount": 8,
-      "fillRatio": 0.82,
+      "fillRatio": 0.8,
       "bboxCenterInside": true,
-      "skewDeg": 3.3,
+      "skewDeg": 0,
       "skewCoherence": 0.99,
       "specs": {
         "roofType": "hip",
@@ -11210,15 +11313,16 @@
         "roof": "#b88a5c",
         "trim": "#8b7355"
       },
-      "glbBytes": 112948,
+      "glbBytes": 116032,
       "glbMetrics": {
-        "roofMaxY": 5.72,
+        "roofMaxY": 5.69,
         "wallMaxY": 4.48,
         "towerMaxY": null,
-        "totalMaxY": 7.33,
+        "totalMaxY": 7.34,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 77296,
@@ -11271,7 +11375,7 @@
       ],
       "priority": "medium",
       "links": {
-        "googleEarth3d": "https://earth.google.com/web/@-33.930539,18.409438,40a,110d,35y,120.1h,55t,0r",
+        "googleEarth3d": "https://earth.google.com/web/@-33.930539,18.409438,40a,110d,35y,123.4h,55t,0r",
         "googleMaps3d": "https://www.google.com/maps/@-33.930539,18.409438,95m/data=!3m1!1e3",
         "googleStreetView": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-33.930539,18.409438",
         "openStreetMap": "https://www.openstreetmap.org/?mlat=-33.930539&mlon=18.409438#map=19/-33.930539/18.409438"
@@ -11318,7 +11422,8 @@
         "totalMaxY": 8.68,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": null,
@@ -11418,7 +11523,8 @@
         "totalMaxY": 12.13,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 74049,
@@ -11517,7 +11623,8 @@
         "totalMaxY": 8.51,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": null,
@@ -11563,10 +11670,9 @@
         "fetchedAt": "2026-12-06T08:27:05.545Z"
       },
       "flags": [
-        "skewed-axis",
         "complex-footprint-wings"
       ],
-      "priority": "high",
+      "priority": "medium",
       "links": {
         "googleEarth3d": "https://earth.google.com/web/@-32.914076,17.992802,40a,110d,35y,56.7h,55t,0r",
         "googleMaps3d": "https://www.google.com/maps/@-32.914076,17.992802,95m/data=!3m1!1e3",
@@ -11615,7 +11721,8 @@
         "totalMaxY": 8.61,
         "crossCount": 1,
         "crossesOutsidePolygon": 1,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 407733,
@@ -11716,7 +11823,8 @@
         "totalMaxY": 10.28,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 96610,
@@ -11811,7 +11919,8 @@
         "totalMaxY": 8.23,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 969167,
@@ -11893,26 +12002,27 @@
         "pitch": 30,
         "eaveH": 7.5,
         "ridgeH": 12,
-        "tower": false,
-        "towerShape": "none",
-        "towerPos": "none",
-        "towerH": 0,
-        "parapet": true,
+        "tower": true,
+        "towerShape": "bellcote",
+        "towerPos": "front_center",
+        "towerH": 15,
+        "parapet": false,
         "winStyle": "pointed_lancet",
         "porch": false,
         "wall": "#8b7355",
         "roof": "#3b2f2f",
         "trim": "#d2b48c"
       },
-      "glbBytes": 977960,
+      "glbBytes": 570676,
       "glbMetrics": {
         "roofMaxY": 11.98,
-        "wallMaxY": 12.1,
+        "wallMaxY": 14.53,
         "towerMaxY": null,
-        "totalMaxY": 13.75,
-        "crossCount": 1,
+        "totalMaxY": 16.03,
+        "crossCount": 2,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 78067,
@@ -11977,21 +12087,21 @@
       "w": 24.25,
       "l": 41,
       "area": 725.2,
-      "bearing": 68.6,
+      "bearing": 248.6,
       "vertexCount": 24,
       "fillRatio": 0.73,
       "bboxCenterInside": true,
       "skewDeg": 0,
       "skewCoherence": 0.8,
       "specs": {
-        "roofType": "hip",
+        "roofType": "gable",
         "pitch": 30,
-        "eaveH": 7.5,
-        "ridgeH": 14,
+        "eaveH": 6.5,
+        "ridgeH": 10.5,
         "tower": true,
-        "towerShape": "square_gable",
-        "towerPos": "front_left",
-        "towerH": 22,
+        "towerShape": "square_pyramidal",
+        "towerPos": "front_twin",
+        "towerH": 14.5,
         "parapet": false,
         "winStyle": "pointed_lancet",
         "porch": true,
@@ -11999,21 +12109,22 @@
         "roof": "#a65a2e",
         "trim": "#ffffff"
       },
-      "glbBytes": 460296,
+      "glbBytes": 356552,
       "glbMetrics": {
-        "roofMaxY": 24.33,
-        "wallMaxY": 23.33,
-        "towerMaxY": 24.22,
-        "totalMaxY": 26.53,
-        "crossCount": 1,
+        "roofMaxY": 17.43,
+        "wallMaxY": 12.93,
+        "towerMaxY": 14.03,
+        "totalMaxY": 19.43,
+        "crossCount": 2,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 26232,
         "cctLidarHeightM": 7.4,
-        "cctDeltaMidM": -3.35,
-        "cctDeltaRidgeM": -6.6,
+        "cctDeltaMidM": -1.1,
+        "cctDeltaRidgeM": -3.1,
         "cctLidarAreaM2": 1449.1,
         "cctContainsPoint": true,
         "cctDistanceM": 12.3,
@@ -12054,12 +12165,11 @@
       },
       "flags": [
         "roof-height-delta",
-        "lidar-height-delta",
         "lidar-area-mismatch"
       ],
       "priority": "medium",
       "links": {
-        "googleEarth3d": "https://earth.google.com/web/@-34.01475,18.471717,40a,110d,35y,68.6h,55t,0r",
+        "googleEarth3d": "https://earth.google.com/web/@-34.01475,18.471717,40a,110d,35y,248.6h,55t,0r",
         "googleMaps3d": "https://www.google.com/maps/@-34.01475,18.471717,95m/data=!3m1!1e3",
         "googleStreetView": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-34.01475,18.471717",
         "openStreetMap": "https://www.openstreetmap.org/?mlat=-34.01475&mlon=18.471717#map=19/-34.01475/18.471717"
@@ -12098,7 +12208,7 @@
         "roof": "#5a5a5a",
         "trim": "#ffffff"
       },
-      "glbBytes": 255604,
+      "glbBytes": 254836,
       "glbMetrics": {
         "roofMaxY": 8.98,
         "wallMaxY": 9.1,
@@ -12106,7 +12216,8 @@
         "totalMaxY": 10.68,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": 29116,
@@ -12167,19 +12278,19 @@
       "slug": "zwelihle_martyrs_of_africa",
       "name": "Zwelihle: Martyrs of Africa",
       "deanery": "Cape Town Metro",
-      "lat": -34.428446,
-      "lon": 19.217051,
-      "source": "satellite_segmentation",
+      "lat": -34.428459,
+      "lon": 19.217094,
+      "source": "osm_building",
       "venue": null,
-      "w": 13.33,
-      "l": 18.37,
-      "area": 244.5,
-      "bearing": 77.7,
-      "vertexCount": 4,
-      "fillRatio": 1,
+      "w": 15.11,
+      "l": 22.77,
+      "area": 310.9,
+      "bearing": 106.3,
+      "vertexCount": 6,
+      "fillRatio": 0.9,
       "bboxCenterInside": true,
-      "skewDeg": -0.1,
-      "skewCoherence": 1,
+      "skewDeg": 0.6,
+      "skewCoherence": 0.87,
       "specs": {
         "roofType": "hip",
         "pitch": 22,
@@ -12196,15 +12307,16 @@
         "roof": "#8c9296",
         "trim": "#5a3e36"
       },
-      "glbBytes": 180224,
+      "glbBytes": 198080,
       "glbMetrics": {
-        "roofMaxY": 6.67,
+        "roofMaxY": 7.31,
         "wallMaxY": 4.18,
         "towerMaxY": null,
-        "totalMaxY": 8.32,
+        "totalMaxY": 8.96,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
-        "floatingCrosses": []
+        "floatingCrosses": [],
+        "detachedDetails": 0
       },
       "gis": {
         "cctObjectId": null,
@@ -12245,20 +12357,17 @@
         "pinOnBuilding": true,
         "onOtherDenominationBuilding": false,
         "areaRatioCct": null,
-        "footprintCandidate": "confirmed",
-        "footprintCandidateReason": "OSM names it Martyrs of Africa Catholic Church",
+        "footprintCandidate": null,
+        "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:27:28.358Z"
       },
-      "flags": [
-        "satellite-footprint",
-        "simple-rect-footprint"
-      ],
-      "priority": "medium",
+      "flags": [],
+      "priority": "low",
       "links": {
-        "googleEarth3d": "https://earth.google.com/web/@-34.428446,19.217051,40a,110d,35y,77.7h,55t,0r",
-        "googleMaps3d": "https://www.google.com/maps/@-34.428446,19.217051,95m/data=!3m1!1e3",
-        "googleStreetView": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-34.428446,19.217051",
-        "openStreetMap": "https://www.openstreetmap.org/?mlat=-34.428446&mlon=19.217051#map=19/-34.428446/19.217051"
+        "googleEarth3d": "https://earth.google.com/web/@-34.428459,19.217094,40a,110d,35y,106.3h,55t,0r",
+        "googleMaps3d": "https://www.google.com/maps/@-34.428459,19.217094,95m/data=!3m1!1e3",
+        "googleStreetView": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-34.428459,19.217094",
+        "openStreetMap": "https://www.openstreetmap.org/?mlat=-34.428459&mlon=19.217094#map=19/-34.428459/19.217094"
       }
     }
   ]
