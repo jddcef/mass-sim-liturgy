@@ -36,8 +36,8 @@ make a standalone mini-game Done.
 | MG15 | Colour of the day | Done | Vest the Priest (alb, stole, chasuble), then choose the liturgical colour for eight seeded days (GIRM 336-337, 346). | Implemented (local); R276-R282 |
 | MG16 | Ring the altar bell | Done | Watch the Priest during shortened Eucharistic Prayer II or III and ring at the epiclesis and at the showing of the Host and the chalice (GIRM 150). Easy, Full speed and No timing. | Implemented (local); R276-R282 |
 | MG17 | Carry the candle | Done | Hold Walk to stay level with the processional cross, hold Shield when a draught blows. Easy, Full speed and No timing. | Implemented (local); R276-R282 |
-| MG18 | Build the nativity scene | In progress | Eleven seeded figures: drag or tap each to its place, or keep it for later. Then Christmas night, the Epiphany with the meaning of the three gifts, and free arranging with extra visitors. With or without clues. | [PR #39](https://github.com/jddcef/mass-sim-liturgy/pull/39), not yet merged; R315-R319 |
-| MG19 | Decorate the Christmas tree | In progress | Turn the tree to wind on the lights, hang six of fourteen seeded Bible signs, decorate freely all round, choose the top and the gift that matters, then light it. Signs of the story or Just decorate. | [PR #39](https://github.com/jddcef/mass-sim-liturgy/pull/39), not yet merged; R315-R319 |
+| MG18 | Build the nativity scene | Done | Eleven seeded figures: drag or tap each to its place, or keep it for later. Then Christmas night, the Epiphany with the meaning of the three gifts, and free arranging with extra visitors. With or without clues. | [PR #39](https://github.com/jddcef/mass-sim-liturgy/pull/39) (merged); R315-R319 |
+| MG19 | Decorate the Christmas tree | Done | Turn the tree to wind on the lights, hang six of fourteen seeded Bible signs, decorate freely all round, choose the top and the gift that matters, then light it. Signs of the story or Just decorate. | [PR #39](https://github.com/jddcef/mass-sim-liturgy/pull/39) (merged); R315-R319 |
 
 ## Proposed practice-room design
 
