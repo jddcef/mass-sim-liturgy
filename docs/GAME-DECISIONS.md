@@ -791,3 +791,13 @@ question at the bottom; for games with one mode to begin at once; for clearer na
 | R301 | How is the Host broken? | It parts cleanly in two over the paten, and the hand carries the small piece all the way into the chalice. Nothing falls and no particles, sparkles or light fly near the Host or the chalice. A soft glow marks only the showing. | The burst of small bits used for other successes (before) | User request; reverence for the Body of Christ |
 | R302 | How are things named in MG06? | Every object, also those that are never wrong, shows its name under the mouse, and a click chooses it. A finger shows the name with the first tap and chooses with the second. The fixed labels are gone. A missing thing is answered by its place. | Labels on five places only (before) | User request; R283-R287 use the same way |
 | R303 | How do people show that they cannot hear in MG09? | When a third of the time has gone and a needed fader is still down, those who wait for it look round: the Priest or lector shrugs towards the desk, and people turn and put a hand to an ear. Later they wave, with "Is this on?", "We can't hear!" or "Where is the music?". They stop as soon as the fader is up. With no timer it begins after a few seconds. Nothing is lost by it. | A message in words only; losing points | User request |
+
+## Round 58: The cupboard is a choice like the others
+
+In MG02 the user found that "Leave in the cupboard", as the only large button at the bottom,
+looked like something that must be pressed and not like one of the choices. They suggested a
+look that can be dismissed, a swipe, or a question mark.
+
+| # | Question | Choice | Alternatives considered | Source |
+|---|---|---|---|---|
+| R304 | How is "not needed today" chosen in MG02? | A small open cupboard stands in the scene beside the object, with the label "Cupboard (not needed)" in the same style as the other places, and what is put there stays to be seen on its shelves. There is no button any more. A swipe aside puts the object into it, and an object can now be dragged to any place; tapping a place still works. The label under the finger counts first, then the thing, then the nearest place. | A button with a question mark; a close cross on the object; swiping only, which would hide the choice | User request |

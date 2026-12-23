@@ -42,8 +42,11 @@ const PracticeGames=(()=>{
     if(front){
       const sacristy=put(F.vesting(S),-.95,2.05),gifts=put(F.table(S,.95),1.05,2.05);
       places.sacristy={name:'Sacristy (to carry in)',model:sacristy,label:V(-.95,.5,2.4),
-        slot:id=>id==='procCross'?{at:V(-1.62,0,2.05)}:{at:V(-.95+next('sacristy',[-.32,.05,.36]),.88,2.05),tilt:0}};
-      places.giftTable={name:'Gifts table (in the nave)',model:gifts,label:V(1.05,.45,2.4),slot:()=>({at:V(1.05+next('gifts',[-.2,.2]),.86,2.05),tilt:0})};
+        slot:id=>({at:id==='procCross'?V(-.67,0,0).add(sacristy.position):V(next('sacristy',[-.32,.05,.36]),.88,0).add(sacristy.position),tilt:0})};
+      places.giftTable={name:'Gifts table (in the nave)',model:gifts,label:V(1.05,.45,2.4),slot:()=>({at:V(next('gifts',[-.2,.2]),.86,0).add(gifts.position),tilt:0})};
+      const cupboard=put(F.wallCupboard(S),0,0);
+      places.cupboard={name:'Cupboard (not needed)',model:cupboard,label:V(),
+        slot:()=>{const [x,y]=next('cupboard',[[-.2,.4],[.2,.4],[-.2,.04],[.2,.04]]);return {at:V(x,y,.03).add(cupboard.position),tilt:0};}};
     }
     places.chair.extra=missalStand;
     return places;
@@ -109,27 +112,43 @@ const PracticeGames=(()=>{
 
   // ---------- MG02: Set up the church ----------
   const setup={
-    how:['An object appears in front of you.','Tap the place in the church where it belongs before Mass.','Not needed today? Tap \u201CLeave in the cupboard\u201D.'],
+    how:['An object appears in front of you.','Drag it to the place where it belongs before Mass, or tap the place.','Not needed today? Swipe it aside, into the cupboard.'],
     note:'Look at the line about today\u2019s Mass. It decides some of the answers.',
     option:scenarioOption(['weekday','sunday','incense','lector'],'sunday'),
     start(c){
       const S=c.S,items=practiceSacristyCards(c.option,c.seed),places=sanctuary(S,true),brief=practiceScenarioBrief(c.option);
-      S.view({at:[-.05,.4,1.05],dir:[0,.95,1],w:4.35,h:6.1,d:.6},1);
-      const placements={},spots={};
-      let index=0,item=null,show=null,busy=false;
+      const V=S.V,placements={},spots={},inCupboard=[],stands=[];
+      let index=0,item=null,show=null,busy=false,tall=null,drag=null,near=null,size=100;
+      // Where the object is, compared with where it waits; it glides back when it is let go.
+      const away=V();
+      // On an upright screen the cupboard stands beside the object, at the front. A wide one has room at both sides.
+      const upright={sacristy:[-.95,2.05],giftTable:[1.05,2.05],cupboard:[1.2,3.5]},wide={sacristy:[-2.75,1.35],giftTable:[2.3,1.25],cupboard:[2.9,2.6]};
+      function arrange(){
+        const now=S.size.w/S.size.h<1.1;if(now===tall)return;
+        tall=now;
+        for(const [id,[x,z]] of Object.entries(tall?upright:wide)){
+          const p=places[id],from=p.model.position.clone();p.model.position.set(x,0,z);p.label.set(x,id==='cupboard'?-.02:.45,z+(id==='cupboard'?.42:.35));
+          // What already stands there comes along when the phone is turned.
+          for(const [thing,at] of stands)if(at===id)thing.position.add(p.model.position.clone().sub(from));
+        }
+        const narrow=tall&&S.size.w<360;for(const [id,short] of [['sacristy','Sacristy'],['giftTable','Gifts table']])spots[id].say(narrow?short:places[id].name);
+        S.view(tall?{at:[-.05,.4,1.5],dir:[0,.95,1],w:4.35,h:6.7,d:.6}:{at:[.1,.4,.95],dir:[0,.95,1],w:7,h:5.7,d:.6},1);
+      }
+      const waits=()=>tall?[.32,.83]:[.5,.84];
       for(const [id,p] of Object.entries(places)){
         spots[id]=S.spot(p.label,p.name,()=>choose(id),{kind:'place'});
         S.tap(p.model,()=>choose(id));if(p.extra)S.tap(p.extra,()=>choose(id));
       }
+      arrange();
       function deal(){
         const card=items[index];busy=false;
         c.progress(index,items.length);
-        for(const s of Object.values(spots))s.mark('right',false).mark('wrong',false);
+        for(const s of Object.values(spots))s.mark('right',false).mark('wrong',false).mark('glow',false);
         item=PracticeStage.item(S,P[card.id==='gospelsAltar'?'gospels':card.id==='altarCross'?'procCross':card.id==='procCandles'?'procCandles':card.id](S));
-        const tall=/Cross/.test(card.id),room=S.size.h-S.free.t-S.free.b;
-        show=PracticeStage.present(S,item,.5,tall?.78:.8,Math.min(tall?170:108,room*(tall?.36:.23)));
+        const long=/Cross/.test(card.id),room=S.size.h-S.free.t-S.free.b,[x,y]=waits();
+        size=Math.min(long?170:108,room*(long?.34:.22));away.set(0,0,0);
+        show=PracticeStage.present(S,item,x,y-(long?.03:0),size);
         c.task('Where '+(card.id==='ciborium'||card.id==='procCandles'?'do':'does')+' '+shortName(card)+' go?','Today: '+brief);
-        c.dock([{text:'Leave in the cupboard',act:()=>choose('cupboard'),icon:'sacristy'}]);
       }
       const shortName=card=>({chalice:'the chalice, with its linens,',gospels:'the Book of the Gospels',gospelsAltar:'the Book of the Gospels',
         procCross:'the processional cross',altarCross:'the cross',lectionary:'the Lectionary (readings)',missal:'the Missal (prayers)',
@@ -142,17 +161,19 @@ const PracticeGames=(()=>{
       }
       function choose(id){
         if(busy)return;
-        busy=true;show.stop();
+        busy=true;show.stop();drag=null;light(null);
         const card=items[index];placements[card.id]=id;
         const ok=practiceSacristyResult([card],placements).correct===1,goal=card.needed?ok?id:card.places[0]:'cupboard';
         const where=goal==='cupboard'?'in the cupboard':'at the '+placeName(goal);
         c.cue(ok?'ok':'bad');
         if(spots[id])spots[id].mark(ok?'right':'wrong');
+        if(!ok)spots[goal].mark('right');
+        stands.push([item,goal]);
         if(goal==='cupboard'){
-          const {at}=S.inFront(.5,1.3,50);
-          S.fly(item,{at,scale:.02,lift:0},500,()=>{item.visible=false;});
+          // It stands on a shelf, small enough to fit; the oldest makes room for the fifth.
+          const thing=item;inCupboard.push(thing);if(inCupboard.length>4)inCupboard.shift().visible=false;
+          S.fly(thing,{...places.cupboard.slot(card.id),scale:.3/thing.userData.big},650,()=>{if(ok)S.burst(thing.position.clone().add(V(0,.2,.1)),undefined,8);});
         }else{
-          if(!ok)spots[goal].mark('right');
           S.fly(item,{...places[goal].slot(card.id),scale:1},750,()=>{if(ok)S.burst(item.position.clone().add(S.V(0,.2,0)),undefined,12);});
         }
         const why=card.reason||(!card.needed?'It is not used at this Mass.':'');
@@ -161,8 +182,52 @@ const PracticeGames=(()=>{
         const go=()=>{c.say('');if(index===items.length)c.finish(result());else deal();};
         if(ok)c.later(why?2100:1150,go);else c.next(go);
       }
+      const screen=(o,v=V())=>{(o.isVector3?v.copy(o):o.getWorldPosition(v)).project(S.cam);return [(v.x+1)/2*S.size.w,(1-v.y)/2*S.size.h];};
+      const targets=()=>Object.entries(places).flatMap(([id,p])=>[p.model,p.extra].filter(Boolean).map(o=>[id,o.position.clone().add(V(0,id==='cupboard'?.38:id==='crossStand'?.25:.8,0))]));
+      // The place under the finger: its label, or else the thing itself, or else the nearest one.
+      function under(x,y){
+        for(const [id,s] of Object.entries(spots))if(!s.el.hidden&&Math.abs(s.x-x)<s.w/2+6&&Math.abs(s.y-y)<s.h/2+6)return id;
+        const hit=S.hitAt(x,y)?.object,own=hit&&Object.keys(places).find(id=>places[id].model===hit||places[id].extra===hit);if(own)return own;
+        const [a]=screen(V(-1,.8,0)),[b]=screen(V(1,.8,0));let best=null,gap=(b-a)*.31;
+        for(const [id,v] of targets()){const [px,py]=screen(v),d=Math.hypot(px-x,py-y);if(d<gap){gap=d;best=id;}}
+        return best;
+      }
+      function light(id){if(id===near)return;spots[near]?.mark('glow',false);near=id;spots[near]?.mark('glow');}
       deal();
-      return {update(dt){if(show&&!busy)show.frame(dt);}};
+      return {
+        // The object can be dragged to any place, or swiped aside into the cupboard.
+        down(x,y){
+          if(busy)return false;
+          const [fx,fy]=waits(),w=S.size.w-S.free.l-S.free.r,h=S.size.h-S.free.t-S.free.b;
+          if(Math.hypot(x-S.free.l-fx*w,y-S.free.t-fy*h)>Math.max(46,size*.62))return false;
+          const at=item.position.clone(),plane=new THREE.Plane().setFromNormalAndCoplanarPoint(S.cam.getWorldDirection(V()),at),from=S.onPlane(x,y,plane);
+          if(!from)return false;
+          drag={x,y,plane,from,moved:false,start:away.clone()};return true;
+        },
+        move(x,y){
+          if(!drag||busy)return;
+          if(!drag.moved&&Math.hypot(x-drag.x,y-drag.y)<8)return;
+          drag.moved=true;drag.dx=x-drag.x;drag.dy=y-drag.y;
+          const at=S.onPlane(x,y,drag.plane);if(at)away.copy(drag.start).add(at.sub(drag.from));
+          light(under(x,y));
+        },
+        up(id,cancelled){
+          const d=drag;drag=null;if(!d||busy)return;
+          if(cancelled){light(null);return;}
+          if(!d.moved){c.say('Drag it to its place, or tap the place.','hint');return;}
+          // A swipe towards the cupboard need not reach it: nothing else stands on that side. Speed does not count,
+          // because a slow phone would never be quick enough.
+          const aside=!near&&d.dx>55&&Math.abs(d.dy)<d.dx*.6;
+          if(near||aside)choose(near||'cupboard');
+        },
+        leave(){drag=null;light(null);},
+        update(dt){
+          arrange();
+          if(!show||busy)return;
+          show.frame(dt);item.position.add(away);
+          if(!drag)away.multiplyScalar(Math.max(0,1-dt*9));
+        }
+      };
     }
   };
 

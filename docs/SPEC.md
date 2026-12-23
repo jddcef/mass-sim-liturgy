@@ -198,6 +198,9 @@ All seventeen games are played in 3D on the whole screen. On every screen size:
 
 MG01 uses the simulator's own church and camera; the others use an isolated
 scene, during which the simulator's frame is skipped (`PracticeRoom.takeover`).
+In MG02 the cupboard, for what is not needed today, is a place with a label like all the
+others, never a button of its own. An object is dragged to a place, or the place is tapped,
+and a swipe aside puts it into the cupboard.
 MG02 and MG03 support only four labelled ordinary Mass arrangements, not special
 rites or a Bishop; cross and candles are one shared rank. MG06 inspects six
 before-Mass scenes, two of them correct. Its supported set is Lectionary/ambo,

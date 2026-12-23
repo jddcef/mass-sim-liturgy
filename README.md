@@ -87,9 +87,9 @@ or go on to the next game.
 - **Know your church** (MG01): tap a numbered marker in the simulator's church to
   fly in, then say whether this is what you were asked to find. Clues by name or
   by description.
-- **Sacristy scramble** (MG02): one object at a time is in your hand. Tap the place
-  in the church where it belongs, or leave it in the cupboard. A line about
-  today's Mass tells you what is needed.
+- **Sacristy scramble** (MG02): one object at a time is in your hand. Drag it to the
+  place in the church where it belongs, or tap the place. Swipe it aside into the
+  cupboard if it is not needed. A line about today's Mass tells you what is needed.
 - **Line up the procession** (MG03): tap who goes next, choose what they carry, and
   watch them walk into line. The procession then sets off.
 - **What comes next?** (MG04): ministers act out a moment of the Mass. Say what
