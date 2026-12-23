@@ -2757,7 +2757,13 @@ function practiceTreeHang(hung,{a,h}){
     const p={a:a+Math.cos(t)*r/PRACTICE_TREE.radius(height),h:height};
     if(free(p))return p;
   }
-  return want;
+  // Crowded all round: the nearest free place anywhere on the tree, or null when it is full.
+  let best=null,nearest=Infinity;
+  for(let height=low;height<=high;height+=.025)for(let i=0;i<90;i++){
+    const p={a:a+i*Math.PI/45,h:height},far=treeGap(p,want);
+    if(far<nearest&&free(p)){nearest=far;best=p;}
+  }
+  return best;
 }
 // The emptiest place on the side that faces the player, for hanging with a button. Bare parts of the tree come first.
 function practiceTreeFree(hung,front){

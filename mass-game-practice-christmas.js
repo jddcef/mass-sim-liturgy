@@ -495,6 +495,8 @@ Object.assign(PracticeGames,(()=>{
           if(d.m)return;
           if(d.over)choose(d.over);else if(!busy)[show.fx,show.fy]=d.home;
         },
+        // The how-to card opened in the middle of a drag: the figure goes back to the hand, and nothing is chosen.
+        leave(){if(drag)drag.over=null;this.up();},
         key(k){
           const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[k],m=d&&stage==='free'&&movers.find(o=>o.spot?.el===document.activeElement);if(!m)return false;
           move(m,m.it.position.x+d[0]*.1,m.it.position.z+d[1]*.1);return true;
@@ -656,8 +658,8 @@ Object.assign(PracticeGames,(()=>{
           const t=tray.find(x=>x.id===id);if(t.off)return;
           if(id!==sign.id){first=false;t.off=true;b=b||t.button;b.disabled=true;b.classList.add('wrong');c.cue('bad');c.say('Not the '+name(id).toLowerCase()+'. Try another sign.','bad');t.show.stop();const size=t.it.scale.x;S.tween(300,k=>t.it.scale.setScalar(Math.max(.0001,size*(1-k))),()=>{t.it.visible=false;});return;}
           answers.push({...sign,correct:first});c.cue('ok');c.say('Yes. '+sign.why+cite(sign.ref),'ok');
-          for(const x of tray)if(x!==t){x.off=true;x.show.stop();x.it.visible=false;}
-          item=t.it;show=t.show;stage='hang';const from=show.fx;S.tween(350,k=>{show.fx=from+(.5-from)*k;});
+          for(const x of tray){S.untap(x.it);if(x!==t){x.off=true;x.show.stop();x.it.visible=false;}}
+          item=t.it;show=t.show;stage='hang';const from=show.fx;S.tween(350,k=>{show.fx=from+(.5-from)*k;show.fy=.87-.13*k;}); // clear of the message below
           c.task('Hang the '+sign.name.toLowerCase()+' on the tree.','Tap a place, or drag it there. Swipe to turn the tree.');
           c.dock([{text:'Hang it here',kind:'primary',act:()=>hangSign(practiceTreeFree(hung,-yaw))}]);
         };
@@ -685,8 +687,8 @@ Object.assign(PracticeGames,(()=>{
       const swinging=[],models={},PALETTE=[['red','Red','#c9252d'],['gold','Gold','#e3ac2c'],['blue','Blue','#2b62c0'],['straw','Star','#e9c977'],['bow','Bow','#c8242c'],['bell','Bell','#e2b13c']],MOST=60;
       function add(want){
         if(stage!=='decorate')return;
-        if(pretty.length>=MOST){c.say('The tree is full. Light it, or take something off.','hint');return;}
-        const spot=practiceTreeHang(hung,want),holder=S.group(spin),p=on(spot.a,spot.h,.05);
+        const spot=pretty.length<MOST&&practiceTreeHang(hung,want);if(!spot){c.say('The tree is full. Light it, or take something off.','hint');return;}
+        const holder=S.group(spin),p=on(spot.a,spot.h,.05);
         const model=models[chosen]||(models[chosen]=bake(S,Decor[chosen](S))),copy=model.clone();
         holder.add(copy);holder.position.copy(p);holder.rotation.y=spot.a;holder.userData.swing=.35;swinging.push(holder);
         hung.push(spot);pretty.push({spot,holder});c.cue('tick');c.say('');S.tween(260,k=>holder.scale.setScalar(Math.max(.01,k*1.25)));tell();
@@ -804,7 +806,7 @@ Object.assign(PracticeGames,(()=>{
           const d={ArrowLeft:-1,ArrowRight:1}[k];if(!d||busy||stage==='top')return false;
           speed=clamp(speed+d*(stage==='lights'?3:1.6),-7,7);return true;
         },
-        leave(){turning=false;press=null;c.pressed(false,'turn');},
+        leave(){if(press?.item&&!busy)[show.fx,show.fy]=press.item.home;turning=false;press=null;c.pressed(false,'turn');},
         update(dt){
           for(const t of tray)if(t.show.on)t.show.frame(dt);
           tune?.(dt);

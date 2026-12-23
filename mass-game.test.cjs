@@ -439,8 +439,15 @@ const G=name=>run(name);
   assert.equal(parts(all).done,12);assert.equal(parts(all.map(p=>({...p,a:p.a-40*Math.PI}))).done,12);
   assert.equal(parts([{a:.1,h:.1},{a:-.1,h:.2},{a:2*Math.PI,h:.05}]).done,1);
   // Things never cover each other, however often the same branch is tapped.
-  const hung=[];for(let i=0;i<40;i++)hung.push(hang(hung,{a:0,h:.4}));
-  for(let i=0;i<hung.length;i++)for(let j=0;j<i;j++)assert.ok(run('treeGap')(hung[i],hung[j])>=G('PRACTICE_TREE').gap-1e-9,i+' and '+j);
+  // The most a game can hang is six signs and sixty decorations.
+  const gap=run('treeGap'),apart=G('PRACTICE_TREE').gap-1e-9;
+  for(const h of [.03,.4,.86]){
+    const hung=[];
+    for(let i=0;i<66;i++){const p=hang(hung,{a:0,h});assert.ok(p&&hung.every(q=>gap(p,q)>=apart),'number '+(i+1)+' at height '+h);hung.push(p);}
+  }
+  // A tree with no room left says so.
+  const packed=[];for(let h=0;h<=.9;h+=.03)for(let i=0;i<80;i++)packed.push({a:i*Math.PI/40,h});
+  assert.equal(hang(packed,{a:0,h:.4}),null);
   same(hang([],{a:1,h:2}),{a:1,h:G('PRACTICE_TREE').high});
   // Pressing the button while the tree turns decorates all of it.
   const auto=[];for(let i=0;i<30;i++)auto.push(hang(auto,free(auto,i*.45)));

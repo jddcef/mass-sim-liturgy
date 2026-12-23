@@ -128,6 +128,7 @@ const PracticeStage=(()=>{
 
     // ---------- tapping ----------
     function tap(object,action){object.userData.tap=action;tappable.push(object);return object;}
+    function untap(object){const i=tappable.indexOf(object);if(i>=0)tappable.splice(i,1);delete object.userData.tap;}
     function shown(o){for(;o;o=o.parent)if(!o.visible)return false;return true;}
     function hitAt(x,y){
       raycaster.setFromCamera(toNdc(x,y),cam);
@@ -290,7 +291,7 @@ const PracticeStage=(()=>{
       for(const x of owned)x.dispose();
     }
     const S={scene,cam,V,own,mat,ownMat,part,box,tube,ball,ring,lathe,group,picture,tint,tween,fly,shake,view,orbit,inFront,onPlane,
-      tap,hitAt,spot,clearSpots,bit,burst,puff,person,dusk,resize,update,render,dispose,
+      tap,untap,hitAt,spot,clearSpots,bit,burst,puff,person,dusk,resize,update,render,dispose,
       get size(){return size;},get free(){return free;},get clock(){return clock;},get disposed(){return disposed;}};
     return S;
   }
