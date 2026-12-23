@@ -104,12 +104,12 @@ The repository is `jddcef/mass-sim-liturgy`, renamed from
 and pull requests; do not commit directly to `main`. Consult the Magisterium MCP
 server for liturgical or Catholic questions and clarifications.
 
-**Next decision number: R311.** (R283-R289 of round 56 are used a second time by the
+**Next decision number: R312.** (R283-R289 of round 56 are used a second time by the
 open branch of round 55, and R276-R282 of round 54 by open PR #35.)
 
 | Round | PR | Content |
 |---|---|---|
-| 61 | [#38](https://github.com/jddcef/mass-sim-liturgy/pull/38) | Review of #38 (R305-R310): walks stay inside the walls of the parish churches (`parishWalls`) and go round the coffin (`coffinBox`), the font group and the coffin group keep their real distances (`nearFont`, `nearCoffin`), the coffin follows its bearer (`coffinSpot`), the altar cloth hangs on the smaller altars, breathing and smoke go on while a line is spoken, and the walk test really plays at three times the speed. |
+| 61 | [#38](https://github.com/jddcef/mass-sim-liturgy/pull/38) | Review of #38 (R305-R311): walks stay inside the walls of the parish churches (`parishWalls`) and go round the coffin (`coffinBox`), the font group and the coffin group keep their real distances (`nearFont`, `nearCoffin`), the coffin follows its bearer (`coffinSpot`), the altar cloth hangs on the smaller altars, breathing and smoke go on while a line is spoken, and the walk test really plays at three times the speed. |
 | 60 | [#40](https://github.com/jddcef/mass-sim-liturgy/pull/40) (merged) | Candlemas and Palm Sunday with incense and one to four altar servers: the first server puts the holy water down on the gift table, brings the thurible to the Priest and leads the procession, and puts the thurible down afterwards; without a Deacon the smoke at the Gospel follows the Priest; tests for 0–5 servers with and without a Deacon (R302–R304) |
 | 59 | [#38](https://github.com/jddcef/mass-sim-liturgy/pull/38) | Variable walking pace (R300-R301): short moves calm, long walks brisk (`paceFor`), and a Walking choice (Calm, Natural, Brisk) beside the playback speed in both pages; `mass-walks.test.cjs` holds every walk to its own limit. |
 | 58 | [#38](https://github.com/jddcef/mass-sim-liturgy/pull/38) | Room at the ambo (R296-R299): a place beside furniture keeps its real distance from it in the parish churches, and a body keeps 25-30 cm clear, so servers no longer stand inside the ambo, altar or credence; five ambos moved clear of a wall; chairs and servers' bench clear of the tabernacle (`parishFit`); the reader in "What comes next?" stands behind the ambo; `mass-walks.test.cjs` checks every standing place in every layout and in all 124 parish churches. |
