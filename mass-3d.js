@@ -672,7 +672,7 @@ function buildFont(){
   fontGroup=new THREE.Group();
   const origin=world(BAPTISM_PLACES.font);
   fontGroup.position.set(origin.x,0,origin.z);
-  const local=p=>{const w=world(p);return [w.x-origin.x,w.z-origin.z];};
+  const local=besideFont; // the same distances as the walks and the objects use (mass-walks.js)
   cylinder(fontGroup,0,.05,0,.38,.42,.1,'#cfc6b4','stone');
   cylinder(fontGroup,0,.45,0,.16,.2,.7,'#d8d0bf','stone');
   cylinder(fontGroup,0,.88,0,.45,.3,.22,'#e2dacb','stone');

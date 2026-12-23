@@ -27,7 +27,17 @@ function floorOf(mapped){
   return space?RealParishSpace.planToWorld(mapped,space):[(mapped[0]-500)*SCALE,(mapped[1]-440)*SCALE];
 }
 // Metres on the floor for a point of the reference plan. Only for places: a walk needs walkSpot or walkRoute.
-const floorAt=p=>floorOf(layoutPoint(p));
+const floorAt=p=>nearFont(p)||floorOf(layoutPoint(p));
+// The font, its table, the paschal candle and the places round them keep their real distances from each other, also
+// where a parish church squeezes the plan: they are one group in the scene (buildFont in mass-3d.js).
+const FONT_ZONE=[285,420,740,835];
+const besideFont=p=>p.map((n,i)=>(n-BAPTISM_PLACES.font[i])*SCALE);
+function nearFont(p){
+  const [left,right,top,bottom]=FONT_ZONE;
+  if(p[0]<left||p[0]>right||p[1]<top||p[1]>bottom||!walkOptions().baptism||typeof BAPTISM_PLACES==='undefined')return null;
+  const font=floorOf(layoutPoint(BAPTISM_PLACES.font)),[dx,dz]=besideFont(p),at=[font[0]+dx,font[1]+dz];
+  return insideWalls(at,BODY[1])?at:null;
+}
 // Where a movable fixture stands. Its position is already part of the chosen layout, so it is not mapped again.
 const fixtureFloor=q=>floorOf(typeof ChurchProfiles==='undefined'?q:ChurchProfiles.mapNave(q));
 const metresApart=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
@@ -51,7 +61,7 @@ function floorState(){
     !!options.baptism,!!options.nativity,...altarFootprint];
   for(const name in LAYOUT_DEFAULTS)key.push(churchLayout[name][0],churchLayout[name][1]);
   if(!floorCache||key.some((value,i)=>value!==floorCache.key[i])){
-    floorCache={key,obstacles:null,places:null,stands:new Map(),fits:new Map(),nodes:new Map(),ways:new Map()};
+    floorCache={key,obstacles:null,walls:undefined,route:null,places:null,stands:new Map(),fits:new Map(),nodes:new Map(),ways:new Map()};
   }
   return floorCache;
 }
@@ -144,6 +154,29 @@ function insideWalls(q,room=0){
   if(!space)return q[0]>-11.3&&q[0]<11.3&&q[1]>-10.15&&q[1]<10.5;
   return [[0,0],...(room?[[-room,0],[room,0],[0,-room],[0,room]]:[])].every(([x,z])=>RealParishSpace.pointInPolygon(q[0]+x,q[1]+z,space.polygon));
 }
+// The outside walls of a parish church, and their corners that stick out into it: a walk indoors goes round those.
+function parishWalls(){
+  // Asked very often while a way is looked for; whoever starts looking has just checked the church with floorState.
+  if(floorCache?.walls!==undefined)return floorCache.walls;
+  const state=floorState(),space=walkSpace();
+  if(!space)return state.walls=null;
+  const points=space.polygon,turn=points.map((p,i)=>{
+    const a=points.at(i-1),b=points[(i+1)%points.length];
+    return (p[0]-a[0])*(b[1]-p[1])-(p[1]-a[1])*(b[0]-p[0]);
+  });
+  const way=points.reduce((sum,p,i)=>{const q=points[(i+1)%points.length];return sum+p[0]*q[1]-q[0]*p[1];},0);
+  return state.walls={edges:points.map((p,i)=>[p,points[(i+1)%points.length]]),
+    corners:points.filter((p,i)=>turn[i]*way<-1e-9).map(([x,z])=>({name:'wall',box:[x-.02,x+.02,z-.02,z+.02]}))};
+}
+// Whether a straight walk between two spots inside the church leaves it. Whoever comes from outside, from the street or
+// the sacristy, passes a wall only once: at the door, where the rite's own waypoints lead.
+function leavesChurch(a,b){
+  const walls=parishWalls();
+  if(!walls)return false;
+  const side=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);
+  const crossed=walls.edges.filter(([c,d])=>side(a,b,c)*side(a,b,d)<0&&side(c,d,a)*side(c,d,b)<0).length;
+  return crossed>(insideWalls(a)&&insideWalls(b)?0:1);
+}
 const planOf=q=>[q[0]/SCALE+500,q[1]/SCALE+440];
 const chancelBars=(a,b)=>sanctuaryShape==='chancel'&&!walkSpace()&&chancelBlocks(planOf(a),planOf(b));
 // The nearest spot to p that is `side` metres to the side of all these footprints or `front` metres before or behind
@@ -198,8 +231,13 @@ function crossesBox(a,b,[l,r,back,front],margin){
 }
 // Whether a straight walk is barred. Somebody who already stands closer to a table than the usual clearance may
 // leave it (or arrive there) without keeping it.
+// A negative clearance goes round nothing but the walls of the church and keeps that far from their corners.
+const WALLS_ONLY=[-WALK_CLEARANCE,-.1];
 function walkBarred(a,b,clearance){
-  for(const o of floorCache.obstacles||walkObstacles()){
+  if(leavesChurch(a,b))return true;
+  const walls=clearance<0;
+  clearance=Math.abs(clearance);
+  for(const o of walls?parishWalls()?.corners||[]:routeObstacles()){
     if(!crossesBox(a,b,o.box,clearance-.002))continue;
     const near=Math.min(clearOf(a,o),clearOf(b,o));
     if(o.block&&near<=0)continue;
@@ -213,13 +251,15 @@ function walkCost(a,b,clearance){
   const through=(floorCache.places||walkPlaces()).filter(o=>crossesBox(a,b,o.box,.1)&&clearOf(a,o)&&clearOf(b,o)).length;
   return metresApart(a,b)+PLACE_DETOUR*through;
 }
+const routeObstacles=()=>floorCache?.route||(floorState().route=[...walkObstacles(),...parishWalls()?.corners||[]]);
 // Corners a walk may turn at: just outside every footprint, inside the church and not behind the seats at the wall.
 function walkNodes(clearance){
   const state=floorState();
   if(state.nodes.has(clearance))return state.nodes.get(clearance);
-  const obstacles=walkObstacles(),space=walkSpace(),gap=clearance+.004;
+  const walls=clearance<0,obstacles=walls?parishWalls()?.corners||[]:routeObstacles(),space=walkSpace();
+  const gap=Math.abs(clearance)+.004;
   const corners=(list,gap)=>list.flatMap(({box:[l,r,b,f]})=>[[l-gap,b-gap],[r+gap,b-gap],[l-gap,f+gap],[r+gap,f+gap]]);
-  const points=[...corners(obstacles,gap),...corners(walkPlaces(),.11)];
+  const points=[...corners(obstacles,gap),...(walls?[]:corners(walkPlaces(),.11))];
   if(sanctuaryShape==='chancel'&&!space){
     for(const [wall,span] of [[CHANCEL.walls[0],CHANCEL.doors.left],[CHANCEL.walls[1],CHANCEL.doors.right]])
       for(const side of [-14,14])points.push(floorOf([wall+side,(span[0]+span[1])/2]));
@@ -242,9 +282,9 @@ function wayRound(a,b){
   }
   return ways.get(key);
 }
-function findWay(a,b){
+function findWay(a,b,clearances=[WALK_CLEARANCE,.12,...WALLS_ONLY]){
   if(walkCost(a,b,WALK_CLEARANCE)<=metresApart(a,b))return [b];
-  for(const clearance of [WALK_CLEARANCE,.12]){
+  for(const clearance of clearances){
     const nodes=walkNodes(clearance),dist=new Map(),from=new Map(),open=new Set();
     const last=new Map();
     let best=null,length=walkCost(a,b,clearance);
@@ -269,7 +309,7 @@ function findWay(a,b){
       return way;
     }
   }
-  return [b]; // No way round, as in the smallest churches: better straight on than not at all.
+  return [b]; // No way at all: better straight on than not at all.
 }
 // The walk through points of the reference plan, in metres: {pts, legs, length}. legs[i] is the distance at which
 // planned point i is reached; seat is the distance at which somebody turns to step back into a seat.
@@ -364,7 +404,8 @@ function crowdWalk(step,index,count,home,spot){
   const station=stations[(index/3)%stations.length];
   const aisle=side<0?lanes[0]:lanes[1],outer=side<0?112:888;
   const route=(...points)=>{
-    const pts=points.map(p=>p===home?spot||floorAt(home):floorAt(p));
+    // In a church whose walls step in, the straight way to the next point may lead outside or brush past a corner.
+    const pts=points.map(p=>p===home?spot||floorAt(home):floorAt(p)).flatMap((q,i,all)=>i&&walkBarred(all[i-1],q,WALLS_ONLY[0])?findWay(all[i-1],q,WALLS_ONLY):[q]);
     return {pts,length:pts.reduce((sum,q,i)=>i?sum+metresApart(pts[i-1],q):0,0)};
   };
   const walk={home,a,b:a+duration,there:route(home,[aisle,home[1]],[aisle,340],station),

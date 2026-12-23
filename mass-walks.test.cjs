@@ -26,7 +26,7 @@ vm.runInContext(`
 
   // Plays the whole celebration at 20 frames a second, exactly as the page does, and measures every step taken.
   // Returns the seconds it takes. A step already played in this church, with the same walks, is not played again.
-  function play(where,advance=(time)=>paceClock(time,time+FRAME,FRAME),known=new Map()){
+  function play(where,advance=(time)=>paceClock(time,time+FRAME,FRAME),known=new Map(),rate=1){
     const roles=Object.keys(ACTORS).filter(role=>scenario.visible.has(role));
     // Those who walk in one step, and how fast they may: the longer the way, the faster. Everybody else is where the step
     // before left them.
@@ -39,7 +39,7 @@ vm.runInContext(`
     const check=u=>{for(const [who,{at,pace}] of walkers){
       const spot=at(u),step=shown.has(who)?metresApart(shown.get(who),spot):0;
       // The frame in which a step begins also holds what was left of the step before, so it is measured by the fastest pace.
-      assert.ok(step<=(last?pace(last,u):PACE_LONG)*walkPace*FRAME*ROOM,who+' moves '+step.toFixed(2)+' m in one frame in '+STEPS[i].title+', '+where);
+      assert.ok(step<=(last?pace(last,u):PACE_LONG)*walkPace*rate*FRAME*ROOM,who+' moves '+step.toFixed(2)+' m in one frame in '+STEPS[i].title+', '+where);
       shown.set(who,spot);
     }last=u;};
     for(;;){
@@ -115,10 +115,10 @@ vm.runInContext(`
     assert.equal(walkHeading(i,'P',.3499),0,'he takes the chair facing the people');
   }
   // Faster playback moves people faster in proportion, and catching up after a spoken line does not make them jump.
-  play('at three times the speed',time=>{
-    const next=paceClock(time,time+3*FRAME,3*FRAME);
-    return Math.min(next,paceClock(time,next,FRAME));
-  });
+  {
+    const once=play('at the usual speed'),thrice=play('at three times the speed',time=>paceClock(time,time+3*FRAME,3*FRAME),undefined,3);
+    assert.ok(Math.abs(thrice*3-once)<once*.03,'three times the speed takes a third of the time: '+once.toFixed(0)+' and '+thrice.toFixed(0)+' s');
+  }
   play('after spoken lines',time=>paceClock(time,Math.min(TOTAL,time+4),FRAME));
   // The viewer's choice of pace holds for everybody, and changes how long the Mass takes.
   {
@@ -193,7 +193,29 @@ vm.runInContext(`
     }
   }
 
-  // The parish churches have their own shapes and scales: there, too, nobody jumps, runs or stands in the furniture.
+  // Follows the walks indoors, of ministers and communicants, and finds nobody outside the walls on the way.
+  function checkWalls(space,seats,where){
+    const inside=q=>RealParishSpace.pointInPolygon(q[0],q[1],space.polygon),followed=new Set();
+    const follow=(pts,who)=>{
+      const way=JSON.stringify(pts);
+      if(followed.has(way))return;
+      followed.add(way);walks++;
+      for(let i=1;i<pts.length;i++){
+        const [a,b]=[pts[i-1],pts[i]],n=Math.ceil(metresApart(a,b)/.1);
+        if(inside(a)&&inside(b))for(let k=1;k<n;k++)assert.ok(inside(lerp(a,b,k/n)),who+' walks through a wall '+where);
+      }
+    };
+    STEPS.forEach((step,i)=>{
+      for(const role of Object.keys(ACTORS))if(scenario.visible.has(role))for(const part of walksOf(i,role).parts)follow(part.pts,role+' in '+step.title);
+      if(step.special?.type==='communion')seats.forEach(({x,z},n)=>{
+        const walk=crowdWalk(step,n,seats.length,RealParishSpace.worldToPlan(x,z,space),[x,z]);
+        if(walk)for(const way of [walk.there,walk.back])follow(way.pts,'person '+n+' in '+step.title);
+      });
+    });
+  }
+
+  // The parish churches have their own shapes and scales: there, too, nobody jumps, runs, stands in the furniture or walks
+  // through a wall.
   churchLayout=structuredClone(LAYOUTS.opening);
   ADCT_PARISHES.forEach((parish,n)=>{
     const space=RealParishSpace.create(parish),seats=[];
@@ -209,8 +231,14 @@ vm.runInContext(`
     }
     const bench=[640,680,720,760].map(x=>standAt([x,55]));
     bench.forEach((q,i)=>assert.ok(!i||q[0]-bench[i-1][0]>.5,'room for each server on the bench in '+parish.name));
-    if(n%41)return;
+    // The table by the font stands where the scene draws it: at its real distance from the font.
+    scenario={options:{baptism:true}};
+    const middle=name=>{const [l,r,b,f]=box(name);return [(l+r)/2,(b+f)/2];};
+    const [font,table]=[middle('font'),middle('font table')],drawn=besideFont(BAPTISM_PLACES.table);
+    assert.ok(metresApart(table,[font[0]+drawn[0],font[1]+drawn[1]])<1e-9&&metresApart(table,floorAt(BAPTISM_PLACES.garment))<1e-9,'the font table in '+parish.name);
     scenario=buildScenario(three);
+    checkWalls(space,RealParishSpace.generatePews(space).seats,'in '+parish.name);
+    if(n%41)return;
     play('in '+parish.name);
   });
   console.log('Passed '+walks+' walks past the furniture and '+frames+' frames at '+FPS+' a second in '+Object.keys(LAYOUTS).length+' layouts.');

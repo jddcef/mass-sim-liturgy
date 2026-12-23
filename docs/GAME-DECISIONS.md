@@ -790,3 +790,12 @@ incense at 1x, in the layout the pages open with; the rite itself is timed at 8:
 |---|---|---|---|---|
 | R300 | How fast does somebody walk? | It depends on the way: at most 1.4 m/s for up to 2 m, rising evenly to 2.4 m/s from 10 m. This replaces the single limit of R292: short moves at the altar look calmer, and a Mass takes 11:11 instead of 11:43. People going to Communion keep the limit of 2 m/s. | One limit of 2.5 m/s (10:38) or 3 m/s (9:56) for every walk, which makes the short moves hasty | User request; developer |
 | R301 | Can the viewer choose? | Yes: **Walking** beside the playback speed, in the simulator and the game. Calm is three quarters of the natural pace (12:53), Brisk 1.3 times (10:04, up to 3.1 m/s, which looks like hurrying). It is remembered on the device. The playback speed still speeds up the whole rite, walking included. The game's own errands before and after Mass keep their pace (R294). | A slider in m/s; a setting in the church appearance, where it would be hard to find during Mass | User request; developer |
+
+## Round 60: Walls and the font in the parish churches
+
+Found in the review of pull request #38.
+
+| # | Question | Choice | Alternatives considered | Source |
+|---|---|---|---|---|
+| R302 | May a walk leave the church? | No. Where the walls of a parish church step in, 609 walks of ministers in 52 churches and about 2,000 of communicants in 40 went straight through an outside wall. Indoors everybody now goes round the corners of the walls, 30 cm clear where there is room. Whoever comes from the street or the sacristy passes a wall once, at the door. In a corner closed off by furniture somebody passes the furniture rather than the wall. | More waypoints by hand for each church | Review of #38; developer |
+| R303 | Where do the font's table and the things on it stand? | Everything round the font keeps its real distance from it (`nearFont` in `mass-walks.js`): the table, the paschal candle, the white garment and chrism, the family and the minister. Before, the scene drew the table at that distance while the rest followed the squeezed plan, typically 66 cm away. The benches of the parish churches still leave no space for the font. | Moving only the footprint of the table: the garment would still lie beside it | Review of #38; developer |
