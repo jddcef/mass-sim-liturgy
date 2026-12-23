@@ -2466,6 +2466,7 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
     const away=G('sacristanPackAway')(options);
     assert.doesNotMatch(away.find(i=>i.id==='vessels').name,/chalice, paten/,'no chalice was used');
     assert.equal(away.find(i=>i.id==='stripAltarLinens').needed,true,'altar stripped after the celebration (n. 33)');
+    assert.equal(away.find(i=>i.id==='procBack').needed,false,'the Cross and its candles stay at the altar (n. 33)');
   }
   assert.ok(STEPS.some(s=>s.key===38&&s.title==='Prayer over the People'));
   assert.ok(STEPS.some(s=>s.key===40&&s.title==='Silent Departure'));

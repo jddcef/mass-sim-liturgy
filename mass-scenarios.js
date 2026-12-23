@@ -1832,7 +1832,7 @@ function applyGoodFriday(steps,options,initialPos,initialProps){
     recession.dur=24;
     recession.text='All, after genuflecting to the Cross, depart in silence. After the celebration the altar is stripped: the cloth, corporal and Missal are removed, but the Cross remains on the altar with two or four candlesticks for prayer and veneration.';
     recession.ref='Roman Missal, Friday of the Passion of the Lord, nn. 32\u201333';
-    recession.props={...(recession.props||{}),corporal:[{hide:true,t:.95}]};
+    recession.props={...(recession.props||{}),corporal:[{hide:true,t:1}]};
     recession.say=[];
     recession.bell=[];
     recession.smoke=[];

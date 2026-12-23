@@ -690,7 +690,7 @@ vm.runInContext(fs.readFileSync('mass-rite-exposition.js','utf8')+'\n'+fs.readFi
     assert.equal(propAt(idx(17.5),'ciborium',.5).by,holder,'the ciborium is brought by '+holder);
     assert.equal(stripping.title,'Reposition of the Blessed Sacrament');
     assert.ok(!stripping.props.corporal,'the altar is stripped only after the celebration (Roman Missal, Good Friday, n. 33)');
-    assert.ok(propAt(idx(37),'corporal',.5)&&!propAt(idx(37),'corporal',.5).hide,'corporal still on the altar at the Prayer after Communion');
+    assert.ok(propAt(idx(37),'corporal',.5)&&!propAt(idx(37),'corporal',.5).h,'corporal still on the altar at the Prayer after Communion');
     const collect=STEPS[idx(8)];
     assert.deepEqual(collect.orans.P,[[.2,.85]],'Collect said with hands extended (Roman Missal, Good Friday, n. 6)');
     assert.ok(collect.acts.P.some(([a])=>/hands extended/.test(a)));

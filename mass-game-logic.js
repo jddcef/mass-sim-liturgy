@@ -1200,7 +1200,7 @@ function sacristanPackAway(options,team=serverTeam(options.serverCount)){
   const has=r=>team.includes(r);
   return [
     {id:'candlesOut',name:'Extinguish the altar candles',place:'altar',needed:true,ref:'Judgement call (after the ministers leave)'},
-    {id:'procBack',name:'Return the processional cross and candles to the sacristy',place:'sacristy',needed:has('X')||has('C1'),ref:'GIRM 105'},
+    {id:'procBack',name:'Return the processional cross and candles to the sacristy',place:'sacristy',needed:(has('X')||has('C1'))&&!options.goodFriday,ref:'GIRM 105'},
     {id:'booksBack',name:'Return the Missal, Lectionary and Book of the Gospels',place:'sacristy',needed:true,ref:'GIRM 105'},
     {id:'vessels',name:options.goodFriday?'Wash the Communion plate (no chalice or paten was used today)':'Wash the chalice, paten and ciborium (already purified at Mass)',place:'sacristy',needed:true,ref:options.goodFriday?'Roman Missal, Friday of the Passion of the Lord, nn. 21, 29':'GIRM 163, 183, 279'},
     {id:'linens',name:'Purificators, corporal and towel to the linen basket',place:'sacristy',needed:true,ref:'GIRM 105'},
