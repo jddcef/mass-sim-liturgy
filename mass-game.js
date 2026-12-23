@@ -2298,7 +2298,13 @@ function cancelSetup(){
   if(game.resumePlaying&&game.phase==='mass'&&!game.active)setPlaying(true);
 }
 function initialiseGame(){
-  if(!scene)return;
+  if(!scene){
+    // No 3D view: hide the setup menu, whose Start button could not work, and leave the
+    // status message with its link to the floor-plan view in sight.
+    const setup=typeof document!=='undefined'&&document.getElementById?document.getElementById('gameSetup'):null;
+    if(setup)setup.hidden=true;
+    return;
+  }
   buildGameScene();
   buildSetupForm();
   initialiseGameView();

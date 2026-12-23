@@ -2454,7 +2454,24 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
   assert.ok(STEPS.some(s=>s.key===16.5&&s.title==='Showing of the Holy Cross (Ecce lignum Crucis)'));
   assert.ok(STEPS.some(s=>s.key===16.7&&s.title==='Adoration of the Holy Cross (Adoratio Sanctae Crucis)'));
   assert.ok(STEPS.some(s=>s.key===17.5&&s.title==='Bringing the Blessed Sacrament from the Altar of Repose'));
-  assert.ok(STEPS.some(s=>s.key===36&&s.title==='Reposition & Stripping of the Altar'));
+  assert.ok(STEPS.some(s=>s.key===36&&s.title==='Reposition of the Blessed Sacrament'));
+  assert.equal(presets.goodFriday.fields.collection,false,'no collection on Good Friday');
+  assert.equal(norm('S',{...raw,collection:true}).options.collection,false,'a collection is switched off on Good Friday');
+  {
+    const prep=G('sacristanSetup')(options),needed=id=>prep.find(i=>i.id===id).needed;
+    for(const id of ['altarCloth','altarCandles','altarCross','procCross','gospels','gospelsAltar'])assert.equal(needed(id),false,id+' is not set out: the altar is bare (Roman Missal, Good Friday, n. 3)');
+    assert.equal(needed('altarClothGF'),true,'altar cloth waits on the credence until Communion (n. 22)');
+    assert.equal(needed('passionTexts'),true);
+    assert.doesNotMatch(prep.find(i=>i.id==='missal').name,/Preface|EP /,'no Preface or Eucharistic Prayer to mark');
+    const away=G('sacristanPackAway')(options);
+    assert.doesNotMatch(away.find(i=>i.id==='vessels').name,/chalice, paten/,'no chalice was used');
+    assert.equal(away.find(i=>i.id==='stripAltarLinens').needed,true,'altar stripped after the celebration (n. 33)');
+    assert.equal(away.find(i=>i.id==='procBack').needed,false,'the Cross and its candles stay at the altar (n. 33)');
+    const usher=G('normaliseGameOptions')('U',{goodFriday:true});
+    assert.equal(usher.options.goodFriday,false,'no collection usher on Good Friday');
+    assert.equal(usher.options.collection,true);
+    assert.ok(usher.notes.some(n=>/collection usher/.test(n)));
+  }
   assert.ok(STEPS.some(s=>s.key===38&&s.title==='Prayer over the People'));
   assert.ok(STEPS.some(s=>s.key===40&&s.title==='Silent Departure'));
   assert.ok(!STEPS.some(s=>s.key===7),'no Gloria on Good Friday');
