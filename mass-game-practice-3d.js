@@ -103,7 +103,9 @@ const PracticeStage=(()=>{
       const v=current(),W=size.w,H=size.h,fw=Math.max(90,W-free.l-free.r),fh=Math.max(90,H-free.t-free.b);
       const tan=Math.tan(FOV*Math.PI/360),need=Math.max(v.h/2/tan*(H/fh),v.w/2/(tan*W/H)*(W/fw))+v.d;
       const s=new THREE.Spherical().setFromVector3(v.dir);
-      s.theta+=orbit.yaw;s.phi=clamp(s.phi+orbit.pitch,.12,1.52);
+      s.theta+=orbit.yaw;
+      // Normally the camera stays above the floor; a scene that looks up may start below that.
+      s.phi=clamp(s.phi+orbit.pitch,.12,Math.max(1.52,s.phi));
       cam.position.copy(v.at).add(V().setFromSpherical(s).multiplyScalar(need));
       cam.aspect=W/H;cam.lookAt(v.at);
       cam.setViewOffset(W,H,-(free.l-free.r)/2,-(free.t-free.b)/2,W,H);
@@ -137,9 +139,9 @@ const PracticeStage=(()=>{
     }
     // A label that stays with a thing in the scene. With an action it is a real button, so every game can
     // also be played with the keyboard or a screen reader.
-    function spot(target,text,action=null,{dy=0,kind='',aria=''}={}){
+    function spot(target,text,action=null,{dy=0,kind='',aria='',hold=null}={}){
       const el=document.createElement(action?'button':'span');
-      if(action){el.type='button';el.onclick=()=>action();}
+      if(action){el.type='button';el.onclick=()=>action();el.holdAction=hold;}
       el.className='practiceSpot '+kind;el.textContent=text;
       if(aria)el.setAttribute('aria-label',aria);
       spots.append(el);
@@ -198,14 +200,18 @@ const PracticeStage=(()=>{
       const level=peopleLevel||PeopleDetail.level();
       const figure=PeopleModels.createFigure({app:PeopleModels.appearance({seed:'practice-'+seed,role,vest,colour,child}),
         level:level.blocks?PeopleModels.levels.simple:level,castShadow:true});
-      const p={figure,root:figure.root,posture:'stand',action:'',orans:false,extra:{},holding:{},plan:null,dirty:true,route:[],speed:1.5,
+      const p={figure,root:figure.root,posture:'stand',action:'',orans:false,extra:{},holding:{},plan:null,dirty:true,route:[],speed:1.5,pace:0,striding:false,
         hold(items){
           for(const o of Object.values(p.holding))scene.remove(o);
           p.holding=items;for(const o of Object.values(items))scene.add(o);
-          p.plan=PeopleModels.holdPlan(Object.keys(items));p.dirty=true;
+          p.lift(0);
         },
+        // Raises what is held; the hands stay on it.
+        lift(height){p.plan=PeopleModels.holdPlan(Object.keys(p.holding),{lift:[0,height,0]});p.dirty=true;},
         set(posture,orans=false,action=''){p.posture=posture;p.orans=orans;p.action=action;p.dirty=true;},
         go(points,then=null,speed=1.5){p.route=points.map(q=>V(q[0],q[1]||0,q[2]));p.then=then;p.speed=calm()?speed*3:speed;},
+        // Walks on the spot, for scenes in which the church moves past instead.
+        stride(distance){p.pace+=distance/1.35;p.dirty=true;p.striding=distance>.0005;},
         put(px,pz,t){p.root.position.set(px,0,pz);if(t!==undefined)p.root.rotation.y=t;p.dirty=true;}
       };
       p.root.scale.setScalar(scale);p.put(x,z,turn);
@@ -227,7 +233,7 @@ const PracticeStage=(()=>{
           p.dirty=true;
         }
         if(!p.dirty)continue;
-        PeopleModels.pose(p.figure,p.posture,p.action,walking?clock:p.phase||1,walking,p.orans,{...p.extra,hold:p.plan});
+        PeopleModels.pose(p.figure,p.posture,p.action,walking?clock:p.striding?p.pace:p.phase||1,walking||p.striding,p.orans,{...p.extra,hold:p.plan});
         for(const [name,o] of Object.entries(p.holding))PeopleModels.placeHeld(p.figure,p.plan,name,o);
         p.dirty=false;
       }
@@ -373,16 +379,18 @@ const PracticeStage=(()=>{
     }
   };
   // The sanctuary shell: floor, step, carpet, back wall with a crucifix and two windows.
-  function church(S,{wall=-3.1,step=true,windows=true}={}){
+  function church(S,{wall=-3.1,step=true,windows=true,crucifix=true}={}){
     const g=S.group();
     S.part(g,new THREE.PlaneGeometry(40,40),S.mat('#d8ccb6','stone'),0,0,0,-Math.PI/2);
     if(step)S.box(g,9,.08,5.4,S.mat('#e7dfcd','stone'),0,.0,wall+2.6);
     S.box(g,14,6.4,.3,S.mat('#ece3d0','stone'),0,3.2,wall-.15);
     S.box(g,14,.22,.12,S.mat('#c9b792','stone'),0,.11,wall+.05);
     for(const x of [-4.6,4.6]){S.tube(g,.24,.28,6,S.mat('#f3ecdd','stone'),x,3,wall+.4);S.box(g,.72,.2,.72,S.mat('#c9b792','stone'),x,.1,wall+.4);}
-    const cross=S.group(g,0,2.75,wall+.06);
-    S.box(cross,.12,1.7,.08,S.mat(DARK,'wood'));S.box(cross,.95,.12,.08,S.mat(DARK,'wood'),0,.38,0);
-    corpus(S,cross,.95,.06);
+    if(crucifix){
+      const cross=S.group(g,0,crucifix===true?2.75:crucifix,wall+.06);
+      S.box(cross,.12,1.7,.08,S.mat(DARK,'wood'));S.box(cross,.95,.12,.08,S.mat(DARK,'wood'),0,.38,0);
+      corpus(S,cross,.95,.06);
+    }
     if(windows)for(const x of [-2.35,2.35]){
       const glass=S.picture(128,256,(c,w,h)=>{
         const hues=['#2c6fb0','#c8433a','#e2b03c','#3b8f5a','#7a4c9c','#3a9db8'];
@@ -507,6 +515,16 @@ const PracticeStage=(()=>{
     procSet(S){
       const g=S.group(null),c=Props.procCross(S,1);g.add(c);for(const x of [-.24,.24]){const k=Props.candle(S,.24);k.position.x=x;g.add(k);}return g;
     },
+    // Four small bells on one handle, standing on their rims.
+    handBell(S){
+      const g=S.group(null),gold=S.mat(GOLD,'gold');
+      S.tube(g,.017,.021,.15,S.mat(DARK,'wood'),0,.3,0);S.ball(g,.026,gold,0,.385,0);S.lathe(g,[[0,.05],[.05,.045],[.1,.015],[.1,0],[0,.02]],gold,0,.18,0);
+      for(let i=0;i<4;i++){
+        const a=i*1.571+.785,b=S.group(g,Math.cos(a)*.068,0,Math.sin(a)*.068);
+        S.lathe(b,[[.062,.0],[.066,.004],[.052,.035],[.042,.09],[.03,.125],[0,.135]],gold,0,.05,0);S.ball(b,.014,S.mat('#8d6a2a','gold'),0,.05,0);S.tube(b,.006,.006,.03,gold,0,.19,0);
+      }
+      return g;
+    },
     booksPile(S){
       const g=S.group(null);[['#a5322c','cross'],['#2c6e68','lines'],['#d3a33a','jewel']].forEach(([c,e],i)=>{const b=book(S,c,e);b.position.y=i*.082;b.rotation.y=i*.16-.16;g.add(b);});g.userData.rest=.45;return g;
     },
@@ -530,9 +548,9 @@ const PracticeStage=(()=>{
       S.box(g,.2,.16,.004,S.mat('#ece6d8','matt'),0,.17,.172,-.1);return g;
     },
     giftTable(S){const g=S.group(null),t=Furniture.table(S,.95);t.scale.setScalar(.6);g.add(t);const p=Props.paten(S);p.position.set(-.1,.515,0);g.add(p);const w=Props.wine(S);w.scale.setScalar(.7);w.position.set(.15,.515,0);g.add(w);return g;},
-    vestments(S){
+    vestments(S,colour=GREEN){
       const g=S.group(null);S.tube(g,.012,.012,.12,S.mat('#7b7f84','silver'),0,.93,0);
-      S.lathe(g,[[.1,.86],[.2,.74],[.34,.2],[.36,.05]],S.mat(GREEN,'cloth')).scale.z=.35;
+      S.lathe(g,[[.1,.86],[.2,.74],[.34,.2],[.36,.05]],S.mat(colour,'cloth')).scale.z=.35;
       S.box(g,.06,.72,.01,S.mat('#e4c36d','gold'),0,.44,.115,-.05);S.box(g,.34,.05,.01,S.mat('#e4c36d','gold'),0,.62,.1);return g;
     },
     dustCover(S){const g=S.group(null),a=Furniture.altar(S);a.scale.setScalar(.45);g.add(a);S.box(g,.9,.03,.42,S.mat('#6f8f77','cloth'),0,.462,0);S.box(g,.9,.18,.012,S.mat('#6f8f77','cloth'),0,.375,.212);return g;},

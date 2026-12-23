@@ -77,7 +77,7 @@ universal requirements.
 ### Practice room
 
 Choose **Mini-games** at the top of setup (in every menu layout), or directly
-in the simulator header, for eleven optional 3D games. Each one fills the whole
+in the simulator header, for seventeen optional 3D games. Each one fills the whole
 screen: one line at the top says what to do, and large buttons sit under your
 thumbs at the bottom (or on the right when a phone is held sideways). A short
 **how to play** card opens first; the **?** button shows it again and pauses the
@@ -97,8 +97,13 @@ game.
   with ribbons, then remember which ribbon opens the book at which text.
 - **M.C. spot-check** (MG06): look around the sanctuary and tap what is wrong, or
   say that all is correct. The camera shows it being put right.
+- **Route rehearsal** (MG07): draw the way through the church with your finger, or
+  steer with arrows, without cutting through benches or people. The server then
+  walks it.
 - **Pack away properly** (MG08): after Mass, **Do it**, **Not used today** or
   **Never do this**.
+- **Sound desk** (MG09): before each part of the Mass, slide up only the faders that
+  are needed and choose the slide. Turn a squealing microphone down quickly.
 - **Swing the thurible** (MG10): a ring closes on the left, centre or right. Swing
   that way when it turns green: tap the ring, swipe, or use the buttons.
 - **Light the candle** (MG11): drag anywhere to carry the flame to the wick and
@@ -107,17 +112,32 @@ game.
   glow; let go when the marker is in the green.
 - **At the altar** (MG13): through the Priest's eyes, bring the corporal, Missal,
   purificator and vessels to their places, then break the Host at the *Agnus Dei*.
+- **Ring the tower bells** (MG14): lights slide down four bell ropes. Pull each rope
+  as its light reaches the ring, and hold for a long peal. Ring the Angelus, a call
+  to Mass or one of four hymns, and learn when the bells stay silent.
+- **Colour of the day** (MG15): help the Priest to vest, then pick the vestment for
+  each day.
+- **Ring the altar bell** (MG16): watch the Priest during the Eucharistic Prayer and
+  ring at the right moments.
+- **Carry the candle** (MG17): hold **Walk** to stay level with the processional
+  cross, and hold **Shield** when a draught blows.
 
-Swing, candle and charcoal open at an **Easy** pace, and also offer **Full speed**
-and **No timing**. Every game works with touch, mouse or keyboard: Tab and Enter
-reach every place and button, `1`-`9` press the buttons at the bottom, arrow keys
-swing, move the flame and turn pages, and the space bar holds the coal. Drag to
-look from the side in the games that place or find things. **Escape** goes back to
-the list of games, and closes the Practice room from there.
+The games with timing (MG09-MG12, MG14, MG16 and MG17) open at an **Easy** pace, and
+also offer **Full speed** and **No timing**. Every game works with touch, mouse or
+keyboard: Tab and Enter reach every place and button, `1`-`9` press the buttons at the
+bottom (in the tower, `1`-`4` pull the ropes), arrow keys swing, steer, move the flame
+and turn pages, and the space bar holds the coal, rings the altar bell and walks with
+the candle, which `S` shields. Drag to look from the side in the games that place or
+find things. **Escape** goes back to the list of games, and closes the Practice room
+from there.
 
 These are games, not rubrics, a ritual candle order, or instructions for actual
 fire or charcoal. Do not copy them with real flame, fuel, hot equipment or sacred
 vessels.
+
+Customs differ too. The Missal leaves the altar bell to local custom, the pattern of
+the Angelus is not a rule, and your diocese may have its own feasts and colours. Real
+tower bells play one note each; in the game's hymns each rope plays several.
 
 Preparation and procession support four ordinary Mass arrangements: one server,
 four servers, five servers with incense and a Deacon, or two servers with a

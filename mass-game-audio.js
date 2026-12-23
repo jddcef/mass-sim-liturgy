@@ -191,6 +191,48 @@ const GameAudio=(()=>{
   }
   // Backing track for the screen operator: a soft organ-like chord loop, different for each part.
   // Illustrative only: a parish would play its own licensed recordings.
+  // A tower bell, worked out once for each note and then replayed, so that a phone can ring many at once.
+  const cast=new Map();
+  function castBell(midi){
+    if(cast.has(midi))return cast.get(midi);
+    const rate=22050,length=Math.round(rate*3.4),buffer=ctx.createBuffer(1,length,rate),data=buffer.getChannelData(0);
+    const f=440*Math.pow(2,(midi-69)/12);
+    for(const [ratio,amp,decay] of TOWER)for(const split of ratio<3?[-1,1]:[0]){
+      const w=2*Math.PI*f*ratio*(1+split*(.0006+ratio*.0002))/rate;if(w>2.8)continue;
+      // Each partial is a turning vector that slowly shrinks: two multiplications a sample instead of a sine.
+      const shrink=Math.exp(-5/(rate*3.2*decay)),c=Math.cos(w)*shrink,s=Math.sin(w)*shrink;
+      let x=0,y=(split?amp*.5:amp)*(ratio===.5?.7:ratio===1.19?.7:1);
+      for(let i=0;i<length;i++){data[i]+=x;const n=x*c+y*s;y=y*c-x*s;x=n;}
+    }
+    for(let i=0;i<60;i++)data[i]*=i/60;
+    for(let i=0;i<2000;i++)data[length-1-i]*=i/2000;
+    cast.set(midi,buffer);return buffer;
+  }
+  function towerBell(midi,gain=.2){
+    if(!enabled||!ensure())return;
+    const now=ctx.currentTime,src=ctx.createBufferSource(),g=ctx.createGain();
+    src.buffer=castBell(midi);g.gain.value=gain;src.connect(g).connect(master);g.connect(reverb());src.start(now);
+    const hit=ctx.createBufferSource(),bp=ctx.createBiquadFilter(),hg=ctx.createGain();
+    hit.buffer=clickBuffer();bp.type='bandpass';bp.frequency.value=1500;bp.Q.value=1.5;hg.gain.value=gain*.9;hit.connect(bp).connect(hg).connect(master);hit.start(now);
+  }
+  // Makes the notes of a tune ready before it starts.
+  function prepareBells(midis){if(enabled&&ensure())for(const midi of new Set(midis))castBell(midi);}
+  // A soft organ chord under the bells.
+  function organ(midis,length=2,gain=.03){
+    if(!enabled||!ensure())return;
+    const now=ctx.currentTime+.01;
+    for(const midi of midis)for(const [ratio,level] of [[1,1],[2,.35]]){
+      const o=ctx.createOscillator(),g=ctx.createGain();
+      o.type='triangle';o.frequency.value=440*Math.pow(2,(midi-69)/12)*ratio;
+      g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(gain*level,now+.25);
+      g.gain.setValueAtTime(gain*level,now+Math.max(.3,length-.35));g.gain.linearRampToValueAtTime(0,now+length+.25);
+      o.connect(g).connect(master);o.start(now);o.stop(now+length+.3);
+    }
+  }
+  // A rope pulled at the wrong moment, a puff of wind, and a microphone that squeals.
+  function thud(){if(enabled&&ensure()){const now=ctx.currentTime;soft(120,now,.14,.22,.7,420,'triangle');noiseBurst(now,.05,420,.16,1);}}
+  function gust(){if(enabled&&ensure()){const now=ctx.currentTime;for(let i=0;i<5;i++)noiseBurst(now+i*.17,.32,520+i*60,.09+.03*Math.sin(i),.8);}}
+  function squeal(){if(enabled&&ensure()){const now=ctx.currentTime;soft(1870,now,.9,.05,1.06,6000);soft(2810,now+.1,.8,.025,1.04,6000);}}
   let track=null;
   const PROGRESSIONS=[[0,5,7,0],[0,9,5,7],[0,7,9,5],[0,4,5,7],[0,5,9,7]];
   function startTrack(name='hymn'){
@@ -232,7 +274,7 @@ const GameAudio=(()=>{
       setTimeout(()=>state.bus.disconnect(),(fade+3)*1000);
     }
   }
-  return {ensure,altarBell,sacristyBell,thurible,silence,unlock,correct,wrong,tick,startTrack,stopTrack,
+  return {ensure,towerBell,prepareBells,organ,thud,gust,squeal,altarBell,sacristyBell,thurible,silence,unlock,correct,wrong,tick,startTrack,stopTrack,
     get trackPlaying(){return track?.name||null;},
     setEnabled(v){enabled=!!v;if(!enabled)stopTrack(.2);},get enabled(){return enabled;}};
 })();
