@@ -1349,8 +1349,9 @@ function renderFrame(dt=1/60){
   const corpus=scenario.options.rite==='corpus';
   if(tabernacleDoor)tabernacleDoor.rotation.y=((step.tabernacle||[]).some(([a,b])=>progress3d>=a&&progress3d<=b)||step.key===34.5&&progress3d>=.43&&progress3d<=.57||step.key===36&&progress3d>=.24&&progress3d<=.33)?-1.2:0;
   const elapsed=stepStart[cur3d]+step.dur*progress3d;
-  // The clock of the rite slows down while it waits for somebody walking; swinging and breathing do not.
-  if(elapsed!==swayAt)swayTime+=dt*(playing3d?Number($('rate').value)||1:1);
+  // The clock of the rite slows down while it waits for somebody walking, and stops while a line is spoken; swinging,
+  // breathing and smoke go on. When the viewer pauses they stop too.
+  if(elapsed!==swayAt||playing3d&&speechBusy)swayTime+=dt*(playing3d?Number($('rate').value)||1:1);
   swayAt=elapsed;
   const positions={},spots={},propStates={};
   const actionTexts=[];
