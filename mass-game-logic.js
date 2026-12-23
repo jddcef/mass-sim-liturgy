@@ -197,6 +197,7 @@ function normaliseGameOptions(role,raw={}){
   o.goodFriday=!!o.goodFriday;
   if(o.goodFriday&&(o.nativity||o.candlemas||o.ashWednesday||o.palmSunday||o.holyThursday)){o.goodFriday=false;notes.push('Good Friday is a different day from Christmas, Candlemas, Ash Wednesday, Palm Sunday and Holy Thursday, so it was switched off.');}
   if(o.goodFriday&&(role==='MB'||role==='CB')){o.goodFriday=false;notes.push('Good Friday is modelled with the parish Priest presiding, so it was switched off for the Bishop\u2019s bearers.');}
+  if(o.goodFriday&&role==='U'){o.goodFriday=false;notes.push('No collection is taken up on Good Friday, so Good Friday was switched off for the collection usher (Roman Missal, Good Friday, nn. 22\u201323).');}
   if(o.goodFriday){
     // Good Friday: Celebration of the Passion of the Lord (Roman Missal).
     if(o.confirmation){o.confirmation=false;notes.push('Confirmation is not celebrated as a ritual Mass on Good Friday (GIRM 372), so it was switched off.');}

@@ -2467,6 +2467,10 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
     assert.doesNotMatch(away.find(i=>i.id==='vessels').name,/chalice, paten/,'no chalice was used');
     assert.equal(away.find(i=>i.id==='stripAltarLinens').needed,true,'altar stripped after the celebration (n. 33)');
     assert.equal(away.find(i=>i.id==='procBack').needed,false,'the Cross and its candles stay at the altar (n. 33)');
+    const usher=G('normaliseGameOptions')('U',{goodFriday:true});
+    assert.equal(usher.options.goodFriday,false,'no collection usher on Good Friday');
+    assert.equal(usher.options.collection,true);
+    assert.ok(usher.notes.some(n=>/collection usher/.test(n)));
   }
   assert.ok(STEPS.some(s=>s.key===38&&s.title==='Prayer over the People'));
   assert.ok(STEPS.some(s=>s.key===40&&s.title==='Silent Departure'));
