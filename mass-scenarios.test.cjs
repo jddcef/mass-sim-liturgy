@@ -675,8 +675,8 @@ vm.runInContext(fs.readFileSync('mass-rite-exposition.js','utf8')+'\n'+fs.readFi
       const team=options.serverCount+' servers'+(options.deacon?' and a Deacon':''),thurifer=options.serverCount<5?'S':'T',t=idx(38.5);
       assert.equal(JSON.stringify(transfer.smoke.map(([role])=>role)),JSON.stringify([thurifer]),team+': smoke follows the thurifer');
       assert.ok(transfer.acts[thurifer].some(([text])=>/presents the thurible/.test(text))&&transfer.acts[thurifer].some(([text])=>/leads with smoking thurible/.test(text)),team+': the thurifer has the incense duties');
-      for(const [u,by] of [[.05,thurifer],[.15,'P'],[.5,thurifer],[.8,'P'],[1,thurifer]])assert.equal(propAt(t,'thurible',u,{}).by,by,team+': thurible at '+u);
-      const repose=thurifer==='S'?[285,184]:[260,170];
+      for(const [u,by] of [[.05,thurifer],[.18,'P'],[.5,thurifer],[.8,'P'],[1,thurifer]])assert.equal(propAt(t,'thurible',u,{}).by,by,team+': thurible at '+u);
+      const repose=thurifer==='S'?[308,184]:[260,170];
       assert.deepEqual(actorAt(t,thurifer,1),repose,team+': the thurifer reaches the Altar of Repose');
       assert.deepEqual(actorAt(idx(39),thurifer,1),repose,team+': no recession route during the silent stripping of the altar');
       assert.ok(!stripping.smoke.length);
@@ -684,7 +684,7 @@ vm.runInContext(fs.readFileSync('mass-rite-exposition.js','utf8')+'\n'+fs.readFi
         assert.ok(propAt(idx(14.5),'thurible',.5,{}).at,team+': the thurible is put down while the same server holds the basin');
         const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
         assert.ok(propAt(t,'thurible',0,{}).at&&dist(actorAt(t,'S',.025),propAt(t,'thurible',0,{}).at)<20,team+': the server takes the thurible up where it was put down');
-        for(const u of [.1,.15,.22,.72,.86])assert.ok(dist(actorAt(t,'S',u),actorAt(t,'P',u))<60,team+': the server is beside the Priest at '+u);
+        for(const u of [.15,.18,.22,.72,.86])assert.ok(dist(actorAt(t,'S',u),actorAt(t,'P',u))<60,team+': the server is beside the Priest at '+u);
         for(let k=0;k<=1000;k++)for(const r of ['P','D','X','C1','C2'])if(visible.has(r))assert.ok(dist(actorAt(t,'S',k/1000),actorAt(t,r,k/1000))>=28,team+': the server keeps clear of '+r+' at '+k/1000);
         for(const [name,x0,y0,x1,y1] of [['altar',398,138,602,202],['washing stand',632,130,668,154]])for(let k=0;k<=1000;k++){
           const [x,y]=actorAt(t,'S',k/1000);

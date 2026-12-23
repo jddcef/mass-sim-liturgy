@@ -113,7 +113,15 @@ vm.runInContext(`
       const apart=metresApart(walkSpot(i,'S',k/1000),walkSpot(i,role,k/1000));
       assert.ok(apart>(role==='P'?.65:.45),'the server with the thurible is '+apart.toFixed(2)+' m from '+role+' at '+k/1000+', '+where);
     }
-    // In the mirrored layout the way to the Altar of Repose leads round the main altar, so the order is not measured there.
+    // The thurible is taken up and handed over within reach. In the mirrored layout the Priest's place at the Altar of Repose
+    // lies behind the main altar, so there it is a little further, and the order of the procession is not measured.
+    assert.ok(metresApart(walkSpot(i,'S',.025),floorAt(propAt(i,'thurible',0,{}).at))<1.5,'the server takes the thurible up where it lies, '+where);
+    let holder='S';
+    for(let k=30;k<=1000;k++){
+      const {by}=propAt(i,'thurible',k/1000,{});
+      if(by!==holder)assert.ok(metresApart(walkSpot(i,'S',k/1000),walkSpot(i,'P',k/1000))<(name==='mirrored'&&k>500?2.3:1.6),'the thurible is handed over within reach at '+k/1000+', '+where);
+      holder=by;
+    }
     const left=(role,u)=>walksOf(i,role).parts.filter(part=>part.b>.23&&part.b<.67).reduce((sum,part)=>sum+part.length-walkDone(part,u),0);
     if(name!=='mirrored')for(const u of [.42,.45,.48]){
       assert.ok(left('S',u)<left('P',u),'the server walks before the Priest at '+u+', '+where);
