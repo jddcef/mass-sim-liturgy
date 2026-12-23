@@ -91,12 +91,13 @@ The repository is `jddcef/mass-sim-liturgy`, renamed from
 and pull requests; do not commit directly to `main`. Consult the Magisterium MCP
 server for liturgical or Catholic questions and clarifications.
 
-**Next decision number: R305.** (R283–R301 are used by other open branches: PRs #37,
-#38 and #39 and `claude/determined-darwin-oybepc`.)
+**Next decision number: R305.** (R283–R301 are also used by other open branches: PRs #38
+and #39 and `claude/determined-darwin-oybepc`.)
 
 | Round | PR | Content |
 |---|---|---|
-| 60 | (local) | Candlemas and Palm Sunday with incense and one to four altar servers: the first server puts the holy water down on the gift table, brings the thurible to the Priest and leads the procession, and puts the thurible down afterwards; without a Deacon the smoke at the Gospel follows the Priest; tests for 0–5 servers with and without a Deacon (R302–R304) |
+| 60 | [#40](https://github.com/jddcef/mass-sim-liturgy/pull/40) | Candlemas and Palm Sunday with incense and one to four altar servers: the first server puts the holy water down on the gift table, brings the thurible to the Priest and leads the procession, and puts the thurible down afterwards; without a Deacon the smoke at the Gospel follows the Priest; tests for 0–5 servers with and without a Deacon (R302–R304) |
+| 56 | [#37](https://github.com/jddcef/mass-sim-liturgy/pull/37) (merged) | Liturgical review fixes: no Good Friday collection, Good Friday Collect with hands extended, altar stripped after the celebration, Good Friday sacristan lists, water-and-wine prayer said by whoever pours, Palm Sunday and Exposition labels, current baptismal renunciation wording, ICEL propers paraphrased; clear message with floor-plan link when 3D cannot start (R283–R289). |
 | 54 | (local) | Six new 3D mini-games, seventeen in all (R276-R282): MG07 Route rehearsal, MG09 Sound desk, MG14 Ring the tower bells, MG15 Colour of the day, MG16 Ring the altar bell, MG17 Carry the candle. Pure rules and tests in `mass-game-logic.js`/`mass-game.test.cjs`; scenes in `mass-game-practice-bells.js` and `mass-game-practice-walks.js`; synthesised bells, organ, draught and squeal in `mass-game-audio.js`; several options per game, multi-touch and a pinned Play button in the shell |
 | 53 | [#34](https://github.com/jddcef/mass-sim-liturgy/pull/34) (merged) | Mini-games rebuilt as full-screen 3D games (R271-R275): new shared stage and prop library `mass-game-practice-3d.js` (`PracticeStage`), eleven scenes in `mass-game-practice-games.js` (`PracticeGames`), new shell, hub and cards in `mass-game-practice.js`/`.css`; MG11 breeze steering and MG12 hold-and-release rules, `practiceScenarioBrief`, `practiceTableau` and `practiceSacristyCards` in `mass-game-logic.js` with tests |
 | 52 | (local) | Updated v3 VLM church models & shared PBR textures: copied 26 shared seamless textures from `v2_archive/textures_procedural/` to `assets/parishes/textures/`, re-exported 124 updated v3 GLBs with UV coordinates (`27.97 MB`), `tex` profiles (`wall`/`roof`), and v3 architectural flags (`buttresses`, `roseWin`, `apse`, `capeDutch`, `transept`) in `parishes-adct.js` and `manifest.json` (`schemaVersion: 2`), added normal-map support in `mass-gltf-loader.js` + 3-tier runtime `RealParishShells.setTextureQuality()` (`Low` flat / `Standard` diffuse / `High+` diffuse+normal) wired to `applyGraphics()` in `mass-3d.js`, and regenerated all 125 textured WebP thumbnails (`R270`). |
@@ -159,7 +160,9 @@ without a Deacon and with one server, both with incense, started from the setup
 form in Watch mode as the altar server and played from the preparation before
 Mass to the end of the entrance procession; Palm Sunday with four servers and
 Candlemas with two were played from the incensing of the altar to the First
-Reading. There were no console errors. The handover at the gift table was also
+Reading. Candlemas with three servers and Palm Sunday with one were also played in Guided
+mode with every duty asked, up to the Collect: the server is asked for each stop
+in order. There were no console errors. The handover at the gift table was also
 checked in screenshots of `mass-3d.html`.
 
 Round 42 was exercised in headless Chrome/Edge via CDP through `file://` on
