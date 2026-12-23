@@ -568,7 +568,9 @@ vm.runInContext(fs.readFileSync('mass-rite-exposition.js','utf8')+'\n'+fs.readFi
   // Creed omitted, Roman Canon with proper formulas, transfer of the Blessed Sacrament to Altar of Repose,
   // stripping of the altar in silence.
   let thursdayFrames=0,thursdayCount=0;
-  for(const requested of [{holyThursday:true,serverCount:5,incense:true,deacon:true,lector:true,eucharisticPrayer:'I'},
+  // Incense with every size of server team, with and without a Deacon.
+  const thursdayIncense=[0,1,2,3,4,5].flatMap(serverCount=>[true,false].map(deacon=>({holyThursday:true,serverCount,incense:true,deacon,lector:true})));
+  for(const requested of [...thursdayIncense,{holyThursday:true,serverCount:5,incense:true,deacon:true,lector:true,eucharisticPrayer:'I'},
     {holyThursday:true,serverCount:0,deacon:false,lector:false,gloria:false,creed:true,introductory:'sprinkling',eucharisticPrayer:'IV',music:'said'},
     {holyThursday:true,serverCount:2,deacon:false,introductory:'C',bishop:true,confirmation:true},
     {holyThursday:true,serverCount:1,deacon:true,incense:false},
@@ -607,6 +609,22 @@ vm.runInContext(fs.readFileSync('mass-rite-exposition.js','utf8')+'\n'+fs.readFi
     if(visible.has('S')){
       assert.equal(propAt(idx(14.5),'basin',.5).by,'S','the server holds the basin');
     }
+    // Below five servers the first server is also the thurifer (GAME-DECISIONS R290).
+    assert.equal(!!options.incense,!!requested.incense&&options.serverCount>0);
+    if(options.incense){
+      const team=options.serverCount+' servers'+(options.deacon?' and a Deacon':''),thurifer=options.serverCount<5?'S':'T',t=idx(38.5);
+      assert.equal(JSON.stringify(transfer.smoke.map(([role])=>role)),JSON.stringify([thurifer]),team+': smoke follows the thurifer');
+      assert.ok(transfer.acts[thurifer].some(([text])=>/presents the thurible/.test(text))&&transfer.acts[thurifer].some(([text])=>/leads with smoking thurible/.test(text)),team+': the thurifer has the incense duties');
+      for(const [u,by] of [[0,thurifer],[.15,'P'],[.5,thurifer],[.8,'P'],[1,thurifer]])assert.equal(propAt(t,'thurible',u,{}).by,by,team+': thurible at '+u);
+      assert.deepEqual(actorAt(t,thurifer,1),[260,170],team+': the thurifer reaches the Altar of Repose');
+      assert.deepEqual(actorAt(idx(39),thurifer,1),[260,170],team+': no recession route during the silent stripping of the altar');
+      assert.ok(!stripping.smoke.length);
+      if(thurifer==='S'){
+        assert.ok(propAt(idx(14.5),'thurible',.5,{}).at,team+': the thurible is put down while the same server holds the basin');
+        assert.deepEqual(actorAt(t,'S',.2),HOME.S);
+        for(const k of [26,27])assert.ok(/incenses the elevation\\. In accordance with the rubrics of the Triduum/.test(STEPS[idx(k)].text)&&!/simultaneous/.test(STEPS[idx(k)].text),team+': the bell is silent because of the Triduum');
+      }
+    }else assert.ok(!transfer.props.thurible&&!transfer.smoke.length,'no thurible without incense');
     for(let i=0;i<STEPS.length;i++){
       const step=STEPS[i];
       for(const field of ['mv','acts','orans','face'])for(const role in step[field]||{})assert.ok(visible.has(role),'hidden '+role+' in '+step.title);

@@ -732,3 +732,15 @@ music timing game. Six were proposed and the user asked for all of them.
 | R280 | How is a route rehearsed (MG07)? | Draw the way with a finger on a tilted plan of one training church, or steer with arrow buttons. Benches, furniture and one changing obstacle (a queue, a pram, flowers) block the way. Two tries, then the good way is shown. The checker is more forgiving of a drawn line than the way it shows. | The user's own chosen parish church (different plans, unclear on a small screen) | MINI-GAMES backlog; developer |
 | R281 | What does the sound desk practise (MG09)? | Which of three faders (Priest, ambo, music) belongs up at each moment and which slide to show, with everything down in silences, and a microphone that squeals. | Loading real tracks; more channels | GIRM 45, 47-90; developer |
 | R282 | Where do the new games live in the code? | Rules and rounds in `mass-game-logic.js` with tests. Scenes in two new classic scripts, `mass-game-practice-bells.js` (MG09, MG14, MG16) and `mass-game-practice-walks.js` (MG07, MG15, MG17), which add themselves to `PracticeGames`. A game may now offer more than one choice before it starts, and take several fingers at once. The hub gains the filter "Bells and music". | One larger scenes file | Developer |
+
+## Round 57: Holy Thursday with incense and a small server team
+
+Holy Thursday stopped with an error when incense was on and there were one to
+four altar servers, because the transfer of the Blessed Sacrament always gave
+the thurible to a fifth server. Numbers R283–R289 and round 56 belong to pull
+request #37.
+
+| # | Question | Choice | Alternatives considered | Source |
+|---|---|---|---|---|
+| R290 | Who carries the thurible to the Altar of Repose when there is no separate thurifer? | The first altar server, as in the rest of the Mass with fewer than five servers. The server puts the thurible down during the washing of the feet and after the Eucharistic Prayer, picks it up for the transfer, walks directly before the Priest, and stays at the Altar of Repose while the altar is stripped, as the separate thurifer does. The Missal expects a thurifer here and enough ministers for the Triduum; combining the duties is a teaching simplification, not a rule. | Switching incense off, or requiring five servers, on Holy Thursday | [Roman Missal, Thursday of the Lord's Supper, nn. 37–39, and Sacred Paschal Triduum, n. 2](https://www.magisterium.com/docs/3f204803-62dd-4467-9edb-8b46db283e8a/ref/The%20Sacred%20Paschal%20Triduum); [GIRM 100](https://www.magisterium.com/docs/db52efa7-5906-412d-b27c-ca92e0ce6c86/ref/100) |
+| R291 | Why is the bell silent at the elevations when the same server incenses? | On Holy Thursday the text gives the real reason, that bells are silent from the Gloria until the Easter Vigil, and not that one server cannot do both. | Keeping the ordinary small-team sentence | [Roman Missal, Thursday of the Lord's Supper, n. 7](https://www.magisterium.com/docs/3f204803-62dd-4467-9edb-8b46db283e8a/ref/The%20Sacred%20Paschal%20Triduum) |
