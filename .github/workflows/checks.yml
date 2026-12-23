@@ -20,6 +20,7 @@ jobs:
           node --check mass-rite-funeral.js
           node --check mass-rite-corpus.js
           node --check mass-features.js
+          node --check mass-walks.js
           node --check mass-parishes.js
           node --check parishes-adct.js
           node --check mass-parish-space.js
@@ -56,6 +57,7 @@ jobs:
           node --check feedback-config.js
           node mass-scenarios.test.cjs
           node mass-features.test.cjs
+          node mass-walks.test.cjs
           node mass-assets.test.cjs
           node mass-game.test.cjs
           node mass-corpus.test.cjs
