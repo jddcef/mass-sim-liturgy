@@ -104,11 +104,12 @@ The repository is `jddcef/mass-sim-liturgy`, renamed from
 and pull requests; do not commit directly to `main`. Consult the Magisterium MCP
 server for liturgical or Catholic questions and clarifications.
 
-**Next decision number: R320.** (R312-R314 are free. R290-R291 are used a second time by
-open PR #41, and R276-R282 of round 54 by open PR #35.)
+**Next decision number: R320.** (R314 is free. R276-R282 of round 54 are used a second
+time by open PR #35.)
 
 | Round | PR | Content |
 |---|---|---|
+| 62 | [#41](https://github.com/jddcef/mass-sim-liturgy/pull/41) | Holy Thursday with incense and one to four altar servers no longer stops with an error: the first server also carries the thurible in the transfer of the Blessed Sacrament, and the elevation text gives the Triduum as the reason for the silent bell; tests for 0–5 servers with and without a Deacon (R312–R313) |
 | 61 | [#38](https://github.com/jddcef/mass-sim-liturgy/pull/38) | Review of #38 (R305-R311): walks stay inside the walls of the parish churches (`parishWalls`) and go round the coffin (`coffinBox`), the font group and the coffin group keep their real distances (`nearFont`, `nearCoffin`), the coffin follows its bearer (`coffinSpot`), the altar cloth hangs on the smaller altars, breathing and smoke go on while a line is spoken, and the walk test really plays at three times the speed. |
 | 60 | [#40](https://github.com/jddcef/mass-sim-liturgy/pull/40) (merged) | Candlemas and Palm Sunday with incense and one to four altar servers: the first server puts the holy water down on the gift table, brings the thurible to the Priest and leads the procession, and puts the thurible down afterwards; without a Deacon the smoke at the Gospel follows the Priest; tests for 0–5 servers with and without a Deacon (R302–R304) |
 | 59 | [#38](https://github.com/jddcef/mass-sim-liturgy/pull/38) | Variable walking pace (R300-R301): short moves calm, long walks brisk (`paceFor`), and a Walking choice (Calm, Natural, Brisk) beside the playback speed in both pages; `mass-walks.test.cjs` holds every walk to its own limit. |
@@ -171,6 +172,22 @@ open PR #41, and R276-R282 of round 54 by open PR #35.)
 | 14 | #10 | Rite registry; lay-led Adoration and Exposition and Benediction with the Priest (R104–R110) |
 | 13 | local, not published | Generic prepared-shell parish profiles and maintainer editor: local library/draft, plan and 3D route preview, full-profile JSON export/import, seating/target integration and simple exterior; future user patch workflow reserved |
 | 15 | local, not published | Parish source intake: agent runbook, `parishes/` manifest and spec formats, Street View screening, draft profiles, offline bulk reviewer (R111–R114) |
+
+Round 62 was exercised in headless Chromium through `file://` on
+`mass-game.html`: Holy Thursday with incense started from the setup form with
+one, three and four altar servers, in Watch mode as the altar server, and played
+from the Prayer after Communion to the end. The thurible passed between the
+server and the Priest as intended. The run with three servers, started normally
+through the preparation before Mass, had no console errors; the other two
+skipped that preparation by script, which itself causes one script error.
+`mass-3d.html` and `mass-animation.html` also load without errors. After the
+server's route in the transfer was changed so that both handovers happen beside
+the Priest and the server walks between the cross and the Priest, the transfer was
+played again in Guided mode with one and four servers and a Deacon: the server is
+asked to go to the Priest, present the thurible, lead to the Altar of Repose and
+bring the Priest the thurible there, with no console errors. In the six layouts the
+server keeps at least 70 cm from the Priest; in the parish churches, where the plan
+is squeezed, ministers can still come closer to one another.
 
 Round 60 was exercised in headless Chromium through `file://` on
 `mass-game.html`: Candlemas with a Deacon and three servers, and Palm Sunday

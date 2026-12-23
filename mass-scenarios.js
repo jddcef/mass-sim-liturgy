@@ -1287,6 +1287,8 @@ function applyHolyThursday(steps,options,initialPos,initialProps){
   const chant=text=>sung?'\u266a '+text+' \u266a':text;
   const hasS=options.serverCount>0;
   const incense=options.incense;
+  // With fewer than five servers there is no separate thurifer: the first server carries the thurible.
+  const thurifer=options.serverCount<5?'S':'T';
 
   // 1. Gloria with bells, then liturgical silence for bells
   const gloria=at(7);
@@ -1302,7 +1304,8 @@ function applyHolyThursday(steps,options,initialPos,initialProps){
     if(s){
       s.bell=[];
       if(s.acts?.S)s.acts.S=s.acts.S.filter(([text])=>!text.includes('rings the bell'));
-      s.text=s.text.replace(/The bell may be rung[^.]*\./g,'In accordance with the rubrics of the Triduum, bells remain silent after the Gloria until the Easter Vigil.');
+      s.text=s.text.replace(/The bell may be rung[^.]*\./g,'In accordance with the rubrics of the Triduum, bells remain silent after the Gloria until the Easter Vigil.')
+        .replace('; the bell is omitted to avoid simultaneous duties.','. In accordance with the rubrics of the Triduum, bells remain silent after the Gloria until the Easter Vigil.');
     }
   }
   const epiclesis=at(25);
@@ -1423,7 +1426,7 @@ function applyHolyThursday(steps,options,initialPos,initialProps){
     text:'After the Prayer after Communion, the Priest kneels before the altar and incenses the Blessed Sacrament. He puts on the white humeral veil, takes the ciborium, and covers it with the veil. A solemn procession forms, led by the cross between candles and the thurifer with incense, carrying the Blessed Sacrament to the Altar of Repose while the hymn "Pange lingua" is sung. At the place of repose, the Priest places the ciborium in the tabernacle, kneels and incenses it while "Tantum ergo" is sung. The tabernacle door is closed, and after silent adoration, all genuflect.',
     ref:'Roman Missal, Holy Thursday, nn. 36–41',
     veil:{P:[[.22,.9]]},
-    smoke:incense?[['T',0,1]]:[],
+    smoke:incense?[[thurifer,0,1]]:[],
     mv:{
       P:[
         M([ALT_P],0,.18),
@@ -1449,17 +1452,31 @@ function applyHolyThursday(steps,options,initialPos,initialProps){
     ]
   };
   if(hasS){
-    transfer.mv.X=M([[670,142],[625,262],[350,285],[260,240],[240,150]],.28,.64);
-    transfer.mv.C1=M([[392,152],[392,262],[350,275],[260,230],[240,165]],.28,.64);
-    transfer.mv.C2=M([[612,152],[612,262],[350,295],[260,250],[240,135]],.28,.64);
-    transfer.acts.X=[['leads the procession with the cross',.28,.65]];
-    transfer.acts.C1=[['carries lighted candle in procession',.28,.65]];
-    transfer.acts.C2=[['carries lighted candle in procession',.28,.65]];
+    // With a small team the cross and candles set off a little sooner, so that the server with the thurible, who comes
+    // from beside the Priest, can follow them and still be ahead of him.
+    const [sets,there]=incense&&thurifer==='S'?[.245,.46]:[.28,.64];
+    transfer.mv.X=M([[670,142],[625,262],[350,285],[260,240],[240,150]],sets,there);
+    transfer.mv.C1=M([[392,152],[392,262],[350,275],[260,230],[240,165]],sets,there);
+    transfer.mv.C2=M([[612,152],[612,262],[350,295],[260,250],[240,135]],sets,there);
+    transfer.acts.X=[['leads the procession with the cross',sets,there+.01]];
+    transfer.acts.C1=[['carries lighted candle in procession',sets,there+.01]];
+    transfer.acts.C2=[['carries lighted candle in procession',sets,there+.01]];
   }
   if(incense){
-    transfer.mv.T=M([[500,240],[450,270],[350,270],[260,215],[260,170]],.28,.64);
-    transfer.acts.T=[['presents the thurible and boat',0,.2],['leads with smoking thurible before the Blessed Sacrament',.28,.65]];
-    transfer.props.thurible=[{by:'P',t:.08},{by:'T',t:.22},{by:'P',t:.72},{by:'T',t:.86}];
+    transfer.acts[thurifer]=[['presents the thurible and boat',0,.2],['leads with smoking thurible before the Blessed Sacrament',.28,.65]];
+    transfer.mv[thurifer]=M([[500,240],[450,270],[350,270],[260,215],[260,170]],.28,.64);
+    transfer.props.thurible=[{by:'P',t:.08},{by:thurifer,t:.22},{by:'P',t:.72},{by:thurifer,t:.86}];
+    if(thurifer==='S'){
+      // The first server put the thurible down after the Doxology: S takes it up on the way to the Priest and stays
+      // beside him until he hands it back, then goes round the altar, between it and the washing stand, and walks
+      // behind the cross and before the Priest. At the Altar of Repose S waits at the side until the Priest has passed
+      // and then comes to him. The times keep them apart in every church layout, and near enough
+      // to hand the thurible over (mass-walks.test.cjs).
+      transfer.acts.S=[['presents the thurible and boat',.09,.2],['leads with smoking thurible before the Blessed Sacrament',.235,.51],['brings the thurible to the Priest',.66,.71]];
+      transfer.mv.S=[M([[760,100],[540,104]],0,.09),M([[617,116],[617,222],[425,245]],.235,.35),M([[325,265],[345,190]],.37,.5),M([[308,184]],.66,.7)];
+      transfer.props.thurible=[{by:'S',t:.025},{by:'P',t:.15},{by:'S',t:.22},{by:'P',t:.72},{by:'S',t:.86}];
+      transfer.smoke=[['S',.025,1]];
+    }
   }
   if(options.deacon){
     transfer.mv.D=M([[452,122],[470,270],[350,270],[275,200],[275,150]],.3,.66);
@@ -1482,6 +1499,7 @@ function applyHolyThursday(steps,options,initialPos,initialProps){
     delete stripping.mv.C1;
     delete stripping.mv.C2;
     delete stripping.mv.T;
+    if(incense)delete stripping.mv[thurifer];
     stripping.props={
       cross:[{hide:true,t:.3}],
       cand1:[{hide:true,t:.3}],

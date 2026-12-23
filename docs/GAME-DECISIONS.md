@@ -819,6 +819,18 @@ were renumbered when #40 took R302-R304.
 | R310 | What moves while a line is spoken? | Breathing, the swing of the thurible and the smoke go on, although the timeline waits for the line. Walkers wait in their place. Everything stops when the viewer pauses, and while the game waits for an answer. | Everybody standing completely still until the line is over, as before | User request |
 | R311 | Do people go round the benches in the parish churches? | No, they may walk through them, so that nobody gets stuck. In 26 of the 124 churches the entrance procession crosses some, because the aisle between the benches is not where the plan puts the middle of the church. | Going round every bench, with a risk of long detours or no way at all in narrow churches | User decision |
 
+## Round 62: Holy Thursday with incense and a small server team
+
+Holy Thursday stopped with an error when incense was on and there were one to
+four altar servers, because the transfer of the Blessed Sacrament always gave
+the thurible to a fifth server. The first commits call these decisions R290-R291
+of round 57; they were renumbered when #38 took those numbers.
+
+| # | Question | Choice | Alternatives considered | Source |
+|---|---|---|---|---|
+| R312 | Who carries the thurible to the Altar of Repose when there is no separate thurifer? | The first altar server, as in the rest of the Mass with fewer than five servers. The server puts the thurible down during the washing of the feet and after the Eucharistic Prayer, takes it up on the way to the Priest at the start of the transfer, stays beside him until he hands it back, and walks behind the cross and before him; the cross and candles set off a little sooner for this. At the Altar of Repose the server waits at the side until the Priest has passed, brings him the thurible, and stays there while the altar is stripped, as the separate thurifer does. The Missal expects a thurifer here and enough ministers for the Triduum; combining the duties is a teaching simplification, not a rule. | Switching incense off, or requiring five servers, on Holy Thursday | [Roman Missal, Thursday of the Lord's Supper, nn. 37–39, and Sacred Paschal Triduum, n. 2](https://www.magisterium.com/docs/3f204803-62dd-4467-9edb-8b46db283e8a/ref/The%20Sacred%20Paschal%20Triduum); [GIRM 100](https://www.magisterium.com/docs/db52efa7-5906-412d-b27c-ca92e0ce6c86/ref/100) |
+| R313 | Why is the bell silent at the elevations when the same server incenses? | On Holy Thursday the text gives the real reason, that bells are silent from the Gloria until the Easter Vigil, and not that one server cannot do both. | Keeping the ordinary small-team sentence | [Roman Missal, Thursday of the Lord's Supper, n. 7](https://www.magisterium.com/docs/3f204803-62dd-4467-9edb-8b46db283e8a/ref/The%20Sacred%20Paschal%20Triduum) |
+
 ## Round 55: Two Christmas mini-games
 
 > Add new mini games - build the nativity scene, and decorate the christmas tree.

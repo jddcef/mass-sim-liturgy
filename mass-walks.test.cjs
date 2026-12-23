@@ -18,8 +18,9 @@ vm.runInContext(`
   const three={serverCount:3,deacon:true,lector:true,incense:true},five={...three,serverCount:5};
   const REQUESTS=[full,three,{serverCount:0,deacon:false,lector:false},{serverCount:1,deacon:false,lector:true},
     ...['bishop','confirmation','nativity','candlemas','ashWednesday','palmSunday','holyThursday','goodFriday','baptism','funeral'].map(id=>({...five,[id]:true})),
-    // With incense a small team walks differently at the blessing of candles and palms: one server does both duties.
-    ...['candlemas','palmSunday'].flatMap(id=>[{...three,[id]:true},{...three,serverCount:1,deacon:false,[id]:true}]),
+    // With incense a small team walks differently at the blessing of candles and palms and in the transfer on Holy
+    // Thursday: one server does both duties.
+    ...['candlemas','palmSunday','holyThursday'].flatMap(id=>[{...three,[id]:true},{...three,serverCount:1,deacon:false,[id]:true}]),
     ...['exposition','baptism','funeral','corpus'].map(rite=>({rite,serverCount:3,deacon:true}))];
   // People in the benches, as in mass-3d.js, for the way to Communion.
   const crowd=[];for(let y=356;y<=700;y+=34)for(const x of [185,255,325,395,605,675,745,815])crowd.push([x,y]);
@@ -100,6 +101,31 @@ vm.runInContext(`
       sanctuaryShape='open';
       const seconds=play(name+' '+JSON.stringify(request),undefined,played);
       assert.ok(seconds<TOTAL*1.75,'waiting for walkers stays within reason in '+name+': '+seconds.toFixed(0)+' s instead of '+TOTAL);
+    }
+  }
+  // On Holy Thursday one server of a small team carries the thurible before the Blessed Sacrament. In every layout the server
+  // keeps clear of the Priest and the others, and walks behind the cross and before the Priest.
+  for(const [name,positions] of Object.entries(LAYOUTS))for(const serverCount of [1,2,3,4])for(const deacon of [true,false]){
+    churchLayout=structuredClone(positions);
+    scenario=buildScenario({...three,serverCount,deacon,holyThursday:true});
+    const i=STEPS.findIndex(step=>step.key===38.5),where=serverCount+(deacon?' servers and a Deacon, ':' servers, ')+name;
+    for(let k=0;k<=1000;k++)for(const role of ['P','D','X','C1','C2'])if(scenario.visible.has(role)){
+      const apart=metresApart(walkSpot(i,'S',k/1000),walkSpot(i,role,k/1000));
+      assert.ok(apart>(role==='P'?.65:.45),'the server with the thurible is '+apart.toFixed(2)+' m from '+role+' at '+k/1000+', '+where);
+    }
+    // The thurible is taken up and handed over within reach. In the mirrored layout the Priest's place at the Altar of Repose
+    // lies behind the main altar, so there it is a little further, and the order of the procession is not measured.
+    assert.ok(metresApart(walkSpot(i,'S',.025),floorAt(propAt(i,'thurible',0,{}).at))<1.5,'the server takes the thurible up where it lies, '+where);
+    let holder='S';
+    for(let k=30;k<=1000;k++){
+      const {by}=propAt(i,'thurible',k/1000,{});
+      if(by!==holder)assert.ok(metresApart(walkSpot(i,'S',k/1000),walkSpot(i,'P',k/1000))<(name==='mirrored'&&k>500?2.3:1.6),'the thurible is handed over within reach at '+k/1000+', '+where);
+      holder=by;
+    }
+    const left=(role,u)=>walksOf(i,role).parts.filter(part=>part.b>.23&&part.b<.67).reduce((sum,part)=>sum+part.length-walkDone(part,u),0);
+    if(name!=='mirrored')for(const u of [.42,.45,.48]){
+      assert.ok(left('S',u)<left('P',u),'the server walks before the Priest at '+u+', '+where);
+      if(scenario.visible.has('X'))assert.ok(left('X',u)<left('S',u)+.3,'the cross goes before the server at '+u+', '+where);
     }
   }
   churchLayout=structuredClone(LAYOUTS.opening);
