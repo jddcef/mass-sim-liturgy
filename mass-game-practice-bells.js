@@ -226,11 +226,11 @@ Object.assign(PracticeGames,(()=>{
 
   // ---------- MG16: Ring the altar bell ----------
   const altarBell={
-    how:['Kneel by the altar with the bell and watch the Priest.','Ring when he holds his hands over the gifts, when he shows the Host, and when he shows the chalice.','Not too early: wait until he really does it.'],
+    how:['Kneel by the altar with the bell. Watch the Priest and listen to the prayer.','Ring when he holds his hands over the gifts, when he shows the Host, and when he shows the chalice.','Not too early: wait until he really does it.'],
     note:'The Missal asks for the bell a little before the consecration \u201Cwhen appropriate\u201D, and at the showing of the Host and the chalice \u201Caccording to local custom\u201D (GIRM 150). Your parish may do it a little differently. The prayers are shortened.',
-    options:[{key:'option',label:'Which prayer?',value:'ii',values:Object.entries(PRACTICE_BELL_PRAYERS)},{key:'pace',...paceOption()}],
+    options:[{key:'option',label:'Which prayer?',value:'ii',values:Object.entries(PRACTICE_BELL_PRAYERS)},{key:'pace',...paceOption()},{key:'voice',label:'Hear the words?',value:'on',values:[['on','Yes'],['off','No']]}],
     start(c){
-      const S=c.S,V=S.V,still=c.pace==='assisted',helped=c.pace!=='standard';
+      const S=c.S,V=S.V,still=c.pace==='assisted',helped=c.pace!=='standard',aloud=c.chosen.voice!=='off';
       let state=practiceAltarBell(c.option,c.pace,c.seed),shown=-1,ringing=0,over=false,sayAt=0,started=1.2,raised=0,rise=0;
       PracticeStage.church(S,{wall:-2.7});
       const altar=F.altar(S);altar.position.set(0,0,-.35);
@@ -258,7 +258,10 @@ Object.assign(PracticeGames,(()=>{
       }
       function ask(){
         const beat=state.beats[state.index];c.progress(state.index,state.beats.length);
-        c.task(beat.words?'\u201C'+beat.words+'\u201D':'(Silence)',helped?beat.action:'');
+        const show=words=>c.task(words?'\u201C'+words+'\u201D':'(Silence)',helped?beat.action:'');
+        show(beat.words);
+        // The words are heard, and the next moment waits until they are finished.
+        if(aloud&&(started<=0||still))c.voice.say(practiceBellVoices(beat),show);
         if(still)c.dock([{text:'Ring the bell',kind:'primary',icon:'bell',act:ring},{text:'Stay silent',act:()=>{state=practiceAltarBellAct(state,'silent');tell(true);}}],{columns:2});
       }
       function tell(force){
@@ -275,18 +278,19 @@ Object.assign(PracticeGames,(()=>{
         tell();
       }
       if(!still)c.dock([{text:'Ring the bell',kind:'primary hold',icon:'bell',once:true,hold:on=>{c.pressed(on);if(on)ring();}}],{columns:1});
+      if(aloud)c.voice.prepare(state.beats.flatMap(practiceBellVoices));
       ask();
       return {
         keyUp:!still,leave(){c.pressed(false);},
         key(k,down){if(still||k!==' '&&k!=='Enter')return false;c.pressed(down);if(down)ring();return true;},
         update(dt){
-          if(started>0)started-=dt;
+          if(started>0){started-=dt;if(started<=0&&aloud&&!still)c.voice.say(practiceBellVoices(state.beats[0]));}
           else if(!over){
-            const seq=state.seq,index=state.index;state=practiceAltarBellTick(state,dt);
+            const seq=state.seq,index=state.index;state=practiceAltarBellTick(state,dt,c.voice.speaking);
             if(state.index!==index&&state.seq!==seq)tell();
           }
           if(state.done&&!over){
-            over=true;c.progress(state.beats.length,state.beats.length);c.task('\u201CAmen.\u201D','The Eucharistic Prayer has ended.');c.dock([]);
+            over=true;c.progress(state.beats.length,state.beats.length);c.task('\u201CAmen.\u201D','The Eucharistic Prayer has ended.');c.dock([]);if(aloud)c.voice.say([['ppl','Amen.']]);
             c.later(2000,()=>c.finish(practiceAltarBellResult(state)));
           }else if(!over&&state.index!==shown){shown=state.index;pose(state.beats[shown]);if(shown)ask();}
           if(sayAt>0){sayAt-=dt;if(sayAt<=0)c.say('');}
@@ -303,11 +307,11 @@ Object.assign(PracticeGames,(()=>{
 
   // ---------- MG09: Sound desk ----------
   const desk={
-    how:['Read what comes next in the Mass.','Slide up only the faders that are needed, and choose the slide. Leave the rest down.','Tap \u201CReady\u201D, or wait for the lights to run out.'],
+    how:['Read what comes next in the Mass.','Slide up only the faders that are needed, and choose the slide. Leave the rest down.','Tap \u201CReady\u201D before the clock at the top runs out.'],
     note:'Every church has its own sound system. Here one fader is the Priest\u2019s microphone, one is at the ambo, and one is the music.',
     option:paceOption(),
     start(c){
-      const S=c.S,V=S.V,still=c.option==='assisted',moments=practiceDeskRound(c.seed),limit=c.option==='standard'?8:15;
+      const S=c.S,V=S.V,still=c.option==='assisted',moments=practiceDeskRound(c.seed),limit=c.option==='standard'?8:15,squealTime=c.option==='standard'?4:7;
       PracticeStage.church(S,{wall:-5.2,windows:false,crucifix:false});
       const cross=P.procCross(S,2);cross.position.set(-1.3,0,-4.5);S.scene.add(cross);
       const altar=F.altar(S);altar.position.set(0,0,-3.5);
@@ -328,10 +332,10 @@ Object.assign(PracticeGames,(()=>{
       });
       S.box(S.scene,2.1,1.3,.06,S.mat('#20242c'),0,2.5,-5.0);S.part(S.scene,new THREE.PlaneGeometry(1.96,1.18),S.ownMat({map:slide}),0,2.5,-4.95);
       // The desk, tilted towards the player.
-      const board=S.group(S.scene,0,.98,1.75);board.rotation.x=.62;
+      // It is larger on a low screen, where the scene is small.
+      const low=S.size.h<620,board=S.group(S.scene,0,low?.9:.98,low?1.95:1.75);board.rotation.x=.62;board.scale.setScalar(low?1.45:1);board.updateMatrixWorld(true);
       S.box(board,2.3,.1,1.24,S.mat('#2b313b'),0,-.06,0);S.box(board,2.36,.06,1.3,S.mat('#6a4226','wood'),0,-.12,0);
       S.box(S.scene,2.2,.9,.5,S.mat('#6a4226','wood'),0,.4,1.45);
-      const leds=Array.from({length:12},(_,i)=>{const m=S.ownMat({color:'#3a414d'});S.box(board,.13,.03,.05,m,-.86+i*.1565,0,-.54);return m;});
       const LOW=.36,HIGH=-.3,colours={priest:'#e9edf2',ambo:'#f0b429',music:'#4b9bea'};
       const channels=PRACTICE_DESK_CHANNELS.map((ch,i)=>{
         const x=(i-1)*.7,g=S.group(board,x,0,.05);
@@ -343,10 +347,10 @@ Object.assign(PracticeGames,(()=>{
         const pad=S.part(g,new THREE.PlaneGeometry(.66,1.1),S.ownMat({transparent:true,opacity:0,depthWrite:false}),0,.05,-.02,-Math.PI/2);
         const c1={...ch,g,knob,face,meter,value:0,goal:0,x};
         S.tap(pad,()=>flip(c1));
-        c1.spot=S.spot(board.localToWorld(V(x,.05,.56)),ch.name,()=>flip(c1),{kind:'place'});
+        c1.spot=S.spot(board.localToWorld(V(x,.05,low?.69:.66)),ch.name,()=>flip(c1),{kind:low?'place small':'place'});
         return c1;
       });
-      S.view({at:[0,1.3,-.6],dir:[0,.46,1],w:2.75,h:4.15,d:1.7},1);S.orbit.on=false;
+      S.view({at:[0,low?1.05:1.27,-.6],dir:[0,.46,1],w:2.75,h:low?4.5:4.25,d:1.7},1);S.orbit.on=false;
       let index=0,stage='set',left=limit,chosen='',drag=null,correct=0,total=0,music=false,squealAt=0,squealing=null;
       const details=[],up=()=>channels.filter(ch=>ch.goal>=.5).map(ch=>ch.id);
       function flip(ch){
@@ -395,7 +399,7 @@ Object.assign(PracticeGames,(()=>{
         if(ok)c.later(700,goOn);else c.next(()=>{c.say('');goOn();});
       }
       function squeal(m){
-        stage='squeal';squealing=channels.find(ch=>ch.id===m.live[0]);left=still?Infinity:c.option==='standard'?4:7;squealAt=0;
+        stage='squeal';squealing=channels.find(ch=>ch.id===m.live[0]);left=still?Infinity:squealTime;squealAt=0;
         c.say('');c.task('The '+squealing.name+' microphone squeals!','Quick: tap its red fader to turn it down a little.');c.dock([]);paint();
       }
       function calm(ok){
@@ -444,7 +448,7 @@ Object.assign(PracticeGames,(()=>{
             squealing.face.color.copy(S.tint(Math.sin(S.clock*14)>0?'#ff3b2e':'#8f1f18'));
             left-=dt;if(left<=0)calm(false);
           }
-          leds.forEach((m,i)=>m.color.copy(S.tint(still?'#3a414d':stage==='set'&&i<Math.ceil(left/limit*12)?left<limit*.3?'#ff6a4a':GO:'#3a414d')));
+          c.timer(stage==='set'&&!still||stage==='squeal'?left:null,stage==='squeal'?squealTime:limit);
           const m=moments[Math.min(index,moments.length-1)],live=stage==='live'||stage==='squeal';
           for(const ch of channels){
             if(drag?.ch!==ch||!drag.moved)ch.value+=(ch.goal-ch.value)*Math.min(1,dt*9);

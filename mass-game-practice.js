@@ -25,9 +25,49 @@ const PracticeRoom=(()=>{
       else if(kind==='squeal')GameAudio.squeal();
       else if(['out','clean','slack','clatter'].includes(kind))GameAudio.chain(kind);
       else if(kind==='hot'){GameAudio.chain('clatter');GameAudio.hiss();}
-      else if(['hiss','crackle','pour'].includes(kind))GameAudio[kind]();
+      else if(['hiss','crackle','pour','cloth'].includes(kind))GameAudio[kind]();
     }catch{}
   }
+  // ---------- words that are heard ----------
+  // Plays the app's own recordings one after the other, through a single player: the tap on Play unlocks it, so that
+  // phones let it speak later. A line without a recording is read by a voice of the device itself, if there is one.
+  const voice=(()=>{
+    const SILENCE='data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+    let player=null,ready=[],queue=[],line=null,left=0,held=false,turn=0,synth=false;
+    const clip=([role,text])=>window.MASS_STATIC_AUDIO?.clips?.[JSON.stringify(['en',role,text])]||'';
+    const heard=()=>typeof GameAudio==='undefined'||GameAudio.enabled;
+    function next(){
+      line=queue.shift()||null;held=false;
+      if(!line)return;
+      const me=++turn,go=()=>{if(me===turn)next();},path=clip(line.words);
+      line.shown?.(line.words[2]||line.words[1]);left=4+line.words[1].length*.14;
+      if(!heard()){go();return;}
+      if(!path){aloud(go);return;}
+      player=player||new Audio();player.onended=go;player.onerror=()=>{if(me===turn)aloud(go);};
+      player.src=path;player.play().catch(error=>{if(error.name!=='AbortError')go();});
+    }
+    function aloud(go){
+      const own=typeof localVoices==='undefined'?null:localVoices.find(v=>/^en/i.test(v.lang));
+      if(!own||!window.speechSynthesis){go();return;}
+      const u=new SpeechSynthesisUtterance(line.words[1].toLowerCase());u.voice=own;u.lang=own.lang;u.onend=u.onerror=go;synth=true;speechSynthesis.speak(u);
+    }
+    function stop(){
+      turn++;queue=[];line=null;held=false;
+      if(player){player.onended=player.onerror=null;player.pause();}
+      if(synth){synth=false;speechSynthesis.cancel();}
+    }
+    return {
+      stop,get speaking(){return !!line;},
+      // lines: [who, words, words as shown]. `shown` is told each line as it begins.
+      say(lines,shown){stop();queue=lines.map(words=>({words,shown}));next();},
+      prepare(lines){ready=heard()?lines.map(clip).filter(Boolean).map(path=>{const a=new Audio();a.preload='auto';a.src=path;return a;}):[];},
+      unlock(){if(line||!heard())return;player=player||new Audio();player.onended=player.onerror=null;player.src=SILENCE;player.play().catch(()=>{});},
+      pause(){if(line&&player&&!player.paused){held=true;player.pause();}else if(line&&synth)stop();},
+      resume(){if(held){held=false;player.play().catch(()=>{});}},
+      // A line that never ends must not hold up the game.
+      tick(dt){if(line&&(left-=dt)<0){if(player)player.pause();next();}}
+    };
+  })();
   function load(){
     storageError='';
     try{records=normalisePracticeRecords(JSON.parse(localStorage.getItem(PRACTICE_STORAGE_KEY)));}
@@ -114,7 +154,7 @@ const PracticeRoom=(()=>{
   function stop(){
     if(!round)return;
     const old=round;round=null;
-    old.ended=true;old.play?.stop?.();old.stage.dispose();
+    old.ended=true;old.play?.stop?.();old.stage.dispose();voice.stop();timer(null);
     byId('practiceSpots').replaceChildren();byId('practiceChoices').replaceChildren();
     say('');task('','');
     if(old.church&&saved)camera3d.clearViewOffset();
@@ -132,8 +172,8 @@ const PracticeRoom=(()=>{
     layout();
     const live=action=>(...args)=>{if(round===me&&!me.ended&&!me.paused)action(...args);};
     me.play=game.start({
-      S:me.stage,option:chosen.option||'',pace:chosen.pace||'',seed:me.seed,task,say,cue:playCue,leave:menu,
-      progress,
+      S:me.stage,option:chosen.option||'',pace:chosen.pace||'',chosen,seed:me.seed,task,say,cue:playCue,leave:menu,
+      progress,timer,voice,
       dock:(list,opts)=>dock(list.map(b=>({...b,act:b.act&&live(b.act),hold:b.hold&&live(b.hold)})),opts),
       pressed(on,which){
         const b=byId('practiceChoices').querySelector(which?'.hold[data-id="'+which+'"]':'.hold');if(!b)return;
@@ -157,6 +197,14 @@ const PracticeRoom=(()=>{
     byId('practiceInstruction').textContent=text;
     const d=byId('practiceDetail');d.textContent=detail;d.hidden=!detail;
     byId('practiceTask').hidden=!text;
+  }
+  // The time that is left, as a clock beside the instruction; null when there is no hurry.
+  function timer(left,limit){
+    const n=byId('practiceTimer'),on=left!==null&&Number.isFinite(left);
+    if(n.hidden===on){n.hidden=!on;byId('practiceTask').classList.toggle('timed',on);layoutDirty=true;}
+    if(!on)return;
+    const text=String(Math.max(0,Math.ceil(left)));if(n.textContent!==text)n.textContent=text;
+    n.style.setProperty('--left',Math.max(0,Math.min(100,left/limit*100)).toFixed(1)+'%');n.classList.toggle('soon',left<limit*.3);
   }
   function say(text,kind=''){
     const n=byId('practiceFeedback');n.textContent=text;n.className=kind;
@@ -202,10 +250,10 @@ const PracticeRoom=(()=>{
   function howTo(first){
     const me=round;if(!me)return;
     // Whatever is held is let go: its release would not be seen behind the card.
-    if(!first)me.play.leave?.();
+    if(!first){me.play.leave?.();voice.pause();}
     me.paused=true;
     const art=node('div','','practiceArt');art.innerHTML=gameBannerSvg(me.id);
-    const steps=node('ol','','practiceSteps');for(const step of me.game.how)steps.append(node('li',step));
+    const steps=node('ol','','practiceSteps');for(const step of typeof me.game.how==='function'?me.game.how(me.chosen):me.game.how)steps.append(node('li',step));
     const parts=[art,node('h3',first?titleOf(me.id):'How to play'),steps];
     if(first)for(const o of questionsOf(me.game)){
       const row=node('div','','practiceOption'),group=node('div','','practiceSegments');
@@ -220,15 +268,39 @@ const PracticeRoom=(()=>{
       row.append(node('span',o.label),group);parts.push(row);
     }
     if(me.game.note)parts.push(node('p',me.game.note,'practiceNote'));
-    const go=button(first?'Play':'Carry on',()=>{closeSheet();me.paused=false;if(!first)me.play.back?.();byId('practiceTask').focus({preventScroll:true});},'primary big');
+    const go=button(first?'Play':'Carry on',()=>{closeSheet();me.paused=false;if(first)voice.unlock();else{voice.resume();me.play.back?.();}byId('practiceTask').focus({preventScroll:true});},'primary big');
     const row=node('div','','practiceSheetButtons');row.append(go);
     if(!first)row.append(button('Start again',()=>start(me.id,true)));
     parts.push(row);
     sheet('card',first?titleOf(me.id):'How to play',...parts);go.focus({preventScroll:true});
   }
+  // The end of something made rather than won: a picture to keep instead of stars.
+  function showcase(me,result){
+    playCue('fanfare');say('');byId('practiceChoices').replaceChildren();
+    const parts=[node('h3',result.title)],shot=picture(me);
+    if(shot){const img=node('img','','practicePicture');img.src=shot;img.alt='The Priest in the vestments you chose';parts.push(img);}
+    parts.push(node('p',result.text,'practiceScore'));
+    const row=node('div','','practiceSheetButtons'),again=button(result.again||'Again',()=>start(me.id),'primary big');row.append(again);
+    if(shot){const save=node('a','Save picture','practiceSave');save.href=shot;save.download='vestments.jpg';row.append(save);}
+    row.append(button('Other games',menu));parts.push(row);
+    sheet('card result made',result.title,...parts);again.focus({preventScroll:true});
+  }
+  // What the middle of the scene shows now.
+  function picture(me){
+    const ratio=renderer.getPixelRatio();
+    try{
+      // Drawn finer than the screen, so that it is worth keeping.
+      if(ratio<2)renderer.setPixelRatio(2);
+      const from=renderer.domElement;me.stage.render(renderer);
+      const k=from.width/me.stage.size.w,f=me.stage.free,h=me.stage.size.h-f.t-f.b,w=Math.min(me.stage.size.w-f.l-f.r,h*.72),x=f.l+(me.stage.size.w-f.l-f.r-w)/2;
+      const to=document.createElement('canvas');to.width=Math.round(Math.min(900,w*k));to.height=Math.round(to.width*h/w);
+      to.getContext('2d').drawImage(from,x*k,f.t*k,w*k,h*k,0,0,to.width,to.height);return to.toDataURL('image/jpeg',.9);
+    }catch{return '';}finally{if(ratio<2){renderer.setPixelRatio(ratio);me.stage.render(renderer);}}
+  }
   function finish(result){
     const me=round;if(!me||me.ended)return;
-    me.ended=true;
+    me.ended=true;timer(null);
+    if(result.free){showcase(me,result);return;}
     const count=practiceStars(result.correct,result.total),best=records.games[me.id]?.stars||0;
     records=recordPractice(records,me.id,count);storageError='';
     try{localStorage.setItem(PRACTICE_STORAGE_KEY,JSON.stringify(records));}
@@ -330,6 +402,7 @@ const PracticeRoom=(()=>{
     if(layoutDirty||surface.clientWidth!==me.stage.size.w||surface.clientHeight!==me.stage.size.h){if(surface.clientWidth!==me.stage.size.w)me.dockSpace=null;layout();}
     // A finished game keeps its last moment moving behind the result card.
     const step=me.paused?0:dt;
+    if(step)voice.tick(step);
     if(step&&!me.ended){
       const due=[];
       for(const t of me.timers){t.left-=step;if(t.left<=0)due.push(t);}
@@ -378,7 +451,7 @@ const PracticeRoom=(()=>{
       }
       if(press)return;
       try{surface.setPointerCapture(event.pointerId);}catch{}
-      press={id:event.pointerId,x,y,lastX:x,lastY:y,moved:false,mine:!!round.play.down?.(x,y)};
+      press={id:event.pointerId,x,y,lastX:x,lastY:y,moved:false,mine:!!round.play.down?.(x,y,undefined,event.pointerType)};
     });
     surface.addEventListener('pointermove',event=>{
       if(!playing())return;

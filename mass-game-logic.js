@@ -1647,7 +1647,7 @@ const PRACTICE_GAMES=[
   ['MG04','What comes next?'],['MG05','Book-marker challenge'],['MG06','M.C. spot-check'],
   ['MG07','Route rehearsal'],['MG08','Pack away properly'],['MG09','Sound desk'],
   ['MG10','Swing the thurible'],['MG11','Light the candle'],['MG12','Light the charcoal for the thurible'],
-  ['MG13','At the altar'],['MG14','Ring the tower bells'],['MG15','Colour of the day'],
+  ['MG13','At the altar'],['MG14','Ring the tower bells'],['MG15','Dress the Priest'],
   ['MG16','Ring the altar bell'],['MG17','Carry the candle']
 ];
 const PRACTICE_GAME_META={
@@ -1665,7 +1665,7 @@ const PRACTICE_GAME_META={
   MG12:{id:'MG12',category:'handson',categoryLabel:'Virtual Coordination',icon:'lamp',modeLabel:'Hold & release',tagline:'Hold each coal in the candle flame until it catches.'},
   MG13:{id:'MG13',category:'handson',categoryLabel:'Virtual Coordination',icon:'altar',modeLabel:'First person',tagline:'Prepare the altar and break the Host, through the Priest\u2019s eyes.'},
   MG14:{id:'MG14',category:'sound',categoryLabel:'Bells & Music',icon:'bell',modeLabel:'Music',tagline:'Pull the ropes in time and play a tune on the bells.'},
-  MG15:{id:'MG15',category:'preparation',categoryLabel:'Preparation & Care',icon:'vestment',modeLabel:'Dress up',tagline:'Find the vestments, and dress the Priest in the colour of the day.'},
+  MG15:{id:'MG15',category:'preparation',categoryLabel:'Preparation & Care',icon:'vestment',modeLabel:'Dress up',tagline:'Put the vestments on, set them straight, choose the right colour, or design your own.'},
   MG16:{id:'MG16',category:'sound',categoryLabel:'Bells & Music',icon:'bell',modeLabel:'Right moment',tagline:'Watch the Priest and ring at just the right moment.'},
   MG17:{id:'MG17',category:'handson',categoryLabel:'Virtual Coordination',icon:'candle',modeLabel:'Keep pace',tagline:'Walk beside the cross and keep your flame alight.'}
 };
@@ -2381,17 +2381,104 @@ function practiceBellDays(seed){
   return shuffled([pick(true),pick(false)],random);
 }
 
-// ---------- MG15: Colour of the day ----------
+// ---------- MG15: Dress the Priest ----------
 const PRACTICE_VEST_COLOURS=['green','purple','white','red','rose'];
 const PRACTICE_VESTING=[
-  {id:'alb',name:'Alb',why:'The white alb goes over everyday clothes.',ref:'GIRM 336'},
+  {id:'alb',name:'Alb',why:'The alb goes on first, over his other clothes.',ref:'GIRM 336'},
   {id:'cincture',name:'Cincture',why:'The cincture ties the alb at the waist. Some albs fit without one.',ref:'GIRM 336'},
   {id:'stole',name:'Stole',why:'The stole goes over the alb.',ref:'GIRM 337, 340'},
   {id:'chasuble',name:'Chasuble',why:'The chasuble is worn over the alb and stole.',ref:'GIRM 337'}
 ];
 // Hangs beside the Priest's own vestments, but is not for him to wear.
 const PRACTICE_VEST_OTHER={id:'dalmatic',name:'Dalmatic',why:'The dalmatic is the vestment of the Deacon.',ref:'GIRM 338'};
-function practiceVestingRail(seed){return shuffled([...PRACTICE_VESTING,PRACTICE_VEST_OTHER],seededRandom(seed+'|rail'));}
+const PRACTICE_VEST_MODES=[['easy','1. Put them on'],['straight','2. Make them straight'],['day','3. Colour of the day'],['design','Design your own']];
+const PRACTICE_ALBS=[['plain','Plain alb'],['crosses','Alb with crosses'],['band','Alb with a woven band'],['lace','Alb with lace']];
+const PRACTICE_CINCTURES=[['white','White cincture'],['gold','Gold cincture'],['both','White and gold cincture']];
+const PRACTICE_STOLES=[['ends','Gold ends'],['crosses','Crosses'],['grain','Wheat and grapes'],['fringe','Long fringe']];
+const PRACTICE_CHASUBLES=[['gothic','Gothic: wide'],['bell','Bell: very full'],['roman','Roman: open sides']];
+const PRACTICE_BANDS=[['plain','No bands'],['column','One band'],['cross','A cross'],['y','A Y shape'],['twin','Two bands']];
+const PRACTICE_SYMBOLS=[['none','No symbol'],['cross','Cross'],['ihs','IHS: Jesus'],['chirho','Chi-Rho: Christ'],['alpha','Alpha and Omega'],['grain','Wheat and grapes'],['dove','Dove: Holy Spirit'],['marian','Mary']];
+const PRACTICE_CLOTHS={
+  green:{name:'Green',use:'Green is for Ordinary Time.',ref:'GIRM 346c'},
+  purple:{name:'Violet',use:'Violet is for Advent and Lent, and it may be worn at Masses for the Dead.',ref:'GIRM 346d'},
+  white:{name:'White',use:'White is for the Easter and Christmas seasons, feasts of the Lord and of Our Lady, angels, and saints who were not martyrs.',ref:'GIRM 346a'},
+  red:{name:'Red',use:'Red is for Palm Sunday, Good Friday, Pentecost, Apostles and martyrs.',ref:'GIRM 346b'},
+  rose:{name:'Rose',use:'Rose may be used on two Sundays, Gaudete and Laetare, where it is the practice.',ref:'GIRM 346f'},
+  gold:{name:'Gold',use:'Festive, more precious vestments may be used on more solemn days, even if they are not of the colour of the day.',ref:'GIRM 346g'},
+  black:{name:'Black',use:'Black may be worn at Masses for the Dead, where it is allowed.',ref:'GIRM 346e'}
+};
+// How a vestment hangs once it is on: `turn` twists it round him, `level` lets one side hang lower, `ends` makes one
+// end longer. The value runs from -1 to 1; more than 0 means too far to the right, or too low on the right, as seen.
+const PRACTICE_STRAIGHT=.15;
+const practiceStraight=value=>Math.abs(value)<=PRACTICE_STRAIGHT;
+function practiceVestingRound(mode,seed){
+  if(!['easy','straight','day'].includes(mode))throw new RangeError('Unsupported vesting practice');
+  const random=seededRandom(seed+'|vesting|'+mode),pick=list=>list[Math.floor(random()*list.length)];
+  // Four of the five colours; the first day is one on which only one colour is right.
+  let days=mode==='day'?practiceColourRound(seed,5):[];
+  if(days.length){days=[...days.filter(d=>!d.also),...days.filter(d=>d.also)];const first=days.shift();days=[first,...shuffled(days,random).slice(0,3)];}
+  // One set of one colour for the first two levels: not white, which would be hard to see against the alb.
+  const set=pick(PRACTICE_VEST_COLOURS.filter(c=>c!=='white'));
+  const make=(kind,colour=set,style)=>{
+    if(kind==='alb'){const [id,name]=style||pick(PRACTICE_ALBS);return {kind,style:id,name};}
+    if(kind==='cincture'){const [id,name]=pick(PRACTICE_CINCTURES);return {kind,style:id,name};}
+    const word=PRACTICE_CLOTHS[colour].name;
+    if(kind==='stole')return {kind,colour,style:pick(PRACTICE_STOLES)[0],name:word+' stole'};
+    if(kind==='dalmatic')return {kind,colour,name:word+' dalmatic'};
+    const [cut,label]=style||pick(PRACTICE_CHASUBLES);
+    return {kind:'chasuble',colour,cut,bands:pick(PRACTICE_BANDS.slice(1))[0],symbol:pick(PRACTICE_SYMBOLS)[0],name:word+' chasuble, '+label.split(':')[0]};
+  };
+  const wrong=(day,n)=>shuffled(PRACTICE_VEST_COLOURS.filter(c=>c!==day.colour&&!day.also?.includes(c)),random).slice(0,n);
+  const rail=i=>{
+    const day=days[i];let list;
+    if(!day){const albs=shuffled(PRACTICE_ALBS,random),cuts=shuffled(PRACTICE_CHASUBLES,random);
+      list=[make('alb',set,albs[0]),make('alb',set,albs[1]),make('cincture'),make('stole'),make('stole'),make('chasuble',set,cuts[0]),make('chasuble',set,cuts[1]),make('dalmatic')];}
+    else if(i===0)list=[make('alb'),make('cincture'),make('stole',day.colour),make('stole',wrong(day,1)[0]),make('chasuble',day.colour),...wrong(day,3).map(c=>make('chasuble',c))];
+    else list=[...PRACTICE_VEST_COLOURS,...shuffled(PRACTICE_VEST_COLOURS,random).slice(0,3)].map(c=>make('chasuble',c));
+    return shuffled(list,random).map((x,n)=>({...x,id:i+'-'+n}));
+  };
+  const kinds=PRACTICE_VESTING.map(v=>v.id),steps=[...kinds.map(kind=>({kind,day:0})),...days.slice(1).map((d,i)=>({kind:'chasuble',day:i+1}))];
+  // At the harder levels most things go on crooked, but one of them is straight already.
+  const crooked=mode==='easy'?[]:steps.filter(x=>mode==='straight'||['stole','chasuble'].includes(x.kind)),lucky=pick(crooked.length?crooked:[null]);
+  for(const x of crooked){
+    x.way=x.kind==='alb'?'level':x.kind==='chasuble'?random()<.65?'turn':'level':'ends';
+    x.skew=x===lucky?0:(random()<.5?-1:1)*(.45+random()*.5);
+  }
+  return {id:'MG15',mode,colour:set,days,steps,rails:days.length?days.map((d,i)=>rail(i)):[rail(0)]};
+}
+function practiceVestingPick(round,index,item){
+  const step=round.steps[index],day=round.days[step.day],rule=PRACTICE_VESTING.find(v=>v.id===step.kind);
+  if(item.kind==='dalmatic')return {ok:false,say:PRACTICE_VEST_OTHER.why,ref:PRACTICE_VEST_OTHER.ref};
+  if(item.kind!==step.kind){
+    const worn=round.steps.slice(0,index).some(x=>x.kind===item.kind);
+    return {ok:false,say:worn?'He is already wearing '+(item.kind==='alb'?'an alb':'a '+item.kind)+'.':'Not yet. Something else goes on before the '+item.kind+'.',ref:rule.ref};
+  }
+  if(!day||!item.colour)return {ok:true,say:rule.why,ref:rule.ref};
+  const cloth=PRACTICE_CLOTHS[item.colour];
+  if(!practiceColourAnswer(day,item.colour).correct)return {ok:false,colour:true,say:'Not '+cloth.name.toLowerCase()+' today. '+cloth.use,ref:cloth.ref};
+  return {ok:true,say:item.kind==='stole'?rule.why+' It has the colour of the day.':day.why,ref:day.ref};
+}
+// tries: for each step, how many tries the choice and the straightening took.
+function practiceVestingResult(round,tries){
+  const worth=n=>n===1?2:n===2?1:0,details=[];
+  round.steps.forEach((x,i)=>{
+    const t=tries[i]||{},day=round.days[x.day],rule=PRACTICE_VESTING.find(v=>v.id===x.kind),coloured=day&&['stole','chasuble'].includes(x.kind);
+    details.push({correct:t.pick===1,points:worth(t.pick),text:coloured?day.name+': '+day.why:rule.why,ref:coloured?day.ref:rule.ref});
+    if(x.way)details.push({correct:t.fix===1,points:worth(t.fix),text:{alb:'The hem of the alb is level all round',cincture:'The two ends of the cincture hang equally low',stole:'Both sides of the stole hang equally low',chasuble:x.way==='turn'?'The middle of the chasuble is in the middle of his chest':'The chasuble hangs equally low on both sides'}[x.kind],ref:''});
+  });
+  return {correct:details.reduce((n,d)=>n+d.points,0),total:details.length*2,details};
+}
+// ---------- design your own ----------
+const PRACTICE_DESIGN_STEPS=[
+  {id:'alb',ask:'Choose an alb',choices:PRACTICE_ALBS},
+  {id:'cincture',ask:'Choose a cincture',choices:PRACTICE_CINCTURES},
+  {id:'colour',ask:'Choose the colour',choices:Object.entries(PRACTICE_CLOTHS).map(([id,c])=>[id,c.name])},
+  {id:'stole',ask:'Decorate the stole',choices:PRACTICE_STOLES},
+  {id:'cut',ask:'Choose the shape of the chasuble',choices:PRACTICE_CHASUBLES},
+  {id:'bands',ask:'Choose the bands',choices:PRACTICE_BANDS},
+  {id:'symbol',ask:'Choose a symbol',choices:PRACTICE_SYMBOLS}
+];
+const PRACTICE_DESIGN_START={alb:'plain',cincture:'white',colour:'white',stole:'ends',cut:'gothic',bands:'column',symbol:'none'};
 const PRACTICE_COLOUR_DAYS=[
   {id:'ordinary',name:'A Sunday in Ordinary Time',colour:'green',why:'Green is the colour of Ordinary Time.',ref:'GIRM 346c'},
   {id:'weekday',name:'A weekday in Ordinary Time',colour:'green',why:'Green is the colour of Ordinary Time.',ref:'GIRM 346c'},
@@ -2434,23 +2521,33 @@ function practiceAltarBell(prayer,mode,seed){
   const two=prayer==='ii',random=seededRandom(seed+'|'+prayer);
   const early='Not yet. He has only taken it into his hands. Wait until he shows it.',words='Not during these words. Wait until he lifts it up to show it.';
   const parts=[
-    {id:'preface',words:'Lift up your hearts.',action:'The Preface begins.',pose:'orans',ring:false,why:'The bell is not rung at the Preface.',dur:4.5},
-    {id:'sanctus',words:'Holy, Holy, Holy Lord God of hosts\u2026',action:'Everyone sings the Sanctus.',pose:'pray',ring:false,why:'The Missal does not ask for the bell here.',dur:5},
-    {id:'holy',words:two?'You are indeed Holy, O Lord, the fount of all holiness.':'You are indeed Holy, O Lord\u2026',action:'The Priest prays with open hands.',pose:'orans',ring:false,why:'Not yet. Wait until he holds his hands over the gifts.',dur:4.5},
+    {id:'preface',words:'Lift up your hearts.',reply:'We lift them up to the Lord.',action:'The Preface begins.',pose:'orans',ring:false,why:'The bell is not rung at the Preface.',dur:4.5},
+    {id:'sanctus',by:'ppl',words:'Holy, Holy, Holy Lord God of hosts\u2026 Hosanna in the highest.',action:'Everyone sings the Sanctus.',pose:'pray',ring:false,why:'The Missal does not ask for the bell here.',dur:5},
+    {id:'holy',words:two?'You are indeed Holy, O Lord, the fount of all holiness.':'You are indeed Holy, O Lord.',action:'The Priest prays with open hands.',pose:'orans',ring:false,why:'Not yet. Wait until he holds his hands over the gifts.',dur:4.5},
     {id:'epiclesis',words:two?'Make holy, therefore, these gifts, we pray\u2026':'\u2026by the same Spirit graciously make holy these gifts\u2026',action:'He holds his hands over the bread and wine.',pose:'over',ring:true,why:'A little before the consecration, the bell is a signal to the people.',ref:'GIRM 150',dur:5},
-    {id:'bread',words:two?'At the time he was betrayed\u2026 he took bread\u2026':'For on the night he was betrayed he himself took bread\u2026',action:'He takes the bread into his hands.',pose:'bread',ring:false,why:early,dur:4.5},
-    {id:'body',words:'TAKE THIS, ALL OF YOU, AND EAT OF IT\u2026',action:'He bows and says the words of Jesus.',pose:'breadBow',ring:false,why:words,dur:5.5},
+    {id:'bread',words:two?'At the time he was betrayed,\u2026 he took bread\u2026':'For on the night he was betrayed he himself took bread\u2026',action:'He takes the bread into his hands.',pose:'bread',ring:false,why:early,dur:4.5},
+    {id:'body',words:'TAKE THIS, ALL OF YOU, AND EAT OF IT, FOR THIS IS MY BODY, WHICH WILL BE GIVEN UP FOR YOU.',action:'He bows and says the words of Jesus.',pose:'breadBow',ring:false,why:words,dur:5.5},
     {id:'showHost',words:'',action:'He shows the Host to the people.',pose:'host',ring:true,why:'The bell may be rung as the Priest shows the Host.',ref:'GIRM 150',dur:5},
     {id:'genuflect1',words:'',action:'He genuflects.',pose:'genuflect',ring:'free',dur:3},
     {id:'wine',words:'In a similar way, when supper was ended, he took the chalice\u2026',action:'He takes the chalice into his hands.',pose:'cup',ring:false,why:early,dur:4.5},
-    {id:'blood',words:'TAKE THIS, ALL OF YOU, AND DRINK FROM IT\u2026',action:'He bows and says the words of Jesus.',pose:'cupBow',ring:false,why:words,dur:5.5},
+    {id:'blood',words:'TAKE THIS, ALL OF YOU, AND DRINK FROM IT, FOR THIS IS THE CHALICE OF MY BLOOD\u2026 DO THIS IN MEMORY OF ME.',action:'He bows and says the words of Jesus.',pose:'cupBow',ring:false,why:words,dur:5.5},
     {id:'showChalice',words:'',action:'He shows the chalice to the people.',pose:'chalice',ring:true,why:'The bell may be rung as the Priest shows the chalice.',ref:'GIRM 150',dur:5},
     {id:'genuflect2',words:'',action:'He genuflects.',pose:'genuflect',ring:'free',dur:3},
-    {id:'mystery',words:'The mystery of faith.',action:'Everyone answers.',pose:'pray',ring:false,why:'Now the people answer. The bell is silent.',dur:5},
-    {id:'doxology',words:'Through him, and with him, and in him\u2026',action:'He lifts up the paten and the chalice.',pose:'both',ring:false,why:'He lifts them, but this is not the moment for the bell. The people answer Amen.',dur:6}
+    {id:'mystery',words:'The mystery of faith.',reply:'We proclaim your Death, O Lord, and profess your Resurrection until you come again.',action:'Everyone answers.',pose:'pray',ring:false,why:'Now the people answer. The bell is silent.',dur:5},
+    {id:'doxology',words:'Through him, and with him, and in him, O God, almighty Father, in the unity of the Holy Spirit, all glory and honor is yours, for ever and ever.',action:'He lifts up the paten and the chalice.',pose:'both',ring:false,why:'He lifts them, but this is not the moment for the bell. The people answer Amen.',dur:6}
   ];
   const beats=parts.map(p=>({...p,dur:p.dur*(.85+random()*.45)*(mode==='standard'?.85:1.15)}));
   return {id:'MG16',prayer,mode,beats,index:0,time:0,points:0,wrong:[],rung:beats.map(()=>''),message:'',ok:null,seq:0,done:false};
+}
+// What is heard in one moment, as [who speaks, the words]: the text on the screen without its dots.
+const bellSpoken=text=>text.replace(/\u2026/g,' ').replace(/\s+/g,' ').trim();
+function practiceBellVoices(beat){
+  return [beat.words&&[beat.by||'P',bellSpoken(beat.words),beat.words],beat.reply&&['ppl',bellSpoken(beat.reply),beat.reply]].filter(Boolean);
+}
+// Every line of the game, for the recordings.
+function practiceBellLines(){
+  const lines=Object.keys(PRACTICE_BELL_PRAYERS).flatMap(prayer=>practiceAltarBell(prayer,'slow',0).beats.flatMap(practiceBellVoices));
+  return [...new Map([...lines,['ppl','Amen.']].map(([role,text])=>[role+text,[role,text]])).values()];
 }
 const ALTAR_BELL_PROMPT={slow:2.4,standard:1.5,assisted:Infinity};
 function altarBellNext(state){
@@ -2462,9 +2559,11 @@ function altarBellNext(state){
   next.done=next.index>=state.beats.length;
   return next;
 }
-function practiceAltarBellTick(state,seconds){
+// `speaking`: the words of this moment are still being heard, so the next one waits for them.
+function practiceAltarBellTick(state,seconds,speaking=false){
   if(state.done||state.mode==='assisted')return state;
   const next={...state,time:state.time+Math.max(0,Math.min(.25,seconds))};
+  if(speaking)next.time=Math.max(state.time,Math.min(next.time,state.beats[state.index].dur-.6));
   return next.time>=state.beats[state.index].dur?altarBellNext(next):next;
 }
 function practiceAltarBellAct(state,action){
@@ -3478,8 +3577,8 @@ if(typeof module!=='undefined')Object.assign(module.exports,{PRACTICE_STORAGE_KE
   PRACTICE_PACK_PLACES,PRACTICE_PACK_ITEMS,practicePackAwayRound,practicePackAwayDrop,practicePackAwayResult,
   PRACTICE_SWING,PRACTICE_INCENSED,
   PRACTICE_BELL_TUNES,PRACTICE_BELL_DAYS,practiceBells,practiceBellsTick,practiceBellsPull,practiceBellsRelease,practiceBellsResult,practiceBellDays,
-  PRACTICE_VEST_COLOURS,PRACTICE_VESTING,PRACTICE_VEST_OTHER,practiceVestingRail,PRACTICE_COLOUR_DAYS,practiceColourRound,practiceColourAnswer,
-  PRACTICE_BELL_PRAYERS,practiceAltarBell,practiceAltarBellTick,practiceAltarBellAct,practiceAltarBellResult,
+  PRACTICE_VEST_COLOURS,PRACTICE_VESTING,PRACTICE_VEST_OTHER,PRACTICE_VEST_MODES,PRACTICE_CLOTHS,PRACTICE_STRAIGHT,practiceStraight,practiceVestingRound,practiceVestingPick,practiceVestingResult,PRACTICE_DESIGN_STEPS,PRACTICE_DESIGN_START,PRACTICE_COLOUR_DAYS,practiceColourRound,practiceColourAnswer,
+  PRACTICE_BELL_PRAYERS,practiceBellVoices,practiceBellLines,practiceAltarBell,practiceAltarBellTick,practiceAltarBellAct,practiceAltarBellResult,
   practiceCandleWalk,practiceCandleTick,practiceCandleTurn,practiceCandleResult,
   PRACTICE_FLOOR,PRACTICE_FLOOR_EXTRAS,PRACTICE_ERRANDS,practiceRouteRound,practiceRouteCheck,practiceRouteBest,practiceRouteResult,
   PRACTICE_DESK_CHANNELS,PRACTICE_DESK_MOMENTS,practiceDeskRound,practiceDeskAnswer,

@@ -62,7 +62,8 @@ Classic scripts load in this order and share globals:
 | `mass-game-practice-3d.js` | `PracticeStage`: the isolated 3D stage for the mini-games (camera fitted to the free part of the screen, tappable labels, tweens, figures, furniture and vessel models, disposal). |
 | `mass-game-practice-games.js` | `PracticeGames`: the first eleven mini-game scenes and helpers shared by the rest. Pure rounds, scoring and records remain in `mass-game-logic.js`. |
 | `mass-game-practice-bells.js` | Mini-games with sound: MG14 tower bells, MG16 altar bell, MG09 sound desk. |
-| `mass-game-practice-walks.js` | Mini-games about moving and dressing: MG07 route, MG15 colour of the day, MG17 candle. |
+| `mass-game-practice-walks.js` | Mini-games about moving: MG07 route, MG17 candle. |
+| `mass-game-practice-vesting.js` | MG15 Dress the Priest: the vestments as cloth (`Vestments`), the levels and Design your own. |
 | `mass-game-ui.js` | Hover tips, search and index card, feedback dialog. |
 | `feedback-config.js` | `FEEDBACK_ENDPOINT` (empty means offline fallback). |
 | `mass-game.js` | Game controller: setup form, phases, questions, the Missal view, scene extras (sacristy, cupboard, doors). |
@@ -219,11 +220,16 @@ is shown.
 MG14 is a rhythm game on four bell ropes with six tunes; the 3-3-3-9 Angelus is
 presented as a custom. MG16 rings at the epiclesis and at the showing of the Host
 and the chalice, and says that the Missal leaves this to local custom (GIRM 150).
-MG15 follows GIRM 336-338, 340 and 346. Its vestments hang in the scene: a mouse shows a
-name on hover and a click chooses; a finger shows the name with the first tap and chooses
-with the second. Rose is optional on its two Sundays, and violet
-is the answer for the Dead with other permitted colours mentioned. MG07 uses one
-training church, not the chosen parish. MG09 is a simplified desk of three faders.
+MG16 speaks the words with the recorded voice (optional) and waits for them to end.
+MG15 follows GIRM 336-338, 340, 344 and 346. Vestments are dragged onto the Priest, or
+chosen: a mouse shows a name on hover and a click chooses; a finger shows the name with
+the first tap and chooses with the second. Level 2 adds making each one straight, and
+level 3 the colour of two days. Every style of alb and chasuble is accepted, because the
+GIRM names none. Design your own is not scored and records no stars. Rose is optional on
+its two Sundays, and violet is the answer for the Dead with other permitted colours
+mentioned. MG07 uses one
+training church, not the chosen parish. MG09 is a simplified desk of three faders;
+its time shows as a clock in the instruction card, never on the desk.
 MG09-MG12, MG14, MG16 and MG17 have Easy (default), Full speed and No timing modes;
 the pace does not cap stars. Games add no animation loops of their own and pause while a card is open.
 Finishing always counts as completion; performance

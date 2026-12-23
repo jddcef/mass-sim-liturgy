@@ -104,7 +104,8 @@ game.
   sacristy, or tap the thing and then the place. Leftover holy water goes into the
   garden or the sacrarium (a basin whose drain runs into the earth), never the sink.
 - **Sound desk** (MG09): before each part of the Mass, slide up only the faders that
-  are needed and choose the slide. Turn a squealing microphone down quickly.
+  are needed and choose the slide. Turn a squealing microphone down quickly. The clock
+  beside the instruction shows the time left.
 - **Swing the thurible** (MG10): tap to swing it out, and tap again to pull it back
   when the ring is green. Too soon and the chains rattle; too late and the hot bowl is
   back at your hand.
@@ -117,11 +118,13 @@ game.
 - **Ring the tower bells** (MG14): lights slide down four bell ropes. Pull each rope
   as its light reaches the ring, and hold for a long peal. Ring the Angelus, a call
   to Mass or one of four hymns, and learn when the bells stay silent.
-- **Colour of the day** (MG15): find the vestments the Priest puts on, one after the
-  other, then the colour for each day. Point at a thing to see its name and click to
-  choose it; on a touch screen, tap once for the name and again to choose.
-- **Ring the altar bell** (MG16): watch the Priest during the Eucharistic Prayer and
-  ring at the right moments.
+- **Dress the Priest** (MG15): drag the vestments from the wardrobe onto the Priest in
+  the right order, or tap one twice. Then try the harder levels: make each one hang
+  straight, and choose the right colour for the day. In **Design your own**, choose
+  between plain and decorated albs, three kinds of chasuble, colours, bands and
+  symbols, and save a picture of the result.
+- **Ring the altar bell** (MG16): watch the Priest during the Eucharistic Prayer, hear
+  the words, and ring at the right moments. The words can be switched off.
 - **Carry the candle** (MG17): hold **Walk** to stay level with the processional
   cross, and hold **Shield** when a draught blows.
 
@@ -487,7 +490,8 @@ small timing/speed differences, stereo placement and restrained echoes; they are
 not a recording of a real congregation and do not simulate singing.
 Use **Test congregation** to preview a response.
 
-The static pack covers the abbreviated English script and a partial Latin pack.
+The static pack covers the abbreviated English script, the words spoken in the altar
+bell mini-game and a partial Latin pack.
 Latin uses Latin phonemes with English-trained voices and is explicitly
 **experimental**. Review pronunciation before using it for training.
 The UI reports current audio coverage; missing clips are skipped with a status

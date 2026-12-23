@@ -326,11 +326,30 @@ const G=name=>run(name);
 {
   const days=G('PRACTICE_COLOUR_DAYS'),round=G('practiceColourRound'),answer=G('practiceColourAnswer'),colours=G('PRACTICE_VEST_COLOURS');
   same(colours.map(k=>k),['green','purple','white','red','rose']);
-  const vesting=G('PRACTICE_VESTING'),rail=G('practiceVestingRail');
+  const vesting=G('PRACTICE_VESTING'),make=G('practiceVestingRound'),check=G('practiceVestingPick'),score=G('practiceVestingResult');
   same(vesting.map(v=>v.id),['alb','cincture','stole','chasuble'],'GIRM 336-337');
-  for(let seed=0;seed<8;seed++){
-    same(rail(seed),rail(seed));same(rail(seed).map(v=>v.id).sort(),['alb','chasuble','cincture','dalmatic','stole']);
-    assert.ok(rail(seed).every(v=>v.name&&v.why&&/^GIRM 33/.test(v.ref)));
+  assert.throws(()=>make('design',1),/Unsupported/);
+  for(const mode of ['easy','straight','day'])for(let seed=0;seed<25;seed++){
+    const r=make(mode,seed);same(r,make(mode,seed));
+    same(r.steps.slice(0,4).map(x=>x.kind),['alb','cincture','stole','chasuble']);
+    assert.ok(r.rails.every(l=>l.length===8&&new Set(l.map(x=>x.id)).size===8&&l.every(x=>x.name)),'eight things hang on the rail');
+    // Something right is always on the rail, and something wrong too.
+    r.steps.forEach((x,i)=>{const list=r.rails[x.day].map(item=>check(r,i,item));assert.ok(list.some(a=>a.ok)&&list.some(a=>!a.ok),mode+' '+seed+' '+i);assert.ok(list.every(a=>a.say&&/^GIRM/.test(a.ref)));});
+    const crooked=r.steps.filter(x=>x.way);
+    same([r.steps.length,crooked.length,crooked.filter(x=>x.skew===0).length],{easy:[4,0,0],straight:[4,4,1],day:[7,5,1]}[mode]);
+    assert.ok(crooked.every(x=>x.skew===0||Math.abs(x.skew)>=.45&&Math.abs(x.skew)<=1),'crooked is clearly crooked');
+    if(mode==='easy')assert.equal(new Set(r.rails[0].filter(x=>x.colour).map(x=>x.colour)).size,1,'at the first level every choice of style is right');
+    if(mode==='day'){assert.ok(!r.days[0].also);assert.equal(new Set(r.days.map(d=>d.colour)).size,4);}
+    const full=score(r,r.steps.map(x=>({pick:1,fix:1}))),second=score(r,r.steps.map(x=>({pick:2,fix:2})));
+    assert.equal(full.correct,full.total);assert.equal(second.correct*2,second.total);assert.equal(score(r,[]).correct,0);
+  }
+  {
+    const r=make('straight',3),by=kind=>r.rails[0].find(x=>x.kind===kind);
+    assert.match(check(r,0,by('chasuble')).say,/^Not yet/);assert.match(check(r,2,by('alb')).say,/already wearing an alb/);assert.match(check(r,3,by('dalmatic')).say,/Deacon/);
+    const d=make('day',5),bad=d.rails[1].find(x=>!check(d,4,x).ok);assert.ok(check(d,4,bad).colour);assert.match(check(d,4,bad).say,/^Not \w+ today/);
+    assert.ok(G('practiceStraight')(.1)&&!G('practiceStraight')(-.3));
+    const steps=G('PRACTICE_DESIGN_STEPS'),start=G('PRACTICE_DESIGN_START');
+    same(steps.map(x=>x.id),Object.keys(start));assert.ok(steps.every(x=>x.choices.length>=3&&x.choices.length<=8&&x.choices.some(([id])=>id===start[x.id])));
   }
   assert.ok(!vesting.some(v=>v.id==='dalmatic'),'the dalmatic is the Deacon\u2019s (GIRM 338)');
   for(const day of days){
@@ -363,8 +382,14 @@ const G=name=>run(name);
     assert.equal(play(prayer,mode,()=>false).correct,0,'never ringing earns nothing');
     const always=play(prayer,mode,()=>true);assert.equal(stars(always.correct,always.total),1);
     assert.ok(play(prayer,mode,b=>b.ring===true||b.ring==='free').correct===9,'local customs are not marked wrong');
+    // While the words are heard, the moment lasts; it ends soon after them.
+    if(mode!=='assisted'){let s=create(prayer,mode,3);for(let i=0;i<900;i++)s=tick(s,1/30,true);assert.equal(s.index,0);for(let i=0;i<21;i++)s=tick(s,1/30);assert.equal(s.index,1);}
   }
   assert.equal(play('ii','standard',(b,t)=>b.ring===true&&t>2.5).correct,6,'late ringing earns two of three');
+  // Every line has a recording, in the voice of the one who says it.
+  const clips=JSON.parse(fs.readFileSync('audio/audio-manifest.json','utf8')).clips,lines=G('practiceBellLines')();
+  assert.equal(lines.length,16);for(const [role,text] of lines)assert.ok(clips[JSON.stringify(['en',role,text])],role+': '+text);
+  same(G('practiceBellVoices')({words:'One\u2026 two\u2026',reply:'Three.'}),[['P','One two','One\u2026 two\u2026'],['ppl','Three.','Three.']]);same(G('practiceBellVoices')({words:''}),[]);
 }
 // MG17: carrying the candle beside the cross
 {

@@ -198,9 +198,10 @@ const PracticeStage=(()=>{
     }
 
     // ---------- people ----------
-    function person({role='',vest='lay',colour,seed='x',x=0,z=0,turn=0,scale=1,child=false}){
+    // `look`: changes to the appearance, such as other clothes or an average build.
+    function person({role='',vest='lay',colour,seed='x',x=0,z=0,turn=0,scale=1,child=false,look={}}){
       const level=peopleLevel||PeopleDetail.level();
-      const figure=PeopleModels.createFigure({app:PeopleModels.appearance({seed:'practice-'+seed,role,vest,colour,child}),
+      const figure=PeopleModels.createFigure({app:{...PeopleModels.appearance({seed:'practice-'+seed,role,vest,colour,child}),...look},
         level:level.blocks?PeopleModels.levels.simple:level,castShadow:true});
       const p={figure,root:figure.root,posture:'stand',action:'',orans:false,extra:{},holding:{},plan:null,dirty:true,route:[],speed:1.5,pace:0,striding:false,
         hold(items){
@@ -577,28 +578,10 @@ const PracticeStage=(()=>{
       S.ring(g,.13,.008,silver,0,.18,0);S.tube(g,.012,.012,.3,silver,.07,.24,0,0,0,-.45);S.ball(g,.035,silver,.14,.38,0);return g;
     },
     // ---------- things for the Priest to put on, hanging from y=1 ----------
-    hanger(S,g){S.tube(g,.007,.007,.1,S.mat('#7b7f84','silver'),0,.97,0);S.box(g,.3,.02,.025,S.mat(WOOD,'wood'),0,.915,0);return g;},
     alb(S){
       const g=S.group(null),white=S.mat('#fbfaf5','cloth');S.tube(g,.007,.007,.1,S.mat('#7b7f84','silver'),0,.97,0);
       S.lathe(g,[[.07,.92],[.17,.86],[.19,.6],[.24,.02],[.22,.02]],white).scale.z=.42;for(const s of [-1,1])S.tube(g,.055,.075,.44,white,s*.235,.67,0,0,0,s*.24);
       S.ring(g,.07,.012,S.mat('#e6e2d4','cloth'),0,.92,0,Math.PI/2).scale.y=.6;for(const x of [-.09,0,.09])S.box(g,.006,.66,.004,S.mat('#dedacb','cloth'),x,.4,.1-Math.abs(x)*.2,-.02);return g;
-    },
-    cincture(S){
-      const g=Props.hanger(S,S.group(null)),rope=S.mat('#f3ead2','cloth');
-      for(const [x,l] of [[-.055,.62],[.045,.72],[.075,.55],[-.025,.78]]){S.tube(g,.014,.014,l,rope,x,.915-l/2,.02);}
-      for(const [x,l] of [[.045,.72],[-.025,.78]]){S.ball(g,.028,S.mat('#dcae45','gold'),x,.915-l,.02);S.part(g,new THREE.ConeGeometry(.04,.12,12),rope,x,.915-l-.08,.02);}
-      S.ring(g,.055,.014,rope,0,.93,.02,0,0,0);return g;
-    },
-    stole(S,colour=GREEN){
-      const g=Props.hanger(S,S.group(null)),m=S.mat(colour,'cloth'),gold=S.mat('#e4c36d','gold');
-      for(const s of [-1,1]){S.box(g,.1,.82,.014,m,s*.075,.52,.03,0,0,s*.03);S.box(g,.1,.03,.018,gold,s*.088,.135,.032);S.box(g,.022,.13,.018,gold,s*.086,.24,.032);S.box(g,.07,.022,.018,gold,s*.086,.26,.032);}
-      S.ring(g,.075,.03,m,0,.925,.02,.4).scale.y=.45;return g;
-    },
-    // The Deacon's vestment: straight sides, wide sleeves and two bands.
-    dalmatic(S,colour=GREEN){
-      const g=S.group(null),m=S.mat(colour,'cloth'),gold=S.mat('#e4c36d','gold');S.tube(g,.007,.007,.1,S.mat('#7b7f84','silver'),0,.97,0);
-      S.box(g,.42,.72,.14,m,0,.53,0);for(const s of [-1,1]){S.box(g,.24,.24,.13,m,s*.29,.75,0,0,0,s*-.35);S.box(g,.03,.7,.15,gold,s*.12,.53,0);S.box(g,.02,.2,.14,gold,s*.385,.705,0,0,0,s*-.35);}
-      for(const y of [.36,.7])S.box(g,.24,.03,.152,gold,0,y,0);S.ring(g,.07,.014,gold,0,.89,0,Math.PI/2).scale.y=.7;return g;
     },
     // ---------- after Mass ----------
     linenPile(S){

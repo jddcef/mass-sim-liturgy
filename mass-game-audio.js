@@ -266,6 +266,8 @@ const GameAudio=(()=>{
   function thud(){if(enabled&&ensure()){const now=ctx.currentTime;soft(120,now,.14,.22,.7,420,'triangle');noiseBurst(now,.05,420,.16,1);}}
   function gust(){if(enabled&&ensure()){const now=ctx.currentTime;for(let i=0;i<5;i++)noiseBurst(now+i*.17,.32,520+i*60,.09+.03*Math.sin(i),.8);}}
   function squeal(){if(enabled&&ensure()){const now=ctx.currentTime;soft(1870,now,.9,.05,1.06,6000);soft(2810,now+.1,.8,.025,1.04,6000);}}
+  // Cloth pulled on over the head.
+  function cloth(){if(enabled&&ensure()){const now=ctx.currentTime;for(let i=0;i<4;i++)noiseBurst(now+i*.11,.24,1500-i*210,.16-.025*i,.7);}}
   let track=null;
   const PROGRESSIONS=[[0,5,7,0],[0,9,5,7],[0,7,9,5],[0,4,5,7],[0,5,9,7]];
   function startTrack(name='hymn'){
@@ -307,7 +309,7 @@ const GameAudio=(()=>{
       setTimeout(()=>state.bus.disconnect(),(fade+3)*1000);
     }
   }
-  return {ensure,towerBell,prepareBells,organ,thud,gust,squeal,altarBell,sacristyBell,thurible,chain,hiss,crackle,pour,silence,unlock,correct,wrong,tick,startTrack,stopTrack,
+  return {ensure,towerBell,prepareBells,organ,thud,gust,squeal,cloth,altarBell,sacristyBell,thurible,chain,hiss,crackle,pour,silence,unlock,correct,wrong,tick,startTrack,stopTrack,
     get trackPlaying(){return track?.name||null;},
     setEnabled(v){enabled=!!v;if(!enabled)stopTrack(.2);},get enabled(){return enabled;}};
 })();
