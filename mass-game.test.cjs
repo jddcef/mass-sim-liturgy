@@ -2507,7 +2507,7 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
     assert.ok(small.incense&&small.holyThursday);
     const leads=G('deriveDuties')('S',STEPS,small).some(d=>d.key===38.5&&/smoking thurible/.test(d.text));
     assert.equal(leads,serverCount<5,serverCount+' servers: the first server '+(serverCount<5?'leads':'does not lead')+' with the thurible');
-    if(serverCount<5)assert.equal(G('deriveDuties')('S',STEPS,small).filter(d=>d.key===38.5&&d.type==='move').length,2,serverCount+' servers: the first server is asked to go to the Priest and then to the Altar of Repose');
+    if(serverCount<5)assert.equal(G('deriveDuties')('S',STEPS,small).filter(d=>d.key===38.5).map(d=>d.type==='move'?'walk':d.text.split(' ')[0]).join(),'walk,presents,walk,leads,walk,brings',serverCount+' servers: the first server is asked to go to the Priest, to lead him and to bring him the thurible at the Altar of Repose');
   }
   setup('S',raw);
   assert.ok(STEPS.some(s=>s.key===14.5&&s.title==='Washing of the Feet (Mandatum)'));

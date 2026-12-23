@@ -1452,23 +1452,27 @@ function applyHolyThursday(steps,options,initialPos,initialProps){
     ]
   };
   if(hasS){
-    transfer.mv.X=M([[670,142],[625,262],[350,285],[260,240],[240,150]],.28,.64);
-    transfer.mv.C1=M([[392,152],[392,262],[350,275],[260,230],[240,165]],.28,.64);
-    transfer.mv.C2=M([[612,152],[612,262],[350,295],[260,250],[240,135]],.28,.64);
-    transfer.acts.X=[['leads the procession with the cross',.28,.65]];
-    transfer.acts.C1=[['carries lighted candle in procession',.28,.65]];
-    transfer.acts.C2=[['carries lighted candle in procession',.28,.65]];
+    // With a small team the cross and candles set off a little sooner, so that the server with the thurible, who comes
+    // from beside the Priest, can follow them and still be ahead of him.
+    const [sets,there]=incense&&thurifer==='S'?[.245,.46]:[.28,.64];
+    transfer.mv.X=M([[670,142],[625,262],[350,285],[260,240],[240,150]],sets,there);
+    transfer.mv.C1=M([[392,152],[392,262],[350,275],[260,230],[240,165]],sets,there);
+    transfer.mv.C2=M([[612,152],[612,262],[350,295],[260,250],[240,135]],sets,there);
+    transfer.acts.X=[['leads the procession with the cross',sets,there+.01]];
+    transfer.acts.C1=[['carries lighted candle in procession',sets,there+.01]];
+    transfer.acts.C2=[['carries lighted candle in procession',sets,there+.01]];
   }
   if(incense){
     transfer.acts[thurifer]=[['presents the thurible and boat',0,.2],['leads with smoking thurible before the Blessed Sacrament',.28,.65]];
     transfer.mv[thurifer]=M([[500,240],[450,270],[350,270],[260,215],[260,170]],.28,.64);
     transfer.props.thurible=[{by:'P',t:.08},{by:thurifer,t:.22},{by:'P',t:.72},{by:thurifer,t:.86}];
     if(thurifer==='S'){
-      // The first server put the thurible down after the Doxology: S takes it up on the way to the Priest, stays
-      // beside him until he hands it back, then goes round the altar, between it and the washing
-      // stand, in time to be ahead where their ways meet, walks before him, and stands clear of his way at the Altar of Repose.
-      transfer.acts.S=[['presents the thurible and boat',.09,.2],['leads with smoking thurible before the Blessed Sacrament',.235,.65]];
-      transfer.mv.S=[M([[760,100],[540,104]],0,.09),M([[617,116],[617,222],[440,262]],.235,.38),M([[350,270],[305,217],[305,185]],.38,.58)];
+      // The first server put the thurible down after the Doxology: S takes it up on the way to the Priest and stays
+      // beside him until he hands it back, then goes round the altar, between it and the washing stand, and walks
+      // behind the cross and before the Priest. At the Altar of Repose S waits at the side until the Priest has passed
+      // and then comes to him. The times keep them apart in every church layout (mass-walks.test.cjs).
+      transfer.acts.S=[['presents the thurible and boat',.09,.2],['leads with smoking thurible before the Blessed Sacrament',.235,.51],['brings the thurible to the Priest',.66,.71]];
+      transfer.mv.S=[M([[760,100],[540,104]],0,.09),M([[617,116],[617,222],[425,245]],.235,.35),M([[325,265],[345,190]],.37,.5),M([[285,184]],.66,.7)];
       transfer.props.thurible=[{by:'S',t:.025},{by:'P',t:.1},{by:'S',t:.22},{by:'P',t:.72},{by:'S',t:.86}];
       transfer.smoke=[['S',.025,1]];
     }

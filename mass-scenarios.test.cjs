@@ -676,7 +676,7 @@ vm.runInContext(fs.readFileSync('mass-rite-exposition.js','utf8')+'\n'+fs.readFi
       assert.equal(JSON.stringify(transfer.smoke.map(([role])=>role)),JSON.stringify([thurifer]),team+': smoke follows the thurifer');
       assert.ok(transfer.acts[thurifer].some(([text])=>/presents the thurible/.test(text))&&transfer.acts[thurifer].some(([text])=>/leads with smoking thurible/.test(text)),team+': the thurifer has the incense duties');
       for(const [u,by] of [[.05,thurifer],[.15,'P'],[.5,thurifer],[.8,'P'],[1,thurifer]])assert.equal(propAt(t,'thurible',u,{}).by,by,team+': thurible at '+u);
-      const repose=thurifer==='S'?[305,185]:[260,170];
+      const repose=thurifer==='S'?[285,184]:[260,170];
       assert.deepEqual(actorAt(t,thurifer,1),repose,team+': the thurifer reaches the Altar of Repose');
       assert.deepEqual(actorAt(idx(39),thurifer,1),repose,team+': no recession route during the silent stripping of the altar');
       assert.ok(!stripping.smoke.length);

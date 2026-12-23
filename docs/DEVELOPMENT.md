@@ -182,9 +182,12 @@ through the preparation before Mass, had no console errors; the other two
 skipped that preparation by script, which itself causes one script error.
 `mass-3d.html` and `mass-animation.html` also load without errors. After the
 server's route in the transfer was changed so that both handovers happen beside
-the Priest, the transfer was played again in Guided mode with one and four
-servers and a Deacon: the server is asked to go to the Priest, present the
-thurible, then lead to the Altar of Repose, with no console errors.
+the Priest and the server walks between the cross and the Priest, the transfer was
+played again in Guided mode with one and four servers and a Deacon: the server is
+asked to go to the Priest, present the thurible, lead to the Altar of Repose and
+bring the Priest the thurible there, with no console errors. In the six layouts the
+server keeps at least 70 cm from the Priest; in the parish churches, where the plan
+is squeezed, ministers can still come closer to one another.
 
 Round 60 was exercised in headless Chromium through `file://` on
 `mass-game.html`: Candlemas with a Deacon and three servers, and Palm Sunday
