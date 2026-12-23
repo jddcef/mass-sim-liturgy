@@ -19,6 +19,10 @@ const PracticeRoom=(()=>{
       else if(kind==='tick')GameAudio.tick();
       else if(kind==='thurible')GameAudio.thurible(1,.25);
       else if(kind==='fanfare')GameAudio.altarBell(.65);
+      else if(kind==='altarBell')GameAudio.altarBell(1.1);
+      else if(kind==='thud')GameAudio.thud();
+      else if(kind==='gust')GameAudio.gust();
+      else if(kind==='squeal')GameAudio.squeal();
     }catch{}
   }
   function load(){
@@ -62,7 +66,7 @@ const PracticeRoom=(()=>{
     if(storageError)head.append(node('p',storageError,'practiceWarning'));
     const filters=node('div','','practiceFilters');filters.setAttribute('role','group');filters.setAttribute('aria-label','Kinds of game');
     const grid=node('div','','practiceHubGrid');
-    for(const [id,name] of [['all','All'],['orientation','Church and order'],['preparation','Preparing'],['handson','Hands-on']]){
+    for(const [id,name] of [['all','All'],['orientation','Church and order'],['preparation','Preparing'],['handson','Hands-on'],['sound','Bells and music']]){
       const b=button(name,()=>{category=id;paint();});b.dataset.cat=id;filters.append(b);
     }
     function paint(){
@@ -94,6 +98,12 @@ const PracticeRoom=(()=>{
     if(id==='MG10')return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#1f1a15"/><circle cx="46" cy="34" r="13" fill="none" stroke="#ffd35c" stroke-width="2.5" opacity=".7"/><circle cx="110" cy="24" r="15" fill="none" stroke="#3ce882" stroke-width="3"/><circle cx="174" cy="34" r="13" fill="none" stroke="#ffd35c" stroke-width="2.5" opacity=".7"/><line x1="110" y1="6" x2="122" y2="46" stroke="#bfa46b" stroke-width="2"/><path d="M108 46 H136 L130 60 H114Z" fill="#d9b258"/><path d="M108 46 Q122 33 136 46Z" fill="#ecc96e"/><circle cx="102" cy="30" r="6" fill="#e5e0d8" opacity=".4"/><circle cx="112" cy="22" r="8" fill="#e5e0d8" opacity=".35"/></svg>';
     if(id==='MG11')return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#141926"/><rect x="44" y="42" width="18" height="24" rx="2" fill="#fbf1d6"/><path d="M53 26 Q47 34 53 40 Q59 34 53 26Z" fill="#ff9f2e"/><rect x="102" y="26" width="14" height="40" rx="2" fill="#fbf1d6"/><path d="M109 11 Q104 19 109 24 Q114 19 109 11Z" fill="#ff9f2e"/><rect x="156" y="14" width="24" height="52" rx="3" fill="#fbf1d6"/><path d="M168 24 V44 M160 32 H176" stroke="#a82b24" stroke-width="3"/><circle cx="168" cy="12" r="8" fill="none" stroke="#4ee08a" stroke-width="2" stroke-dasharray="3 2"/></svg>';
     if(id==='MG13')return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#231c17"/><rect x="28" y="42" width="164" height="28" fill="#f7f1e3" stroke="#bfa97c"/><rect x="78" y="42" width="64" height="18" fill="#fffdf8" stroke="#9b2c25" stroke-width="1.2"/><path d="M132 16 H156 L149 28 H139 L144 35 V42 H147 H141 V35 L139 28 Z" fill="#d8ae48" stroke="#7d5d1a"/><path d="M101 24 A11 11 0 0 0 101 44 Z" fill="#faf0d8" stroke="#c8b38a"/><path d="M106 24 A11 11 0 0 1 106 44 Z" fill="#faf0d8" stroke="#c8b38a"/><circle cx="122" cy="24" r="2.6" fill="#faf0d8"/><path d="M44 74 L74 48 L88 53 L64 74Z" fill="#275b35"/><path d="M176 74 L146 48 L132 53 L156 74Z" fill="#275b35"/><circle cx="84" cy="49" r="5" fill="#e2b696"/><circle cx="136" cy="49" r="5" fill="#e2b696"/></svg>';
+    if(id==='MG07')return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#efe6d3"/><g fill="#a5713f"><rect x="52" y="16" width="42" height="8"/><rect x="52" y="32" width="42" height="8"/><rect x="52" y="48" width="42" height="8"/><rect x="126" y="16" width="42" height="8"/><rect x="126" y="32" width="42" height="8"/><rect x="126" y="48" width="42" height="8"/></g><path d="M36 64 H110 V10 H184" fill="none" stroke="#1e569c" stroke-width="4" stroke-dasharray="2 8" stroke-linecap="round"/><circle cx="34" cy="64" r="6" fill="#1e569c"/><path d="M186 2 a8 8 0 0 1 8 8 c0 5-8 13-8 13 s-8-8-8-13 a8 8 0 0 1 8-8z" fill="#c8433a"/><circle cx="186" cy="10" r="3" fill="#fff"/></svg>';
+    if(id==='MG09')return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#232a33"/><rect x="130" y="10" width="70" height="42" rx="3" fill="#eaf2fb" stroke="#6f7f92" stroke-width="2"/><path d="M142 22 H188 M142 31 H180 M142 40 H184" stroke="#5a7390" stroke-width="3"/><g stroke="#0f1318" stroke-width="5" stroke-linecap="round"><path d="M30 12 V62 M62 12 V62 M94 12 V62"/></g><rect x="19" y="18" width="22" height="11" rx="3" fill="#f0b429"/><rect x="51" y="46" width="22" height="11" rx="3" fill="#e6ebf0"/><rect x="83" y="32" width="22" height="11" rx="3" fill="#3f8fe0"/><path d="M165 52 V62 M150 64 H180" stroke="#6f7f92" stroke-width="3"/></svg>';
+    if(id==='MG14')return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#2a3557"/><path d="M20 6 H200" stroke="#8a5a34" stroke-width="6"/><g stroke="#e9dcc0" stroke-width="2"><path d="M50 24 V74 M90 24 V74 M130 24 V74 M170 24 V74"/></g><g fill="#dcae45"><path d="M36 30 Q38 10 50 10 Q62 10 64 30Z"/><path d="M78 28 Q80 10 90 10 Q100 10 102 28Z"/><path d="M119 26 Q121 10 130 10 Q139 10 141 26Z"/><path d="M160 25 Q162 10 170 10 Q178 10 180 25Z"/></g><circle cx="50" cy="48" r="7" fill="#3f8fe0"/><circle cx="90" cy="60" r="7" fill="#35b36b"/><circle cx="130" cy="40" r="7" fill="#f0b429"/><circle cx="170" cy="54" r="7" fill="#e4573d"/><path d="M30 66 H190" stroke="#fff" stroke-width="2" opacity=".7"/></svg>';
+    if(id==='MG15')return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#efe4d2"/><path d="M14 10 H206" stroke="#7a5433" stroke-width="4"/><g stroke="#6b5a42" stroke-width="1"><path d="M26 64 L34 18 H48 L56 64Z" fill="#2f7a4c"/><path d="M62 64 L70 18 H84 L92 64Z" fill="#6a3d8f"/><path d="M98 64 L106 18 H120 L128 64Z" fill="#fbf8ee"/><path d="M134 64 L142 18 H156 L164 64Z" fill="#b3262d"/><path d="M170 64 L178 18 H192 L200 64Z" fill="#dc8fa6"/></g><g stroke="#e4c36d" stroke-width="3"><path d="M41 20 V62 M77 20 V62 M113 20 V62 M149 20 V62 M185 20 V62"/></g></svg>';
+    if(id==='MG16')return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#f0e3c8"/><rect x="24" y="44" width="100" height="26" fill="#fffdf5" stroke="#bfa97c"/><circle cx="74" cy="22" r="12" fill="#fff8e2" stroke="#d8b866" stroke-width="2"/><path d="M74 2 V6 M54 22 H58 M90 22 H94 M60 8 L63 11 M88 8 L85 11" stroke="#d8a83a" stroke-width="2.5" stroke-linecap="round"/><g transform="rotate(18 164 40)"><rect x="160" y="8" width="8" height="20" rx="3" fill="#6a4226"/><path d="M144 54 Q146 28 164 28 Q182 28 184 54Z" fill="#dcae45" stroke="#94701f"/><circle cx="164" cy="57" r="4" fill="#94701f"/></g><path d="M132 34 Q126 42 130 52 M196 22 Q204 32 200 44" stroke="#c58a12" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
+    if(id==='MG17')return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#e6dcc6"/><polygon points="84,0 136,0 172,74 48,74" fill="#a5322c"/><path d="M110 8 V62 M99 20 H121" stroke="#e2b84a" stroke-width="4"/><rect x="70" y="30" width="9" height="34" fill="#fff7e2"/><path d="M74.500 12 Q67 23 74.500 29 Q82 23 74.500 12Z" fill="#ff9f2e"/><rect x="141" y="30" width="9" height="34" fill="#fff7e2"/><path d="M145.500 12 Q138 23 145.500 29 Q153 23 145.500 12Z" fill="#ff9f2e"/><path d="M10 26 H42 M4 38 H50 M14 50 H40" stroke="#8fb3d9" stroke-width="3" stroke-linecap="round"/></svg>';
     return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#1c1816"/><path d="M54 34 H166 L150 64 H70 Z" fill="#c79e43" stroke="#856522" stroke-width="2"/><ellipse cx="110" cy="34" rx="56" ry="10" fill="#3a332d" stroke="#ecc55d" stroke-width="2.5"/><circle cx="82" cy="34" r="10" fill="#ff982b"/><circle cx="110" cy="31" r="11" fill="#e54d1b"/><circle cx="138" cy="34" r="10" fill="#52565e"/><circle cx="110" cy="31" r="17" fill="none" stroke="#4ee08a" stroke-width="2"/></svg>';
   }
 
@@ -101,16 +111,17 @@ const PracticeRoom=(()=>{
   function stop(){
     if(!round)return;
     const old=round;round=null;
-    old.ended=true;old.stage.dispose();
+    old.ended=true;old.play?.stop?.();old.stage.dispose();
     byId('practiceSpots').replaceChildren();byId('practiceChoices').replaceChildren();
     say('');task('','');
     if(old.church&&saved)camera3d.clearViewOffset();
   }
-  function start(id,intro=false,option=chosenOptions[id]){
-    const game=PracticeGames[id];
+  // A game may ask one question before it starts, or several.
+  const questionsOf=game=>game.options||(game.option?[{key:'option',...game.option}]:[]);
+  function start(id,intro=false,change={}){
+    const game=PracticeGames[id],chosen=chosenOptions[id]={...Object.fromEntries(questionsOf(game).map(q=>[q.key,q.value])),...chosenOptions[id],...change};
     stop();
-    const me=round={id,game,church:!!game.usesChurch,option:option||game.option?.value||'',seed:Date.now()+':'+(++serial),timers:[],paused:false,ended:false};
-    if(option)chosenOptions[id]=option;
+    const me=round={id,game,church:!!game.usesChurch,chosen,seed:Date.now()+':'+(++serial),timers:[],paused:false,ended:false};
     byId('practiceTitle').textContent=titleOf(id);
     byId('practiceMenu').hidden=byId('practiceHelp').hidden=false;
     closeSheet();
@@ -118,12 +129,21 @@ const PracticeRoom=(()=>{
     layout();
     const live=action=>(...args)=>{if(round===me&&!me.ended&&!me.paused)action(...args);};
     me.play=game.start({
-      S:me.stage,option:me.option,seed:me.seed,task,say,cue:playCue,leave:menu,
+      S:me.stage,option:chosen.option||'',pace:chosen.pace||'',seed:me.seed,task,say,cue:playCue,leave:menu,
       progress,
       dock:(list,opts)=>dock(list.map(b=>({...b,act:b.act&&live(b.act),hold:b.hold&&live(b.hold)})),opts),
-      pressed:on=>byId('practiceChoices').querySelector('.hold')?.classList.toggle('pressed',on),
+      pressed(on,which){
+        const b=byId('practiceChoices').querySelector(which?'.hold[data-id="'+which+'"]':'.hold');if(!b)return;
+        b.classList.toggle('pressed',on);if(b.hasAttribute('aria-pressed'))b.setAttribute('aria-pressed',String(on));
+      },
+      // The buttons are gone for good: the scene may use their place.
+      wide(){dock([]);me.dockSpace=null;},
       later:(ms,action)=>me.timers.push({left:ms/1000,action}),
-      next:(action,label='Next')=>{dock([{text:label,kind:'primary',act:live(action)}],{columns:1,focus:true});},
+      // The button works once, and is gone unless the action put up others.
+      next(action,label='Next'){
+        let used=false;
+        const [b]=dock([{text:label,kind:'primary',act:live(()=>{if(used)return;used=true;action();if(b.isConnected)dock([]);})}],{columns:1,focus:true});
+      },
       finish:result=>finish(result)
     })||{};
     layout();
@@ -158,6 +178,14 @@ const PracticeRoom=(()=>{
         b.onpointerdown=event=>{event.preventDefault();b.focus({preventScroll:true});try{b.setPointerCapture(event.pointerId);}catch{}item.hold(true);};
         b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>item.hold(false);
         b.oncontextmenu=event=>event.preventDefault();
+        // Space and Enter hold the focused button too. A click without a pointer comes from assistive technology:
+        // it rings a bell once, or switches a held button on and off.
+        b.holdAction=item.hold;
+        if(!item.once)b.setAttribute('aria-pressed','false');
+        b.onclick=event=>{
+          if(event.detail)return;
+          if(item.once){item.hold(true);item.hold(false);}else item.hold(!b.classList.contains('pressed'));
+        };
       }
       return b;
     }));
@@ -170,21 +198,26 @@ const PracticeRoom=(()=>{
   // ---------- how to play, and the result ----------
   function howTo(first){
     const me=round;if(!me)return;
+    // Whatever is held is let go: its release would not be seen behind the card.
+    if(!first)me.play.leave?.();
     me.paused=true;
     const art=node('div','','practiceArt');art.innerHTML=gameBannerSvg(me.id);
     const steps=node('ol','','practiceSteps');for(const step of me.game.how)steps.append(node('li',step));
     const parts=[art,node('h3',first?titleOf(me.id):'How to play'),steps];
-    if(me.game.option&&first){
-      const o=me.game.option,row=node('div','','practiceOption'),group=node('div','','practiceSegments');
+    if(first)for(const o of questionsOf(me.game)){
+      const row=node('div','','practiceOption'),group=node('div','','practiceSegments');
       group.setAttribute('role','group');group.setAttribute('aria-label',o.label);
       for(const [value,name] of o.values){
-        const b=button(name,()=>{start(me.id,true,value);byId('practiceSheet').querySelector('[data-option="'+value+'"]')?.focus({preventScroll:true});});
-        b.dataset.option=value;b.setAttribute('aria-pressed',String(value===me.option));group.append(b);
+        const b=button(name,()=>{
+          const card=byId('practiceSheet'),was=card.scrollTop;start(me.id,true,{[o.key]:value});
+          card.querySelector('[data-option="'+value+'"]')?.focus({preventScroll:true});card.scrollTop=was;card.classList.add('steady');
+        });
+        b.dataset.option=value;b.setAttribute('aria-pressed',String(value===me.chosen[o.key]));group.append(b);
       }
       row.append(node('span',o.label),group);parts.push(row);
     }
     if(me.game.note)parts.push(node('p',me.game.note,'practiceNote'));
-    const go=button(first?'Play':'Carry on',()=>{closeSheet();me.paused=false;byId('practiceTask').focus({preventScroll:true});},'primary big');
+    const go=button(first?'Play':'Carry on',()=>{closeSheet();me.paused=false;if(!first)me.play.back?.();byId('practiceTask').focus({preventScroll:true});},'primary big');
     const row=node('div','','practiceSheetButtons');row.append(go);
     if(!first)row.append(button('Start again',()=>start(me.id,true)));
     parts.push(row);
@@ -202,6 +235,7 @@ const PracticeRoom=(()=>{
     const missed=(result.details||[]).filter(d=>!d.correct);
     const parts=[stars(count,'large'),node('h3',count===3?'Excellent!':count===2?'Well done!':'Good practice!'),
       node('p',result.correct+' out of '+result.total+(count>best&&best?' \u00B7 a new best':''),'practiceScore')];
+    if(result.note)parts.push(node('p',result.note,'practiceScore'));
     if(missed.length){
       const list=node('ul','','practiceReview');
       for(const d of missed)list.append(node('li',d.text.replace(/\.$/,'')+PracticeGames.cite(d.ref)));
@@ -225,7 +259,9 @@ const PracticeRoom=(()=>{
       mode:cameraMode,cameraSelect:byId('camera').value,follow:followPosition,fov:camera3d.fov,enabled:controls.enabled,
       damping:controls.enableDamping,wasAttract,
       parent:renderer.domElement.parentNode,next:renderer.domElement.nextSibling,
-      setupHidden:byId('gameSetup').hidden,playing:playing3d,started:performance.now()};
+      setupHidden:byId('gameSetup').hidden,playing:playing3d,started:performance.now(),track:GameAudio.trackPlaying};
+    // The simulator's music would sound under the bells; it comes back on closing.
+    GameAudio.stopTrack(.4);
     pauseGameTasks();
     setPlaying(false);
     load();opened=true;followPosition=null;
@@ -258,6 +294,7 @@ const PracticeRoom=(()=>{
     if(gameView.speaker)gameView.speaker.started+=elapsed;
     for(const key of Object.keys(game.kneel||{}))game.kneel[key]+=elapsed/1000;
     resumeGameTasks();
+    if(saved.track)GameAudio.startTrack(saved.track);
     if(saved.playing)setPlaying(true);
     if(saved.wasAttract&&!saved.setupHidden&&typeof game!=='undefined'&&game.phase==='setup'&&typeof MassTrailer!=='undefined'){
       MassTrailer.startAttract();
@@ -324,12 +361,19 @@ const PracticeRoom=(()=>{
       for(const id of ['practiceTop','practiceChoices'])watch.observe(byId(id));
     }
     const surface=byId('practiceScene');
-    let press=null;
+    let press=null,heldKey=null;
+    const touches=new Map();
     const playing=()=>opened&&round&&!round.paused&&!round.ended;
     const place=event=>{const r=surface.getBoundingClientRect();return [event.clientX-r.left,event.clientY-r.top];};
     surface.addEventListener('pointerdown',event=>{
-      if(!playing()||press)return;
+      if(!playing())return;
       const [x,y]=place(event);
+      if(round.play.multi){
+        // Games for two thumbs follow every finger by itself.
+        try{surface.setPointerCapture(event.pointerId);}catch{}
+        touches.set(event.pointerId,round);round.play.down(x,y,event.pointerId);return;
+      }
+      if(press)return;
       try{surface.setPointerCapture(event.pointerId);}catch{}
       press={id:event.pointerId,x,y,lastX:x,lastY:y,moved:false,mine:!!round.play.down?.(x,y)};
     });
@@ -351,6 +395,8 @@ const PracticeRoom=(()=>{
       press.lastX=x;press.lastY=y;
     });
     const release=(event,cancelled)=>{
+      const owner=touches.get(event.pointerId);
+      if(owner){touches.delete(event.pointerId);if(owner===round&&opened)round.play.up?.(event.pointerId);return;}
       if(!press||event.pointerId!==press.id)return;
       const p=press,[x,y]=place(event);press=null;
       if(!opened||!round)return;
@@ -375,11 +421,15 @@ const PracticeRoom=(()=>{
         else if(!s.hidden&&round.paused&&!round.ended&&s.querySelector('.primary'))s.querySelector('.primary').click();
         else menu();
       }else if(playing()&&!event.altKey&&!event.ctrlKey&&!event.metaKey){
-        const onButton=event.target.tagName==='BUTTON'&&!event.target.classList.contains('hold');
-        const native=onButton&&(event.key===' '||event.key==='Enter');
+        const enter=event.key===' '||event.key==='Enter',grip=enter&&event.target.holdAction;
+        const native=enter&&event.target.tagName==='BUTTON';
         const key=event.key.length===1?event.key.toLowerCase():event.key;
-        if(!native&&event.key!=='Tab'){
-          if(round.play.keyUp&&event.repeat&&(key===' '||key==='Enter'))event.preventDefault();
+        if(grip){
+          // The focused button or rope is held for as long as the key is.
+          event.preventDefault();
+          if(!event.repeat){heldKey={key:event.key,round,hold:grip};grip(true);}
+        }else if(!native&&event.key!=='Tab'){
+          if(round.play.keyUp&&event.repeat)event.preventDefault();
           else if(round.play.key?.(key,true))event.preventDefault();
           else if(/^[1-9]$/.test(key)){
             const b=[...byId('practiceChoices').children][Number(key)-1];
@@ -399,6 +449,11 @@ const PracticeRoom=(()=>{
       }
     },true);
     document.addEventListener('keyup',event=>{
+      if(heldKey?.key===event.key){
+        const held=heldKey;heldKey=null;event.preventDefault();
+        if(playing()&&round===held.round)held.hold(false);
+        return;
+      }
       if(!playing()||!round.play.keyUp)return;
       const key=event.key.length===1?event.key.toLowerCase():event.key;
       if(round.play.key(key,false))event.preventDefault();

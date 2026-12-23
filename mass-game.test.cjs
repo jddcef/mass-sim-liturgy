@@ -61,7 +61,7 @@ const G=name=>run(name);
   assert.equal(recorded.games.MG01.completed,3);assert.equal(recorded.games.MG01.stars,3);
   assert.equal(previous.games.MG01.completed,2);assert.equal(recorded.celebrations,undefined);
   same(G('normalisePracticeRecords')({_v:1,games:{MG01:{completed:-1,stars:8}}}),{_v:1,games:{}});
-  assert.throws(()=>G('recordPractice')(null,'MG09',1),/Invalid/);
+  assert.throws(()=>G('recordPractice')(null,'MG18',1),/Invalid/);
   assert.equal(G('PRACTICE_STORAGE_KEY'),'massGamePractice');
 }
 
@@ -265,14 +265,153 @@ const G=name=>run(name);
   assert.equal(saved.games.MG12.completed,2);assert.equal(saved.games.MG12.stars,3);
 }
 
+// MG14: the tower bells. A steady ringer can ring every tune at every pace.
+{
+  const create=G('practiceBells'),tick=G('practiceBellsTick'),pull=G('practiceBellsPull'),release=G('practiceBellsRelease'),result=G('practiceBellsResult'),stars=G('practiceStars');
+  assert.throws(()=>create('bogus','slow'),/Unsupported/);assert.throws(()=>create('joyful','fast'),/Unsupported/);
+  const ring=(tune,mode,skill)=>{
+    let s=create(tune,mode),guard=0;const down=new Set();
+    while(!s.done&&guard++<20000){
+      s=tick(s,1/60);
+      for(const lane of [...down])if(!s.holding){s=release(s,lane);down.delete(lane);}
+      const n=s.notes.find(x=>!x.auto&&!s.marks[x.i]);
+      if(n&&s.time>=n.t-1e-9&&skill(n)){s=pull(s,n.lane);if(s.holding)down.add(n.lane);}
+    }
+    assert.ok(s.done,tune+' '+mode+' ends');return s;
+  };
+  for(const [id,tune] of Object.entries(G('PRACTICE_BELL_TUNES'))){
+    for(const mode of ['slow','standard','assisted']){
+      const s=ring(id,mode,()=>true),r=result(s);
+      assert.equal(r.correct,r.total,id+' '+mode+' can be rung perfectly');
+      assert.ok(s.notes.every((n,i)=>!i||n.t>s.notes[i-1].t),'one bell at a time, in order');
+      assert.ok(s.notes.every(n=>n.lane>=0&&n.lane<tune.bells&&n.midi>=50&&n.midi<=84));
+      const last=s.notes[s.notes.length-1].t;
+      assert.ok(last<75&&last>15,id+' '+mode+' lasts '+last.toFixed(0)+'s');
+      if(tune.bells===4)assert.equal(new Set(s.notes.map(n=>n.lane)).size,4,'all four ropes are used');
+      // Higher notes are never further left.
+      for(const a of s.notes)for(const b of s.notes)if(a.midi<b.midi)assert.ok(a.lane<=b.lane);
+    }
+    if(id==='angelus')assert.equal(stars(result(ring(id,'slow',()=>false)).correct,18),1);
+  }
+  const angelus=create('angelus','slow');
+  same([0,1,2,3].map(k=>angelus.notes.filter(n=>n.section===k).length),[3,3,3,9],'three, three, three and nine');
+  // The opening notes of the hymns, as steps from the key note.
+  const opening=(id,n)=>create(id,'standard').notes.slice(0,n).map(x=>x.midi-create(id,'standard').notes[0].midi);
+  same(opening('faithful',10),[0,0,-5,0,2,-5,4,2,4,5]);
+  same(opening('joyful',8),[0,0,1,3,3,1,0,-2]);
+  same(opening('praise',9),[0,0,-1,-3,-5,0,2,4,4]);
+  same(opening('silent',4),[0,2,0,-3]);
+  // Judging: early and late are both allowed; a wrong rope or a wild pull is not.
+  let s=create('call','standard');
+  while(s.time<-.15)s=tick(s,.01);
+  assert.equal(pull(s,0).last.kind,'good');assert.equal(pull(s,1).last.kind,'stray');
+  const before=JSON.stringify(s);pull(s,0);tick(s,.05);assert.equal(JSON.stringify(s),before,'state is not changed in place');
+  let wild=create('joyful','slow');for(let i=0;i<4000&&!wild.done;i++){wild=tick(wild,.02);if(i%6===0)for(let lane=0;lane<4;lane++)wild=pull(wild,lane);}
+  assert.equal(stars(result(wild).correct,result(wild).total),1,'pulling every rope all the time earns one star');
+  // A held bell let go too soon loses only the peal.
+  let held=create('praise','standard');while(!held.holding&&!held.done){held=tick(held,1/60);const n=held.notes.find(x=>!held.marks[x.i]);if(held.time>=n.t)held=pull(held,n.lane);}
+  held=release(held,held.holding.lane);for(let i=0;i<900&&!held.done;i++)held=tick(held,1/60);
+  assert.equal(result(held).total-result(held).correct,1);
+  for(let seed=0;seed<20;seed++)same([...G('practiceBellDays')(seed)].map(d=>d.ring).sort(),[false,true],'one day to ring and one to keep silent');
+}
+// MG15: vestment colours
+{
+  const days=G('PRACTICE_COLOUR_DAYS'),round=G('practiceColourRound'),answer=G('practiceColourAnswer'),colours=G('PRACTICE_VEST_COLOURS');
+  same(colours.map(k=>k),['green','purple','white','red','rose']);
+  for(const day of days){
+    assert.ok(colours.includes(day.colour)&&/^GIRM 346/.test(day.ref)&&day.why,day.id);
+    assert.ok(answer(day,day.colour).correct);assert.ok(!answer(day,day.colour==='red'?'green':'red').correct);
+  }
+  const by=Object.fromEntries(days.map(d=>[d.id,d.colour]));
+  same([by.johnEvangelist,by.baptist,by.peterPaul,by.palm,by.allSaints],['white','white','red','red','white']);
+  assert.ok(answer(days.find(d=>d.id==='gaudete'),'purple').correct,'violet is always right on Gaudete Sunday');
+  for(let seed=0;seed<30;seed++){
+    const list=round(seed);assert.equal(list.length,8);assert.equal(new Set(list.map(d=>d.id)).size,8);
+    same([...new Set(list.map(d=>d.colour))].sort(),[...colours].sort());same(list,round(seed));
+  }
+  // The dates agree with the simulator's own Sunday calendar.
+  const sunday=(y,m,d)=>run('liturgicalDay(new Date('+y+','+(m-1)+','+d+'))').colour;
+  same([sunday(2026,11,29),sunday(2026,12,13),sunday(2026,3,15),sunday(2026,3,29),sunday(2026,5,24),sunday(2026,11,22)],
+    ['advent1','gaudete','laetare','palm','pentecost','king'].map(id=>by[id]));
+}
+// MG16: the altar bell
+{
+  const create=G('practiceAltarBell'),tick=G('practiceAltarBellTick'),act=G('practiceAltarBellAct'),result=G('practiceAltarBellResult'),stars=G('practiceStars');
+  assert.throws(()=>create('iv','slow',1),/Unsupported/);
+  const play=(prayer,mode,when)=>{let s=create(prayer,mode,7),guard=0;while(!s.done&&guard++<9000){const b=s.beats[s.index];
+    if(mode==='assisted'){s=act(s,when(b,0)?'ring':'silent');continue;}
+    if(when(b,s.time)&&!s.rung[s.index])s=act(s,'ring');s=tick(s,1/30);}assert.ok(s.done);return result(s);};
+  for(const prayer of ['ii','iii'])for(const mode of ['slow','standard','assisted']){
+    const s=create(prayer,mode,3);
+    same(s.beats.filter(b=>b.ring===true).map(b=>b.id),['epiclesis','showHost','showChalice'],'GIRM 150');
+    const good=play(prayer,mode,(b,t)=>b.ring===true&&(mode==='assisted'||t>.4));same([good.correct,good.total],[9,9]);
+    assert.equal(play(prayer,mode,()=>false).correct,0,'never ringing earns nothing');
+    const always=play(prayer,mode,()=>true);assert.equal(stars(always.correct,always.total),1);
+    assert.ok(play(prayer,mode,b=>b.ring===true||b.ring==='free').correct===9,'local customs are not marked wrong');
+  }
+  assert.equal(play('ii','standard',(b,t)=>b.ring===true&&t>2.5).correct,6,'late ringing earns two of three');
+}
+// MG17: carrying the candle beside the cross
+{
+  const create=G('practiceCandleWalk'),tick=G('practiceCandleTick'),turn=G('practiceCandleTurn'),result=G('practiceCandleResult');
+  for(const mode of ['slow','standard'])for(let seed=0;seed<12;seed++){
+    let s=create(mode,seed),t=0;
+    while(!s.done&&t<90){s=tick(s,1/60,{walk:s.me+s.speed*.22<s.cross+s.crossSpeed*.12,shield:!!s.draught});t+=1/60;}
+    assert.ok(s.done&&t>14&&t<60,mode+' '+seed+' takes '+t.toFixed(0)+'s');
+    assert.ok(result(s).correct>=11,mode+' '+seed+' careful walk: '+result(s).correct);assert.equal(s.outs,0);
+    let rush=create(mode,seed);t=0;while(!rush.done&&t<90){rush=tick(rush,1/60,{walk:true});t+=1/60;}
+    assert.ok(result(rush).correct<=4,'rushing ahead: '+result(rush).correct);assert.ok(rush.outs>=2,'an open flame goes out in a draught');
+  }
+  let s=create('assisted',4);same(tick(s,1,{walk:true}),s);
+  while(!s.done){const w=s.turns[s.turn];s=turn(s,w==='draught'?'shield':w);}
+  same([result(s).correct,result(s).total],[12,12]);
+}
+// MG07: every errand can be walked, and the drawn way is really checked
+{
+  const errands=G('PRACTICE_ERRANDS'),extras=G('PRACTICE_FLOOR_EXTRAS'),check=G('practiceRouteCheck'),best=G('practiceRouteBest');
+  let blockedStraight=0;
+  for(const e of errands)for(const key of e.extras){
+    const errand={...e,extra:extras[key]||null},way=best(errand);
+    assert.ok(way,e.id+' '+key+' has a way');
+    const r=check(errand,way);assert.ok(r.ok,e.id+' '+key+': '+JSON.stringify(r));
+    assert.ok(way.length<=12);
+    if(!check(errand,[e.from,e.to]).ok)blockedStraight++;
+    if(key)assert.ok(best({...e,extra:null}),'and one without the obstacle');
+  }
+  assert.ok(blockedStraight>=10,'most errands cannot be done in a straight line');
+  const gifts={...errands.find(e=>e.id==='gifts'),extra:extras.centre};
+  assert.equal(check(gifts,[gifts.from,[680,280],[500,300],[500,740],gifts.to]).hit.id,'queue');
+  assert.ok(/bench/.test(check(gifts,[gifts.from,[700,400],gifts.to]).hit.name));
+  assert.equal(check(gifts,[gifts.from,[680,280],[500,300]]).reason,'short');assert.equal(check(gifts,[[100,800]]).reason,'start');
+  for(let seed=0;seed<20;seed++){const list=G('practiceRouteRound')(seed);assert.equal(new Set(list.map(e=>e.id)).size,6);}
+  const list=G('practiceRouteRound')(1);
+  same([G('practiceRouteResult')(list,[1,1,1,1,1,1]).correct,G('practiceRouteResult')(list,[1,2,0,1,1,1]).correct],[12,9]);
+}
+// MG09: the sound desk
+{
+  const round=G('practiceDeskRound'),answer=G('practiceDeskAnswer'),moments=G('PRACTICE_DESK_MOMENTS');
+  for(let seed=0;seed<30;seed++){
+    const list=round(seed);assert.equal(list.length,8);assert.ok(list.some(m=>m.id==='silence'));
+    assert.equal(list.filter(m=>m.squeal).length,1);
+    const order=list.map(m=>moments.findIndex(x=>x.id===m.id));same(order,[...order].sort((a,b)=>a-b),'in the order of Mass');
+    for(const m of list){
+      const right=answer(m,m.live,m.slide);assert.equal(right.correct,right.total);assert.equal(right.say,'');
+      if(m.slide){assert.equal(m.slides.length,3);assert.ok(m.slides.includes(m.slide));assert.equal(answer(m,m.live,'').correct,1);}
+      const all=answer(m,['priest','ambo','music'],m.slide);assert.ok(!all.faders&&all.say);
+    }
+  }
+  assert.match(answer(moments.find(m=>m.id==='reading'),[],'').say,/lector/);
+  assert.match(answer(moments.find(m=>m.id==='silence'),['music'],'').say,/silent/);
+}
+
 // MG04, MG05, MG08, MG13 and expanded practice metadata
 {
   const games=G('PRACTICE_GAMES'),meta=G('PRACTICE_GAME_META'),icons=G('GameIcons').PATHS;
-  same(games.map(g=>g[0]),['MG01','MG02','MG03','MG04','MG05','MG06','MG08','MG10','MG11','MG12','MG13']);
+  same(games.map(g=>g[0]),['MG01','MG02','MG03','MG04','MG05','MG06','MG07','MG08','MG09','MG10','MG11','MG12','MG13','MG14','MG15','MG16','MG17']);
   for(const [id] of games){
     assert.ok(meta[id]&&meta[id].tagline&&meta[id].modeLabel&&!meta[id].duration&&icons[meta[id].icon],id+' metadata and icon exist');
   }
-  assert.throws(()=>G('recordPractice')(null,'MG09',1),/Invalid/);
+  assert.throws(()=>G('recordPractice')(null,'MG18',1),/Invalid/);
 
   // MG13: At the altar (Preparation of the Altar + Fraction & Commingling)
   const altarModes=G('PRACTICE_ALTAR_MODES'),altarRound=G('practiceAltarRound'),altarAct=G('practiceAltarAction'),altarRes=G('practiceAltarResult');
