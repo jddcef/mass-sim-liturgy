@@ -638,6 +638,7 @@ vm.runInContext(fs.readFileSync('mass-rite-exposition.js','utf8')+'\n'+fs.readFi
     {goodFriday:true,serverCount:0,deacon:false,lector:false,gloria:true,creed:true,introductory:'sprinkling',music:'said'},
     {goodFriday:true,serverCount:2,deacon:false,introductory:'C',bishop:true,confirmation:true},
     {goodFriday:true,serverCount:3,deacon:true,incense:false},
+    {goodFriday:true,serverCount:5,deacon:true,collection:true,giftsProcession:true},
     {goodFriday:true,holyThursday:true,serverCount:5},{goodFriday:true,palmSunday:true,serverCount:5},{goodFriday:true,ashWednesday:true,serverCount:5},{goodFriday:true,candlemas:true,serverCount:5},{goodFriday:true,nativity:true,serverCount:5}]){
     const {options,visible}=buildScenario(requested);
     if(requested.holyThursday||requested.palmSunday||requested.ashWednesday||requested.candlemas||requested.nativity){
@@ -647,6 +648,7 @@ vm.runInContext(fs.readFileSync('mass-rite-exposition.js','utf8')+'\n'+fs.readFi
     }
     fridayCount++;
     assert.ok(options.goodFriday&&!options.gloria&&!options.creed&&options.introductory==='A'&&!options.bishop&&!options.confirmation);
+    assert.ok(!options.collection&&STEPS.every(s=>s.title!=='Taking up the Collection'),'no collection: Communion follows the bringing of the Sacrament (Roman Missal, Good Friday, nn. 22\u201323)');
     assert.equal(ROLE_NAMES.P,'Priest');
     const keys=STEPS.map(s=>s.key);
     for(const key of [2,3,4,5,6,7,15,18,19,20,21,22,23,24,25,26,27,28,29,30,32,33,39])assert.ok(!keys.includes(key),'omitted: '+key);
@@ -663,7 +665,7 @@ vm.runInContext(fs.readFileSync('mass-rite-exposition.js','utf8')+'\n'+fs.readFi
     assert.ok(keys.includes(31),'Lord\u2019s Prayer included');
     assert.ok(keys.includes(34),'Behold the Lamb of God included');
     assert.ok(keys.includes(35),'Holy Communion included');
-    assert.ok(keys.includes(36),'Reposition & Stripping included');
+    assert.ok(keys.includes(36),'Reposition included');
     assert.ok(keys.includes(37),'Prayer after Communion included');
     assert.ok(keys.includes(38),'Prayer over the People included');
     assert.ok(keys.includes(40),'Silent Departure included');
@@ -686,7 +688,13 @@ vm.runInContext(fs.readFileSync('mass-rite-exposition.js','utf8')+'\n'+fs.readFi
     assert.equal(transfer.title,'Bringing the Blessed Sacrament from the Altar of Repose');
     const holder=options.deacon?'D':'P';
     assert.equal(propAt(idx(17.5),'ciborium',.5).by,holder,'the ciborium is brought by '+holder);
-    assert.equal(stripping.title,'Reposition & Stripping of the Altar');
+    assert.equal(stripping.title,'Reposition of the Blessed Sacrament');
+    assert.ok(!stripping.props.corporal,'the altar is stripped only after the celebration (Roman Missal, Good Friday, n. 33)');
+    assert.ok(propAt(idx(37),'corporal',.5)&&!propAt(idx(37),'corporal',.5).hide,'corporal still on the altar at the Prayer after Communion');
+    const collect=STEPS[idx(8)];
+    assert.deepEqual(collect.orans.P,[[.2,.85]],'Collect said with hands extended (Roman Missal, Good Friday, n. 6)');
+    assert.ok(collect.acts.P.some(([a])=>/hands extended/.test(a)));
+    for(const key of [8,37,38])assert.ok(STEPS[idx(key)].say.every(([,t])=>t.length<140),'proper prayers paraphrased, not the full ICEL text (SPEC C3)');
     assert.equal(recession.title,'Silent Departure');
     assert.equal(recession.say.length,0,'silent departure');
     for(let i=0;i<STEPS.length;i++){
@@ -711,6 +719,16 @@ vm.runInContext(fs.readFileSync('mass-rite-exposition.js','utf8')+'\n'+fs.readFi
   }
   buildScenario({});
   console.log('Passed '+fridayCount+' Good Friday scenarios and '+fridayFrames+' sampled frames.');
+
+  // Whoever pours the wine and water says "By the mystery of this water and wine" (Order of Mass 24; GIRM 142, 178).
+  for(const deacon of [true,false]){
+    buildScenario({deacon,serverCount:2});
+    const offering=STEPS.find(s=>s.title==='Offering of the Bread and Wine');
+    const line=offering.say.find(([,t])=>/mystery of this water and wine/.test(t));
+    assert.ok(line,'water-and-wine prayer present');
+    assert.equal(line[0],deacon?'D':'P',(deacon?'the Deacon':'the Priest')+' pours and says it');
+  }
+  buildScenario({});
 
   // Baptism of children within Mass (OBP 29): the reception at the door replaces the greeting and the
   // Penitential Act; the sacrament is celebrated at the font after the Universal Prayer and litany.
