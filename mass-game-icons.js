@@ -74,6 +74,7 @@ const GAME_ICON_PATHS={
   sliders:'M4 6h16 M4 12h16 M4 18h16 M8 4v4 M15 10v4 M10 16v4',
   layout:'M3 4h18v16H3z M3 9h18 M9 9v11',
   star:'M12 3l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.8 6.2 20.9l1.1-6.5-4.7-4.6 6.5-.9z',
+  tree:'M12 2l4 6h-2l4 5h-2.500l4 5H4.500l4-5H6l4-5H8z M12 18v4',
   home:'M3 11l9-8 9 8 M5 10v10h14V10 M10 20v-6h4v6'
 };
 

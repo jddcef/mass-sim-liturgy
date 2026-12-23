@@ -77,7 +77,7 @@ universal requirements.
 ### Practice room
 
 Choose **Mini-games** at the top of setup (in every menu layout), or directly
-in the simulator header, for seventeen optional 3D games. Each one fills the whole
+in the simulator header, for nineteen optional 3D games. Each one fills the whole
 screen: one line at the top says what to do, and large buttons sit under your
 thumbs at the bottom (or on the right when a phone is held sideways). A short
 **how to play** card opens first; the **?** button shows it again and pauses the
@@ -121,6 +121,13 @@ game.
   ring at the right moments.
 - **Carry the candle** (MG17): hold **Walk** to stay level with the processional
   cross, and hold **Shield** when a draught blows.
+- **Build the nativity scene** (MG18): drag each figure to its place in the crib, and
+  keep back the ones that must wait. Lay the Child Jesus in the manger at Christmas,
+  welcome the Wise Men at the Epiphany, then bring more people and move everything as
+  you like.
+- **Decorate the Christmas tree** (MG19): swipe to turn the tree and wind on the
+  lights, hang the signs of the Bible story, from Adam and Eve to Jesus, decorate it all
+  the way round, and light it. **Just decorate** leaves the questions out.
 
 The games with timing (MG09-MG12, MG14, MG16 and MG17) open at an **Easy** pace, and
 also offer **Full speed** and **No timing**. Every game works with touch, mouse or
@@ -138,6 +145,10 @@ vessels.
 Customs differ too. The Missal leaves the altar bell to local custom, the pattern of
 the Angelus is not a rule, and your diocese may have its own feasts and colours. Real
 tower bells play one note each; in the game's hymns each rope plays several.
+
+The nativity scene and the Christmas tree are customs, not parts of the Mass. When
+each figure is added to a crib differs from place to place. Never put real candles on a
+tree.
 
 Preparation and procession support four ordinary Mass arrangements: one server,
 four servers, five servers with incense and a Deacon, or two servers with a

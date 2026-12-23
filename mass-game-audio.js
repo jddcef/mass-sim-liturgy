@@ -215,6 +215,8 @@ const GameAudio=(()=>{
     const hit=ctx.createBufferSource(),bp=ctx.createBiquadFilter(),hg=ctx.createGain();
     hit.buffer=clickBuffer();bp.type='bandpass';bp.frequency.value=1500;bp.Q.value=1.5;hg.gain.value=gain*.9;hit.connect(bp).connect(hg).connect(master);hit.start(now);
   }
+  // One soft note of a music box, for the Christmas carols.
+  function chime(midi,gain=.07){if(enabled&&ensure())strike(440*Math.pow(2,(midi-69)/12),ctx.currentTime+.01,2.2,gain);}
   // Makes the notes of a tune ready before it starts.
   function prepareBells(midis){if(enabled&&ensure())for(const midi of new Set(midis))castBell(midi);}
   // A soft organ chord under the bells.
@@ -274,7 +276,7 @@ const GameAudio=(()=>{
       setTimeout(()=>state.bus.disconnect(),(fade+3)*1000);
     }
   }
-  return {ensure,towerBell,prepareBells,organ,thud,gust,squeal,altarBell,sacristyBell,thurible,silence,unlock,correct,wrong,tick,startTrack,stopTrack,
+  return {ensure,towerBell,chime,prepareBells,organ,thud,gust,squeal,altarBell,sacristyBell,thurible,silence,unlock,correct,wrong,tick,startTrack,stopTrack,
     get trackPlaying(){return track?.name||null;},
     setEnabled(v){enabled=!!v;if(!enabled)stopTrack(.2);},get enabled(){return enabled;}};
 })();
