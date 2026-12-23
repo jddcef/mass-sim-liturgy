@@ -144,6 +144,8 @@ vm.runInContext(`
   assert.equal(speechBusy,false);
   const greeting=STEPS[cur3d].say.find(s=>s[1]==='The Lord be with you.');
   const windowEnd=stepStart[cur3d]+greeting[3]*STEPS[cur3d].dur;
+  // Whoever is still walking then is not carried to the end of the window at once: time only goes as far as they get.
+  assert.equal(interceptSpeech(proposed,time=>Math.min(time,held+.05)),proposed);
   // The spoken line's caption window was used up while the timeline was held, so it is skipped.
   assert.equal(interceptSpeech(proposed),Math.max(proposed,Math.min(windowEnd,held+4)));
   assert.equal(utterances.length,1);

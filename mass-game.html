@@ -123,6 +123,7 @@
       <output id="time">0:00</output>
       <label class="small">Speed <select id="rate" aria-label="Playback speed"><option value=".5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option><option value="3">3x</option><option value="6">6x</option></select></label>
       <label class="small speedControl">Speed slider <input id="speedSlider" type="range" min=".5" max="6" step=".5" value="1" aria-label="Playback speed slider"><output id="speedValue">1x</output></label>
+      <label class="small" title="How fast people walk. At any choice a long way is walked faster than a few steps, and the Mass waits for whoever is walking.">Walking <select id="walkPace"><option value="calm">Calm</option><option value="natural" selected>Natural</option><option value="brisk">Brisk</option></select></label>
     </div>
     <div id="stepHeading"><span id="part3d"></span><h2 id="title3d"></h2></div>
   </main>
@@ -441,6 +442,7 @@
 <script src="parishes-adct.js"></script>
 <script src="mass-parish-space.js"></script>
 <script src="mass-features.js"></script>
+<script src="mass-walks.js"></script>
 <script src="audio/audio-manifest.js"></script>
 <script src="mass-speech.js"></script>
 <script src="mass-game-icons.js"></script>

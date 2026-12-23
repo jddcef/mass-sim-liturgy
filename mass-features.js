@@ -44,6 +44,7 @@ let sanctuaryShape='open';
 const LAMP_LIMITS=[100,900,12,300];
 function layoutAt(name){
   const p=churchLayout[name];
+  if((name==='ambo'||name==='chair'||name==='ministers')&&typeof walkSpace==='function'&&walkSpace())return parishFit(name).at;
   if(sanctuaryShape!=='chancel'||!p||name==='lamp')return p;
   return [Math.min(CHANCEL.furniture[1],Math.max(CHANCEL.furniture[0],p[0])),p[1]];
 }
@@ -186,13 +187,10 @@ function collectFurniture(name,firstIndex){
 
 function refreshFurniture(){
   for(const [name,group] of Object.entries(furnitureGroups)){
-    const p=layoutAt(name),base=LAYOUT_DEFAULTS[name];
-    if(typeof world==='function'&&typeof genericWorld==='function'){
-      const t=world(p),b=genericWorld(base);
-      group.position.set(t.x-b.x,t.y-b.y,t.z-b.z);
-    }else{
-      group.position.set((p[0]-base[0])*SCALE,0,(p[1]-base[1])*SCALE);
-    }
+    // layoutAt is already a place in the chosen layout: world() would move the fixture a second time.
+    const at=fixtureFloor(layoutAt(name)),base=LAYOUT_DEFAULTS[name],size=name==='ministers'?benchSize():1;
+    if(group.scale)group.scale.x=size; // the servers' bench is shorter in the narrowest churches
+    group.position.set(at[0]-(base[0]-500)*SCALE*size,0,at[1]-(base[1]-440)*SCALE);
   }
   if(typeof updateSanctuaryLamp==='function')updateSanctuaryLamp();
   for(const sprite of sceneLabels){
