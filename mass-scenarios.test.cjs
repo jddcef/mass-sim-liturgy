@@ -25,6 +25,7 @@ vm.runInContext(
         for(const role in step[field])assert.ok(visible.has(role),mask+': hidden '+role+' in '+field);
       }
       for(const [role] of step.say)assert.ok(role==='ppl'||visible.has(role));
+      for(const [role] of step.smoke||[])assert.ok(visible.has(role),mask+': smoke names the absent '+role+' in '+step.title);
       for(let k=0;k<=20;k++){
         const p={};
         for(const role in ACTORS){
@@ -46,6 +47,7 @@ vm.runInContext(
       const gospel=STEPS.findIndex(s=>s.title==='The Gospel');
       assert.ok(STEPS[gospel].say.some(s=>s[0]==='P'));
       assert.deepEqual(actorAt(gospel,'P',0),AMBO);
+      if(options.incense)for(const [role,a,b] of STEPS[gospel].smoke)assert.equal(propAt(gospel,'thurible',(a+b)/2,{}).by,role,mask+': the Priest incenses the Book');
       const dismissal=STEPS.find(s=>s.key===39);
       assert.ok(dismissal.say.some(s=>s[0]==='P'&&s[1].includes('Go forth')));
     }
@@ -364,9 +366,64 @@ vm.runInContext(fs.readFileSync('mass-rite-exposition.js','utf8')+'\n'+fs.readFi
   }
   buildScenario({});
   console.log('Passed 4 Christmas scenarios and '+nativityFrames+' sampled frames.');
+  // Incense at the blessing at the back of the church (Candlemas, Palm Sunday). Below five servers the first
+  // server holds the holy water and is also the thurifer, one after the other (GAME-DECISIONS R302-R304).
+  const incenseTeams=day=>[0,1,2,3,4,5].flatMap(serverCount=>[true,false].map(deacon=>({[day]:true,serverCount,incense:true,deacon,lector:true})));
+  function checkBlessingIncense(requested,{options,visible}){
+    const team=STEPS[0].title+', '+options.serverCount+' servers'+(options.deacon?' and a Deacon':'');
+    const [blessing,entrance]=STEPS,idx=key=>STEPS.findIndex(s=>s.key===key);
+    assert.equal(!!options.incense,!!requested.incense&&options.serverCount>0);
+    for(let i=0;i<STEPS.length;i++){
+      const step=STEPS[i];
+      for(const [role] of step.smoke||[])assert.ok(visible.has(role),team+': smoke names the absent '+role+' in '+step.title);
+      for(let k=0;k<=100;k++){
+        const held=['ewer','thurible','missal'].map(name=>propAt(i,name,k/100,START_POS)).map(state=>state.h?undefined:state.by).filter(Boolean);
+        assert.equal(new Set(held).size,held.length,team+': one person holds two of the holy water, the thurible and the Missal in '+step.title+' at '+k/100);
+      }
+    }
+    if(!options.incense){
+      assert.ok(!blessing.smoke.length&&!blessing.acts.P.some(([text])=>/incense/.test(text)),team+': no incense');
+      return;
+    }
+    const thurifer=options.serverCount<5?'S':'T';
+    const act=(role,pattern)=>{const found=blessing.acts[role]?.find(([text])=>pattern.test(text));assert.ok(found,team+': '+role+' '+pattern);return found;};
+    const [,brings,brought]=act(thurifer,/brings the thurible to the Priest/),[,from,to]=act('P',/puts incense in the thurible/);
+    assert.ok(brings<brought&&brought<=from,team+': the thurible is there before the incense is put in');
+    for(const u of [from,to]){
+      assert.equal(propAt(0,'thurible',u,{}).by,thurifer,team+': the thurifer holds the thurible for the Priest');
+      const p=actorAt(0,thurifer,u),q=actorAt(0,'P',u);
+      assert.ok(Math.hypot(p[0]-q[0],p[1]-q[1])<60,team+': the thurifer stands beside the Priest');
+    }
+    const [,holds,held]=act('S',/holds the holy water/),[,sprinkles,sprinkled]=act('P',/sprinkles/);
+    assert.ok(holds<=sprinkles&&held>=sprinkled);
+    for(const u of [sprinkles,sprinkled])assert.equal(propAt(0,'ewer',u,{}).by,'S',team+': the holy water is held while the Priest sprinkles');
+    // The thurifer leads the procession, and the smoke is where the thurible is.
+    assert.deepEqual(actorAt(0,thurifer,1),START_POS.T,team+': the thurifer is at the head of the procession');
+    assert.deepEqual(actorAt(1,thurifer,1),[740,265],team+': the thurifer walks up the middle');
+    for(const u of [.1,.3,.5])for(const role of ['X','C1','C2','D','P'])if(visible.has(role))
+      assert.ok(actorAt(1,thurifer,u)[1]<=actorAt(1,role,u)[1]+1e-6,team+': '+role+' walks ahead of the thurifer');
+    for(const i of [0,1])for(const [role,a,b] of STEPS[i].smoke)for(let k=0;k<=10;k++)
+      assert.equal(propAt(i,'thurible',a+(b-a)*k/10,{}).by,role,team+': smoke away from the thurible in '+STEPS[i].title);
+    assert.ok(blessing.smoke.length&&blessing.smoke.at(-1)[2]===1&&entrance.smoke.length);
+    assert.ok(/led by the thurifer/.test(entrance.text));
+    assert.deepEqual(propAt(1,'ewer',1,{}).at,[850,144],team+': the water is at the credence for the Washing of Hands');
+    // After the altar has been incensed the thurifer goes back to the seat, and nobody holds the thurible.
+    const seat=idx(options.candlemas?7:8);
+    assert.deepEqual(actorAt(seat,thurifer,1),HOME[thurifer],team+': the thurifer returns to the seat');
+    if(thurifer==='S'){
+      assert.ok(propAt(0,'ewer',1,{}).at&&propAt(0,'thurible',sprinkled,{}).at,team+': each waits on or by the gift table while the other is in use');
+      assert.ok(!(entrance.acts?.S||[]).some(([text])=>/holy water/.test(text)),team+': the server who leads does not also take back the holy water');
+      assert.deepEqual(propAt(seat,'thurible',1,{}).at,[760,90],team+': the thurible is put down');
+      // The Passion is read without incense: the thurible stays where it is until the preparation of the gifts.
+      if(options.palmSunday)for(const key of [12,13,14]){
+        assert.deepEqual(propAt(idx(key),'thurible',.5,{}).at,[760,90],team+': no thurible at the Passion');
+        assert.deepEqual(actorAt(idx(key),'S',.5),HOME.S);
+      }
+    }
+  }
   // Candlemas: the candles blessed at the back, the procession with the Canticle of Simeon, then the Gloria at once.
-  let candleFrames=0;
-  for(const requested of [{candlemas:true,serverCount:5,incense:true,deacon:true,lector:true,creed:false,secondReading:false,eucharisticPrayer:'III'},
+  let candleFrames=0,candleCount=0;
+  for(const requested of [...incenseTeams('candlemas'),{candlemas:true,serverCount:5,incense:true,deacon:true,lector:true,creed:false,secondReading:false,eucharisticPrayer:'III'},
     {candlemas:true,serverCount:0,deacon:false,lector:false,gloria:false,introductory:'sprinkling',eucharisticPrayer:'IV',music:'said'},
     {candlemas:true,serverCount:2,incense:false,deacon:true,introductory:'C',bishop:true,confirmation:true},
     {candlemas:true,nativity:true,serverCount:5,incense:true}]){
@@ -376,7 +433,9 @@ vm.runInContext(fs.readFileSync('mass-rite-exposition.js','utf8')+'\n'+fs.readFi
       assert.ok(STEPS.every(s=>s.title!=='Blessing of Candles'));
       continue;
     }
+    candleCount++;
     assert.ok(options.candlemas&&options.gloria&&options.introductory==='A'&&!options.bishop&&!options.confirmation);
+    checkBlessingIncense(requested,{options,visible});
     assert.notEqual(options.eucharisticPrayer,'IV','the proper Preface (GIRM 365d)');
     assert.equal(ROLE_NAMES.P,'Priest');
     const keys=STEPS.map(s=>s.key);
@@ -401,7 +460,7 @@ vm.runInContext(fs.readFileSync('mass-rite-exposition.js','utf8')+'\n'+fs.readFi
     if(visible.has('S')){
       assert.equal(propAt(0,'ewer',.7).by,'S','the server holds the holy water');
       assert.deepEqual(propAt(1,'ewer',1).at,[850,144],'and takes it back to the credence');
-      assert.deepEqual(actorAt(1,'S',1),HOME.S);
+      if(!options.incense||options.serverCount===5)assert.deepEqual(actorAt(1,'S',1),HOME.S);
     }else assert.ok(!propAt(0,'ewer',.5).by,'the Priest sprinkles without a server');
     const gloria=STEPS[idx(7)];
     assert.deepEqual(actorAt(idx(7),'P',1),CHAIR,'the Priest goes to the chair for the Gloria');
@@ -426,7 +485,7 @@ vm.runInContext(fs.readFileSync('mass-rite-exposition.js','utf8')+'\n'+fs.readFi
     assert.ok(STEPS.every(s=>s.title!=='Blessing of Candles'&&!s.pplCandles),'candles only at Candlemas');
   }
   buildScenario({});
-  console.log('Passed 3 Candlemas scenarios and '+candleFrames+' sampled frames.');
+  console.log('Passed '+candleCount+' Candlemas scenarios and '+candleFrames+' sampled frames.');
 
   // Ash Wednesday: the ashes blessed and given after the Homily; no Penitential Act, Gloria, Creed or Alleluia.
   let ashFrames=0,ashCount=0;
@@ -501,7 +560,7 @@ vm.runInContext(fs.readFileSync('mass-rite-exposition.js','utf8')+'\n'+fs.readFi
 
   // Palm Sunday: the palms blessed at the back, procession with palms, no Gloria, Passion read in parts, Creed is said.
   let palmFrames=0,palmCount=0;
-  for(const requested of [{palmSunday:true,serverCount:5,incense:true,deacon:true,lector:true,eucharisticPrayer:'III'},
+  for(const requested of [...incenseTeams('palmSunday'),{palmSunday:true,serverCount:5,incense:true,deacon:true,lector:true,eucharisticPrayer:'III'},
     {palmSunday:true,serverCount:0,deacon:false,lector:false,gloria:true,creed:false,introductory:'sprinkling',eucharisticPrayer:'IV',music:'said'},
     {palmSunday:true,serverCount:2,deacon:false,introductory:'C',bishop:true,confirmation:true},
     {palmSunday:true,serverCount:0,deacon:true,incense:false},
@@ -514,6 +573,7 @@ vm.runInContext(fs.readFileSync('mass-rite-exposition.js','utf8')+'\n'+fs.readFi
     }
     palmCount++;
     assert.ok(options.palmSunday&&!options.gloria&&options.creed&&options.introductory==='A'&&!options.bishop&&!options.confirmation);
+    checkBlessingIncense(requested,{options,visible});
     assert.notEqual(options.eucharisticPrayer,'IV','Preface of Palm Sunday (GIRM 365d)');
     assert.equal(ROLE_NAMES.P,'Priest');
     const keys=STEPS.map(s=>s.key);

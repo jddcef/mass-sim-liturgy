@@ -18,6 +18,8 @@ vm.runInContext(`
   const three={serverCount:3,deacon:true,lector:true,incense:true},five={...three,serverCount:5};
   const REQUESTS=[full,three,{serverCount:0,deacon:false,lector:false},{serverCount:1,deacon:false,lector:true},
     ...['bishop','confirmation','nativity','candlemas','ashWednesday','palmSunday','holyThursday','goodFriday','baptism','funeral'].map(id=>({...five,[id]:true})),
+    // With incense a small team walks differently at the blessing of candles and palms: one server does both duties.
+    ...['candlemas','palmSunday'].flatMap(id=>[{...three,[id]:true},{...three,serverCount:1,deacon:false,[id]:true}]),
     ...['exposition','baptism','funeral','corpus'].map(rite=>({rite,serverCount:3,deacon:true}))];
   // People in the benches, as in mass-3d.js, for the way to Communion.
   const crowd=[];for(let y=356;y<=700;y+=34)for(const x of [185,255,325,395,605,675,745,815])crowd.push([x,y]);
