@@ -2081,6 +2081,22 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
   assert.ok(cues.some(c=>c.part==='candles'),'a slide for the antiphon at the lighting of candles');
   assert.ok(cues.some(c=>c.part==='entrance'&&/Simeon/.test(c.title)));
   assert.ok(!cues.some(c=>c.part==='confiteor'||c.part==='kyrie'),'no Penitential Act or Kyrie');
+  // With incense and fewer than five servers, the first server holds the holy water, then brings the thurible and leads.
+  for(let serverCount=1;serverCount<=5;serverCount++)for(const deacon of [true,false]){
+    const small=setup('S',{...raw,serverCount,incense:true,deacon}).options;
+    assert.ok(small.incense&&small.candlemas&&small.serverCount===serverCount);
+    const acts=G('deriveDuties')('S',STEPS,small).filter(d=>d.key===-.5&&d.type==='act').map(d=>d.text);
+    same(acts,['holds the holy water for the Priest',...(serverCount<5?['puts the holy water down on the gift table','brings the thurible to the Priest']:[])]);
+    assert.equal(G('deriveDuties')('S',STEPS,small).some(d=>d.key===0&&/holy water back/.test(d.text)),serverCount===5);
+    // The player is asked for every stop, and nothing changes hands before the server is there.
+    const moves=key=>G('deriveDuties')('S',STEPS,small).filter(d=>d.key===key&&d.type==='move'),blessing=moves(-.5);
+    same(blessing.map(d=>d.place),serverCount<5?['giftTable','procession','nave']:[]);
+    if(serverCount<5){
+      const [toTable,toPriest]=blessing,held=(name,u)=>G('propAt')(0,name,u,G('START_POS')).by;
+      assert.equal(held('ewer',toTable.end),'S','the holy water is carried to the gift table');
+      assert.ok(!held('thurible',toTable.end)&&!held('ewer',toPriest.t)&&held('thurible',toPriest.t)==='S','and changed for the thurible there');
+    }
+  }
   setup('P',{});assert.equal(STEPS[0].key,0);
 }
 // ---- round 21: Ash Wednesday ----
@@ -2302,6 +2318,28 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
   assert.ok(cues.some(c=>c.part==='entrance'&&/All Glory, Laud and Honour/.test(c.title)));
   assert.ok(cues.some(c=>c.part==='passion'),'slide and track for the Passion');
   assert.ok(!cues.some(c=>c.part==='confiteor'||c.part==='kyrie'||c.part==='gloria'));
+  // With incense and fewer than five servers, the first server holds the holy water, then brings the thurible and leads.
+  for(let serverCount=1;serverCount<=5;serverCount++)for(const deacon of [true,false]){
+    const small=setup('S',{...raw,serverCount,incense:true,deacon}).options;
+    assert.ok(small.incense&&small.palmSunday&&small.serverCount===serverCount);
+    const acts=G('deriveDuties')('S',STEPS,small).filter(d=>d.key===-.5&&d.type==='act').map(d=>d.text);
+    same(acts,['holds the holy water for the Priest',...(serverCount<5?['puts the holy water down on the gift table','brings the thurible to the Priest']:[])]);
+    assert.equal(G('deriveDuties')('S',STEPS,small).some(d=>d.key===0&&/holy water back/.test(d.text)),serverCount===5);
+    // The player is asked for every stop, and nothing changes hands before the server is there.
+    const moves=key=>G('deriveDuties')('S',STEPS,small).filter(d=>d.key===key&&d.type==='move'),blessing=moves(-.5);
+    same(blessing.map(d=>d.place),serverCount<5?['giftTable','procession','nave']:[]);
+    if(serverCount<5){
+      const [toTable,toPriest]=blessing,held=(name,u)=>G('propAt')(0,name,u,G('START_POS')).by;
+      assert.equal(held('ewer',toTable.end),'S','the holy water is carried to the gift table');
+      assert.ok(!held('thurible',toTable.end)&&!held('ewer',toPriest.t)&&held('thurible',toPriest.t)==='S','and changed for the thurible there');
+    }
+    // At the Collect a server who is still holding the thurible puts it down, then fetches the Missal, then brings it.
+    const collect=moves(8),at=STEPS.findIndex(s=>s.key===8);
+    same(collect.map(d=>d.place),[...(serverCount<5?['serverBench']:[]),'credence','bookStand','home']);
+    const [fetch,bring]=collect.slice(-3);
+    assert.notEqual(G('propAt')(at,'thurible',fetch.t,G('START_POS')).by,'S','the thurible is down before the Missal is fetched');
+    assert.ok(G('propAt')(at,'missal',fetch.end-.01,G('START_POS')).at&&G('propAt')(at,'missal',bring.t,G('START_POS')).by==='S','the Missal is taken up at the credence');
+  }
   setup('P',{});assert.equal(STEPS[0].key,0);
 }
 
@@ -2503,7 +2541,24 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
   assert.ok(STEPS.some(s=>s.key===16.5&&s.title==='Showing of the Holy Cross (Ecce lignum Crucis)'));
   assert.ok(STEPS.some(s=>s.key===16.7&&s.title==='Adoration of the Holy Cross (Adoratio Sanctae Crucis)'));
   assert.ok(STEPS.some(s=>s.key===17.5&&s.title==='Bringing the Blessed Sacrament from the Altar of Repose'));
-  assert.ok(STEPS.some(s=>s.key===36&&s.title==='Reposition & Stripping of the Altar'));
+  assert.ok(STEPS.some(s=>s.key===36&&s.title==='Reposition of the Blessed Sacrament'));
+  assert.equal(presets.goodFriday.fields.collection,false,'no collection on Good Friday');
+  assert.equal(norm('S',{...raw,collection:true}).options.collection,false,'a collection is switched off on Good Friday');
+  {
+    const prep=G('sacristanSetup')(options),needed=id=>prep.find(i=>i.id===id).needed;
+    for(const id of ['altarCloth','altarCandles','altarCross','procCross','gospels','gospelsAltar'])assert.equal(needed(id),false,id+' is not set out: the altar is bare (Roman Missal, Good Friday, n. 3)');
+    assert.equal(needed('altarClothGF'),true,'altar cloth waits on the credence until Communion (n. 22)');
+    assert.equal(needed('passionTexts'),true);
+    assert.doesNotMatch(prep.find(i=>i.id==='missal').name,/Preface|EP /,'no Preface or Eucharistic Prayer to mark');
+    const away=G('sacristanPackAway')(options);
+    assert.doesNotMatch(away.find(i=>i.id==='vessels').name,/chalice, paten/,'no chalice was used');
+    assert.equal(away.find(i=>i.id==='stripAltarLinens').needed,true,'altar stripped after the celebration (n. 33)');
+    assert.equal(away.find(i=>i.id==='procBack').needed,false,'the Cross and its candles stay at the altar (n. 33)');
+    const usher=G('normaliseGameOptions')('U',{goodFriday:true});
+    assert.equal(usher.options.goodFriday,false,'no collection usher on Good Friday');
+    assert.equal(usher.options.collection,true);
+    assert.ok(usher.notes.some(n=>/collection usher/.test(n)));
+  }
   assert.ok(STEPS.some(s=>s.key===38&&s.title==='Prayer over the People'));
   assert.ok(STEPS.some(s=>s.key===40&&s.title==='Silent Departure'));
   assert.ok(!STEPS.some(s=>s.key===7),'no Gloria on Good Friday');

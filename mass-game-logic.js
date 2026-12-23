@@ -197,6 +197,7 @@ function normaliseGameOptions(role,raw={}){
   o.goodFriday=!!o.goodFriday;
   if(o.goodFriday&&(o.nativity||o.candlemas||o.ashWednesday||o.palmSunday||o.holyThursday)){o.goodFriday=false;notes.push('Good Friday is a different day from Christmas, Candlemas, Ash Wednesday, Palm Sunday and Holy Thursday, so it was switched off.');}
   if(o.goodFriday&&(role==='MB'||role==='CB')){o.goodFriday=false;notes.push('Good Friday is modelled with the parish Priest presiding, so it was switched off for the Bishop\u2019s bearers.');}
+  if(o.goodFriday&&role==='U'){o.goodFriday=false;notes.push('No collection is taken up on Good Friday, so Good Friday was switched off for the collection usher (Roman Missal, Good Friday, nn. 22\u201323).');}
   if(o.goodFriday){
     // Good Friday: Celebration of the Passion of the Lord (Roman Missal).
     if(o.confirmation){o.confirmation=false;notes.push('Confirmation is not celebrated as a ritual Mass on Good Friday (GIRM 372), so it was switched off.');}
@@ -204,6 +205,7 @@ function normaliseGameOptions(role,raw={}){
     if(o.gloria){o.gloria=false;notes.push('The Gloria is omitted in the Passion of the Lord (strict liturgical silence).');}
     if(o.creed){o.creed=false;notes.push('The Creed is not said on Good Friday.');}
     if(o.giftsProcession){o.giftsProcession=false;notes.push('There is no presentation of the gifts on Good Friday.');}
+    if(o.collection){o.collection=false;notes.push('No collection is taken up during the Celebration of the Passion: Communion follows at once when the Blessed Sacrament is brought to the altar (Roman Missal, Good Friday, nn. 22\u201323).');}
     if(o.bothKinds){o.bothKinds=false;notes.push('Communion is from the reserved Sacrament consecrated on Holy Thursday.');}
     if(o.bells.start||o.bells.epiclesis||o.bells.elevation){
       o.bells={start:false,epiclesis:false,elevation:false};
@@ -414,7 +416,7 @@ const GAME_PRESETS={
     incense:true,bothKinds:false,gloria:true,creed:false,secondReading:true,giftsProcession:true,solemnBlessing:false,introductory:'A',music:'sung',eucharisticPrayer:'I',
     bellStart:true,bellEpiclesis:false,bellElevation:false,bishop:false,confirmation:false,nativity:false,candlemas:false,ashWednesday:false,palmSunday:false,holyThursday:true,goodFriday:false,baptism:false,funeral:false}},
   goodFriday:{name:'Good Friday (Celebration of the Passion of the Lord)',blurb:'Celebration of the Passion of the Lord: silent entrance and prostration before the bare altar, the Passion of St John without candles or incense, the Solemn Intercessions, the Adoration of the Holy Cross, and Holy Communion from the reserved Sacrament.',fields:{
-    deacon:true,serverCount:'5',lector:true,readerCount:'2',lectorProcession:false,collection:true,emhc:false,reservedCommunion:true,deaconCommunion:true,
+    deacon:true,serverCount:'5',lector:true,readerCount:'2',lectorProcession:false,collection:false,emhc:false,reservedCommunion:true,deaconCommunion:true,
     incense:false,bothKinds:false,gloria:false,creed:false,secondReading:true,giftsProcession:false,solemnBlessing:false,introductory:'A',music:'sung',eucharisticPrayer:'I',
     bellStart:false,bellEpiclesis:false,bellElevation:false,bishop:false,confirmation:false,nativity:false,candlemas:false,ashWednesday:false,palmSunday:false,holyThursday:false,goodFriday:true,baptism:false,funeral:false}},
 
@@ -1138,17 +1140,18 @@ function sacristanSetup(options,team=serverTeam(options.serverCount)){
   const has=r=>team.includes(r);
   const ep=options.eucharisticPrayer||'II';
   const items=[
-    {id:'altarCloth',name:'White cloth on the altar',place:'altar',needed:true,ref:'GIRM 117, 304'},
-    {id:'altarCandles',name:'Candles on or near the altar, lit',place:'altar',needed:true,ref:'GIRM 117, 307'},
-    {id:'altarCross',name:'Cross set up on its stand near the altar',place:['crossStand','altar'],needed:!has('X'),ref:'GIRM 117, 122, 308',reason:'Without a cross-bearer the cross is already in place beside the altar.'},
-    {id:'procCross',name:'Processional cross ready in the sacristy',place:'sacristy',needed:has('X'),ref:'GIRM 120b, 122',reason:'It is carried in the procession and then placed near the altar.'},
-    {id:'procCandles',name:'Two processional candles ready, lit',place:'sacristy',needed:has('C1'),ref:'GIRM 117, 120b'},
-    {id:'gospels',name:'Book of the Gospels ready for the procession',place:'sacristy',needed:options.deacon||options.lector&&options.lectorProcession,ref:'GIRM 117, 120d, 172, 194',reason:'Carried by the Deacon (or by a lector who joins the procession if there is no Deacon).'},
-    {id:'gospelsAltar',name:'Book of the Gospels placed on the altar',place:'altar',needed:!options.deacon&&!(options.lector&&options.lectorProcession),ref:'GIRM 117',reason:'With nobody to carry it, it may be placed on the altar beforehand.'},
+    {id:'altarCloth',name:'White cloth on the altar',place:'altar',needed:!options.goodFriday,trap:!!options.goodFriday,ref:options.goodFriday?'Roman Missal, Friday of the Passion of the Lord, n. 3':'GIRM 117, 304',reason:options.goodFriday?'The altar is completely bare at the start: without a cross, candles or cloths.':undefined},
+    {id:'altarClothGF',name:'White altar cloth folded on the credence, spread just before Communion',place:'credence',needed:!!options.goodFriday,ref:'Roman Missal, Friday of the Passion of the Lord, n. 22',reason:'A cloth is spread on the altar, with the corporal and the Missal, only when the Blessed Sacrament is brought back.'},
+    {id:'altarCandles',name:'Candles on or near the altar, lit',place:'altar',needed:!options.goodFriday,trap:!!options.goodFriday,ref:options.goodFriday?'Roman Missal, Friday of the Passion of the Lord, n. 3':'GIRM 117, 307',reason:options.goodFriday?'The altar is completely bare at the start: without a cross, candles or cloths.':undefined},
+    {id:'altarCross',name:'Cross set up on its stand near the altar',place:['crossStand','altar'],needed:!has('X')&&!options.goodFriday,ref:'GIRM 117, 122, 308',reason:'Without a cross-bearer the cross is already in place beside the altar.'},
+    {id:'procCross',name:'Processional cross ready in the sacristy',place:'sacristy',needed:has('X')&&!options.goodFriday,ref:'GIRM 120b, 122',reason:'It is carried in the procession and then placed near the altar.'},
+    {id:'procCandles',name:options.goodFriday?'Two candles ready in the sacristy to accompany the Cross':'Two processional candles ready, lit',place:'sacristy',needed:has('C1'),ref:options.goodFriday?'Roman Missal, Friday of the Passion of the Lord, n. 15':'GIRM 117, 120b',reason:options.goodFriday?'The ministers enter in silence; the candles accompany the veiled Cross for the Showing.':undefined},
+    {id:'gospels',name:'Book of the Gospels ready for the procession',place:'sacristy',needed:!options.goodFriday&&(options.deacon||options.lector&&options.lectorProcession),ref:'GIRM 117, 120d, 172, 194',reason:'Carried by the Deacon (or by a lector who joins the procession if there is no Deacon).'},
+    {id:'gospelsAltar',name:'Book of the Gospels placed on the altar',place:'altar',needed:!options.goodFriday&&!options.deacon&&!(options.lector&&options.lectorProcession),ref:'GIRM 117',reason:'With nobody to carry it, it may be placed on the altar beforehand.'},
     {id:'lectionary',name:'Lectionary on the ambo, marked',place:'ambo',needed:true,ref:'GIRM 118b'},
     {id:'faithfulCandles',name:'Candles for the faithful, given out at the door as people arrive',place:['procession','stoup'],needed:!!options.candlemas,ref:'Roman Missal, Presentation of the Lord, nn. 2, 13',reason:'The faithful hold them, lit, for the blessing and the procession.'},
     {id:'palms',name:'Branches of palm (or other trees) for the faithful and ministers, with holy water ready',place:['procession','stoup'],needed:!!options.palmSunday,ref:'Roman Missal, Palm Sunday, nn. 2, 13',reason:'The faithful hold them for the blessing and the procession.'},
-    {id:'passionTexts',name:'Passion narrative marked in the Lectionary or Passion booklets',place:'ambo',needed:!!options.palmSunday,ref:'Roman Missal, Palm Sunday, n. 21',reason:'The Passion is proclaimed in parts at the ambo.'},
+    {id:'passionTexts',name:'Passion narrative marked in the Lectionary or Passion booklets',place:'ambo',needed:!!options.palmSunday||!!options.goodFriday,ref:options.goodFriday?'Roman Missal, Friday of the Passion of the Lord, n. 9':'Roman Missal, Palm Sunday, n. 21',reason:'The Passion is proclaimed in parts at the ambo.'},
     {id:'ashes',name:'Vessel of ashes (from last year\u2019s blessed palms)',place:'credence',needed:!!options.ashWednesday,ref:'Roman Missal, Ash Wednesday',reason:'The Priest blesses them after the Homily and gives them to the faithful.'},
     {id:'pitcherBasin',name:'Pitcher of water, basin and towels for the Washing of Feet (Mandatum)',place:'credence',needed:!!options.holyThursday,ref:'Roman Missal, Holy Thursday, n. 11',reason:'The Priest washes the feet of the chosen faithful after the Homily.'},
     {id:'gremialTowel',name:'Linen gremial or towel for the Priest during the Mandatum',place:'sacristy',needed:!!options.holyThursday,ref:'Roman Missal, Holy Thursday, n. 11; custom',reason:'The Priest puts aside his chasuble and puts on the towel.'},
@@ -1157,7 +1160,7 @@ function sacristanSetup(options,team=serverTeam(options.serverCount)){
     {id:'commCandles',name:'Two candlesticks for Communion from the Altar of Repose',place:'credence',needed:!!options.goodFriday,ref:'Roman Missal, Friday of the Passion of the Lord, n. 21'},
     {id:'ciboriumRepose',name:'Additional altar breads consecrated for Communion on Good Friday',place:options.giftsProcession?'giftTable':'credence',needed:!!options.holyThursday,ref:'Roman Missal, Holy Thursday, n. 2',reason:'Enough hosts must be consecrated for Communion today and tomorrow; the tabernacle was completely empty.'},
     {id:'proclamation',name:'Text of the Christmas Proclamation (Roman Martyrology) for the cantor',place:'ambo',needed:!!options.nativity,ref:'Martyrologium Romanum, 25 December; Directory on Popular Piety 111',reason:'The cantor sings it at the ambo before Mass begins.'},
-    {id:'missal',name:'Roman Missal marked ('+(options.candlemas?'rite of the candles, ':'')+(options.palmSunday?'commemoration of the entrance, ':'')+(options.ashWednesday?'blessing of ashes, ':'')+(options.holyThursday?'Evening Mass of the Lord\u2019s Supper, Mandatum, proper Roman Canon, ':'')+(options.goodFriday?'Celebration of the Passion of the Lord, Passion of St John, Solemn Intercessions, Adoration of the Cross, Communion, ':'')+(options.funeral?'Mass for the Dead, reception and final commendation, ':'')+'Collect, Preface, EP '+ep+(options.solemnBlessing?', Solemn Blessing':'')+')',place:['credence','chair','bookStand'],needed:true,ref:'GIRM 118a'},
+    {id:'missal',name:'Roman Missal marked ('+(options.candlemas?'rite of the candles, ':'')+(options.palmSunday?'commemoration of the entrance, ':'')+(options.ashWednesday?'blessing of ashes, ':'')+(options.holyThursday?'Evening Mass of the Lord\u2019s Supper, Mandatum, proper Roman Canon, ':'')+(options.goodFriday?'Celebration of the Passion of the Lord, Passion of St John, Solemn Intercessions, Adoration of the Cross, Communion, ':'')+(options.funeral?'Mass for the Dead, reception and final commendation, ':'')+(options.goodFriday?'Prayer after Communion, Prayer over the People':'Collect, Preface, EP '+ep+(options.solemnBlessing?', Solemn Blessing':''))+')',place:['credence','chair','bookStand'],needed:true,ref:'GIRM 118a'},
     {id:'chalice',name:'Chalice with purificator, paten and pall',place:'credence',needed:!options.goodFriday,ref:'GIRM 118c'},
     {id:'corporal',name:'Corporal',place:'credence',needed:true,ref:'GIRM 118c; Roman Missal, Friday of the Passion of the Lord, n. 21'},
     {id:'water',name:'Cruet of water',place:'credence',needed:!options.goodFriday,ref:'GIRM 118c'},
@@ -1198,16 +1201,16 @@ function sacristanPackAway(options,team=serverTeam(options.serverCount)){
   const has=r=>team.includes(r);
   return [
     {id:'candlesOut',name:'Extinguish the altar candles',place:'altar',needed:true,ref:'Judgement call (after the ministers leave)'},
-    {id:'procBack',name:'Return the processional cross and candles to the sacristy',place:'sacristy',needed:has('X')||has('C1'),ref:'GIRM 105'},
+    {id:'procBack',name:'Return the processional cross and candles to the sacristy',place:'sacristy',needed:(has('X')||has('C1'))&&!options.goodFriday,ref:'GIRM 105'},
     {id:'booksBack',name:'Return the Missal, Lectionary and Book of the Gospels',place:'sacristy',needed:true,ref:'GIRM 105'},
-    {id:'vessels',name:'Wash the chalice, paten and ciborium (already purified at Mass)',place:'sacristy',needed:true,ref:'GIRM 163, 183, 279'},
+    {id:'vessels',name:options.goodFriday?'Wash the Communion plate (no chalice or paten was used today)':'Wash the chalice, paten and ciborium (already purified at Mass)',place:'sacristy',needed:true,ref:options.goodFriday?'Roman Missal, Friday of the Passion of the Lord, nn. 21, 29':'GIRM 163, 183, 279'},
     {id:'linens',name:'Purificators, corporal and towel to the linen basket',place:'sacristy',needed:true,ref:'GIRM 105'},
     {id:'cruets',name:'Rinse and put away the cruets',place:'sacristy',needed:!options.goodFriday,ref:'GIRM 105'},
     {id:'thuribleOut',name:'Empty the thurible safely into the sand or ash bucket',place:'sacristy',needed:!!options.incense,ref:'Judgement call (fire safety)'},
     {id:'aspersoryBack',name:'Return the holy-water vessel and sprinkler',place:'sacristy',needed:options.introductory==='sprinkling'||!!options.candlemas||!!options.ashWednesday||!!options.palmSunday,ref:'GIRM 105'},
     {id:'palmsAway',name:'Clear and store leftover blessed palms reverently',place:'sacristy',needed:!!options.palmSunday,ref:'Judgement call (custom for blessed things)'},
     {id:'ashesAway',name:'Dispose of leftover blessed ashes reverently (into the earth or the sacrarium)',place:'sacristy',needed:!!options.ashWednesday,ref:'Judgement call (custom for blessed things)'},
-    {id:'stripAltarLinens',name:'Altar cloths and frontals removed in silence after the stripping of the altar',place:'sacristy',needed:!!options.holyThursday,ref:'Roman Missal, Holy Thursday, n. 41'},
+    {id:'stripAltarLinens',name:'Altar cloths and frontals removed in silence after the stripping of the altar',place:'sacristy',needed:!!options.holyThursday||!!options.goodFriday,ref:options.goodFriday?'Roman Missal, Friday of the Passion of the Lord, n. 33':'Roman Missal, Holy Thursday, n. 41',reason:options.goodFriday?'After the celebration the altar is stripped, but the Cross remains with two or four candlesticks.':undefined},
     {id:'basinBack',name:'Wash, dry and store the pitcher, basin and towels used for the Mandatum',place:'sacristy',needed:!!options.holyThursday,ref:'GIRM 105'},
     {id:'emptyStoups',name:'Empty the holy-water stoups for the Triduum',place:'sacristy',needed:!!options.holyThursday,ref:'Custom (Paschale Solemnitatis)'},
     {id:'crossPlaced',name:'Leave the Holy Cross on or near the altar between the two candles',place:'altar',needed:!!options.goodFriday,ref:'Roman Missal, Friday of the Passion of the Lord, n. 33',reason:'The Cross remains with candles for prayer and veneration throughout the remainder of the day.'},
@@ -2953,7 +2956,7 @@ function liturgicalBreviary(options={},date=new Date()){
       colourHex:LITURGICAL_COLOUR_HEX.white,
       latinColour:'Albus',
       colourRationale:'White is the colour of Eucharistic adoration, majesty and joy (HCWEOM 92; GIRM 346a).',
-      preface:'Proper to the Holy Eucharist',
+      preface:'Not applicable (no Mass; Exposition outside Mass)',
       penitentialAct:'Omitted',
       gloria:'Omitted',
       creed:'Omitted',
@@ -3013,7 +3016,7 @@ function liturgicalBreviary(options={},date=new Date()){
   }else if(o.palmSunday){
     title='Palm Sunday of the Passion of the Lord';
     season='Lent (Holy Week)';
-    rank='Sunday of the Passion of the Lord (Solemnity)';
+    rank='Sunday of the Passion of the Lord (a Sunday of Lent, opening Holy Week)';
     colour='red';
     preface='Preface of Palm Sunday (The Passion of the Lord)';
     penitentialAct='Omitted (already commemorated in the entrance rites; Missal n. 17)';
