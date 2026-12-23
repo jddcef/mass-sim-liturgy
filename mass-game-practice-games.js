@@ -1,5 +1,5 @@
 'use strict';
-// The eleven mini-games. Each one builds its own small 3D scene on a PracticeStage and talks to the player
+// The first eleven mini-games. Each one builds its own small 3D scene on a PracticeStage and talks to the player
 // through the context `c` that mass-game-practice.js supplies: c.task (the one line saying what to do), c.say
 // (what just happened), c.dock (the thumb buttons), c.progress and c.finish. The rules and answers themselves
 // live in mass-game-logic.js.
@@ -1004,5 +1004,6 @@ const PracticeGames=(()=>{
     }
   };
 
-  return {cite,MG01:church,MG02:setup,MG03:procession,MG04:sequence,MG05:marking,MG06:inspect,MG08:packAway,MG10:thurible,MG11:candles,MG12:charcoal,MG13:altarGame};
+  // `tools` is shared with the games in mass-game-practice-bells.js and mass-game-practice-walks.js.
+  return {cite,tools:{F,P,GOLD,GREEN,GO,WAIT,BAD,CALM_NOTE,paceOption,cap,inline,vestFor,held},MG01:church,MG02:setup,MG03:procession,MG04:sequence,MG05:marking,MG06:inspect,MG08:packAway,MG10:thurible,MG11:candles,MG12:charcoal,MG13:altarGame};
 })();

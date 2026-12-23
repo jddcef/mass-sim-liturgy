@@ -1640,9 +1640,10 @@ const PRACTICE_STORAGE_KEY='massGamePractice';
 const PRACTICE_GAMES=[
   ['MG01','Know your church'],['MG02','Sacristy scramble'],['MG03','Line up the procession'],
   ['MG04','What comes next?'],['MG05','Book-marker challenge'],['MG06','M.C. spot-check'],
-  ['MG08','Pack away properly'],
+  ['MG07','Route rehearsal'],['MG08','Pack away properly'],['MG09','Sound desk'],
   ['MG10','Swing the thurible'],['MG11','Light the candle'],['MG12','Light the charcoal for the thurible'],
-  ['MG13','At the altar']
+  ['MG13','At the altar'],['MG14','Ring the tower bells'],['MG15','Colour of the day'],
+  ['MG16','Ring the altar bell'],['MG17','Carry the candle']
 ];
 const PRACTICE_GAME_META={
   MG01:{id:'MG01',category:'orientation',categoryLabel:'Church & Order',icon:'church',modeLabel:'Explore',tagline:'Fly around the church and find what you are asked for.'},
@@ -1651,11 +1652,17 @@ const PRACTICE_GAME_META={
   MG04:{id:'MG04',category:'orientation',categoryLabel:'Church & Order',icon:'choices',modeLabel:'Quiz',tagline:'Watch a moment of the Mass, then say what happens next.'},
   MG05:{id:'MG05',category:'orientation',categoryLabel:'Church & Order',icon:'book',modeLabel:'Memory',tagline:'Mark the book with ribbons, then find the pages again.'},
   MG06:{id:'MG06',category:'preparation',categoryLabel:'Preparation & Care',icon:'eye',modeLabel:'Spot it',tagline:'Something may be out of place. Tap it before Mass begins.'},
+  MG07:{id:'MG07',category:'orientation',categoryLabel:'Church & Order',icon:'walk',modeLabel:'Find the way',tagline:'Draw the way through the church, round the benches.'},
   MG08:{id:'MG08',category:'preparation',categoryLabel:'Preparation & Care',icon:'chalice',modeLabel:'Decide',tagline:'After Mass: do it, skip it, or never do it?'},
+  MG09:{id:'MG09',category:'sound',categoryLabel:'Bells & Music',icon:'screen',modeLabel:'Get ready',tagline:'Open the right microphone, music and slide in time.'},
   MG10:{id:'MG10',category:'handson',categoryLabel:'Virtual Coordination',icon:'thurible',modeLabel:'Rhythm',tagline:'Swing the thurible as each ring closes.'},
   MG11:{id:'MG11',category:'handson',categoryLabel:'Virtual Coordination',icon:'candle',modeLabel:'Steady hand',tagline:'Carry the flame to the wick against the breeze.'},
   MG12:{id:'MG12',category:'handson',categoryLabel:'Virtual Coordination',icon:'lamp',modeLabel:'Hold & release',tagline:'Hold to make the coal glow. Let go in the green.'},
-  MG13:{id:'MG13',category:'handson',categoryLabel:'Virtual Coordination',icon:'altar',modeLabel:'First person',tagline:'Prepare the altar and break the Host, through the Priest\u2019s eyes.'}
+  MG13:{id:'MG13',category:'handson',categoryLabel:'Virtual Coordination',icon:'altar',modeLabel:'First person',tagline:'Prepare the altar and break the Host, through the Priest\u2019s eyes.'},
+  MG14:{id:'MG14',category:'sound',categoryLabel:'Bells & Music',icon:'bell',modeLabel:'Music',tagline:'Pull the ropes in time and play a tune on the bells.'},
+  MG15:{id:'MG15',category:'preparation',categoryLabel:'Preparation & Care',icon:'vestment',modeLabel:'Dress up',tagline:'Dress the Priest in the right colour for the day.'},
+  MG16:{id:'MG16',category:'sound',categoryLabel:'Bells & Music',icon:'bell',modeLabel:'Right moment',tagline:'Watch the Priest and ring at just the right moment.'},
+  MG17:{id:'MG17',category:'handson',categoryLabel:'Virtual Coordination',icon:'candle',modeLabel:'Keep pace',tagline:'Walk beside the cross and keep your flame alight.'}
 };
 function practiceHandsOn(id,mode,seed){
   if(!['MG10','MG11','MG12'].includes(id)||!['standard','slow','assisted'].includes(mode))
@@ -2223,6 +2230,431 @@ function practicePackAwayResult(items,choices){
       ref:item.ref};
   });
   return {correct:details.filter(d=>d.correct).length,total:details.length,details};
+}
+// ---------- MG14: Ring the tower bells ----------
+// Tunes are written in scale degrees: "5," is below the key note, "2'" above it; ":2" is two beats; "~" is a
+// bell kept swinging. All are older than 1900: Beethoven 1824, Wade's Adeste fideles 1751, Gruber 1818 and the
+// Genevan psalter 1551. "L1" names a bell instead, for ringing that is not a tune.
+const PRACTICE_BELL_TUNES={
+  angelus:{name:'The Angelus',bells:1,root:55,bpm:60,easy:.92,
+    score:'L1:2 L1:2 L1:7 / L1:2 L1:2 L1:7 / L1:2 L1:2 L1:7 / L1:1.5 L1:1.5 L1:1.5 L1:1.5 L1:1.5 L1:1.5 L1:1.5 L1:1.5 L1:4',
+    words:['The Angel of the Lord declared unto Mary: and she conceived of the Holy Spirit. Hail Mary\u2026',
+      'Behold the handmaid of the Lord: be it done unto me according to your word. Hail Mary\u2026',
+      'And the Word was made flesh: and dwelt among us. Hail Mary\u2026','Let us pray\u2026']},
+  call:{name:'Call to Mass',bells:4,root:60,bpm:104,easy:.74,lanePitches:[0,2,4,7],
+    score:'L1:2 L1:2 L1:2 L1:2 / L2 L1 L2 L1 L2 L1 L2 L1 / L3 L2 L1:2 L3 L2 L1:2 L3 L2 L1:2 / L4 L3 L2 L1 L4 L3 L2 L1 L4 L3 L2 L1 / L3 L4 L1 L2 L3 L4 L1 L2 / L4 L3 L2 L1 L4 L3 L2 L1:5~'},
+  joyful:{name:'Joyful, joyful',bells:4,root:62,bpm:112,easy:.72,
+    score:'3 3 4 5 5 4 3 2 1 1 2 3 3:1.5 2:.5 2:2 / 3 3 4 5 5 4 3 2 1 1 2 3 2:1.5 1:.5 1:2 / 2 2 3 1 2 3:.5 4:.5 3 1 2 3:.5 4:.5 3 2 1 2 5,:2 / 3 3 4 5 5 4 3 2 1 1 2 3 2:1.5 1:.5 1:5~'},
+  faithful:{name:'O come, all ye faithful',bells:4,root:67,bpm:112,easy:.72,
+    score:"1 1:2 5, 1 2:2 5,:2 / 3 2 3 4 3:2 2 1 / 1:2 7, 6, 7, 1 2 3 7,:2 6,:1.5 5,:.5 5,:3 / 1 1 7, 1 2 1:2 5, 3 3 2 3 4 3:2 2 / 3 4 3 2 1 7,:2 1 4 3:2 2:1.5 1:.5 1:5~"},
+  silent:{name:'Silent night',bells:4,root:58,bpm:92,easy:.8,
+    score:"5:1.5 6:.5 5 3:3 5:1.5 6:.5 5 3:3 / 2':2 2' 7:3 1':2 1' 5:3 / 6:2 6 1':1.5 7:.5 6 5:1.5 6:.5 5 3:3 / 6:2 6 1':1.5 7:.5 6 5:1.5 6:.5 5 3:3 / 2':2 2' 4':1.5 2':.5 7 1':3 3':3 / 1' 5 3 5:1.5 4:.5 2 1:5~"},
+  praise:{name:'Praise God (Old Hundredth)',bells:4,root:67,bpm:96,easy:.78,
+    score:'1 1 7, 6, 5, 1 2 3:2 / 3 3 3 2 1 4 3 2:2 / 1 2 3 2 1 6, 7, 1:2 / 5 3 1 2 4 3 2 1:5~'}
+};
+const BELL_MODES={
+  slow:{perfect:.13,good:.28,lead:2.6},standard:{perfect:.08,good:.18,lead:1.9},assisted:{perfect:9,good:9,lead:2.2}
+};
+function bellScore(tune){
+  const steps=[0,2,4,5,7,9,11],notes=[];
+  let beat=0;
+  tune.score.split('/').forEach((part,section)=>{
+    for(const token of part.trim().split(/\s+/)){
+      const [,name,beats,hold]=/^([^:~]+)(?::([\d.]+))?(~)?$/.exec(token),length=Number(beats||1);
+      const note={beat,beats:length,section,hold:!!hold};
+      if(name[0]==='L'){note.lane=Number(name[1])-1;note.midi=tune.root+(tune.lanePitches?.[note.lane]||0);}
+      else note.midi=tune.root+steps[name[0]-1]+12*((name.match(/'/g)||[]).length-(name.match(/,/g)||[]).length);
+      notes.push(note);beat+=length;
+    }
+  });
+  if(notes[0].lane===undefined){
+    // Four ropes for more than four notes: lower notes on the left, shared out by how often they are rung.
+    const pitches=[...new Set(notes.map(n=>n.midi))].sort((a,b)=>a-b);
+    let before=0;
+    const lane=new Map(pitches.map((p,i)=>{
+      const count=notes.filter(n=>n.midi===p).length,middle=(before+count/2)/notes.length;before+=count;
+      return [p,pitches.length<=4?i:Math.min(3,Math.floor(middle*4))];
+    }));
+    for(const n of notes)n.lane=lane.get(n.midi);
+  }
+  return {notes,beats:beat};
+}
+function practiceBells(tuneId,mode){
+  const tune=Object.hasOwn(PRACTICE_BELL_TUNES,tuneId)&&PRACTICE_BELL_TUNES[tuneId],rules=Object.hasOwn(BELL_MODES,mode)&&BELL_MODES[mode];
+  if(!tune||!rules)throw new RangeError('Unsupported bell practice');
+  const seconds=60/(tune.bpm*(mode==='standard'?1:tune.easy)),{notes}=bellScore(tune);
+  // At the easy pace the quick notes in between ring by themselves.
+  const all=notes.map((n,i)=>({i,t:n.beat*seconds,lane:n.lane,midi:n.midi,section:n.section,
+    hold:n.hold&&mode!=='assisted'?(n.beats-1.5)*seconds:0,auto:mode==='slow'&&n.beats<1}));
+  return {id:'MG14',tune:tuneId,mode,bells:tune.bells,notes:all,sections:Math.max(...all.map(n=>n.section))+1,lead:rules.lead,
+    time:-rules.lead-.6,marks:all.map(()=>''),streak:0,best:0,strays:0,peals:0,holding:null,last:null,seq:0,done:false};
+}
+const bellPending=state=>state.notes.find(n=>!n.auto&&!state.marks[n.i]);
+function practiceBellsTick(state,seconds){
+  if(state.done)return state;
+  const rules=BELL_MODES[state.mode],next={...state,time:state.time+Math.max(0,Math.min(.25,seconds))};
+  if(state.mode==='assisted'){
+    // The music waits for the player.
+    const wait=bellPending(state);
+    if(wait)next.time=Math.min(next.time,wait.t);
+  }
+  for(const n of state.notes){
+    if(next.marks[n.i])continue;
+    if(n.auto?next.time>=n.t:next.time>n.t+rules.good){
+      if(next.marks===state.marks)next.marks=state.marks.slice();
+      next.marks[n.i]=n.auto?'auto':'missed';
+      next.seq++;next.last={kind:next.marks[n.i],lane:n.lane,midi:n.midi,i:n.i};
+      if(!n.auto)next.streak=0;
+    }
+  }
+  if(next.holding&&next.time>=next.holding.until){next.peals++;next.holding=null;}
+  if(!next.holding&&next.marks.every(Boolean)&&next.time>state.notes[state.notes.length-1].t+.6)next.done=true;
+  return next;
+}
+function practiceBellsPull(state,lane){
+  if(state.done)return state;
+  const rules=BELL_MODES[state.mode],next={...state,seq:state.seq+1};
+  let note=null;
+  if(state.mode==='assisted'){const wait=bellPending(state);if(wait&&wait.lane===lane&&state.time>=wait.t-state.lead)note=wait;}
+  else note=state.notes.find(n=>n.lane===lane&&!n.auto&&!state.marks[n.i]&&Math.abs(state.time-n.t)<=rules.good);
+  if(!note){
+    next.strays++;next.streak=0;
+    next.last={kind:'stray',lane};return next;
+  }
+  const off=state.time-note.t,kind=Math.abs(off)<=rules.perfect?'perfect':'good';
+  next.marks=state.marks.slice();next.marks[note.i]=kind;
+  if(state.mode==='assisted')next.time=Math.max(state.time,note.t);
+  next.streak++;next.best=Math.max(state.best,next.streak);
+  next.last={kind,lane,midi:note.midi,i:note.i,early:off<0};
+  if(note.hold)next.holding={i:note.i,lane,midi:note.midi,until:note.t+note.hold};
+  return next;
+}
+function practiceBellsRelease(state,lane){
+  if(!state.holding||state.holding.lane!==lane)return state;
+  return {...state,holding:null};
+}
+function practiceBellsResult(state){
+  const asked=state.notes.filter(n=>!n.auto),holds=asked.filter(n=>n.hold).length;
+  const hit=asked.filter(n=>/perfect|good/.test(state.marks[n.i])).length;
+  // A few stray pulls are forgiven; hammering every rope is not.
+  return {correct:hit+state.peals,total:asked.length+holds+Math.max(0,state.strays-4),details:[]};
+}
+const PRACTICE_BELL_DAYS=[
+  {id:'sunday',when:'Sunday morning, before Mass.',ring:true,why:'Bells call the people together for Mass.',ref:'Book of Blessings, blessing of bells'},
+  {id:'vigil',when:'The Easter Vigil. The Gloria begins.',ring:true,why:'The bells ring again at the Gloria of the Easter Vigil.',ref:'Roman Missal, Easter Vigil'},
+  {id:'thursday',when:'Holy Thursday evening. The Gloria begins.',ring:true,why:'Bells are rung during this Gloria. After it they are silent.',ref:'Roman Missal, Holy Thursday, n. 7'},
+  {id:'friday',when:'Good Friday afternoon, before the service.',ring:false,why:'After the Gloria of Holy Thursday the bells are silent until the Gloria of the Easter Vigil, unless the Bishop decides otherwise.',ref:'Roman Missal, Holy Thursday, n. 7'},
+  {id:'saturday',when:'Holy Saturday morning.',ring:false,why:'The bells wait for the Gloria of the Easter Vigil.',ref:'Roman Missal, Holy Thursday, n. 7'}
+];
+function practiceBellDays(seed){
+  const random=seededRandom(seed+'|days'),pick=ring=>shuffled(PRACTICE_BELL_DAYS.filter(d=>d.ring===ring),random)[0];
+  return shuffled([pick(true),pick(false)],random);
+}
+
+// ---------- MG15: Colour of the day ----------
+const PRACTICE_VEST_COLOURS=['green','purple','white','red','rose'];
+const PRACTICE_VESTING=[
+  {id:'alb',name:'Alb',why:'The white alb goes over everyday clothes, tied with a cincture.',ref:'GIRM 336'},
+  {id:'stole',name:'Stole',why:'The stole goes over the alb.',ref:'GIRM 337'},
+  {id:'chasuble',name:'Chasuble',why:'The chasuble is worn over the alb and stole.',ref:'GIRM 337'}
+];
+const PRACTICE_COLOUR_DAYS=[
+  {id:'ordinary',name:'A Sunday in Ordinary Time',colour:'green',why:'Green is the colour of Ordinary Time.',ref:'GIRM 346c'},
+  {id:'weekday',name:'A weekday in Ordinary Time',colour:'green',why:'Green is the colour of Ordinary Time.',ref:'GIRM 346c'},
+  {id:'advent1',name:'First Sunday of Advent',colour:'purple',why:'Violet is used in Advent.',ref:'GIRM 346d'},
+  {id:'gaudete',name:'Third Sunday of Advent (Gaudete)',colour:'rose',also:['purple'],why:'Rose may be used on this Sunday, where it is the practice. Violet is right too.',ref:'GIRM 346f'},
+  {id:'christmas',name:'Christmas Day',colour:'white',why:'White is used in the Christmas season.',ref:'GIRM 346a'},
+  {id:'johnEvangelist',name:'St John the Evangelist, 27 December',colour:'white',why:'Feasts of the Evangelists are red, but this one is white.',ref:'GIRM 346a'},
+  {id:'ash',name:'Ash Wednesday',colour:'purple',why:'Violet is used in Lent.',ref:'GIRM 346d'},
+  {id:'laetare',name:'Fourth Sunday of Lent (Laetare)',colour:'rose',also:['purple'],why:'Rose may be used on this Sunday, where it is the practice. Violet is right too.',ref:'GIRM 346f'},
+  {id:'palm',name:'Palm Sunday',colour:'red',why:'Red is used on Palm Sunday of the Lord\u2019s Passion.',ref:'GIRM 346b'},
+  {id:'holyThursday',name:'Holy Thursday, Mass of the Lord\u2019s Supper',colour:'white',why:'White is used for celebrations of the Lord other than of his Passion.',ref:'GIRM 346a'},
+  {id:'goodFriday',name:'Good Friday',colour:'red',why:'Red is used on Good Friday.',ref:'GIRM 346b'},
+  {id:'easter',name:'Easter Sunday',colour:'white',why:'White is used in the Easter season.',ref:'GIRM 346a'},
+  {id:'pentecost',name:'Pentecost Sunday',colour:'red',why:'Red is used on Pentecost Sunday.',ref:'GIRM 346b'},
+  {id:'corpus',name:'The Body and Blood of Christ',colour:'white',why:'White is used for celebrations of the Lord other than of his Passion.',ref:'GIRM 346a'},
+  {id:'baptist',name:'Birth of St John the Baptist, 24 June',colour:'white',why:'He was a martyr, but his birthday is kept in white.',ref:'GIRM 346a'},
+  {id:'peterPaul',name:'Saints Peter and Paul, 29 June',colour:'red',why:'Red is used on the feasts of the Apostles.',ref:'GIRM 346b'},
+  {id:'lwanga',name:'St Charles Lwanga and Companions, 3 June',colour:'red',why:'They were martyrs of Uganda. Red is used for martyrs.',ref:'GIRM 346b'},
+  {id:'assumption',name:'The Assumption of Mary',colour:'white',why:'White is used for celebrations of the Blessed Virgin Mary.',ref:'GIRM 346a'},
+  {id:'francis',name:'St Francis of Assisi, 4 October',colour:'white',why:'White is used for saints who were not martyrs.',ref:'GIRM 346a'},
+  {id:'allSaints',name:'All Saints, 1 November',colour:'white',why:'White is used on the Solemnity of All Saints.',ref:'GIRM 346a'},
+  {id:'allSouls',name:'All Souls, 2 November',colour:'purple',also:['white'],why:'Violet may be worn at Masses for the Dead. Some countries also allow white or black.',ref:'GIRM 346d\u2013e'},
+  {id:'king',name:'Christ the King',colour:'white',why:'White is used for celebrations of the Lord other than of his Passion.',ref:'GIRM 346a'}
+];
+function practiceColourRound(seed,count=8){
+  const random=seededRandom(seed+'|colours'),deck=shuffled(PRACTICE_COLOUR_DAYS,random);
+  // Every colour comes up at least once.
+  const first=PRACTICE_VEST_COLOURS.map(colour=>deck.find(d=>d.colour===colour));
+  return shuffled([...first,...deck.filter(d=>!first.includes(d)).slice(0,count-first.length)],random);
+}
+function practiceColourAnswer(day,colour){
+  return {correct:day.colour===colour||!!day.also?.includes(colour),colour:day.colour,text:day.name+': '+day.why,ref:day.ref};
+}
+
+// ---------- MG16: Ring the altar bell ----------
+const PRACTICE_BELL_PRAYERS={ii:'Eucharistic Prayer II',iii:'Eucharistic Prayer III'};
+// `pose` is what the Priest does; `ring`: true, false, or 'free' where local customs differ.
+function practiceAltarBell(prayer,mode,seed){
+  if(!Object.hasOwn(PRACTICE_BELL_PRAYERS,prayer)||!['slow','standard','assisted'].includes(mode))throw new RangeError('Unsupported altar bell practice');
+  const two=prayer==='ii',random=seededRandom(seed+'|'+prayer);
+  const early='Not yet. He has only taken it into his hands. Wait until he shows it.',words='Not during these words. Wait until he lifts it up to show it.';
+  const parts=[
+    {id:'preface',words:'Lift up your hearts.',action:'The Preface begins.',pose:'orans',ring:false,why:'The bell is not rung at the Preface.',dur:4.5},
+    {id:'sanctus',words:'Holy, Holy, Holy Lord God of hosts\u2026',action:'Everyone sings the Sanctus.',pose:'pray',ring:false,why:'The Missal does not ask for the bell here.',dur:5},
+    {id:'holy',words:two?'You are indeed Holy, O Lord, the fount of all holiness.':'You are indeed Holy, O Lord\u2026',action:'The Priest prays with open hands.',pose:'orans',ring:false,why:'Not yet. Wait until he holds his hands over the gifts.',dur:4.5},
+    {id:'epiclesis',words:two?'Make holy, therefore, these gifts, we pray\u2026':'\u2026by the same Spirit graciously make holy these gifts\u2026',action:'He holds his hands over the bread and wine.',pose:'over',ring:true,why:'A little before the consecration, the bell is a signal to the people.',ref:'GIRM 150',dur:5},
+    {id:'bread',words:two?'At the time he was betrayed\u2026 he took bread\u2026':'For on the night he was betrayed he himself took bread\u2026',action:'He takes the bread into his hands.',pose:'bread',ring:false,why:early,dur:4.5},
+    {id:'body',words:'TAKE THIS, ALL OF YOU, AND EAT OF IT\u2026',action:'He bows and says the words of Jesus.',pose:'breadBow',ring:false,why:words,dur:5.5},
+    {id:'showHost',words:'',action:'He shows the Host to the people.',pose:'host',ring:true,why:'The bell may be rung as the Priest shows the Host.',ref:'GIRM 150',dur:5},
+    {id:'genuflect1',words:'',action:'He genuflects.',pose:'genuflect',ring:'free',dur:3},
+    {id:'wine',words:'In a similar way, when supper was ended, he took the chalice\u2026',action:'He takes the chalice into his hands.',pose:'cup',ring:false,why:early,dur:4.5},
+    {id:'blood',words:'TAKE THIS, ALL OF YOU, AND DRINK FROM IT\u2026',action:'He bows and says the words of Jesus.',pose:'cupBow',ring:false,why:words,dur:5.5},
+    {id:'showChalice',words:'',action:'He shows the chalice to the people.',pose:'chalice',ring:true,why:'The bell may be rung as the Priest shows the chalice.',ref:'GIRM 150',dur:5},
+    {id:'genuflect2',words:'',action:'He genuflects.',pose:'genuflect',ring:'free',dur:3},
+    {id:'mystery',words:'The mystery of faith.',action:'Everyone answers.',pose:'pray',ring:false,why:'Now the people answer. The bell is silent.',dur:5},
+    {id:'doxology',words:'Through him, and with him, and in him\u2026',action:'He lifts up the paten and the chalice.',pose:'both',ring:false,why:'He lifts them, but this is not the moment for the bell. The people answer Amen.',dur:6}
+  ];
+  const beats=parts.map(p=>({...p,dur:p.dur*(.85+random()*.45)*(mode==='standard'?.85:1.15)}));
+  return {id:'MG16',prayer,mode,beats,index:0,time:0,points:0,wrong:[],rung:beats.map(()=>''),message:'',ok:null,seq:0,done:false};
+}
+const ALTAR_BELL_PROMPT={slow:2.4,standard:1.5,assisted:Infinity};
+function altarBellNext(state){
+  const beat=state.beats[state.index],next={...state,index:state.index+1,time:0};
+  if(beat.ring===true&&!state.rung[state.index]){
+    next.rung=state.rung.slice();next.rung[state.index]='missed';next.seq++;next.ok=false;
+    next.message='The bell was missed. '+beat.why;
+  }
+  next.done=next.index>=state.beats.length;
+  return next;
+}
+function practiceAltarBellTick(state,seconds){
+  if(state.done||state.mode==='assisted')return state;
+  const next={...state,time:state.time+Math.max(0,Math.min(.25,seconds))};
+  return next.time>=state.beats[state.index].dur?altarBellNext(next):next;
+}
+function practiceAltarBellAct(state,action){
+  if(state.done)return state;
+  if(action==='silent')return altarBellNext(state);
+  const beat=state.beats[state.index],next={...state,seq:state.seq+1},was=state.rung[state.index];
+  if(beat.ring===true){
+    // Ringing again in the same moment changes nothing: many places ring three times.
+    if(!was){
+      const prompt=state.time<=ALTAR_BELL_PROMPT[state.mode];
+      next.points+=prompt?3:2;next.rung=state.rung.slice();next.rung[state.index]=prompt?'prompt':'late';
+      next.message=(prompt?'':'A little late, but right. ')+beat.why;next.ok=true;
+    }
+  }else if(beat.ring==='free'){next.message='Some places ring here as well.';next.ok=true;}
+  else if(!was){
+    next.rung=state.rung.slice();next.rung[state.index]='wrong';next.wrong=[...state.wrong,beat.id];next.message=beat.why;next.ok=false;
+  }
+  return state.mode==='assisted'?{...altarBellNext(next),message:next.message,ok:next.ok}:next;
+}
+function practiceAltarBellResult(state){
+  const asked=state.beats.map((b,i)=>({b,mark:state.rung[i]})).filter(({b,mark})=>b.ring===true||mark==='wrong');
+  return {correct:state.points,total:state.beats.filter(b=>b.ring===true).length*3+state.wrong.length,
+    details:asked.map(({b,mark})=>({correct:/prompt|late/.test(mark),text:b.action.replace(/\.$/,'')+': '+(mark==='wrong'?'no bell. ':'ring. ')+b.why,ref:b.ref||'GIRM 150'}))};
+}
+
+// ---------- MG17: Carry the candle ----------
+const CANDLE_AISLE=21,CANDLE_STRETCHES=12;
+function practiceCandleWalk(mode,seed){
+  if(!['slow','standard','assisted'].includes(mode))throw new RangeError('Unsupported candle practice');
+  const random=seededRandom(seed+'|candle'),pace=mode==='standard'?1:.78;
+  // How the cross goes: a list of [metres, speed]; speed 0 is a stop, and its first number is then in seconds.
+  const plan=[[1.6,.75]];
+  let made=1.6;
+  const kinds=shuffled(['stop','slow','quick','slow','stop','quick'],random);
+  for(let i=0;made<CANDLE_AISLE-2.4;i++){
+    const kind=kinds[i%kinds.length],length=Math.min(CANDLE_AISLE-2-made,1.4+random()*1.5);
+    if(kind==='stop')plan.push([1.4+random(),0]);
+    plan.push([length,kind==='quick'?1.25:kind==='slow'?.6:.95]);made+=length;
+  }
+  plan.push([CANDLE_AISLE-made,.6]);
+  const draughts=[.22,.47,.74].map((k,i)=>({at:CANDLE_AISLE*(k+random()*.08),side:random()<.5?-1:1,length:1.9+random()*.6,id:i}));
+  // Without timing: what the cross does turn by turn.
+  const turns=shuffled([0,1,1,2,'draught',1,0,2,'draught',1,2,0],random);
+  if(turns[0]===0)turns.push(turns.shift());
+  return {id:'MG17',mode,pace,plan,part:0,partAt:0,cross:0,me:0,speed:0,crossSpeed:0,shield:false,flame:1,out:0,draughts,draught:null,
+    zone:mode==='standard'?.42:.6,stretch:0,inside:0,ticks:0,lost:false,marks:[],outs:0,turns,turn:0,done:false};
+}
+function practiceCandleTick(state,seconds,{walk=false,shield=false}={}){
+  if(state.done||state.mode==='assisted')return state;
+  const dt=Math.max(0,Math.min(.1,seconds)),s={...state,shield};
+  // The cross-bearer.
+  let part=s.plan[s.part],want=part?part[1]*s.pace:0;
+  s.crossSpeed+=(want-s.crossSpeed)*Math.min(1,dt*3.2);
+  if(part){
+    if(part[1]){const step=s.crossSpeed*dt;s.cross+=step;s.partAt+=step;}else s.partAt+=dt;
+    if(s.partAt>=part[0]){s.part++;s.partAt=0;}
+  }
+  // The player. A shielding hand slows the walk a little; relighting stops it.
+  if(s.out>0){s.out=Math.max(0,s.out-dt);if(!s.out)s.flame=1;}
+  const top=s.out?0:walk?(shield?1.05:1.55)*s.pace:0;
+  s.speed+=(top-s.speed)*Math.min(1,dt*(walk?2.6:4.2));
+  s.me=Math.min(s.me+s.speed*dt,CANDLE_AISLE+.3);
+  // Draughts from the side doors.
+  const due=s.draughts.find(d=>s.cross>=d.at);
+  if(due&&!s.draught){s.draughts=s.draughts.filter(d=>d!==due);s.draught={...due,left:due.length,warn:s.mode==='slow'?1:.6};}
+  if(s.draught){
+    s.draught={...s.draught};
+    if(s.draught.warn>0)s.draught.warn-=dt;
+    else{
+      s.draught.left-=dt;
+      if(!shield&&!s.out)s.flame-=dt*(s.mode==='slow'?.55:.8);
+      if(s.draught.left<=0)s.draught=null;
+    }
+  }
+  if(!s.draught&&!s.out)s.flame=Math.min(1,s.flame+dt*.35);
+  if(s.flame<=0&&!s.out){s.flame=0;s.out=1.3;s.outs++;s.lost=true;}
+  // One mark for each stretch of the aisle.
+  s.ticks++;if(Math.abs(s.me-s.cross)<=s.zone)s.inside++;
+  const over=s.part>=s.plan.length;
+  if(s.cross>=(s.stretch+1)*CANDLE_AISLE/CANDLE_STRETCHES||over&&s.stretch<CANDLE_STRETCHES){
+    s.marks=[...s.marks,s.inside/s.ticks>=.6&&!s.lost];s.stretch++;s.inside=s.ticks=0;s.lost=false;
+  }
+  s.done=over&&s.stretch>=CANDLE_STRETCHES;
+  return s;
+}
+// Turn by turn: 0, 1 or 2 steps to stay level with the cross, or 'shield' in a draught.
+function practiceCandleTurn(state,choice){
+  if(state.done||state.mode!=='assisted')return state;
+  const want=state.turns[state.turn],right=want==='draught'?choice==='shield':choice===want,step=typeof want==='number'?want:0;
+  return {...state,cross:state.cross+step,me:state.cross+step,marks:[...state.marks,right],turn:state.turn+1,
+    outs:state.outs+Number(want==='draught'&&!right),done:state.turn+1>=state.turns.length};
+}
+function practiceCandleResult(state){
+  return {correct:state.marks.filter(Boolean).length,total:state.mode==='assisted'?state.turns.length:CANDLE_STRETCHES,
+    details:state.outs?[{correct:false,text:'Your flame went out '+(state.outs===1?'once':state.outs+' times')+'. Cup a hand round it as soon as you feel a draught',ref:''}]:[]};
+}
+
+// ---------- MG07: Route rehearsal ----------
+// The training church on the simulator's floor plan: [left, top, right, bottom].
+const PRACTICE_FLOOR={bounds:[60,30,940,880],
+  blocks:[{id:'benchesL',name:'the benches',box:[150,350,450,715]},{id:'benchesR',name:'the benches',box:[550,350,850,715]},
+    {id:'altar',name:'the altar',box:[415,138,585,202]},{id:'ambo',name:'the ambo',box:[168,190,232,250]},
+    {id:'chair',name:'the chair',box:[465,30,535,78]},{id:'credence',name:'the credence table',box:[810,92,906,146]},
+    {id:'seats',name:'the servers\u2019 seats',box:[600,30,790,68]},
+    {id:'gifts',name:'the gifts table',box:[586,752,656,792]},{id:'font',name:'the font',box:[298,762,362,822]}]};
+const PRACTICE_FLOOR_EXTRAS={
+  centre:{id:'queue',name:'the people in the centre aisle',note:'People are standing in the centre aisle.',box:[462,430,538,640]},
+  left:{id:'pram',name:'the pram',note:'A pram is standing in the left aisle.',box:[60,505,150,585]},
+  right:{id:'flowers',name:'the flowers',note:'There are flowers in the right aisle.',box:[850,480,940,560]}
+};
+const PRACTICE_ERRANDS=[
+  {id:'gifts',from:[700,100],to:[621,825],who:'server',task:'Walk from the servers\u2019 seats to the gifts table.',place:'Gifts table',extras:['centre','right','']},
+  {id:'doors',from:[915,215],to:[500,835],who:'server',task:'Go from the sacristy door to the main doors for the procession.',place:'Main doors',extras:['right','centre']},
+  {id:'reader',from:[500,372],to:[262,268],who:'reader',task:'Go up to the ambo to read.',place:'Ambo',extras:['']},
+  {id:'hymnbook',from:[895,770],to:[105,400],who:'usher',task:'Take a hymn book to the family by the left wall.',place:'Family',extras:['','left']},
+  {id:'cruets',from:[858,180],to:[625,170],who:'server',task:'Bring the cruets to the side of the altar.',place:'Altar',extras:['']},
+  {id:'visitor',from:[500,835],to:[105,315],who:'usher',task:'Show the visitor to the space at the front left.',place:'Front left',extras:['left','centre','']},
+  {id:'unwell',from:[895,320],to:[500,835],who:'usher',task:'Someone feels unwell. Walk with them to the main doors.',place:'Main doors',extras:['right','centre']},
+  {id:'bringUp',from:[621,825],to:[500,275],who:'server',task:'Lead the gifts up to the altar.',place:'Altar',extras:['','centre']},
+  {id:'candles',from:[840,205],to:[205,290],who:'server',task:'Carry a candle to the ambo for the Gospel.',place:'Ambo',extras:['']},
+  {id:'collection',from:[105,330],to:[860,825],who:'usher',task:'Take the collection basket to the back on the right.',place:'Back right',extras:['left','centre']}
+];
+// A finger is not exact: a drawn way may pass closer to things than the way that is shown.
+const ROUTE_ROOM=7,ROUTE_CLEAR=20,ROUTE_REACH=52;
+const inBox=([x,y],[l,t,r,b],room=0)=>x>l-room&&x<r+room&&y>t-room&&y<b+room;
+function routeBlock(errand,point,room=ROUTE_ROOM){
+  const [l,t,r,b]=PRACTICE_FLOOR.bounds;
+  if(point[0]<l+room-1||point[0]>r-room+1||point[1]<t||point[1]>b)return {id:'wall',name:'the wall'};
+  return [...PRACTICE_FLOOR.blocks,...(errand.extra?[errand.extra]:[])].find(o=>inBox(point,o.box,room))||null;
+}
+function practiceRouteRound(seed,count=6){
+  const random=seededRandom(seed+'|routes');
+  return shuffled(PRACTICE_ERRANDS,random).slice(0,count).map(e=>{
+    const extra=PRACTICE_FLOOR_EXTRAS[shuffled(e.extras,random)[0]]||null;
+    return {...e,extra};
+  });
+}
+// Walks along a drawn line and reports the first thing it runs into.
+function practiceRouteCheck(errand,path){
+  if(!path?.length||distance(path[0],errand.from)>ROUTE_REACH)return {ok:false,reason:'start',at:errand.from};
+  const points=[errand.from,...path];
+  for(let i=1;i<points.length;i++){
+    const a=points[i-1],b=points[i],n=Math.max(1,Math.ceil(distance(a,b)/6));
+    for(let k=1;k<=n;k++){
+      const p=[a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n],hit=routeBlock(errand,p);
+      // The errand may end or begin right beside a piece of furniture.
+      if(hit&&distance(p,errand.to)>ROUTE_REACH*.5&&distance(p,errand.from)>ROUTE_REACH*.5)return {ok:false,reason:'hit',hit,at:p,part:i};
+    }
+  }
+  const end=points[points.length-1];
+  if(distance(end,errand.to)>ROUTE_REACH)return {ok:false,reason:'short',at:end};
+  return {ok:true};
+}
+// A good way through, found on a grid and then straightened.
+function practiceRouteBest(errand){
+  const cell=20,[l,t,r,b]=PRACTICE_FLOOR.bounds,cols=Math.floor((r-l)/cell),rows=Math.floor((b-t)/cell);
+  const at=i=>[l+(i%cols+.5)*cell,t+(Math.floor(i/cols)+.5)*cell],near=p=>{
+    let best=-1,d=Infinity;for(let i=0;i<cols*rows;i++){const q=distance(at(i),p);if(q<d&&!routeBlock(errand,at(i),ROUTE_CLEAR)){d=q;best=i;}}return best;};
+  const start=near(errand.from),goal=near(errand.to),cost=new Map([[start,0]]),before=new Map(),open=new Set([start]);
+  while(open.size){
+    let now=-1;for(const i of open)if(now<0||cost.get(i)<cost.get(now))now=i;
+    open.delete(now);if(now===goal)break;
+    const x=now%cols,y=Math.floor(now/cols);
+    for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){
+      const nx=x+dx,ny=y+dy,i=ny*cols+nx;
+      if(!dx&&!dy||nx<0||ny<0||nx>=cols||ny>=rows||routeBlock(errand,at(i),ROUTE_CLEAR))continue;
+      if(dx&&dy&&(routeBlock(errand,at(y*cols+nx),ROUTE_CLEAR)||routeBlock(errand,at(ny*cols+x),ROUTE_CLEAR)))continue;
+      const c=cost.get(now)+Math.hypot(dx,dy);
+      if(c<(cost.get(i)??Infinity)-1e-9){cost.set(i,c);before.set(i,now);open.add(i);}
+    }
+  }
+  if(!cost.has(goal))return null;
+  const full=[errand.to];for(let i=goal;i!==undefined;i=before.get(i))full.unshift(at(i));
+  full.unshift(errand.from);
+  const clear=(p,q)=>{const n=Math.ceil(distance(p,q)/6);for(let k=0;k<=n;k++){const m=[p[0]+(q[0]-p[0])*k/n,p[1]+(q[1]-p[1])*k/n];if(routeBlock(errand,m,ROUTE_CLEAR-1)&&distance(m,errand.to)>26&&distance(m,errand.from)>26)return false;}return true;};
+  const path=[full[0]];
+  for(let i=0;i<full.length-1;){let j=full.length-1;while(j>i+1&&!clear(full[i],full[j]))j--;path.push(full[j]);i=j;}
+  return path;
+}
+function practiceRouteResult(errands,tries){
+  const details=errands.map((e,i)=>({correct:tries[i]===1,points:tries[i]===1?2:tries[i]===2?1:0,
+    text:e.task.replace(/\.$/,'')+': '+(e.extra?e.extra.note.replace(/\.$/,'').replace(/^./,m=>m.toLowerCase())+', so choose another way':'keep to the aisles and go round the furniture'),ref:''}));
+  return {correct:details.reduce((sum,d)=>sum+d.points,0),total:errands.length*2,details};
+}
+
+// ---------- MG09: Sound desk ----------
+const PRACTICE_DESK_CHANNELS=[{id:'priest',name:'Priest'},{id:'ambo',name:'Ambo'},{id:'music',name:'Music'}];
+const PRACTICE_DESK_MOMENTS=[
+  {id:'entrance',name:'Entrance hymn',cue:'Everyone sings as the procession comes in.',live:['music'],slide:'Entrance hymn',ref:'GIRM 47\u201348'},
+  {id:'greeting',name:'Greeting',cue:'The Priest greets the people from the chair.',live:['priest'],off:'Nobody can hear the Priest!',ref:'GIRM 50'},
+  {id:'gloria',name:'Gloria',cue:'Everyone sings the Gloria with the music.',live:['music'],slide:'Gloria',ref:'GIRM 53'},
+  {id:'collect',name:'Collect',cue:'The Priest prays from the chair.',live:['priest'],off:'Nobody can hear the prayer!',ref:'GIRM 54'},
+  {id:'reading',name:'First Reading',cue:'The lector reads at the ambo.',live:['ambo'],off:'Nobody can hear the lector!',ref:'GIRM 128'},
+  {id:'psalm',name:'Responsorial Psalm',cue:'The psalm is sung at the ambo without music.',live:['ambo'],slide:'Psalm response',ref:'GIRM 61'},
+  {id:'gospel',name:'The Gospel',cue:'The Gospel is proclaimed at the ambo.',live:['ambo'],off:'Nobody can hear the Gospel!',ref:'GIRM 58, 60'},
+  {id:'creed',name:'Creed',cue:'The Priest leads the Creed from the chair.',live:['priest'],slide:'Creed',ref:'GIRM 68, 137'},
+  {id:'prayers',name:'Prayer of the Faithful',cue:'The lector reads the intentions at the ambo.',live:['ambo'],off:'Nobody can hear the intentions!',ref:'GIRM 71'},
+  {id:'offertory',name:'Offertory hymn',cue:'Everyone sings while the gifts are brought up.',live:['music'],slide:'Offertory hymn',ref:'GIRM 74'},
+  {id:'prayer',name:'Eucharistic Prayer',cue:'The Priest prays at the altar.',live:['priest'],off:'Nobody can hear the Eucharistic Prayer!',ref:'GIRM 32, 78'},
+  {id:'father',name:'The Lord\u2019s Prayer',cue:'The Priest leads. Everyone prays without music.',live:['priest'],slide:'The Lord\u2019s Prayer',ref:'GIRM 81'},
+  {id:'communion',name:'Communion hymn',cue:'Everyone sings during Communion.',live:['music'],slide:'Communion hymn',ref:'GIRM 86'},
+  {id:'silence',name:'Silence after Communion',cue:'Everyone prays quietly.',live:[],on:'It should be silent now.',ref:'GIRM 45, 88'},
+  {id:'blessing',name:'Final blessing',cue:'The Priest blesses the people.',live:['priest'],off:'Nobody can hear the blessing!',ref:'GIRM 90'},
+  {id:'recessional',name:'Closing hymn',cue:'Everyone sings as the ministers leave.',live:['music'],slide:'Closing hymn',ref:'Judgement call (parish music practice)'}
+];
+function practiceDeskRound(seed,count=8){
+  const random=seededRandom(seed+'|desk'),order=new Map(PRACTICE_DESK_MOMENTS.map((m,i)=>[m.id,i]));
+  const pick=(list,n)=>shuffled(list,random).slice(0,n),chosen=new Set([PRACTICE_DESK_MOMENTS[order.get('silence')]]);
+  for(const [channel,n] of [['music',3],['ambo',2],['priest',2]])for(const m of pick(PRACTICE_DESK_MOMENTS.filter(m=>m.live[0]===channel),n))chosen.add(m);
+  const list=[...chosen].slice(0,count).sort((a,b)=>order.get(a.id)-order.get(b.id));
+  const slides=PRACTICE_DESK_MOMENTS.filter(m=>m.slide).map(m=>m.slide);
+  // One microphone squeals during the round.
+  const live=list.filter(m=>m.live.length&&m.live[0]!=='music'),squeal=live[Math.floor(random()*live.length)]?.id||'';
+  return list.map(m=>({...m,squeal:m.id===squeal,slides:m.slide?shuffled([m.slide,...pick(slides.filter(s=>s!==m.slide),2)],random):[]}));
+}
+function practiceDeskAnswer(moment,up,slide){
+  const missing=moment.live.filter(id=>!up.includes(id)),extra=up.filter(id=>!moment.live.includes(id)),slideOk=!moment.slide||slide===moment.slide;
+  const name=id=>PRACTICE_DESK_CHANNELS.find(ch=>ch.id===id).name;
+  const faders=!missing.length&&!extra.length;
+  const say=missing.length?moment.off||(missing[0]==='music'?'Where is the music?':'Nobody can hear!')
+    :extra.length?moment.on||(extra[0]==='music'?'The music is still playing!':'The '+(extra[0]==='ambo'?'ambo':'Priest\u2019s')+' microphone is still open!'):'';
+  const want=moment.live.length?'only '+moment.live.map(name).join(' and ')+' up':'everything down';
+  return {faders,slide:slideOk,correct:Number(faders)+Number(slideOk&&!!moment.slide),total:moment.slide?2:1,say,
+    text:moment.name+': '+want+(moment.slide?', with the words of the '+moment.slide.replace(/^The /,''):''),ref:moment.ref};
 }
 function practiceStars(correct,total){
   const percent=total>0?correct/total*100:0;
@@ -3010,6 +3442,12 @@ if(typeof module!=='undefined')Object.assign(module.exports,{PRACTICE_STORAGE_KE
   practiceSacristyResult,practiceProcessionResult,PRACTICE_SEQUENCE_SCENARIOS,practiceSequenceRound,practiceSequenceAnswer,
   PRACTICE_BOOK_ROLES,PRACTICE_RIBBON_COLOURS,practiceBookRound,practiceBookRibbonResult,practiceBookFindAnswer,
   PRACTICE_PACK_BINS,practicePackAwayRound,practicePackAwayResult,
+  PRACTICE_BELL_TUNES,PRACTICE_BELL_DAYS,practiceBells,practiceBellsTick,practiceBellsPull,practiceBellsRelease,practiceBellsResult,practiceBellDays,
+  PRACTICE_VEST_COLOURS,PRACTICE_VESTING,PRACTICE_COLOUR_DAYS,practiceColourRound,practiceColourAnswer,
+  PRACTICE_BELL_PRAYERS,practiceAltarBell,practiceAltarBellTick,practiceAltarBellAct,practiceAltarBellResult,
+  practiceCandleWalk,practiceCandleTick,practiceCandleTurn,practiceCandleResult,
+  PRACTICE_FLOOR,PRACTICE_FLOOR_EXTRAS,PRACTICE_ERRANDS,practiceRouteRound,practiceRouteCheck,practiceRouteBest,practiceRouteResult,
+  PRACTICE_DESK_CHANNELS,PRACTICE_DESK_MOMENTS,practiceDeskRound,practiceDeskAnswer,
   practiceStars,normalisePracticeRecords,recordPractice});
 if(typeof module!=='undefined')Object.assign(module.exports,{SETUP_CELEBRATION_GROUPS,SETUP_CELEBRATION_FLAGS,SETUP_CORPUS_FLAGS,setupCelebrationFlags,
   TRAILER_REELS,TRAILER_SHOTS,trailerShotsForReel,interpolateTrailerShot,fitTrailerFrame,SETUP_MENU_LAYOUTS,normaliseMenuLayout});

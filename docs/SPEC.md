@@ -60,7 +60,9 @@ Classic scripts load in this order and share globals:
 | `mass-game-path.js` | The Path map, list and detail panel (`PathView`), progress storage. |
 | `mass-game-practice.js`, `mass-game-practice.css` | Practice room shell (`PracticeRoom`): full-screen layout, hub, how-to-play and result cards, records, input and pausing. |
 | `mass-game-practice-3d.js` | `PracticeStage`: the isolated 3D stage for the mini-games (camera fitted to the free part of the screen, tappable labels, tweens, figures, furniture and vessel models, disposal). |
-| `mass-game-practice-games.js` | `PracticeGames`: the eleven mini-game scenes. Pure rounds, scoring and records remain in `mass-game-logic.js`. |
+| `mass-game-practice-games.js` | `PracticeGames`: the first eleven mini-game scenes and helpers shared by the rest. Pure rounds, scoring and records remain in `mass-game-logic.js`. |
+| `mass-game-practice-bells.js` | Mini-games with sound: MG14 tower bells, MG16 altar bell, MG09 sound desk. |
+| `mass-game-practice-walks.js` | Mini-games about moving and dressing: MG07 route, MG15 colour of the day, MG17 candle. |
 | `mass-game-ui.js` | Hover tips, search and index card, feedback dialog. |
 | `feedback-config.js` | `FEEDBACK_ENDPOINT` (empty means offline fallback). |
 | `mass-game.js` | Game controller: setup form, phases, questions, the Missal view, scene extras (sacristy, cupboard, doors). |
@@ -177,7 +179,7 @@ Optional **Practice room** opens through a **Mini-games** button at the top
 of every setup layout and in the simulator header, without submitting setup
 or rebuilding the celebration. Playback, answer time and pending game delays
 pause; closing restores the prior setup visibility, camera and playback state.
-All eleven games are played in 3D on the whole screen. On every screen size:
+All seventeen games are played in 3D on the whole screen. On every screen size:
 
 - one instruction line at the top, and the choices as large buttons (54 px high, or
   44 px on a sideways phone) at the bottom or, on a sideways phone, at the right;
@@ -188,7 +190,7 @@ All eleven games are played in 3D on the whole screen. On every screen size:
 - each scene has named, focusable labels, so touch, mouse, keyboard and screen
   readers all use the same places.
 
-MG01 uses the simulator's own church and camera; the other ten use an isolated
+MG01 uses the simulator's own church and camera; the others use an isolated
 scene, during which the simulator's frame is skipped (`PracticeRoom.takeover`).
 MG02 and MG03 support only four labelled ordinary Mass arrangements, not special
 rites or a Bishop; cross and candles are one shared rank. MG06 inspects six
@@ -200,9 +202,17 @@ or the place left empty all count as finding the fault. Explanations cite GIRM
 MG10 is rhythm and direction, not a universal incensation pattern. MG11 moves a
 virtual flame to three candles ending at the Easter Candle, not a ritual lighting
 order. MG12 is a hold-and-release game with no real units, ignition procedure or
-heat advice. No activity instructs real fire handling or depicts injury. These
-three have Easy (default), Full speed and No timing modes; the pace does not cap
-stars. Games add no animation loops of their own and pause while a card is open.
+heat advice. MG17 keeps a virtual candle level with the processional cross and
+shields it from draughts; a flame that goes out is lit again. No activity instructs
+real fire handling or depicts injury.
+MG14 is a rhythm game on four bell ropes with six tunes; the 3-3-3-9 Angelus is
+presented as a custom. MG16 rings at the epiclesis and at the showing of the Host
+and the chalice, and says that the Missal leaves this to local custom (GIRM 150).
+MG15 follows GIRM 336-337 and 346: rose is optional on its two Sundays, and violet
+is the answer for the Dead with other permitted colours mentioned. MG07 uses one
+training church, not the chosen parish. MG09 is a simplified desk of three faders.
+MG09-MG12, MG14, MG16 and MG17 have Easy (default), Full speed and No timing modes;
+the pace does not cap stars. Games add no animation loops of their own and pause while a card is open.
 Finishing always counts as completion; performance
 stars use 70%/90% thresholds independently. Best stars and completion counts
 are stored only in versioned `massGamePractice`, never in celebration progress,
