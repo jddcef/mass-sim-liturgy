@@ -147,7 +147,7 @@ const PracticeStage=(()=>{
       spots.append(el);
       const s={el,target,dy,w:0,h:0,remove(){el.remove();const i=spotList.indexOf(s);if(i>=0)spotList.splice(i,1);},
         quiet:/\bquiet\b/.test(kind),
-        mark(name,on=true){el.classList.toggle(name,on);if(name==='quiet')s.quiet=on;return s;},say(t){el.textContent=t;s.w=0;}};
+        mark(name,on=true){el.classList.toggle(name,on);if(name==='quiet')s.quiet=on;return s;},say(t){el.textContent=t;s.w=0;return s;}};
       spotList.push(s);return s;
     }
     function clearSpots(){for(const s of spotList.slice())s.remove();}
@@ -449,15 +449,15 @@ const PracticeStage=(()=>{
     }
   };
   // The sanctuary shell: floor, step, carpet, back wall with a crucifix and two windows.
-  function church(S,{wall=-3.1,step=true,windows=true,crucifix=true}={}){
+  function church(S,{wall=-3.1,step=true,windows=true,crucifix=true,tone='#ece3d0'}={}){
     const g=S.group();
     S.part(g,new THREE.PlaneGeometry(40,40),S.mat('#d8ccb6','stone'),0,0,0,-Math.PI/2);
     if(step)S.box(g,9,.08,5.4,S.mat('#e7dfcd','stone'),0,.0,wall+2.6);
-    S.box(g,14,6.4,.3,S.mat('#ece3d0','stone'),0,3.2,wall-.15);
+    S.box(g,14,6.4,.3,S.mat(tone,'stone'),0,3.2,wall-.15);
     S.box(g,14,.22,.12,S.mat('#c9b792','stone'),0,.11,wall+.05);
     for(const x of [-4.6,4.6]){S.tube(g,.24,.28,6,S.mat('#f3ecdd','stone'),x,3,wall+.4);S.box(g,.72,.2,.72,S.mat('#c9b792','stone'),x,.1,wall+.4);}
     if(crucifix){
-      const cross=S.group(g,0,crucifix===true?2.75:crucifix,wall+.06);
+      const cross=g.userData.crucifix=S.group(g,0,crucifix===true?2.75:crucifix,wall+.06);
       S.box(cross,.12,1.7,.08,S.mat(DARK,'wood'));S.box(cross,.95,.12,.08,S.mat(DARK,'wood'),0,.38,0);
       corpus(S,cross,.95,.06);
     }

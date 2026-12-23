@@ -307,7 +307,7 @@ Object.assign(PracticeGames,(()=>{
 
   // ---------- MG09: Sound desk ----------
   const desk={
-    how:['Read what comes next in the Mass.','Slide up only the faders that are needed, and choose the slide. Leave the rest down.','Tap \u201CReady\u201D before the clock at the top runs out.'],
+    how:['Read what comes next in the Mass.','Slide up only the faders that are needed, and choose the slide. Leave the rest down.','Tap \u201CReady\u201D before the clock runs out.'],
     note:'Every church has its own sound system. Here one fader is the Priest\u2019s microphone, one is at the ambo, and one is the music.',
     option:paceOption(),
     start(c){
@@ -351,7 +351,7 @@ Object.assign(PracticeGames,(()=>{
         return c1;
       });
       S.view({at:[0,low?1.05:1.27,-.6],dir:[0,.46,1],w:2.75,h:low?4.5:4.25,d:1.7},1);S.orbit.on=false;
-      let index=0,stage='set',left=limit,chosen='',drag=null,correct=0,total=0,music=false,squealAt=0,squealing=null;
+      let index=0,stage='set',waited=0,left=limit,chosen='',drag=null,correct=0,total=0,music=false,squealAt=0,squealing=null;
       const details=[],up=()=>channels.filter(ch=>ch.goal>=.5).map(ch=>ch.id);
       function flip(ch){
         if(stage==='squeal'){if(ch===squealing)calm(true);else{c.cue('bad');c.say('Not that one. Look for the red fader.','bad');}return;}
@@ -375,7 +375,7 @@ Object.assign(PracticeGames,(()=>{
           {text:'Ready',kind:'primary',act:judge}],{columns:m.slides.length?2:1});
       }
       function next(){
-        const m=moments[index];stage='set';left=limit;chosen='';
+        const m=moments[index];stage='set';left=limit;waited=0;chosen='';
         c.progress(index,moments.length);c.task('Next: '+m.name,m.cue+(m.slide?' Choose the slide too.':''));
         slide.redraw('');place(m);buttons();paint();
       }
@@ -414,6 +414,40 @@ Object.assign(PracticeGames,(()=>{
         stage='end';c.task('Everything off. Well done!','');for(const ch of channels)ch.goal=0;if(music)sound('stopTrack',1);music=false;paint();
         c.later(1400,()=>c.finish({correct,total,details}));
       }
+      // ---------- when something that is needed is still down ----------
+      // First those who wait for it look round, up and back to the desk; then they wave and point to their ears.
+      const EAR=[[.13,1.63,.07],[-.12,.95,-.1],[-.75,0,.6],.55],SHRUG=[[.44,1.16,.24],[.5,.12,.8],[.1,1,0],.15],WAVE=[[.24,1.86,.12],[.05,1,.1],[0,0,1],.05],REST=[[.2,.93,.04],[.05,-1,.12],[-1,0,.15],.3];
+      const crowd=[{p:priest,home:null},{p:lector,home:null},...pews.map((p,i)=>({p,i,home:Math.PI}))].map(x=>({...x,k:0,wave:0}));
+      const bubbles={
+        priest:S.spot(priest.root,'Is this on?',null,{kind:'place off',dy:2.12}),lector:S.spot(lector.root,'Is this on?',null,{kind:'place off',dy:2.12}),
+        people:S.spot(V(0,1.98,-1.1),'We can\u2019t hear!',null,{kind:'place off'})
+      };
+      function worry(dt){
+        const m=moments[Math.min(index,moments.length-1)],wrong=stage==='set'||stage==='live'?m.live.filter(id=>channels.find(ch=>ch.id===id).goal<.5):[];
+        const share=stage==='live'?1:still?waited/14:1-left/limit,level=!wrong.length||stage==='end'?0:share>.58?2:share>.3?1:0;
+        const speaker=wrong.includes('priest')||wrong.includes('ambo')&&m.id==='gospel'?priest:wrong.includes('ambo')?lector:null,noMusic=wrong.includes('music');
+        const busy=[priest,lector].some(p=>p.route.length);
+        for(const x of crowd){
+          const {p}=x,mine=p===speaker||noMusic&&p===priest,on=level&&!busy&&(x.home!==null||mine);
+          // Not everybody turns round at once.
+          const goal=on&&(level>1||x.i===undefined||x.i%2===(index%2))?1:0;
+          x.k+=(goal-x.k)*Math.min(1,dt*5);x.wave+=((on&&level>1?1:0)-x.wave)*Math.min(1,dt*5);
+          if(x.k<.01){if(x.moved){x.moved=false;p.extra={};if(x.home!==null)p.root.rotation.y=x.home;p.dirty=true;}continue;}
+          x.moved=true;p.dirty=true;
+          const k=x.k,w=x.wave,t=S.clock*7+(x.i||0)*2,swing=[[WAVE[0][0]+Math.sin(t)*.13,WAVE[0][1],WAVE[0][2]],[Math.sin(t)*.45,1,.1],WAVE[2],WAVE[3],k],calmHand=[...SHRUG,k];
+          if(x.home===null){
+            // The Priest or the lector faces the desk already.
+            p.extra={look:[0,Math.sin(S.clock*1.7)*.3*(1-w)*k,.28*k],hands:{1:[...(w>.5?SHRUG:SHRUG),k],'-1':w>.5?swing:calmHand}};
+          }else{
+            const way=x.i<2?1:-1;p.root.rotation.y=x.home+way*k*.75;
+            const kind=x.i%3;
+            p.extra={look:[way*k*.75,way*k*.95,.3*k],hands:w>.5?kind===1?{1:[...SHRUG,k],'-1':[...SHRUG,k]}:{[way]:[...EAR,k],[-way]:kind===2?swing:[...REST,0]}:{[way]:noMusic?[...SHRUG,k]:[...EAR,k]}};
+          }
+        }
+        bubbles.priest.mark('off',!(level>1&&speaker===priest&&!busy));bubbles.lector.mark('off',!(level>1&&speaker===lector&&!busy));
+        const words=noMusic?'Where is the music?':'We can\u2019t hear!';if(bubbles.people.el.textContent!==words)bubbles.people.say(words);
+        bubbles.people.mark('off',!(level>1&&!busy&&!(low&&speaker)));
+      }
       next();
       const lit=(m,on,colour)=>m.color.copy(S.tint(on?colour:'#30363f'));
       return {
@@ -442,7 +476,8 @@ Object.assign(PracticeGames,(()=>{
         back(){if((stage==='live'||stage==='squeal')&&channels.some(ch=>ch.id==='music'&&ch.goal>=.5)){sound('startTrack',moments[index].name);music=true;}},
         stop(){if(music)sound('stopTrack',.3);},
         update(dt){
-          if(stage==='set'&&!still){left-=dt;if(left<=0)judge();}
+          if(stage==='set'){waited+=dt;if(!still){left-=dt;if(left<=0)judge();}}
+          worry(dt);
           if(stage==='squeal'){
             squealAt-=dt;if(squealAt<=0){squealAt=1.1;c.cue('squeal');}
             squealing.face.color.copy(S.tint(Math.sin(S.clock*14)>0?'#ff3b2e':'#8f1f18'));

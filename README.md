@@ -78,10 +78,11 @@ universal requirements.
 
 Choose **Mini-games** at the top of setup (in every menu layout), or directly
 in the simulator header, for seventeen optional 3D games. Each one fills the whole
-screen: one line at the top says what to do, and large buttons sit under your
-thumbs at the bottom (or on the right when a phone is held sideways). A short
-**how to play** card opens first; the **?** button shows it again and pauses the
-game.
+screen: what to do stands at the bottom, with large buttons under your thumbs just
+below it (or on the right when a phone is held sideways). Choose a level or a mode to
+begin; a game with only one mode begins at once. The **?** button shows how to play and
+pauses the game. At the end you can go straight to the next level, play again another way,
+or go on to the next game.
 
 - **Know your church** (MG01): tap a numbered marker in the simulator's church to
   fly in, then say whether this is what you were asked to find. Clues by name or
@@ -93,10 +94,10 @@ game.
   watch them walk into line. The procession then sets off.
 - **What comes next?** (MG04): ministers act out a moment of the Mass. Say what
   follows, or tap four moments in order.
-- **Book-marker challenge** (MG05): turn the pages of a 3D book, mark four texts
-  with ribbons, then remember which ribbon opens the book at which text.
-- **M.C. spot-check** (MG06): look around the sanctuary and tap what is wrong, or
-  say that all is correct. The camera shows it being put right.
+- **Book-marker challenge** (MG05): turn the pages of a 3D book by swiping, scrolling or
+  with the arrow keys, mark four texts with ribbons, then remember which ribbon opens the book at which text.
+- **M.C. spot-check** (MG06): look around the sanctuary and choose what is wrong, or
+  say that all is correct. Point at a thing, or tap it once, to see its name. The camera shows it being put right.
 - **Route rehearsal** (MG07): draw the way through the church with your finger, or
   steer with arrows, without cutting through benches or people. The server then
   walks it.
@@ -105,7 +106,8 @@ game.
   garden or the sacrarium (a basin whose drain runs into the earth), never the sink.
 - **Sound desk** (MG09): before each part of the Mass, slide up only the faders that
   are needed and choose the slide. Turn a squealing microphone down quickly. The clock
-  beside the instruction shows the time left.
+  beside the instruction shows the time left, and people look round and wave when they
+  cannot hear.
 - **Swing the thurible** (MG10): tap to swing it out, and tap again to pull it back
   when the ring is green. Too soon and the chains rattle; too late and the hot bowl is
   back at your hand.
@@ -113,8 +115,10 @@ game.
   hold it there against the breeze. Trim the wax when it hides the wick.
 - **Light the charcoal for the thurible** (MG12): drag the coal into the candle flame,
   or hold the button, and take it out when the ring is in the green.
-- **At the altar** (MG13): through the Priest's eyes, bring the corporal, Missal,
-  purificator and vessels to their places, then break the Host at the *Agnus Dei*.
+- **At the altar** (MG13): through the Priest's eyes, prepare the altar, offer the bread,
+  pour the wine and a little water and offer the chalice; then show the Host and the
+  chalice at the consecration; then break the Host at the *Agnus Dei* and hold it up at
+  "Behold the Lamb of God". Play one part or all three.
 - **Ring the tower bells** (MG14): lights slide down four bell ropes. Pull each rope
   as its light reaches the ring, and hold for a long peal. Ring the Angelus, a call
   to Mass or one of four hymns, and learn when the bells stay silent.
@@ -128,8 +132,8 @@ game.
 - **Carry the candle** (MG17): hold **Walk** to stay level with the processional
   cross, and hold **Shield** when a draught blows.
 
-The games with timing (MG09-MG12, MG14, MG16 and MG17) open at an **Easy** pace, and
-also offer **Full speed** and **No timing**. Every game works with touch, mouse or
+The games with timing (MG09-MG12, MG14, MG16 and MG17) can be played **Slow**, in
+**Real time** or with **No timer** (with fire the second is just called **Fast**). Every game works with touch, mouse or
 keyboard: Tab and Enter reach every place and button, `1`-`9` press the buttons at the
 bottom (in the tower, `1`-`4` pull the ropes), arrow keys steer, move the flame
 and turn pages, and the space bar swings the thurible, holds the coal, rings the altar

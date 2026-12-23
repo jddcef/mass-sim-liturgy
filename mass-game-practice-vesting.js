@@ -519,7 +519,7 @@ Object.assign(PracticeGames,(()=>{
         :['Find what the Priest puts on next. '+find,'Drag it onto him, and he puts it on.',option==='straight'?'It is often crooked. Pull it straight, then tap \u201CIt is straight\u201D.':'Choose any style you like. Only the order matters.'];
     },
     note:'Many shapes and decorations are allowed. Their beauty should come from good material and design more than from much decoration, and the symbols should be sacred ones (GIRM 344). Colours follow GIRM 346; your diocese may have its own feasts.',
-    options:[{key:'option',label:'What would you like to do?',value:'easy',values:PRACTICE_VEST_MODES}],
+    options:[{key:'option',label:'What would you like to do?',value:'easy',levels:PRACTICE_VEST_MODES.map(m=>m[0]),values:PRACTICE_VEST_MODES}],
     start:c=>c.option==='design'?design(c):dress(c)
   };
   return {MG15:vesting};

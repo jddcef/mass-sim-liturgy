@@ -184,12 +184,13 @@ playback state and music.
 
 All seventeen games are played in 3D on the whole screen. On every screen size:
 
-- one instruction line at the top, and the choices as large buttons (54 px high, or
-  44 px on a sideways phone) at the bottom or, on a sideways phone, at the right;
+- the question at the bottom with the choices as large buttons under it (54 px high, or
+  44 px on a sideways phone); on a sideways phone both are at the right;
 - the camera fits the action into the space those leave free, so nothing needed
   for play is ever covered by a panel;
-- a how-to-play card of at most three steps before the first round, reachable
-  again with **?**, which pauses the game;
+- a card with the levels or modes before the first round, and at most three steps on how to
+  play; a game without options begins at once. **?** shows the steps and pauses the game;
+- a result card with the next level, the other ways to play, the next game and the list;
 - each scene has named, focusable labels, so touch, mouse, keyboard and screen
   readers all use the same places. A button that is held can also be held with
   Space or Enter, and a screen reader's click switches it on and off. Opening the
@@ -201,7 +202,8 @@ MG02 and MG03 support only four labelled ordinary Mass arrangements, not special
 rites or a Bishop; cross and candles are one shared rank. MG06 inspects six
 before-Mass scenes, two of them correct. Its supported set is Lectionary/ambo,
 Missal/chair, chalice/credence and white altar cloth. Correct Book of the Gospels
-placement on the altar is permitted. Tapping the misplaced object, where it stands
+placement on the altar is permitted. Every object shows its name on hover, or at the
+first tap of a finger. Choosing the misplaced object, where it stands
 or the place left empty all count as finding the fault. Explanations cite GIRM
 117-118 and 306. This is a fixed training scene, not a saved parish inspection.
 MG08 is drag and drop in one training sacristy. Leftover holy water and the water of the
@@ -229,8 +231,16 @@ GIRM names none. Design your own is not scored and records no stars. Rose is opt
 its two Sundays, and violet is the answer for the Dead with other permitted colours
 mentioned. MG07 uses one
 training church, not the chosen parish. MG09 is a simplified desk of three faders;
-its time shows as a clock in the instruction card, never on the desk.
-MG09-MG12, MG14, MG16 and MG17 have Easy (default), Full speed and No timing modes;
+its time shows as a clock in the instruction card, never on the desk. When a needed fader
+stays down, those who wait for it look round and later wave; this costs no points.
+MG05 is a book that turns by swipe, drag, wheel, keys or buttons, with a cover at each end
+and a cross page only where a part begins.
+MG13 follows GIRM 73, 79, 83, 139-142, 145-146, 150-151, 155, 157 and 274 in three parts:
+preparing the gifts, the consecration, and breaking the Host up to "Behold the Lamb of
+God". Nothing is ever scattered near the Host or the chalice. The halves held together, and
+the side on which things wait, are named as custom.
+MG09-MG12, MG14, MG16 and MG17 have Slow (default), Real time and No timer modes (MG11 and
+MG12 say Fast, because their times are made up);
 the pace does not cap stars. Games add no animation loops of their own and pause while a card is open.
 Finishing always counts as completion; performance
 stars use 70%/90% thresholds independently. Best stars and completion counts

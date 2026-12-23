@@ -9,7 +9,8 @@ const PracticeGames=(()=>{
   const CALM_NOTE='A game for coordination only. Never copy it with a real flame, hot charcoal or sacred vessels.';
   const scenarioOption=(ids,value)=>({label:'Which Mass?',value,
     values:[['weekday','Weekday'],['sunday','Sunday'],['incense','Sunday with incense and Deacon'],['lector','Sunday with a lector in the procession']].filter(([id])=>ids.includes(id))});
-  const paceOption=(value='slow')=>({label:'Pace',value,values:[['slow','Easy'],['standard','Full speed'],['assisted','No timing']]});
+  // `fast`: the name of the quicker pace, which is only called real time where it is about as quick as in church.
+  const paceOption=(fast='Real time')=>({label:'How fast?',value:'slow',levels:['slow','standard'],values:[['slow','Slow'],['standard',fast],['assisted','No timer']]});
   const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
   // A name in the middle of a sentence: small letters, except in the names of books and of the Easter candle.
   const inline=s=>/^The /.test(s)?inline(s.slice(4)):/^(Roman|Book|Easter|Lectionary|Missal)/.test(s)?s:s.charAt(0).toLowerCase()+s.slice(1);
@@ -23,11 +24,11 @@ const PracticeGames=(()=>{
 
   // ---------- the sanctuary used by "Set up the church" and "Before Mass" ----------
   function sanctuary(S,front){
-    PracticeStage.church(S,{wall:-2.7});
+    S.scene.userData.crucifix=PracticeStage.church(S,{wall:-2.7}).userData.crucifix;
     const put=(g,x,z,turn=0)=>{g.position.set(x,0,z);g.rotation.y=turn;return g;};
     const altar=put(F.altar(S),.3,.05),ambo=put(F.ambo(S),-1.55,.2,.12),chair=put(F.chair(S),-1.5,-1.75),
       missalStand=put(F.table(S,.5),-.8,-1.7),stand=put(F.crossStand(S),.2,-1.65),credence=put(F.table(S,1.15),1.4,-1.7);
-    for(const x of [-.72,1.32]){const k=P.candle(S,.24);k.position.set(x,.99,-.1);S.scene.add(k);}
+    for(const x of [-.72,1.32]){const k=P.candle(S,.24);k.position.set(x,.99,-.1);S.scene.add(k);(S.scene.userData.candles=S.scene.userData.candles||[]).push(k);}
     const V=S.V,stack={};
     const next=(id,list)=>{const i=stack[id]=(stack[id]??-1)+1;return list[i%list.length];};
     const tableSlots=[[-.42,.05],[-.12,.14],[.1,.14],[.38,.05],[-.12,-.16],[.1,-.16]];
@@ -359,116 +360,182 @@ const PracticeGames=(()=>{
   // ---------- MG05: Mark the book ----------
   const ROWS=5,PAGE_W=1,PAGE_H=1.34;
   const marking={
-    how:['Turn the pages and tap the text you are asked for. A ribbon marks it.','Remember which colour marks what!','Then, when a text is called for, tap the ribbon that opens the book there.'],
+    how:['Swipe or scroll to turn the pages, and tap the text you are asked for. A ribbon marks it.','Remember which colour marks what!','Then, when a text is called for, tap the ribbon that opens the book there.'],
     option:{label:'Whose book?',value:'P',values:[['P','Priest, Sunday'],['P_WEEKDAY','Priest, weekday'],['D','Deacon'],['PEW','People']]},
     start(c){
-      const S=c.S,round=practiceBookRound(c.option,c.seed),leaves=[];
-      round.pages.forEach(p=>{for(let i=0;i<p.sections.length;i+=ROWS)leaves.push({part:p.part,sections:p.sections.slice(i,i+ROWS)});});
-      const pageOf=key=>leaves.findIndex(l=>l.sections.some(s=>s.key===key));
-      const table=S.box(S.scene,9,.1,6,S.mat('#7a5232','wood'),0,-.14,0),book=S.group();
-      table.receiveShadow=true;
-      S.box(book,PAGE_W*2+.12,.05,PAGE_H+.12,S.mat('#8c2620','cloth'),0,-.06,0);
-      for(const s of [-1,1])S.box(book,PAGE_W,.07,PAGE_H,S.mat('#efe4c8'),s*PAGE_W/2,-.005,0);
-      const wrap=(g,text,x,y,w,line,max)=>{
+      const S=c.S,V=S.V,round=practiceBookRound(c.option,c.seed);
+      // The book as a list of pages: even ones lie on the left, odd ones on the right. The first and the last are the
+      // insides of the covers. A page with a cross stands only where a new part begins.
+      const faces=[{kind:'end'}];let part='';
+      for(const p of round.pages){
+        if(p.part!==part){part=p.part;faces.push({kind:'part',part});}
+        for(let i=0;i<p.sections.length;i+=ROWS)faces.push({kind:'text',part,sections:p.sections.slice(i,i+ROWS)});
+      }
+      if(faces.length%2===0)faces.push({kind:'blank'});
+      faces.push({kind:'end'});
+      const LAST=faces.length,FRONT=-1,faceOf=key=>faces.findIndex(f=>f.sections?.some(s=>s.key===key));
+      const spreadOf=n=>n<0?-1:n>=LAST?LAST/2:n>>1,title=round.bookName.replace(/ *\(.*\)/,'');
+      // Both pages where there is room for them, otherwise one at a time.
+      const wide=(S.size.w-S.free.l-S.free.r)/(S.size.h-S.free.t-S.free.b)>1.15;
+      S.box(S.scene,12,.1,7,S.mat('#7a5232','wood'),0,-.14,0).receiveShadow=true;
+      const book=S.group(),wrap=(g,text,x,y,w,line,max)=>{
         const words=String(text).split(/\s+/),lines=[''];
         for(const word of words){const l=lines[lines.length-1],t=l?l+' '+word:word;if(g.measureText(t).width>w&&l)lines.push(word);else lines[lines.length-1]=t;}
         lines.slice(0,max).forEach((l,i)=>g.fillText(i===max-1&&lines.length>max?l.replace(/\W*$/,'')+'\u2026':l,x,y+i*line));return Math.min(max,lines.length);
       };
       const W=640,H=Math.round(W*PAGE_H/PAGE_W),TOP=118,ROW=(H-TOP-34)/ROWS;
-      function drawPage(g,w,h,n,found=null){
-        g.fillStyle='#fdf6e4';g.fillRect(0,0,w,h);
-        const leaf=leaves[n];if(!leaf)return;
-        g.fillStyle='#8c2620';g.font='600 30px Georgia, serif';g.textAlign='center';g.fillText(leaf.part,w/2,58);
-        g.fillRect(w*.18,78,w*.64,3);g.fillStyle='#8a7a5c';g.font='22px Georgia, serif';g.fillText(n+1,w/2,h-14);
+      const cross=(g,x,y,size,colour)=>{g.fillStyle=colour;g.fillRect(x-size*.06,y-size/2,size*.12,size);g.fillRect(x-size*.33,y-size*.24,size*.66,size*.12);};
+      function drawFace(g,w,h,f={},found=null){
+        const cover=f.kind==='front'||f.kind==='back';
+        g.fillStyle=cover?'#7c1f1b':f.kind==='end'?'#efe0bd':'#fdf6e4';g.fillRect(0,0,w,h);g.textAlign='center';
+        if(cover){
+          g.strokeStyle='#dcae45';g.lineWidth=10;g.strokeRect(46,46,w-92,h-92);g.lineWidth=3;g.strokeRect(66,66,w-132,h-132);
+          if(f.kind==='back'){cross(g,w/2,h/2,120,'#dcae45');return;}
+          cross(g,w/2,h*.42,300,'#dcae45');g.fillStyle='#f2d58b';g.font='bold 54px Georgia, serif';wrap(g,title,w/2,h*.72,w-190,60,2);return;
+        }
+        if(f.kind==='end'){
+          g.strokeStyle='#d9c08a';g.lineWidth=2;for(let x=-h;x<w;x+=44){g.beginPath();g.moveTo(x,0);g.lineTo(x+h,h);g.stroke();g.beginPath();g.moveTo(x+h,0);g.lineTo(x,h);g.stroke();}
+          return;
+        }
+        if(f.kind==='blank')return;
+        if(f.kind==='part'){
+          g.strokeStyle='#c79a3a';g.lineWidth=8;g.strokeRect(44,44,w-88,h-88);cross(g,w/2,h*.36,270,'#8c2620');
+          g.fillStyle='#8c2620';g.font='bold 52px Georgia, serif';wrap(g,f.part,w/2,h*.66,w-170,60,3);return;
+        }
+        if(!f.sections)return;
+        g.fillStyle='#8c2620';g.font='600 30px Georgia, serif';g.fillText(f.part,w/2,58);
+        g.fillRect(w*.18,78,w*.64,3);g.fillStyle='#8a7a5c';g.font='22px Georgia, serif';g.fillText(faces.indexOf(f),w/2,h-14);
         g.textAlign='left';
-        leaf.sections.forEach((s,i)=>{
+        f.sections.forEach((s,i)=>{
           const y=TOP+i*ROW;
           if(s.key===found){g.fillStyle='#ffe9a8';g.fillRect(20,y-6,w-40,ROW-8);}
           g.fillStyle='#2c2118';g.font='bold 36px Georgia, serif';
           const n=wrap(g,s.title,40,y+34,w-90,38,2);
           g.fillStyle='#6b5d49';g.font='italic 25px Georgia, serif';
           wrap(g,(s.lines[0]||'').replace(/[\u266A]/g,'').trim(),40,y+34+n*36,w-90,29,Math.max(1,3-n));
-          if(i<leaf.sections.length-1){g.fillStyle='#dccfae';g.fillRect(40,y+ROW-10,w-80,2);}
+          if(i<f.sections.length-1){g.fillStyle='#dccfae';g.fillRect(40,y+ROW-10,w-80,2);}
         });
       }
-      function drawPlate(g,w,h){
-        g.fillStyle='#fdf6e4';g.fillRect(0,0,w,h);g.strokeStyle='#c79a3a';g.lineWidth=8;g.strokeRect(40,40,w-80,h-80);
-        g.fillStyle='#8c2620';g.fillRect(w/2-14,h*.24,28,h*.46);g.fillRect(w/2-110,h*.36,220,28);
-      }
-      const plate=S.ownMat({map:S.picture(W,H,drawPlate)});
-      const pageTex=S.picture(W,H,(g,w,h,n=0,f)=>drawPage(g,w,h,n,f)),turnTex=S.picture(W,H,(g,w,h,n=0,f)=>drawPage(g,w,h,n,f));
-      S.part(book,new THREE.PlaneGeometry(PAGE_W,PAGE_H),plate,-PAGE_W/2,.034,0,-Math.PI/2);
-      const page=S.part(book,new THREE.PlaneGeometry(PAGE_W,PAGE_H),S.ownMat({map:pageTex}),PAGE_W/2,.034,0,-Math.PI/2);
-      const leafTurn=S.group(book,0,.038,0);leafTurn.visible=false;
-      S.part(leafTurn,new THREE.PlaneGeometry(PAGE_W,PAGE_H),S.ownMat({map:turnTex}),PAGE_W/2,0,0,-Math.PI/2);
-      S.part(leafTurn,new THREE.PlaneGeometry(PAGE_W,PAGE_H),plate,PAGE_W/2,-.002,0,Math.PI/2);
-      S.view({at:[PAGE_W*.44,0,.1],dir:[0,2.3,1],w:PAGE_W*1.1,h:PAGE_H*1.17,d:.08},1);
-      S.orbit.on=false;
+      // The two halves of the open book. The pile of pages on each side grows and shrinks as the book is turned.
+      const sheet=()=>{const map=S.picture(W,H,drawFace);return {map,mat:S.ownMat({map})};};
+      const halves=[-1,1].map(side=>{
+        const g=S.group(book),pages=sheet(),x=side*PAGE_W/2;
+        S.box(g,PAGE_W+.06,.03,PAGE_H+.12,S.mat('#7c1f1b','cloth'),side*(PAGE_W+.06)/2,-.07,0);
+        const pile=S.box(g,PAGE_W,1,PAGE_H,S.mat('#efe4c8'),x,0,0),page=S.part(g,new THREE.PlaneGeometry(PAGE_W,PAGE_H),pages.mat,x,0,0,-Math.PI/2);
+        const lid=S.group(g);S.box(lid,PAGE_W+.06,.03,PAGE_H+.12,S.mat('#7c1f1b','cloth'),side*(PAGE_W+.06)/2,0,0);
+        const art=sheet();S.part(lid,new THREE.PlaneGeometry(PAGE_W,PAGE_H),art.mat,x,.017,0,-Math.PI/2);art.map.redraw({kind:side>0?'front':'back'});
+        S.tap(page,()=>{});S.tap(lid.children[1],()=>{});
+        return {side,g,pile,page,lid,map:pages.map,top:0};
+      });
+      const [left,right]=halves;
+      const leaf=S.group(book),over=sheet(),under=sheet(),board=S.box(leaf,PAGE_W+.06,.024,PAGE_H+.12,S.mat('#7c1f1b','cloth'),(PAGE_W+.06)/2,0,0);
+      S.part(leaf,new THREE.PlaneGeometry(PAGE_W,PAGE_H),over.mat,PAGE_W/2,.014,0,-Math.PI/2);
+      const back=S.part(leaf,new THREE.PlaneGeometry(PAGE_W,PAGE_H),under.mat,PAGE_W/2,-.014,0,Math.PI/2);back.rotation.set(Math.PI/2,0,Math.PI);back.scale.set(1,1,1);
+      leaf.visible=false;
+      S.view({at:[0,0,.03],dir:[0,2.5,1],w:PAGE_W*(wide?2.16:1.1),h:PAGE_H*1.16,d:.08},1);S.orbit.on=false;
       const ribbons={};
-      for(const [i,t] of round.targets.entries()){
+      for(const t of round.targets){
         const g=S.group(book),m=S.mat(t.ribbon.hex,'cloth');
         S.box(g,.07,.006,.09,m,0,0,-.02);S.box(g,.07,.006,.17,m,0,-.04,.1,.45);
-        g.visible=false;g.position.set(.2+i*.2,.045,PAGE_H/2-.02);ribbons[t.id]=g;
+        g.visible=false;ribbons[t.id]=g;
       }
-      let at=0,phase='place',index=0,miss=false,misses=0,turning=false,ghosts=[];
+      let at=FRONT,phase='place',index=0,miss=false,flip=null,busy=false,ghosts=[],marked=null;
       const order=round.targets.slice(),finds=round.targets.slice().sort((a,b)=>(a.key*7919)%31-(b.key*7919)%31),placed={},results=[];
-      const flat=()=>{for(const t of round.targets)ribbons[t.id].visible=!!placed[t.id];};
+      // ---------- turning ----------
+      // Which place of the book lies in the middle of the view: x of that place.
+      const middle=n=>n<0?.5:n>=LAST?-.5:wide?0:n%2?.5:-.5;
+      const faceAt=(spread,side)=>spread<0?{kind:'front'}:spread>=LAST/2?{kind:'back'}:faces[spread*2+(side>0?1:0)];
+      function ribbonPlace(t,n=at){const i=round.targets.indexOf(t),f=faceOf(t.key),side=n<0?1:n>=LAST?-1:f>>1===n>>1?(f%2?1:-1):f>n?1:-1;return V(side*(.16+i*.2),(side>0?right:left).top+.008,PAGE_H/2-.02);}
+      // Everything as it lies when no page is moving.
+      function rest(){
+        const spread=spreadOf(at),share=Math.max(0,Math.min(1,at/LAST));leaf.visible=false;flip=null;
+        for(const h of halves){
+          const shut=h.side>0?at<0:at>=LAST,thick=.02+.085*(h.side>0?1-share:share);
+          h.g.visible=h.side>0?at<LAST:at>=0;h.top=-.055+thick;
+          h.pile.scale.y=thick;h.pile.position.y=-.055+thick/2;h.page.position.y=h.top+.002;h.lid.position.y=h.top+.016;h.lid.visible=shut;h.page.visible=!shut;
+          if(!shut&&h.g.visible)h.map.redraw(faceAt(spread,h.side),marked);
+        }
+        book.position.x=-middle(at);
+        for(const t of round.targets)if(placed[t.id]){ribbons[t.id].visible=true;ribbons[t.id].position.copy(ribbonPlace(t));}
+        labels();buttons();
+      }
+      // One page at a time leaves out the empty ones: the insides of the covers.
+      const step=d=>{
+        let n=wide?d>0?(spreadOf(at)+1)*2:at>=LAST?LAST-2:at<2?FRONT:(spreadOf(at)-1)*2:at+d;
+        while(!wide&&n>=0&&n<LAST&&['end','blank'].includes(faces[n].kind))n+=d;
+        return n<FRONT||n>LAST||n===at?null:n;
+      };
+      function lift(to){
+        const from=at,forward=to>from,a=spreadOf(from),b=spreadOf(to);
+        for(const g of ghosts)g.remove();ghosts=[];
+        flip={from,to,forward,k:0,leaf:a!==b};c.cue('tick');
+        if(flip.leaf){
+          over.map.redraw(faceAt(forward?a:b,1),forward?null:marked);under.map.redraw(faceAt(forward?b:a,-1),forward?marked:null);
+          board.visible=Math.min(from,to)<0||Math.max(from,to)>=LAST;leaf.visible=true;
+          for(const h of halves)h.lid.visible=false;
+          if(forward){if(b>=LAST/2)right.g.visible=false;else right.map.redraw(faceAt(b,1),marked);right.page.visible=true;}
+          else{if(b<0)left.g.visible=false;else left.map.redraw(faceAt(b,-1),marked);left.page.visible=true;}
+        }
+        turnTo(0);
+      }
+      function turnTo(k){
+        flip.k=k;const e=flip.forward?k:1-k;
+        leaf.rotation.z=e*Math.PI;leaf.position.y=right.top+(left.top-right.top)*e+.018;
+        book.position.x=-(middle(flip.from)+(middle(flip.to)-middle(flip.from))*k);
+      }
+      // Lets the page fall: over, or back to where it was.
+      function drop(over,then){
+        busy=true;const f=flip,k0=f.k,goal=over?1:0;
+        S.tween(Math.max(90,(f.leaf?430:260)*Math.abs(goal-k0)),k=>turnTo(k0+(goal-k0)*k),()=>{busy=false;if(over)at=f.to;rest();then&&then();});
+      }
+      function show(n,then){if(n===null||busy||flip)return;if(n===at){rest();then&&then();return;}lift(n);drop(true,then);}
+      // ---------- finding the texts ----------
       function labels(){
         for(const g of ghosts)g.remove();ghosts=[];
-        if(phase!=='place')return;
-        leaves[at].sections.forEach((s,i)=>{
-          const p=S.V(PAGE_W/2,.05,(TOP+(i+.45)*ROW)/H*PAGE_H-PAGE_H/2);
-          ghosts.push(S.spot(p,s.title,()=>tapRow(i),{kind:'ghost'}));
+        if(phase!=='place'||at<0||at>=LAST)return;
+        for(const n of wide?[at&~1,at|1]:[at])(faces[n].sections||[]).forEach((s,i)=>{
+          const p=V((n%2?.5:-.5)+book.position.x,.05,(TOP+(i+.45)*ROW)/H*PAGE_H-PAGE_H/2);
+          ghosts.push(S.spot(p,s.title,()=>tapRow(n,i),{kind:'ghost'}));
         });
       }
-      function show(n,found,then){
-        n=Math.max(0,Math.min(leaves.length-1,n));
-        if(n===at||turning){pageTex.redraw(at,found);then&&then();return;}
-        turning=true;c.cue('tick');
-        const forward=n>at,old=at;at=n;for(const g of ghosts)g.remove();ghosts=[];
-        turnTex.redraw(forward?old:n,forward?undefined:found);
-        if(forward)pageTex.redraw(n,found);
-        leafTurn.visible=true;
-        S.tween(420,k=>{leafTurn.rotation.z=(forward?k:1-k)*Math.PI;},()=>{
-          leafTurn.visible=false;turning=false;pageTex.redraw(n,found);labels();dock();then&&then();
-        });
-      }
-      function dock(){
-        if(phase!=='place')return;
-        c.dock([{text:'\u25C0 Back',act:()=>show(at-1),disabled:at===0},{text:'Next page \u25B6',kind:'primary',act:()=>show(at+1),disabled:at===leaves.length-1}],{columns:2});
+      function buttons(){
+        if(phase!=='place'||placed[order[index]?.id])return;
+        c.dock([{text:'\u25C0 Back',act:()=>show(step(-1)),disabled:step(-1)===null},{text:at<0?'Open the book':'Next page \u25B6',kind:'primary',act:()=>show(step(1)),disabled:step(1)===null}],{columns:2});
       }
       function ask(){
-        miss=false;misses=0;c.progress(index,8);
+        miss=false;marked=null;c.progress(index,8);
         const t=order[index];
         c.task('Find '+quote(t.title)+' and tap it.','It is in the '+t.part+'. Your '+t.ribbon.name.toLowerCase()+' will mark it.');
-        pageTex.redraw(at);labels();dock();
+        rest();
       }
-      function tapRow(i){
-        const s=leaves[at].sections[i],t=order[index];
-        if(phase!=='place'||turning||!s||!t||placed[t.id])return;
+      function tapRow(n,i){
+        const s=faces[n]?.sections?.[i],t=order[index];
+        if(phase!=='place'||busy||flip||!s||!t||placed[t.id])return;
         if(s.key!==t.key){
-          miss=true;misses++;c.cue('bad');
-          const goal=pageOf(t.key);
-          c.say('That is '+quote(s.title)+'. '+(goal===at?'Look on this page.':goal>at?'Look further on in the book.':'Look nearer the front.'),'bad');return;
+          miss=true;c.cue('bad');
+          const goal=faceOf(t.key),seen=wide?goal>>1===at>>1:goal===at;
+          c.say('That is '+quote(s.title)+'. '+(seen?'Look on this page.':goal>at?'Look further on in the book.':'Look nearer the front.'),'bad');return;
         }
         c.cue('ok');placed[t.id]=t.key;results.push({correct:!miss,text:t.ribbon.name+' marks '+t.title,ref:t.ref});
-        const r=ribbons[t.id],goal=r.position.clone();r.visible=true;r.position.y=.8;r.position.z+=.5;
-        S.tween(480,k=>{r.position.lerp(goal,Math.max(.04,k));},()=>{r.position.copy(goal);S.burst(goal,t.ribbon.hex,12);});
-        pageTex.redraw(at,t.key);c.say(t.ribbon.name+' placed. Remember it!','ok');
+        marked=t.key;rest();
+        const r=ribbons[t.id],goal=r.position.clone();r.position.y=.8;r.position.z+=.5;
+        S.tween(480,k=>{r.position.lerp(goal,Math.max(.04,k));},()=>r.position.copy(goal));
+        c.say(t.ribbon.name+' placed. Remember it!','ok');
         index++;c.progress(index,8);
         c.later(1300,()=>{c.say('');if(index<order.length)ask();else{phase='find';recall();}});
       }
       function recall(){
-        const t=finds[index-4];labels();
+        const t=finds[index-4];marked=null;labels();
         c.progress(index,8);
         c.task('Open the book at '+quote(t.title)+'.','Which ribbon marks it?');
         let open=true;
         c.dock(round.targets.map(r=>({text:r.ribbon.name.replace(' ribbon',''),colour:r.ribbon.hex,act:()=>{
-          if(!open||turning)return;
+          if(!open||busy)return;
           open=false;
           const ok=practiceBookFindAnswer(t,r.key).correct;
           results.push({correct:ok,text:t.title+': '+t.ribbon.name.toLowerCase(),ref:t.ref});
-          show(pageOf(r.key),r.key,()=>{
+          marked=r.key;
+          show(faceOf(r.key),()=>{
             c.cue(ok?'ok':'bad');
             c.say(ok?'Yes, there it is.':'That ribbon marks '+quote(r.title)+'. It was the '+t.ribbon.name.toLowerCase()+'.',ok?'ok':'bad');
             index++;c.progress(index,8);
@@ -477,22 +544,49 @@ const PracticeGames=(()=>{
           });
         }})),{columns:2});
       }
-      S.tap(page,()=>{});
-      ask();flat();
+      ask();
+      let press=null,rolled=0,rolledAt=-9;
       return {
-        tap(hit){if(hit&&hit.object===page){tapRow(Math.floor(((1-hit.hit.uv.y)*H-TOP)/ROW));return true;}return false;},
-        swipe(dx,dy){if(phase==='place'&&Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){show(at+(dx<0?1:-1));return true;}return false;},
-        key(k){if(phase!=='place')return false;if(k==='ArrowRight')show(at+1);else if(k==='ArrowLeft')show(at-1);else return false;return true;}
+        // The page follows the finger, and falls to the nearer side when it is let go.
+        down(x,y){if(phase!=='place'||busy||flip)return false;press={x,y,at:S.clock,moved:false};return true;},
+        move(x,y){
+          if(!press)return;
+          const dx=x-press.x,dy=y-press.y;
+          if(!press.moved){
+            if(Math.hypot(dx,dy)<10)return;
+            press.moved=true;
+            const to=Math.abs(dx)>Math.abs(dy)?step(dx<0?1:-1):null;if(to===null)return;
+            press.sign=dx<0?-1:1;press.from=dx;lift(to);
+          }
+          if(flip&&!busy)turnTo(Math.max(0,Math.min(1,(dx-press.from)*press.sign/Math.min(420,S.size.w*.6))));
+        },
+        up(id,cancelled){
+          const p=press;press=null;if(!p)return;
+          if(flip&&!busy){drop(!cancelled&&(flip.k>.3||flip.k>.06&&S.clock-p.at<.35));return;}
+          if(p.moved||cancelled)return;
+          const hit=S.hitAt(p.x,p.y),h=hit&&halves.find(k=>k.page===hit.object);
+          if(h)tapRow((at&~1)+(h.side>0?1:0),Math.floor(((1-hit.hit.uv.y)*H-TOP)/ROW));
+          else if(hit)show(step(at<0?1:-1));
+        },
+        // One page for each notch of the wheel, or for each sweep over a trackpad.
+        wheel(dx,dy){
+          if(phase!=='place')return;
+          if(S.clock-rolledAt>.25)rolled=0;
+          rolledAt=S.clock;rolled+=Math.abs(dx)>Math.abs(dy)?dx:dy;
+          if(Math.abs(rolled)>45&&!busy&&!flip){show(step(rolled>0?1:-1));rolled=0;}
+        },
+        leave(){press=null;if(flip&&!busy)drop(false);},
+        key(k){if(phase!=='place')return false;if(k==='ArrowRight')show(step(1));else if(k==='ArrowLeft')show(step(-1));else return false;return true;}
       };
     }
   };
 
   // ---------- MG06: Before Mass begins ----------
   const inspect={
-    how:['Look around the sanctuary. Mass is about to begin.','Tap whatever is wrong: out of place, or missing.','Nothing wrong? Tap \u201CAll correct\u201D.'],
+    how:['Look around the sanctuary. Mass is about to begin.','Point at a thing to see its name, and click it if it is wrong. On a touch screen, tap once for the name and again to choose.','Something missing? Choose the place where it should be. Nothing wrong? Tap \u201CAll correct\u201D.'],
     note:'Drag to look from the side. Some scenes are perfectly fine.',
     start(c){
-      const S=c.S,scenes=practiceInspectionRound(c.seed),places=sanctuary(S,false),answers=[];
+      const S=c.S,V=S.V,scenes=practiceInspectionRound(c.seed),places=sanctuary(S,false),answers=[];
       const wide={at:[-.05,.55,-.65],dir:[0,.72,1],w:4.35,h:3.9,d:.6};
       S.view(wide,1);
       delete places.crossStand;
@@ -508,36 +602,41 @@ const PracticeGames=(()=>{
         return places[place].slot(id);
       };
       const cloth=places.altar.model.userData.cloth;
-      const spots={};
-      for(const [id,p] of Object.entries(places)){spots[id]=S.spot(p.label,p.name,()=>choose(id),{kind:'place'});S.tap(p.model,()=>choose(id));if(p.extra)S.tap(p.extra,()=>choose(id));}
-      for(const id of ['lectionary','missal','chalice'])S.tap(books[id],()=>choose(books[id].userData.place));
-      S.tap(books.gospels,()=>choose('altar'));
+      // Every object shows its name: under the mouse, or at the first tap of a finger.
+      const names=PracticeStage.picker(S,x=>choose(x.id)),things={};
+      const name=(id,object,text,up)=>{things[id]=names.add(object,text,Array.isArray(up)?V(...up):S.group(object,0,up,0),id);};
+      for(const [id,p] of Object.entries(places))name(id,p.model,p.name,[p.label.x,p.label.y-.12,p.label.z]);
+      name('stand',places.chair.extra,'Table for the Missal',[-.8,1,-1.5]);
+      name('lectionary',books.lectionary,'Lectionary',.25);name('missal',books.missal,'Roman Missal',.25);name('gospels',books.gospels,'Book of the Gospels',.25);
+      name('chalice',books.chalice,'Chalice',.42);name('cruets',cruets,'Wine and water',.3);name('cross',cross,'Processional cross',[.2,1.95,-1.65]);
+      name('crucifix',S.scene.userData.crucifix,'Crucifix',-.95);
+      S.scene.userData.candles.forEach((k,i)=>name('candle'+i,k,'Altar candle',.42));
       // The empty place counts as well as the misplaced object: both show that you saw it.
-      const right={chalice:['altar','credence'],lectionary:['chair','ambo'],missal:['ambo','chair'],missingBook:['ambo'],cloth:['altar'],ready:['nothing']};
+      const right={chalice:['chalice','altar','credence'],lectionary:['lectionary','chair','ambo'],missal:['missal','lectionary','ambo','chair','stand'],missingBook:['ambo'],cloth:['altar'],ready:['nothing']};
       let index=0,open=false;
       function lay(id,place){
         const b=books[id],s=slot(id,place);b.userData.place=place;b.visible=true;b.scale.setScalar(1);b.position.copy(s.at);b.rotation.set(0,s.turn||0,0);b.userData.tilt.rotation.x=s.tilt||0;
       }
       function scene(){
         const q=scenes[index];open=true;c.progress(index,scenes.length);c.say('');
-        for(const s of Object.values(spots))s.mark('right',false).mark('wrong',false).mark('off',false);
+        for(const x of Object.values(things))x.spot.mark('off',false);
         for(const id of ['lectionary','missal','chalice'])if(q.props[id])lay(id,q.props[id]);else books[id].visible=false;
         if(q.gospels)lay('gospels','altar');else books.gospels.visible=false;
         cloth.visible=q.cloth;cloth.position.y=0;cloth.scale.setScalar(1);
         S.view(wide,700);
-        c.task('Is everything ready for Mass?','Tap what is wrong, or \u201CAll correct\u201D.');
+        c.task('Is everything ready for Mass?',index?'Choose what is wrong, or \u201CAll correct\u201D.':typeof matchMedia==='function'&&matchMedia('(hover:hover)').matches?'Point at a thing for its name. Click what is wrong.':'Tap a thing for its name. Tap it again if it is wrong.');
         c.dock([{text:'Hint',act:()=>{c.cue('tick');c.say(q.hint,'hint');}},{text:'All correct',kind:'primary',icon:'check',act:()=>choose('nothing')}],{columns:2});
       }
       function choose(place){
         if(!open)return;
-        open=false;
+        open=false;names.show(null);c.dock([]);
         const q=scenes[index],ok=right[q.fault].includes(place),r=practiceInspectionAnswer(q,ok?practiceInspectionAnswer(q,'').target:'');
         answers.push({correct:ok,text:r.text,ref:r.ref});c.cue(ok?'ok':'bad');
         c.say((ok?'Yes. ':q.fault==='ready'?'Nothing was wrong. ':'Look: ')+(q.fault==='ready'?'Books, chalice and altar cloth were all in place.':r.text)+' ('+r.ref+')',ok?'ok':'bad');
         c.task(ok?'Well spotted!':'Here it is.','');
-        for(const s of Object.values(spots))s.mark('off');
+        for(const x of Object.values(things))x.spot.mark('off');
         if(q.fault!=='ready'){
-          const home=q.fault==='cloth'?'altar':q.fault==='missingBook'?'ambo':homes[q.fault],from=right[q.fault][0];
+          const home=q.fault==='cloth'?'altar':q.fault==='missingBook'?'ambo':homes[q.fault],from=books[q.fault]?books[q.fault].userData.place:home;
           const p=places[from].model.position;
           S.view({at:[p.x*.75,.95,p.z*.6],dir:[p.x*.12,.6,1],w:2.8,h:2.4,d:.6},900);
           c.later(950,()=>{
@@ -554,7 +653,7 @@ const PracticeGames=(()=>{
         c.next(()=>{if(index===scenes.length)c.finish({correct:answers.filter(a=>a.correct).length,total:answers.length,details:answers});else scene();});
       }
       scene();
-      return {};
+      return {hover(hit){if(open)names.hover(hit);},tap(hit,pointer){return open&&names.tap(hit,pointer);}};
     }
   };
 
@@ -845,7 +944,7 @@ const PracticeGames=(()=>{
   // ---------- MG11: Light the candles ----------
   const candles={
     how:['Drag anywhere to move the flame.','Keep the flame on the wick until the ring is full.','The breeze pushes the flame, so steer against it. If wax hides the wick, trim it first.'],
-    note:CALM_NOTE+' The order here runs from easy to hard. It is not a rule for lighting the candles at church.',option:paceOption(),
+    note:CALM_NOTE+' The order here runs from easy to hard. It is not a rule for lighting the candles at church.',option:paceOption('Fast'),
     start(c){
       const S=c.S,still=c.option==='assisted';
       let hand=practiceHandsOn('MG11',c.option,c.seed),aim={x:hand.x,y:hand.y},drag=null,windAt=0,over=false;
@@ -940,7 +1039,7 @@ const PracticeGames=(()=>{
   // ---------- MG12: Light the charcoal ----------
   const charcoal={
     how:['Drag the coal with the tongs into the candle flame and keep it there. You can also hold the button.','The ring fills as the coal heats up. In the green part it has caught: take it out!','Too short, and it goes out again. Too long, and it crumbles.'],
-    note:CALM_NOTE,option:paceOption(),
+    note:CALM_NOTE,option:paceOption('Fast'),
     start(c){
       const S=c.S,V=S.V,still=c.option==='assisted';
       let hand=practiceHandsOn('MG12',c.option,c.seed),over=false;
@@ -1058,136 +1157,330 @@ const PracticeGames=(()=>{
 
   // ---------- MG13: At the altar ----------
   const altarGame={
-    how:['You see the altar through the Priest\u2019s eyes.','Tap the thing you need next, then tap where it goes.','At the Lamb of God, tap or swipe the Host to break it.'],
-    note:'A gentle practice of the order of things, not a rubric. It uses no real vessels and no consecrated bread.',
-    option:{label:'Which part?',value:'full',values:[['full','Both parts'],['prep','Preparing the altar'],['fraction','Breaking the Host']]},
+    how:['You see the altar through the Priest\u2019s eyes.','Tap what he needs, then tap where it goes.','Drag things up to lift them. Hold the button to pour.'],
+    note:'A gentle practice of the order of things, not a rubric. It uses no real vessels and no consecrated bread, and the prayers are shortened. Where things wait before they are offered, and holding the two halves of the Host together, are customs that differ from place to place.',
+    option:{label:'Which part?',value:'prep',levels:['prep','consecration','fraction','full'],values:Object.entries(PRACTICE_ALTAR_MODES)},
     start(c){
-      const S=c.S,V=S.V;let state=practiceAltarRound(c.option);
-      PracticeStage.church(S,{wall:-7,step:false});
-      for(const side of [-1,1])for(let i=0;i<3;i++)S.box(S.scene,2.6,.9,.35,S.mat('#8a5a34','wood'),side*2,.45,-2.6-i*1.2);
+      const S=c.S,V=S.V,TOP=1,CLOTH=1.014;let state=practiceAltarRound(c.option);
+      // ---------- the church, seen from behind the altar ----------
+      PracticeStage.church(S,{wall:-7,step:false,tone:'#a98f6d'});
+      const people=[],tall=S.size.h-S.free.t-S.free.b>(S.size.w-S.free.l-S.free.r)*1.15;
+      for(const side of [-1,1])for(let i=0;i<2;i++){
+        const z=-2.5-i*1.25,wood=S.mat('#8a5a34','wood');S.box(S.scene,2.1,.07,.42,wood,side*1.55,.45,z);S.box(S.scene,2.1,.5,.06,wood,side*1.55,.68,z-.24);
+        for(const x of i?[1.05]:[.8,1.5]){const who=S.person({vest:'lay',seed:'altar'+side+x+i,x:side*x,z});people.push(who);}
+      }
+      const everyone=posture=>{for(const p of people)p.set(posture);};
       S.box(S.scene,1.9,.9,.86,S.mat('#e4dac6','stone'),0,.45,-.05);S.box(S.scene,1.98,.05,.94,S.mat('#ded5c0','cloth'),0,.975,-.05);
-      for(const x of [-.82,.82]){const k=P.candle(S,.2);k.position.set(x,1,-.36);k.scale.setScalar(.85);S.scene.add(k);}
-      const cross=P.altarCross(S);cross.position.set(0,1,-.4);cross.scale.setScalar(.6);cross.rotation.y=Math.PI;S.scene.add(cross);
-      // The things wait on a side table in front of the player.
-      S.box(S.scene,1.62,.04,.36,S.mat('#8a5a34','wood'),0,.86,.72);S.box(S.scene,1.66,.012,.38,S.mat('#cfe0d3','cloth'),0,.886,.72);
-      const corporal=S.ownMat({roughness:.9,side:THREE.DoubleSide,map:S.picture(256,256,(g,w)=>{
+      for(const x of [-.86,.86]){const k=P.candle(S,.2);k.position.set(x,TOP,-.42);k.scale.setScalar(.8);S.scene.add(k);}
+      const cross=P.altarCross(S);cross.position.set(0,TOP,-.43);cross.scale.setScalar(.6);cross.rotation.y=Math.PI;S.scene.add(cross);
+      // What is brought waits on a side table in front of the player.
+      const tray=S.group();S.box(tray,1.62,.04,.36,S.mat('#8a5a34','wood'),0,.86,.74);S.box(tray,1.66,.012,.38,S.mat('#cfe0d3','cloth'),0,.886,.74);
+      const linen=S.ownMat({roughness:.9,side:THREE.DoubleSide,map:S.picture(256,256,(g,w)=>{
         g.fillStyle='#fffdf7';g.fillRect(0,0,w,w);g.strokeStyle='#cfc4ab';g.lineWidth=4;g.strokeRect(6,6,w-12,w-12);
         g.lineWidth=2;for(const k of [85,171]){g.beginPath();g.moveTo(k,8);g.lineTo(k,248);g.moveTo(8,k);g.lineTo(248,k);g.stroke();}
-        g.fillStyle='#a5322c';g.fillRect(122,190,12,40);g.fillRect(108,204,40,12);})},false);
+        g.fillStyle='#a5322c';g.fillRect(122,196,12,36);g.fillRect(110,208,36,12);})},false);
       const make={
-        corporal(){const g=S.group();g.userData.sheet=S.box(g,.52,.008,.5,corporal,0,0,0);g.scale.set(.34,2.2,.34);return g;},
+        corporal(){const g=S.group();S.box(g,.64,.008,.58,linen,0,0,0);g.scale.set(.3,2.2,.3);return g;},
         missal(){
           const g=S.group(),shut=P.missal(S),open=S.group(g);shut.scale.setScalar(.55);g.add(shut);open.visible=false;
           const pages=S.ownMat({roughness:.9,map:S.picture(256,192,(x,w,h)=>{x.fillStyle='#fdf6e4';x.fillRect(0,0,w,h);x.fillStyle='#cbb98f';x.fillRect(126,0,4,h);
             for(const b of [16,142]){x.fillStyle='#a5322c';x.fillRect(b,18,76,7);x.fillRect(b,96,68,6);x.fillStyle='#4a3f33';for(let r=0;r<10;r++)if(r!==4&&r!==5)x.fillRect(b,34+r*14,92-(r%3)*14,5);}})},false);
-          open.rotation.x=.3;S.box(open,.44,.02,.32,S.mat('#6a4226','wood'),0,.05,0);S.box(open,.43,.016,.31,S.mat('#a5322c','cloth'),0,.066,0);S.box(open,.4,.02,.28,pages,0,.084,0);
+          open.rotation.x=.3;S.box(open,.42,.02,.32,S.mat('#6a4226','wood'),0,.05,0);S.box(open,.41,.016,.31,S.mat('#a5322c','cloth'),0,.066,0);S.box(open,.38,.02,.28,pages,0,.084,0);
           g.userData={open,shut};return g;
         },
-        purificator(){const g=S.group();S.box(g,.1,.014,.26,S.mat('#fffdf7','cloth'),0,.007,0);S.box(g,.012,.004,.05,S.mat('#a5322c'),0,.016,.07);S.box(g,.05,.004,.012,S.mat('#a5322c'),0,.016,.07);return g;},
-        vessels(){
-          const g=S.group(),cup=P.cup(S,true),paten=P.paten(S,false);cup.scale.setScalar(.72);cup.position.set(.13,0,-.05);paten.position.set(-.09,0,.06);
-          g.add(cup,paten);g.userData={cup,paten};return g;
-        }
+        purificator(){const g=S.group();S.box(g,.09,.014,.24,S.mat('#fffdf7','cloth'),0,.007,0);S.box(g,.012,.004,.05,S.mat('#a5322c'),0,.016,.06);S.box(g,.05,.004,.012,S.mat('#a5322c'),0,.016,.06);return g;},
+        chalice(){const g=S.group(),cup=P.cup(S,false);g.add(cup);g.scale.setScalar(.72);const wine=S.tube(cup,.084,.074,.008,S.mat('#6d1420','matt'),0,.24,0);wine.visible=false;g.userData={wine};return g;},
+        paten(){const g=S.group();g.add(P.paten(S,false));g.scale.setScalar(.8);return g;},
+        ciborium(){const g=S.group();g.add(P.ciborium(S,true));g.scale.setScalar(.62);return g;},
+        wine(){const g=S.group();g.add(P.wine(S));g.scale.setScalar(.56);return g;},
+        water(){const g=S.group();g.add(P.water(S));g.scale.setScalar(.56);return g;},
+        bowl(){const g=S.group(),jug=P.water(S);S.lathe(g,[[0,0],[.1,.005],[.17,.06],[.185,.065],[.15,.03],[.05,.012],[0,.012]],S.mat('#cfd6da','silver'));S.tube(g,.14,.13,.006,S.mat('#a9d3e6','matt'),0,.03,0);jug.scale.setScalar(.6);jug.position.set(.17,.0,-.16);g.add(jug);g.scale.setScalar(.85);g.userData={jug};return g;}
       };
-      const names={corporal:'Corporal',missal:'Missal',purificator:'Purificator',vessels:'Paten and chalice'};
-      const homes={corporal:V(0,1.006,.1),missal:V(-.52,1.0,.06),purificator:V(.45,1.0,.12),vessels:V(0,1.013,.08)};
-      const wait={corporal:-.58,missal:-.2,purificator:.14,vessels:.52},things={},labels={};
+      const things={},labels={},zoneOf={};
       for(const id of Object.keys(make)){
-        const g=things[id]=make[id]();g.position.set(wait[id],.9,.72);S.tap(g,()=>act('select:'+id));
-        labels[id]=S.spot(g,names[id],()=>act('select:'+id),{dy:id==='vessels'?.33:.12,kind:'place'});
+        const g=things[id]=make[id]();g.visible=false;S.tap(g,()=>touch(id));
+        labels[id]=S.spot(g,PRACTICE_ALTAR_THINGS[id],()=>touch(id),{dy:{chalice:.3,ciborium:.24,wine:.22,water:.22,bowl:.2}[id]||.1,kind:'place'}).mark('off');
       }
+      const {chalice,paten,ciborium,bowl}=things,wine=chalice.userData.wine;
+      const fill=level=>{wine.visible=level>0;wine.position.y=.235+.06*level;const w=.72+.28*level;wine.scale.set(w,1,w);};
+      const HOME={corporal:V(0,1.006,.1),missal:V(-.6,TOP,.1),purificator:V(.42,TOP,.27),chalice:V(.12,CLOTH,-.04),paten:V(0,CLOTH,.21),ciborium:V(-.16,CLOTH,-.04),wine:V(.68,TOP,.24),water:V(.84,TOP,.14),bowl:V(.7,TOP,.14)};
+      const ASIDE={chalice:{right:V(.52,TOP,.02)},paten:{left:V(-.5,TOP,-.24),right:V(.7,TOP,.2)},ciborium:{left:V(-.74,TOP,-.2),right:V(.74,TOP,-.1)}};
+      // ---------- the Host: two halves that part cleanly; the small piece is a corner of the left one ----------
+      const R=.085,bread=S.mat('#fff4d9'),host=S.group(),CUT=.5;
+      const solid=draw=>{const shape=new THREE.Shape();draw(shape);shape.closePath();return new THREE.ExtrudeGeometry(shape,{depth:.008,bevelEnabled:false,curveSegments:20});};
+      const halves=[S.group(host),S.group(host)];
+      S.part(halves[0],solid(s=>{s.absarc(0,0,R,Math.PI/2,Math.PI*1.5-CUT,false);s.lineTo(0,-R*.55);}),bread);
+      const piece=S.group(host);S.part(piece,solid(s=>{s.absarc(0,0,R,Math.PI*1.5-CUT,Math.PI*1.5,false);s.lineTo(0,-R*.55);}),bread);
+      S.part(halves[1],solid(s=>s.absarc(0,0,R,-Math.PI/2,Math.PI/2,false)),bread);
+      S.tap(host,()=>touch('host'));
+      const halo=S.part(host,new THREE.CircleGeometry(.24,40),S.ownMat({transparent:true,opacity:0,depthWrite:false,map:S.picture(128,128,(g,w)=>{const l=g.createRadialGradient(w/2,w/2,w*.12,w/2,w/2,w/2);l.addColorStop(0,'rgba(255,240,190,.95)');l.addColorStop(1,'rgba(255,240,190,0)');g.clearRect(0,0,w,w);g.fillStyle=l;g.fillRect(0,0,w,w);})}),0,0,-.012);
+      let onPaten=true,glow=0;
+      const FLAT=-Math.PI/2,UP=-.22;
+      // ---------- hands ----------
+      const hands=[-1,1].map(side=>{const g=PracticeStage.hand(S,side);g.scale.setScalar(.8);g.userData={side,goal:V(side*.62,1,1.08),turn:[0,0,0]};g.position.copy(g.userData.goal);return g;});
+      const each=(where,turn=()=>[0,0,0])=>{for(const h of hands){h.userData.goal=where(h.userData.side);h.userData.turn=turn(h.userData.side);}};
+      // `up`: the higher something is held, the more the fingers point upwards.
+      const rest=()=>each(s=>V(s*.62,1,1.08)),around=(at,gap=.13,up=0)=>each(s=>at.clone().add(V(s*gap,-.02-.13*up,.15-.07*up)),s=>[1.15*up,-s*.3*up,0]),
+        // The Host is held at its edges, with the hands beside it, so that it can be seen.
+        pinch=(at,up=.5,wide=0)=>each(s=>at.clone().add(V(s*(.185+wide),-.055-.09*up,.09-.04*up)),s=>[.75*up,0,s*.75]);
+      const GESTURES={open:()=>each(s=>V(s*.44,1.3,.42),s=>[.95,-s*.35,0]),over:()=>each(s=>V(s*.13,1.42,.26)),joined:()=>each(s=>V(s*.035,1.2,.58),s=>[1.1,s*1.35,0])};
+      const server=PracticeStage.hand(S,-1,null);server.position.set(1.04,TOP+.02,.2);server.rotation.y=Math.PI/2;server.visible=false;
+      const plate=S.tube(S.scene,.2,.19,.012,S.mat('#cfd6da','silver'),.76,TOP+.004,.18);plate.visible=false;
+      // ---------- where to look ----------
+      const VIEWS={
+        tray:{at:[0,.99,tall?.02:.31],dir:[0,1.05,1],w:1.76,h:1.42,d:.25},altar:{at:[0,1.03,tall?-.16:.06],dir:[0,.85,1],w:1.76,h:1.15,d:.25},
+        near:{at:[0,1.14,.08],dir:[0,.62,1],w:1.08,h:.9,d:.25},hold:{at:[.01,1.205,.2],dir:[0,.6,1],w:.62,h:.5,d:.12},side:{at:[.62,1.1,.08],dir:[-.06,.62,1],w:.82,h:.74,d:.2},
+        low:{at:[0,1.2,.1],dir:[0,.5,1],w:1.1,h:.95,d:.3},mid:{at:[0,1.3,.05],dir:[0,.36,1],w:1.2,h:1.1,d:.3},high:{at:[0,1.42,.05],dir:[0,.16,1],w:1.15,h:1.35,d:.35},
+        open:{at:[0,1.2,.05],dir:[0,.42,1],w:1.45,h:1.05,d:.3}
+      };
+      const look=(name,ms=900)=>S.view(VIEWS[name],ms);
+      // ---------- rings that show where something goes ----------
       const zones={};
-      for(const [id,x,z,r,label] of [['left',-.52,.06,.2,'Left'],['centre',0,.1,.24,'Centre'],['right',.45,.12,.15,'Right']]){
-        const g=S.group(S.scene,x,1.02,z),m=S.ownMat({color:WAIT,transparent:true,opacity:.85,side:THREE.DoubleSide,depthWrite:false});
+      for(const [id,r,label] of [['left',.19,'Left'],['centre',.27,'Middle'],['right',.19,'Right']]){
+        const g=S.group(S.scene,0,1.022,0),m=S.ownMat({color:WAIT,transparent:true,opacity:.85,side:THREE.DoubleSide,depthWrite:false});
         S.part(g,new THREE.RingGeometry(r-.02,r,40),m,0,0,0,-Math.PI/2);S.part(g,new THREE.CircleGeometry(r,32),S.ownMat({color:WAIT,transparent:true,opacity:.18,depthWrite:false}),0,-.002,0,-Math.PI/2);
-        S.tap(g,()=>act('zone:'+id));zones[id]={g,spot:S.spot(V(x,1.1,z),label,()=>act('zone:'+id),{kind:'place'})};
+        g.visible=false;S.tap(g,()=>act('zone:'+id));zones[id]={g,spot:S.spot(g,label,()=>act('zone:'+id),{kind:'place',dy:.06}).mark('off')};
       }
-      // The Host: two halves that part cleanly, and a small particle.
-      const host=S.group(),bread=S.mat('#f3dfb2'),halves=[-1,1].map(side=>{
-        const shape=new THREE.Shape();shape.absarc(0,0,.105,side<0?Math.PI/2:-Math.PI/2,side<0?Math.PI*1.5:Math.PI/2,false);shape.closePath();
-        const g=S.group(host);S.part(g,new THREE.ExtrudeGeometry(shape,{depth:.01,bevelEnabled:false,curveSegments:20}),bread);S.tap(g,()=>gesture());return g;
-      });
-      const particle=S.part(S.scene,new THREE.DodecahedronGeometry(.018,0),bread);particle.visible=false;
-      host.position.set(-.05,1.27,.3);host.rotation.x=-.5;host.visible=false;
-      const ripple=S.ownMat({color:'#ffe9a8',transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false});
-      const wave=S.part(S.scene,new THREE.RingGeometry(.02,.03,28),ripple,.13,1.235,.03,-Math.PI/2);
-      const cupZone=S.ring(S.scene,.1,.008,S.ownMat({color:WAIT}),.13,1.29,.03,Math.PI/2);cupZone.visible=false;
-      const hands=[-1,1].map(side=>{const g=PracticeStage.hand(S,side);g.scale.setScalar(.8);g.userData={side,goal:V(side*.62,1.0,1.08)};g.position.copy(g.userData.goal);return g;});
-      const reach=(at=null,gap=.13)=>{for(const h of hands)h.userData.goal=at?at.clone().add(V(h.userData.side*gap,-.02,.15)):V(h.userData.side*.62,1.0,1.08);};
-      const prepView={at:[0,.99,.3],dir:[0,1.05,1],w:1.72,h:1.42,d:.25},breakView={at:[0,1.14,.2],dir:[0,.72,1],w:.86,h:.76,d:.2};
-      S.view(state.steps[0].phase==='prep'?prepView:breakView,1);
-      let busy=false;
-      function settle(id,quick){
-        const g=things[id],goal=homes[id],from=g.scale.clone();labels[id]&&labels[id].remove();delete labels[id];
-        const land=()=>{
-          if(id==='missal'){g.userData.open.visible=true;g.userData.shut.visible=false;g.rotation.y=.22;}
-          reach();
-        };
-        if(id==='corporal')S.tween(quick?1:900,k=>{const e=Math.min(1,Math.max(0,k*2-1));g.scale.set(.34+(1-.34)*e,2.2+(1-2.2)*e,.34+(1-.34)*e);});
-        if(quick){g.position.copy(goal);land();}
-        else{const p=g.position.clone();S.tween(id==='corporal'?480:650,k=>{g.position.lerpVectors(p,goal,k);g.position.y+=Math.sin(k*Math.PI)*.12;reach(g.position,id==='missal'?.17:.12);},()=>{land();S.burst(goal.clone().add(V(0,.05,0)),undefined,10);});}
-        void from;
+      const showZones=(on,back=false)=>{
+        for(const [id,z] of Object.entries(zones)){z.g.visible=on;z.spot.mark('off',!on);}
+        zones.left.g.position.set(-.6,1.022,back?-.22:.08);zones.centre.g.position.set(0,1.022,.1);zones.right.g.position.set(.6,1.022,.08);
+      };
+      const guideMat=S.ownMat({color:WAIT,transparent:true,opacity:.9}),guide=S.ring(S.scene,.2,.009,guideMat,0,1.3,.1,Math.PI/2);guide.visible=false;
+      const streamMat=S.ownMat({color:'#8f2036',transparent:true,opacity:.9}),stream=S.tube(S.scene,.006,.005,1,streamMat);stream.visible=false;
+      const drop=S.ball(S.scene,.011,S.ownMat({color:'#8fcbe8'}),0,0,0);drop.visible=false;
+      const ripple=S.ownMat({color:'#ffe9a8',transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false}),wave=S.part(S.scene,new THREE.RingGeometry(.02,.03,28),ripple,0,1.2,0,-Math.PI/2);
+      const rings=()=>{wave.position.set(chalice.position.x,chalice.position.y+.72*wine.position.y+.008,chalice.position.z);S.tween(1000,k=>{wave.scale.setScalar(1+k*1.2);ripple.opacity=(1-k)*.8;});};
+      // ---------- helpers ----------
+      let busy=true,lift=null,pour=null,words=null,laid={},over=false;
+      const glide=(object,to,ms=700,arc=.12,then=null,gap=.12)=>{const from=object.position.clone();S.tween(ms,k=>{object.position.lerpVectors(from,to,k);object.position.y+=Math.sin(k*Math.PI)*arc;if(gap)around(object.position,gap);},()=>{if(gap)rest();then&&then();});};
+      const label=list=>{for(const [id,l] of Object.entries(labels))l.mark('off',!list.includes(id)).mark('chosen',false);};
+      const ends=(at,to,rx,then,ms=700)=>{const from=host.position.clone(),r0=host.rotation.x;onPaten=false;S.tween(ms,k=>{host.position.lerpVectors(from,to,k);host.rotation.x=r0+(rx-r0)*k;pinch(host.position,.5*(rx===FLAT?1-k:1));},then);};
+      // Words that are heard and read. The game goes on when they have ended; "Go on" skips them.
+      function speak(list,then,ms=1500){
+        if(!list?.length){c.later(ms,then);return;}
+        const show=text=>c.task('\u201C'+text+'\u201D',(list.find(l=>(l[2]||l[1])===text)||list[0])[0]==='ppl'?'Everyone answers.':'The Priest prays.');
+        show(list[0][2]||list[0][1]);
+        words={then,left:Math.min(6,1.2+list[0][1].length*.035)};c.voice.say(list,show);
+        c.dock([{text:'Go on',act:skip}],{columns:1});
       }
-      for(const id of state.placed)settle(id,true);
+      function skip(){const w=words;if(!w)return;words=null;c.voice.stop();c.dock([]);w.then();}
+      // ---------- one step after the other ----------
+      const CHOICES={offerBread:['paten','chalice','ciborium'],hosts:['ciborium','chalice'],wine:['wine','water'],water:['wine','water'],offerWine:['paten','chalice','ciborium'],wash:['bowl','missal','chalice'],
+        body:['paten','chalice','ciborium'],blood:['paten','chalice','ciborium'],doxology:['paten','chalice','ciborium'],commingle:['paten','chalice','ciborium']};
+      const FIRST=['corporal','missal','purificator','chalice'],GIFTS=['paten','ciborium'],onTray=id=>FIRST.includes(id)?FIRST:GIFTS;
+      const WAITS={corporal:-.58,missal:-.2,purificator:.15,chalice:.54,paten:-.26,ciborium:.26};
+      const step=()=>state.steps[state.index];
+      const fromTray=x=>x.kind==='place'&&x.object&&!laid[x.object];
+      function bring(list){for(const id of list)if(!laid[id]){const g=things[id];g.visible=true;const to=V(WAITS[id],.9,.74);g.position.copy(to).add(V(0,0,.5));S.tween(520,k=>{g.position.z=to.z+.5*(1-k);});}}
       function paint(){
-        const step=state.steps[state.index];c.progress(state.index,state.steps.length);
-        const prep=!state.done&&step.phase==='prep',fraction=state.done?state.steps[state.steps.length-1].phase==='fraction':!prep;
-        for(const z of Object.values(zones)){z.g.visible=prep&&!!state.selectedItem;z.spot.mark('off',!z.g.visible);}
-        for(const [id,l] of Object.entries(labels))l.mark('off',!prep||!!state.selectedItem).mark('chosen',state.selectedItem===id);
-        cupZone.visible=!state.done&&step.id==='commingle';
-        if(fraction&&!host.visible&&!state.hostBroken){host.visible=true;S.view(breakView,1100);reach(host.position,.19);}
-        if(state.done)return;
-        if(prep){
-          c.task(state.selectedItem?(step.object==='vessels'?'Where do the ':'Where does the ')+inline(names[step.object])+' go?':({corporal:'Spread the corporal.',missal:'Bring the Roman Missal.',purificator:'Lay the purificator.',vessels:'Bring the paten and chalice.'})[step.id],
-            state.selectedItem?'Tap a place on the altar.':'Tap what you need.');
-          c.dock([{text:'Hint',act:hint}]);
-        }else{
-          c.task({breakHost:'Lamb of God\u2026 Break the Host.',breakParticle:'Break off a small particle.',commingle:'Put the particle into the chalice.'}[step.id],
-            {breakHost:'Tap or swipe the Host.',breakParticle:'Tap the left half of the Host.',commingle:'Tap the chalice.'}[step.id]);
-          c.dock([{text:{breakHost:'Break the Host',breakParticle:'Break off a particle',commingle:'Into the chalice'}[step.id],kind:'primary',act:()=>act(step.target)}],{columns:1});
-        }
+        const x=step();busy=false;c.progress(state.index,state.steps.length);
+        if(fromTray(x)){tray.visible=true;bring(onTray(x.object));look('tray');label(onTray(x.object).filter(id=>!laid[id]));}
+        else if(['wine','water','wash'].includes(x.id)){
+          const wash=x.id==='wash';for(const id of wash?['bowl']:['wine','water']){if(!things[id].visible)things[id].position.copy(HOME[id]);things[id].visible=true;}server.visible=true;plate.visible=!wash;look('side');label(CHOICES[x.id]);
+        }else if(x.kind==='gesture'){look('open');label([]);}
+        else if(x.kind==='lift'&&!x.object)raise();
+        else{look(['breakHost','particle'].includes(x.id)?'hold':x.phase==='fraction'?'near':'altar');label(CHOICES[x.id]||[]);}
+        if(lift)return;
+        c.task(x.ask,x.tip||(x.object?'Tap what he needs.':''));
+        const tip={text:'Hint',act:hint};
+        if(x.kind==='gesture')c.dock([['open','Open hands'],['over','Over the gifts'],['joined','Joined hands']].map(([id,text])=>({text,act:()=>act('gesture:'+id)})),{columns:3});
+        else if(x.id==='breakHost'||x.id==='particle')c.dock([{text:x.id==='particle'?'Break off a piece':'Break the Host',kind:'primary',act:()=>act('do')}],{columns:1});
+        else c.dock([tip],{columns:1});
       }
-      function hint(){state=practiceAltarAction(state,'hint');c.cue('tick');c.say(state.message.replace(/^Hint: /,''),'hint');}
-      const gesture=()=>{const id=state.steps[state.index]?.id;if(id==='breakHost'||id==='breakParticle')act('action:'+id);};
+      function hint(){c.cue('tick');c.say(step().hint,'hint');}
+      function touch(id){
+        if(busy||state.done)return;
+        const x=step();
+        if(['breakHost','particle'].includes(x.id)){if(id==='host')act('do');return;}
+        if(id==='host')id='paten';
+        if(x.kind==='place'&&!x.object){if(CHOICES[x.id].includes(id))act('zone:'+id);return;}
+        if(x.object&&!state.selected&&(fromTray(x)?onTray(x.object).includes(id)&&!laid[id]:CHOICES[x.id]?.includes(id)))act('select:'+id);
+      }
       function act(action){
         if(busy||state.done)return;
-        const step=state.steps[state.index],prev=state;
-        if(action.startsWith('select:')&&(step.phase!=='prep'||state.placed.includes(action.slice(7))||state.selectedItem))return;
-        if(action.startsWith('zone:')&&action!=='zone:chalice'&&!state.selectedItem)return;
-        state=practiceAltarAction(state,action);
-        if(state.lastFeedback==='selected'){
-          c.cue('tick');c.say('');const g=things[step.object];S.tween(260,k=>{g.position.y=.9+k*.1;});reach(g.position.clone().add(V(0,.1,0)),.12);paint();return;
+        const x=step(),prev=state;state=practiceAltarAction(state,action);
+        if(state===prev)return;
+        if(state.ok===false){
+          c.cue('bad');c.say(state.message,'bad');
+          if(x.kind==='gesture'){GESTURES[action.slice(8)]?.();c.later(900,()=>{if(!state.done&&step()===x&&!busy)rest();});}
+          return;
         }
-        if(state.index===prev.index){c.cue('bad');c.say(state.message,'bad');return;}
-        busy=true;c.cue('ok');c.say(step.phase==='prep'?'Yes. ('+step.cite+')':step.prayer+' ('+step.cite+')','ok');
-        for(const z of Object.values(zones)){z.g.visible=false;z.spot.mark('off');}
-        if(step.phase==='prep')settle(step.object);
-        else if(step.id==='breakHost'){
-          const mid=host.position.clone();
-          S.tween(520,k=>{halves[0].position.x=-.045*k;halves[1].position.x=.045*k;halves[0].rotation.z=.1*k;halves[1].rotation.z=-.1*k;reach(host.position,.19+.05*k);});
-          S.burst(mid,'#fff6d8',14);
-        }else if(step.id==='breakParticle'){
-          particle.visible=true;const a=host.position.clone().add(V(-.1,-.07,.05)),b=V(.02,1.36,.22);
-          S.tween(650,k=>{particle.position.lerpVectors(a,b,k);hands[1].userData.goal=particle.position.clone().add(V(.05,-.01,.17));});
-        }else{
-          const a=particle.position.clone(),b=V(.13,1.23,.03);
-          S.tween(800,k=>{particle.position.lerpVectors(a,b,k);particle.position.y+=Math.sin(k*Math.PI)*.12;hands[1].userData.goal=particle.position.clone().add(V(.05,0,.17));},()=>{
-            particle.visible=false;reach();S.tween(1100,k=>{wave.scale.setScalar(1+k*1.7);ripple.opacity=(1-k)*.9;});
+        if(state.selected&&!prev.selected){c.cue('tick');c.say('');chosen(x,state.selected);return;}
+        busy=true;label([]);showZones(false);c.cue('ok');c.dock([]);c.progress(state.index,state.steps.length);c.say(state.message+cite(x.ref),'ok');
+        play(x,action);
+      }
+      function chosen(x,id){
+        const g=things[id];labels[id].mark('chosen');
+        if(x.kind==='place'){
+          for(const [k,l] of Object.entries(labels))l.mark('off',k!==id);
+          const y=g.position.y;S.tween(260,k=>{g.position.y=y+k*.1;});around(g.position.clone().add(V(0,.1,0)),.13);
+          showZones(true,GIFTS.includes(id));if(id==='ciborium'&&laid.ciborium)look('altar');
+          c.task('Where does the '+inline(PRACTICE_ALTAR_THINGS[id]).replace(' with the bread','')+' go?','Tap a place on the altar.');
+        }else if(x.kind==='lift')raise();
+        else if(x.kind==='do'){busy=false;act('do');}
+        else{
+          // The jug goes over the chalice, ready to pour.
+          label([]);busy=true;const wet=x.id==='water',to=chalice.position.clone().add(V(.1,.3,.02));streamMat.color.copy(S.tint(wet?'#8fcbe8':'#8f2036'));
+          const from=g.position.clone();S.tween(520,k=>{g.position.lerpVectors(from,to,k);g.rotation.z=.5*k;hands[1].userData.goal=g.position.clone().add(V(.05,.02,.16));},()=>{
+            busy=false;pour={id,g,on:false,level:0,held:0,wet};
+            c.task(wet?'Add only a little water.':'Pour the wine.',wet?'One short tap.':'Hold the button, or hold the jug.');
+            c.dock([{text:wet?'A little water':'Pour',kind:'primary hold',id:'pour',once:wet,hold:pouring}],{columns:1});
           });
         }
-        c.progress(state.index,state.steps.length);c.dock([]);
-        const pause=step.phase==='prep'?1150:2100;
-        c.later(pause,()=>{busy=false;if(state.done)c.finish(practiceAltarResult(state));else{c.say('');paint();}});
       }
-      S.tap(cupZone,()=>act('zone:chalice'));S.tap(things.vessels.userData.cup,()=>state.steps[state.index]?.id==='commingle'?act('zone:chalice'):act('select:vessels'));
+      // ---------- lifting ----------
+      const HEIGHT={low:[.13,.24,.36],mid:[.2,.32,.46],high:[.4,.55,.8]};
+      function raise(){
+        const x=step(),both=x.id==='doxology',id=both?'both':x.object?state.selected:x.id==='showChalice'?'chalice':'host',[low,middle,high]=HEIGHT[x.height];
+        label([]);look(x.height);
+        // The start: just above the altar, in the hands.
+        const base=id==='host'?x.over?V(chalice.position.x,CLOTH+.36,chalice.position.z+.02):V(0,1.2,.2):id==='paten'?V(0,CLOTH+.03,.2):V(0,CLOTH+.02,.1);
+        busy=true;lift={id,x,h:0,goal:0,low,middle,high,held:0,base,ready:false,locked:false,said:false};
+        const ready=()=>{lift.ready=true;busy=false;};
+        if(id==='host'){if(x.over)for(const [i,h] of halves.entries()){const p=h.position.clone(),r=h.rotation.z;S.tween(700,k=>{h.position.copy(p).multiplyScalar(1-k);h.rotation.z=r*(1-k);if(i===0)piece.visible=false;});}ends(null,base,UP,ready);}
+        else if(both){const a=paten.position.clone(),b=chalice.position.clone();S.tween(600,k=>{paten.position.lerpVectors(a,V(-.17,CLOTH+.03,.14),k);chalice.position.lerpVectors(b,V(.17,CLOTH+.02,.12),k);},ready);}
+        else{const g=things[id],a=g.position.clone();S.tween(600,k=>{g.position.lerpVectors(a,base,k);around(g.position,.15);},ready);}
+        guide.visible=true;guide.position.copy(base).add(V(0,middle+(id==='paten'?.01:id==='host'?0:.12),0));guide.scale.setScalar(both?1.75:id==='chalice'?.72:.95);guideMat.color.copy(S.tint(WAIT));
+        c.task(x.lift,'Drag up to the ring, or hold the button.');
+        c.dock([{text:'Lift',kind:'primary hold',id:'lift',hold:on=>{if(lift){lift.pull=on;c.pressed(on,'lift');}}}],{columns:1});
+      }
+      function lifting(dt){
+        const l=lift;if(!l.ready)return;
+        if(l.pull&&!l.locked){const d=l.middle-l.goal;l.goal+=Math.sign(d)*Math.min(Math.abs(d),dt*.42);}
+        l.h+=(l.goal-l.h)*Math.min(1,dt*9);
+        const y=l.h+(l.locked?Math.sin(S.clock*1.5)*.003:0);
+        const up=Math.min(1,.3+l.h*1.5);
+        if(l.id==='host'){host.position.set(l.base.x,l.base.y+y,l.base.z);pinch(host.position,Math.min(1.2,up+.3));}
+        else if(l.id==='both'){paten.position.y=CLOTH+.03+y;chalice.position.y=CLOTH+.02+y;each(s=>(s<0?paten:chalice).position.clone().add(V(s*.15,s<0?.03-.1*up:.03,.12)),s=>[.6*up,-s*.3,0]);}
+        else{const g=things[l.id];g.position.y=l.base.y+y;around(g.position.clone().add(V(0,l.id==='chalice'?.1:0,0)),l.id==='chalice'?.1:.16,l.id==='chalice'?up:up*.7);}
+        if(l.locked)return;
+        const inside=l.h>=l.low&&l.h<=l.high;guideMat.color.copy(S.tint(inside?GO:WAIT));l.held=inside?l.held+dt:0;
+        if(l.h>l.high+.06&&!l.said){l.said=true;c.say(l.x.height==='high'?'That is high enough.':'A little lower. He holds it only a little above the altar.'+cite(l.x.ref),'hint');}
+        if(l.held>.35){l.locked=true;l.goal=l.middle;press=null;act('do');}
+      }
+      // ---------- pouring ----------
+      function pouring(on){
+        const p=pour;if(!p||p.done||p.on===on)return;
+        p.on=on;c.pressed(on,'pour');
+        if(on){p.held=0;c.cue('pour');if(p.wet)fallDrop();return;}
+        if(p.wet&&p.held<.65){p.done=true;act('do');}
+      }
+      function fallDrop(){const a=pour.g.position.clone().add(V(-.1,.02,0)),b=chalice.position.y+.72*wine.position.y;drop.visible=true;S.tween(320,k=>{drop.position.set(chalice.position.x,a.y+(b-a.y)*k*k,chalice.position.z);},()=>{drop.visible=false;rings();});}
+      function flow(dt){
+        const p=pour;p.g.rotation.z+=((p.on?1.25:.5)-p.g.rotation.z)*Math.min(1,dt*10);
+        if(p.on)p.held+=dt;
+        const runs=p.on&&!p.done&&p.held>(p.wet?.4:.12);stream.visible=runs;
+        if(runs){const top=p.g.position.y+.03,bottom=chalice.position.y+.72*wine.position.y;stream.scale.y=top-bottom;stream.position.set(chalice.position.x+.012,(top+bottom)/2,chalice.position.z);}
+        if(!p.wet&&runs){p.level=Math.min(1,p.level+dt/1.9);fill(p.level*.92);if(p.level>=1){p.on=false;p.done=true;stream.visible=false;c.pressed(false,'pour');act('do');}}
+        if(p.wet&&p.on&&p.held>.9){p.on=false;c.pressed(false,'pour');stream.visible=false;act('slip:That is too much. Only a little water is added.'+cite('GIRM 142'));}
+      }
+      // ---------- what happens at each step ----------
+      function down(then){
+        // The camera bends the knee with him.
+        const v=VIEWS.low;S.view({...v,at:[0,.98,.1],dir:[0,.2,1]},520);c.later(1050,()=>{look('altar',620);c.later(520,then);});
+      }
+      const next=()=>{
+        c.say('');words=null;
+        if(state.done){over=true;c.finish(practiceAltarResult(state));return;}
+        const x=step(),before=state.steps[state.index-1];
+        if(before&&before.phase!==x.phase)turn(x,()=>open(x));else open(x);
+      };
+      // From one part of the Mass to the next.
+      function turn(x,then){
+        const last=x.phase==='fraction';everyone(last?'stand':'kneel');rest();look('mid');c.dock([]);
+        c.task(last?'After the Our Father and the sign of peace\u2026':'Then the Eucharistic Prayer begins.',last?'The choir begins the Lamb of God.':'Everyone kneels at the consecration.');c.later(2300,then);
+      }
+      function open(x){
+        if(x.phase==='fraction'&&onPaten&&x.id==='breakHost'){busy=true;c.dock([]);look('hold');ends(null,V(-.02,1.24,.24),UP,()=>{paint();});return;}
+        if(x.id==='behold')everyone('kneel');
+        if(x.before){busy=true;everyone('stand');look('open');label([]);GESTURES.joined();speak(x.before,()=>{rest();paint();});return;}
+        paint();
+      }
+      function play(x,action){
+        const id=x.object&&[].concat(x.object)[0],g=things[id],where=action.slice(5);
+        if(x.kind==='place'&&x.object){
+          const to=(x.zones.includes('centre')||!ASIDE[id]?HOME[id]:ASIDE[id][where]),spread=id==='corporal';laid[id]=true;
+          glide(g,to,spread?500:680,.12,()=>{if(id==='missal'){g.userData.open.visible=true;g.userData.shut.visible=false;g.rotation.y=.18;}
+            if(FIRST.every(k=>laid[k])&&!laid.paten||GIFTS.every(k=>laid[k]))tray.visible=false;},id==='missal'?.17:.12);
+          if(spread){c.cue('cloth');S.tween(950,k=>{const e=Math.min(1,Math.max(0,k*2-1));g.scale.set(.3+.7*e,2.2-1.2*e,.3+.7*e);});}
+          c.later(1350,next);return;
+        }
+        if(x.kind==='lift'){
+          const l=lift;guideMat.color.copy(S.tint(GO));c.later(500,()=>{guide.visible=false;});
+          if(x.bell)c.cue('altarBell');
+          if(l.id==='host')glow=.8;if(x.id==='showHost')labels.paten.say('Paten with the Host');
+          const lower=()=>{
+            l.ready=false;glow=0;c.dock([]);
+            const settle=()=>{lift=null;rest();if(x.height==='high'||x.id==='behold')c.say('');if(x.bell){c.task('He genuflects.','');down(next);}else c.later(500,next);};
+            if(l.id==='host'){if(x.id==='behold'){lift=null;next();return;}ends(null,paten.position.clone().add(V(0,.02,0)),FLAT,()=>{onPaten=true;settle();},800);}
+            else if(l.id==='both'){const a=paten.position.clone(),b=chalice.position.clone();S.tween(800,k=>{paten.position.lerpVectors(a,HOME.paten,k);chalice.position.lerpVectors(b,HOME.chalice,k);},settle);}
+            else glide(things[l.id],HOME[l.id],800,0,settle,.15);
+          };
+          speak(x.voice,lower,x.bell?3000:1600);if(x.bell)c.task(l.id==='host'?'He shows the Host.':'He shows the chalice.','The bell rings.');return;
+        }
+        if(x.kind==='pour'||x.kind==='drop'){
+          const p=pour,from=p.g.position.clone(),r=p.g.rotation.z;pour=null;stream.visible=false;
+          if(x.kind==='drop')fill(1);
+          S.tween(520,k=>{p.g.position.lerpVectors(from,HOME[p.id],k);p.g.rotation.z=r*(1-k);hands[1].userData.goal=p.g.position.clone().add(V(.05,.02,.16));},rest);
+          speak(x.voice,()=>{if(x.kind==='drop')for(const k of ['wine','water'])things[k].visible=plate.visible=server.visible=false;next();},1500);return;
+        }
+        if(x.kind==='gesture'){GESTURES[x.gesture]();speak(x.voice,()=>{if(x.phase==='consecration')c.later(200,next);else c.later(700,next);rest();},1800);if(x.phase==='prep')c.task('He says the Prayer over the Offerings.','');return;}
+        if(x.id==='wash'){
+          const jug=bowl.userData.jug,at=bowl.position.clone();each(s=>at.clone().add(V(s*.05,.1,.1)));c.cue('pour');
+          streamMat.color.copy(S.tint('#8fcbe8'));
+          S.tween(500,k=>{jug.position.y=.26*k;jug.position.x=.17-.03*k;jug.rotation.z=1.2*k;},()=>{stream.visible=true;stream.scale.y=.1;stream.position.copy(at).add(V(.0,.15,-.0));S.tween(1100,()=>{},()=>{stream.visible=false;S.tween(400,k=>{jug.position.y=.26*(1-k);jug.rotation.z=1.2*(1-k);});});});
+          speak(x.voice,()=>{bowl.visible=server.visible=false;rest();next();},1900);return;
+        }
+        if(x.id==='body'){look('low');ends(null,V(0,1.2,.2),UP,()=>{});speak(x.voice,next,1800);return;}
+        if(x.id==='blood'){look('low');glide(chalice,V(0,CLOTH+.06,.1),700,.03,()=>around(chalice.position.clone().add(V(0,.08,0)),.1),.1);speak(x.voice,next,1800);return;}
+        if(x.id==='breakHost'){
+          // One clean break over the paten. Nothing falls.
+          S.tween(900,k=>{for(const [i,h] of halves.entries()){const s=i?1:-1;h.position.x=s*.032*k;h.rotation.z=-s*.09*k;}piece.position.x=-.032*k;piece.rotation.z=.09*k;pinch(host.position,.5,.03*k);});
+          speak(x.voice,next,1600);return;
+        }
+        if(x.id==='particle'){
+          // The right hand takes the small piece and keeps hold of it.
+          const a=piece.position.clone(),r=piece.rotation.z,b=V(.09,-.03,.05);
+          S.tween(900,k=>{piece.position.lerpVectors(a,b,k);piece.rotation.z=r*(1-k);hands[1].userData.goal=host.position.clone().add(piece.position).add(V(.1,-.13,.09));});
+          c.later(1500,next);return;
+        }
+        // The small piece goes into the chalice, in the hand all the way.
+        const follow=()=>{const w=host.localToWorld(piece.position.clone().add(V(-.02,-.07,0)));hands[1].userData.goal=w.add(V(.1,-.02,.09));};
+        const a=host.worldToLocal(chalice.position.clone().add(V(0,.3,0))),b=host.worldToLocal(chalice.position.clone().add(V(0,.21,0))),p=piece.position.clone();
+        S.tween(900,k=>{piece.position.lerpVectors(p,a,k);follow();},()=>S.tween(450,k=>{piece.position.lerpVectors(a,b,k);follow();},()=>{piece.visible=false;rings();}));
+        speak(x.voice,()=>{busy=true;rest();c.say('');c.task('He genuflects.','');const v=VIEWS.low;S.view({...v,at:[0,.98,.1],dir:[0,.2,1]},520);c.later(1050,next);},1800);
+      }
+      // ---------- the altar as each part finds it ----------
+      if(c.option==='prep'||c.option==='full')everyone('sit');
+      else{
+        tray.visible=false;
+        for(const id of [...FIRST,...GIFTS]){const g=things[id];laid[id]=g.visible=true;g.scale.setScalar(id==='corporal'?1:g.scale.x);g.position.copy(HOME[id]);}
+        things.missal.userData.open.visible=true;things.missal.userData.shut.visible=false;things.missal.rotation.y=.18;fill(1);if(c.option==='fraction')labels.paten.say('Paten with the Host');
+        everyone(c.option==='consecration'?'kneel':'stand');
+      }
       S.orbit.maxYaw=.3;S.orbit.maxPitch=.2;
-      paint();
+      look(tray.visible?'tray':'altar',1);open(step());
+      let press=null;
+      const perMetre=()=>{const at=lift.base.clone(),a=at.clone().project(S.cam),b=at.add(V(0,.5,0)).project(S.cam);return Math.max(60,Math.abs(a.y-b.y)*S.size.h);};
       return {
-        swipe(dx,dy){if(Math.hypot(dx,dy)>30&&state.steps[state.index]?.phase==='fraction'&&state.steps[state.index].id!=='commingle'){gesture();return true;}return false;},
+        down(x,y){
+          if(lift?.ready&&!lift.locked){press={y,from:lift.goal};return true;}
+          if(pour&&!pour.done){pouring(true);press={};return true;}
+          return false;
+        },
+        move(x,y){if(press&&lift&&!lift.locked)lift.goal=Math.max(0,Math.min(1,press.from+(press.y-y)/perMetre()));},
+        up(id,cancelled){const p=press;press=null;if(p&&pour)cancelled?pour.on=false:pouring(false);},
+        swipe(dx,dy){const x=!busy&&!state.done&&step();if(x&&Math.hypot(dx,dy)>30&&['breakHost','particle'].includes(x.id)){act('do');return true;}return false;},
+        key(k){if(!lift?.ready||lift.locked||k!=='ArrowUp'&&k!=='ArrowDown')return false;lift.goal=Math.max(0,Math.min(1,lift.goal+(k==='ArrowUp'?.06:-.06)));return true;},
+        leave(){press=null;if(lift)lift.pull=false;if(pour){pour.on=false;c.pressed(false,'pour');}},
         update(dt){
-          for(const h of hands){h.position.lerp(h.userData.goal,Math.min(1,dt*9));}
-          if(host.visible)host.position.y=1.27+Math.sin(S.clock*1.4)*.004;
-          cupZone.scale.setScalar(1+Math.sin(S.clock*5)*.08);
+          if(over)return;
+          if(words&&(words.left-=dt)<=0&&!c.voice.speaking)skip();
+          if(lift)lifting(dt);
+          if(pour)flow(dt);
+          for(const h of hands){const k=Math.min(1,dt*8),u=h.userData;h.position.lerp(u.goal,k);h.rotation.x+=(u.turn[0]-h.rotation.x)*k;h.rotation.z+=(u.turn[1]-h.rotation.z)*k;h.rotation.y+=(u.turn[2]-h.rotation.y)*k;}
+          host.visible=paten.visible;halo.material.opacity+=(glow-halo.material.opacity)*Math.min(1,dt*3);
+          if(onPaten){host.position.copy(paten.position).add(V(0,.02,0));host.rotation.x=FLAT;}
         }
       };
     }

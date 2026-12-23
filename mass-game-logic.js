@@ -1663,7 +1663,7 @@ const PRACTICE_GAME_META={
   MG10:{id:'MG10',category:'handson',categoryLabel:'Virtual Coordination',icon:'thurible',modeLabel:'Timing',tagline:'Swing it out, then pull it back before it burns your hand.'},
   MG11:{id:'MG11',category:'handson',categoryLabel:'Virtual Coordination',icon:'candle',modeLabel:'Steady hand',tagline:'Carry the flame to the wick against the breeze.'},
   MG12:{id:'MG12',category:'handson',categoryLabel:'Virtual Coordination',icon:'lamp',modeLabel:'Hold & release',tagline:'Hold each coal in the candle flame until it catches.'},
-  MG13:{id:'MG13',category:'handson',categoryLabel:'Virtual Coordination',icon:'altar',modeLabel:'First person',tagline:'Prepare the altar and break the Host, through the Priest\u2019s eyes.'},
+  MG13:{id:'MG13',category:'handson',categoryLabel:'Virtual Coordination',icon:'altar',modeLabel:'First person',tagline:'Offer the bread and wine, show the Host and the chalice, and break the Host, through the Priest\u2019s eyes.'},
   MG14:{id:'MG14',category:'sound',categoryLabel:'Bells & Music',icon:'bell',modeLabel:'Music',tagline:'Pull the ropes in time and play a tune on the bells.'},
   MG15:{id:'MG15',category:'preparation',categoryLabel:'Preparation & Care',icon:'vestment',modeLabel:'Dress up',tagline:'Put the vestments on, set them straight, choose the right colour, or design your own.'},
   MG16:{id:'MG16',category:'sound',categoryLabel:'Bells & Music',icon:'bell',modeLabel:'Right moment',tagline:'Watch the Priest and ring at just the right moment.'},
@@ -1840,111 +1840,68 @@ function practiceHandsOnResult(state){
   const units=state.id==='MG10'?2:1,goals=state.id==='MG10'?9:3;
   return {correct:state.correct,total:Math.max(goals,state.attempts)*units,details:[]};
 }
-const PRACTICE_ALTAR_MODES={
-  full:{id:'full',label:'Full Altar Sequence (Prep & Fraction)'},
-  prep:{id:'prep',label:'Preparation of the Altar & Gifts'},
-  fraction:{id:'fraction',label:'Fraction & Commingling (Agnus Dei)'}
-};
+// ---------- MG13: At the altar ----------
+const PRACTICE_ALTAR_MODES={prep:'1. Preparing the gifts',consecration:'2. The consecration',fraction:'3. Breaking the Host',full:'All three parts'};
+const PRACTICE_ALTAR_THINGS={corporal:'Corporal',missal:'Roman Missal',purificator:'Purificator',chalice:'Chalice',paten:'Paten with the bread',ciborium:'Ciborium',wine:'Wine',water:'Water',bowl:'Jug and bowl'};
+// kind: `place` a thing somewhere, `lift` it to a height, `pour`, let a `drop` fall, `do` something with it, or make a
+// `gesture`. `zones`: where it may go; `notThere`: why not elsewhere. `before` and `voice`: words heard before and after,
+// as [who, words, words as shown]. All of them have a recording.
 const PRACTICE_ALTAR_STEPS=[
-  {id:'corporal',phase:'prep',title:'Spread the corporal',target:'zone:centre',object:'corporal',prompt:'Spread the folded linen corporal flat at the centre of the altar.',prayer:'Preparation of the Altar (Order of Mass 21)',cite:'GIRM 73, 139'},
-  {id:'missal',phase:'prep',title:'Place the Roman Missal',target:'zone:left',object:'missal',prompt:'Set the Roman Missal open on the left side of the altar.',prayer:'Preparation of the Altar (Order of Mass 21)',cite:'GIRM 73, 139'},
-  {id:'purificator',phase:'prep',title:'Lay the purificator',target:'zone:right',object:'purificator',prompt:'Place the folded purificator beside the corporal on the right.',prayer:'Preparation of the Altar (Order of Mass 21)',cite:'GIRM 73, 139'},
-  {id:'vessels',phase:'prep',title:'Centre paten and chalice',target:'zone:centre',object:'vessels',prompt:'Bring the paten with bread and the chalice of wine onto the corporal.',prayer:'Blessed are you, Lord God of all creation…',cite:'GIRM 74, 141–142'},
-  {id:'breakHost',phase:'fraction',title:'Break the Host',target:'action:breakHost',object:'host',prompt:'Hold the consecrated Host over the paten with both hands and break it cleanly in two.',prayer:'Lamb of God, you take away the sins of the world…',cite:'GIRM 83, 155'},
-  {id:'breakParticle',phase:'fraction',title:'Detach a small particle',target:'action:breakParticle',object:'hostLeft',prompt:'Break off a small particle from the left half of the Host over the paten.',prayer:'Lamb of God, you take away the sins of the world, grant us peace.',cite:'GIRM 83, 155'},
-  {id:'commingle',phase:'fraction',title:'Place particle in the chalice',target:'zone:chalice',object:'particle',prompt:'Place the small particle into the chalice for the commingling.',prayer:'May this mingling of the Body and Blood of our Lord Jesus Christ bring eternal life to us who receive it.',cite:'GIRM 83, 155'}
+  {id:'corporal',phase:'prep',kind:'place',object:'corporal',zones:['centre'],ask:'Spread the corporal.',hint:'The square linen cloth goes in the middle of the altar.',why:'The bread and wine will stand on the corporal.',ref:'GIRM 73, 139'},
+  {id:'missal',phase:'prep',kind:'place',object:'missal',zones:['left'],ask:'Bring the Roman Missal.',hint:'Here the book goes on the left, so that the Priest can read from it.',why:'The Priest reads the prayers from the Missal.',ref:'GIRM 73, 139'},
+  {id:'purificator',phase:'prep',kind:'place',object:'purificator',zones:['right'],ask:'Lay down the purificator.',hint:'This small cloth lies beside the corporal, on the right.',why:'The chalice is dried with the purificator.',ref:'GIRM 73, 139'},
+  {id:'chalice',phase:'prep',kind:'place',object:'chalice',zones:['right'],ask:'Bring the chalice.',hint:'It waits on the right, because the wine is poured there.',notThere:'Not there yet. The chalice is still empty, and the wine is poured at the side of the altar.',why:'The empty chalice waits at the side, where the wine is poured.',ref:'GIRM 139, 142'},
+  {id:'paten',phase:'prep',kind:'place',object:'paten',zones:['left','right'],ask:'The gifts are brought up. Bring the paten.',tip:'It holds the large host.',hint:'It waits at one side, left or right.',notThere:'Not on the corporal yet. First he lifts it up and blesses God.',why:'The paten waits at the side until the bread is offered.',ref:'GIRM 140\u2013141'},
+  {id:'ciborium',phase:'prep',kind:'place',object:'ciborium',zones:['left','right'],ask:'Bring the ciborium.',tip:'It holds the hosts for the people.',hint:'It waits at one side, left or right.',notThere:'Not on the corporal yet. First the bread is offered.',why:'The hosts for the people are brought to the altar with the other gifts.',ref:'GIRM 73, 140'},
+  {id:'offerBread',phase:'prep',kind:'lift',object:'paten',height:'low',ask:'What does he offer first?',hint:'The bread comes first, then the wine.',lift:'Hold the paten a little above the altar.',why:'He holds the paten slightly raised with both hands, and then puts it on the corporal.',ref:'GIRM 141',voice:[['P','Blessed are you, Lord God of all creation','Blessed are you, Lord God of all creation\u2026']]},
+  {id:'hosts',phase:'prep',kind:'place',object:'ciborium',zones:['centre'],ask:'The other hosts are offered too.',hint:'The ciborium goes onto the corporal, beside the paten.',why:'The hosts that will be consecrated stand on the corporal.',ref:'GIRM 141'},
+  {id:'wine',phase:'prep',kind:'pour',object:'wine',ask:'What goes into the chalice first?',tip:'He stands at the side of the altar.',hint:'First the wine, then a little water.',why:'The wine is poured first, at the side of the altar.',ref:'GIRM 142'},
+  {id:'water',phase:'prep',kind:'drop',object:'water',ask:'And what is added to the wine?',hint:'A little water.',why:'Only a little water is added to the wine.',ref:'GIRM 142',voice:[['P','By the mystery of this water and wine may we come to share in the divinity of Christ who humbled himself to share in our humanity.']]},
+  {id:'offerWine',phase:'prep',kind:'lift',object:'chalice',height:'low',ask:'What does he offer now?',hint:'The chalice.',lift:'Hold the chalice a little above the altar.',why:'He raises the chalice a little with both hands, and then puts it on the corporal.',ref:'GIRM 142',voice:[['P','Blessed are you fruit of the vine','Blessed are you\u2026 fruit of the vine\u2026']]},
+  {id:'wash',phase:'prep',kind:'do',object:'bowl',ask:'What does he do next, at the side?',hint:'He washes his hands.',why:'He washes his hands at the side of the altar.',ref:'GIRM 145',voice:[['P','Wash me, O Lord, from my iniquity and cleanse me from my sin.']]},
+  {id:'prayer',phase:'prep',kind:'gesture',gesture:'open',ask:'The Prayer over the Offerings.',tip:'How does he hold his hands?',hint:'He opens his hands to pray for everyone.',why:'He says the Prayer over the Offerings with open hands, and everyone answers Amen.',ref:'GIRM 146',
+    before:[['P','Pray, brethren, that my sacrifice and yours may be acceptable to God, the almighty Father.'],['ppl','May the Lord accept the sacrifice at your hands for the praise and glory of his name, for our good and the good of all his holy Church.']],voice:[['ppl','Amen.']]},
+  {id:'epiclesis',phase:'consecration',kind:'gesture',gesture:'over',ask:'He asks for the Holy Spirit to come upon the gifts.',tip:'How does he hold his hands?',hint:'He holds them over the bread and wine.',why:'He holds his hands over the gifts as he asks for the Holy Spirit.',ref:'GIRM 79c',voice:[['P','Make holy, therefore, these gifts, we pray','Make holy, therefore, these gifts, we pray\u2026']]},
+  {id:'body',phase:'consecration',kind:'do',object:'paten',ask:'What does he take first?',hint:'He takes the bread.',why:'He takes the bread and says the words of Jesus.',ref:'GIRM 79d',voice:[['P','TAKE THIS, ALL OF YOU, AND EAT OF IT, FOR THIS IS MY BODY, WHICH WILL BE GIVEN UP FOR YOU.']]},
+  {id:'showHost',phase:'consecration',kind:'lift',height:'high',ask:'Show the Host to the people.',hint:'High enough for everyone to see.',lift:'Lift it high enough for everyone to see.',why:'He shows the Host to the people, puts it back on the paten, and genuflects.',ref:'GIRM 150, 274',bell:true},
+  {id:'blood',phase:'consecration',kind:'do',object:'chalice',ask:'What does he take now?',hint:'He takes the chalice.',why:'He takes the chalice and says the words of Jesus.',ref:'GIRM 79d',voice:[['P','TAKE THIS, ALL OF YOU, AND DRINK FROM IT, FOR THIS IS THE CHALICE OF MY BLOOD DO THIS IN MEMORY OF ME.','TAKE THIS, ALL OF YOU, AND DRINK FROM IT, FOR THIS IS THE CHALICE OF MY BLOOD\u2026 DO THIS IN MEMORY OF ME.']]},
+  {id:'showChalice',phase:'consecration',kind:'lift',height:'high',ask:'Show the chalice to the people.',hint:'High enough for everyone to see.',lift:'Lift it high enough for everyone to see.',why:'He shows the chalice to the people, puts it on the corporal, and genuflects.',ref:'GIRM 150, 274',bell:true},
+  {id:'doxology',phase:'consecration',kind:'lift',object:['paten','chalice'],height:'mid',ask:'The end of the Eucharistic Prayer. What does he lift up?',tip:'Tap it.',hint:'The paten with the Host and the chalice, both together.',lift:'Lift them both up.',why:'He lifts up the paten with the Host and the chalice together, and everyone answers Amen.',ref:'GIRM 151',voice:[['P','Through him, and with him, and in him, O God, almighty Father, in the unity of the Holy Spirit, all glory and honor is yours, for ever and ever.'],['ppl','Amen.']]},
+  {id:'breakHost',phase:'fraction',kind:'do',ask:'Lamb of God\u2026 Break the Host.',tip:'Tap it, or swipe across it.',hint:'He breaks the Host in two over the paten.',why:'He breaks the Host over the paten while the Lamb of God is sung.',ref:'GIRM 83, 155',voice:[['ppl','Lamb of God, you take away the sins of the world grant us peace.','Lamb of God, you take away the sins of the world\u2026 grant us peace.']]},
+  {id:'particle',phase:'fraction',kind:'do',ask:'Break off a small piece.',tip:'Tap the left half.',hint:'A small piece comes from one of the halves.',why:'He breaks a small piece from the Host.',ref:'GIRM 83, 155'},
+  {id:'commingle',phase:'fraction',kind:'place',zones:['chalice'],ask:'Where does the small piece go?',tip:'Tap the place.',hint:'It goes into the chalice.',notThere:'Not there. It goes into the chalice.',why:'He puts the small piece into the chalice: the Body and Blood of the Lord are one.',ref:'GIRM 83, 155',voice:[['P','May this mingling of the Body and Blood of our Lord Jesus Christ bring eternal life to us who receive it.']]},
+  {id:'behold',phase:'fraction',kind:'lift',height:'low',over:'chalice',ask:'Show the people the Lamb of God.',hint:'He holds the Host a little above the chalice.',lift:'Hold the broken Host together, a little above the chalice.',why:'He genuflects, and holds the Host a little above the paten or the chalice, facing the people.',ref:'GIRM 157',voice:[['P','Behold the Lamb of God, behold him who takes away the sins of the world. Blessed are those called to the supper of the Lamb.'],['ppl','Lord, I am not worthy that you should enter under my roof, but only say the word and my soul shall be healed.']]}
 ];
-function applyAltarStepState(next,step){
-  if(step.phase==='prep'&&!next.placed.includes(step.id))next.placed=[...next.placed,step.id];
-  else if(step.id==='breakHost')next.hostBroken=true;
-  else if(step.id==='breakParticle')next.particleBroken=true;
-  else if(step.id==='commingle')next.commingled=true;
-}
-function practiceAltarRound(mode='full'){
+function practiceAltarRound(mode='prep'){
   if(!Object.hasOwn(PRACTICE_ALTAR_MODES,mode))throw new RangeError('Unsupported altar practice mode');
-  const steps=PRACTICE_ALTAR_STEPS
-    .filter(s=>mode==='full'||s.phase===mode)
-    .map(s=>({...s}));
-  const initialPlaced=mode==='fraction'?['corporal','missal','purificator','vessels']:[];
-  return {
-    id:'MG13',
-    mode,
-    steps,
-    index:0,
-    placed:initialPlaced,
-    hostBroken:false,
-    particleBroken:false,
-    commingled:false,
-    selectedItem:null,
-    attempts:0,
-    correct:0,
-    mistakes:0,
-    hintsUsed:0,
-    lastFeedback:'',
-    done:false,
-    message:steps[0].prompt
-  };
+  return {id:'MG13',mode,steps:PRACTICE_ALTAR_STEPS.filter(s=>mode==='full'||s.phase===mode),index:0,selected:null,missed:[],ok:null,message:'',done:false};
 }
+// action: 'select:thing', 'zone:place', 'gesture:open' or 'gesture:over', 'do' when the lifting, pouring or breaking is
+// done, and 'slip:words' when it went wrong. The first try at each step counts.
 function practiceAltarAction(state,action){
-  if(state.done)return {...state};
-  const step=state.steps[state.index];
-  const next={...state,placed:[...state.placed],steps:state.steps};
-  if(action==='hint'){
-    next.hintsUsed++;
-    next.lastFeedback='hint';
-    next.message='Hint: '+step.prompt+' ('+step.cite+')';
-    return next;
+  if(state.done)return state;
+  const step=state.steps[state.index],[verb,what]=[action.split(':')[0],action.slice(action.indexOf(':')+1)],things=[].concat(step.object||[]);
+  const miss=message=>({...state,ok:false,message,missed:state.missed.includes(step.id)?state.missed:[...state.missed,step.id]});
+  const pass=()=>{const index=state.index+1;return {...state,ok:true,index,selected:null,message:step.why,done:index>=state.steps.length};};
+  if(verb==='slip')return miss(what);
+  if(verb==='select'){
+    if(!things.length||state.selected)return state;
+    return things.includes(what)?{...state,ok:null,selected:what,message:''}:miss('Not that yet. '+step.hint);
   }
-  if(action==='skip'){
-    applyAltarStepState(next,step);
-    next.attempts++;
-    next.mistakes++;
-    next.index++;
-    next.selectedItem=null;
-    next.lastFeedback='skip';
-    next.done=next.index>=next.steps.length;
-    next.message='Skipped: '+step.title+'.';
-    return next;
+  if(verb==='zone'){
+    if(step.kind!=='place'||things.length&&!state.selected)return state;
+    return step.zones.includes(what)?pass():miss(step.notThere&&(what==='centre'||!things.length)?step.notThere:'Not there. '+step.hint);
   }
-  if(typeof action==='string'&&action.startsWith('select:')){
-    const item=action.slice(7);
-    if(item===step.object){
-      next.selectedItem=item;
-      next.lastFeedback='selected';
-      next.message='Good. Now tap where it goes.';
-      return next;
-    }
-    next.attempts++;
-    next.mistakes++;
-    next.lastFeedback='bad';
-    next.message='Not that one yet. Next: '+step.title.toLowerCase()+' ('+step.cite+').';
-    return next;
+  if(verb==='gesture'){
+    if(step.kind!=='gesture')return state;
+    return step.gesture===what?pass():miss('Not like that. '+step.hint);
   }
-  if((action===step.target||action==='step')&&(!state.selectedItem||state.selectedItem===step.object)){
-    applyAltarStepState(next,step);
-    next.attempts++;
-    next.correct++;
-    next.index++;
-    next.selectedItem=null;
-    next.lastFeedback='ok';
-    next.done=next.index>=next.steps.length;
-    next.message=next.done?'Altar rite complete: '+step.title+'.':'Completed: '+step.title+' ('+step.cite+').';
-    return next;
-  }
-  next.attempts++;
-  next.mistakes++;
-  next.lastFeedback='bad';
-  if(typeof action==='string'&&action.startsWith('zone:')&&step.target.startsWith('zone:')){
-    next.message='Wrong place on the altar — '+step.prompt+' ('+step.cite+')';
-  }else if(typeof action==='string'&&action.startsWith('action:')){
-    next.message='Not that gesture yet — '+step.title+' ('+step.cite+').';
-  }else{
-    next.message='First complete: '+step.title+' ('+step.cite+').';
-  }
-  return next;
+  if(verb==='do'&&!['place','gesture'].includes(step.kind)&&(!things.length||state.selected))return pass();
+  return state;
 }
 function practiceAltarResult(state){
-  return {correct:state.correct,total:Math.max(state.steps.length,state.attempts),details:[]};
+  const details=state.steps.map(s=>({correct:!state.missed.includes(s.id),text:s.why,ref:s.ref}));
+  return {correct:details.filter(d=>d.correct).length,total:details.length,details};
 }
 const PRACTICE_SCENARIOS=[
   {id:'weekday',name:'Weekday Mass - one altar server',fields:{serverCount:1,deacon:false,incense:false,lectorProcession:false,giftsProcession:false}},
@@ -3570,7 +3527,7 @@ function normaliseMenuLayout(id){
 if(typeof module!=='undefined')module.exports={GAME_LEVELS,defaultGameLevel,normaliseExposition,EXPOSITION_ROLES,normaliseBaptismRite,BAPTISM_ROLES,normaliseFuneralRite,FUNERAL_ROLES,normaliseCorpusRite,CORPUS_ROLES,RITE_ROLES,isDevotionRite,devotionPreTasks,devotionPostTasks,isGuided,setCrossPlaces,autoAnswer,GAME_ROLES,GAME_PLACES,normaliseGameOptions,deriveDuties,buildDecision,checkAnswer,scoreDecision,planLapses,deriveCues,sacristanSetup,sacristanPackAway,sacristanOpening,cupboardOrder,hintDelay,SACRISTAN_ARRIVAL,CUPBOARD,deriveSoundCues,preProcessionBell,rewindCues,buildBook,preMassTasks,postMassTasks,setPewLayout,inPews,routeBetween,buildSearchIndex,searchEntries,nextUseFor,SEARCH_CATEGORIES,SEARCH_OBJECTS,GAME_PRESETS,applyPreset,matchingPreset,presetForOptions,PATH_BRANCHES,CELEBRATIONS,SENIORITY_RANKS,MARK_NAMES,MARK_STARS,TWO_STAR_PERCENT,THREE_STAR_PERCENT,celebrationById,celebrationAvailable,celebrationForPreset,emptyProgress,normaliseProgress,markFor,recordCelebration,celebrationStatus,seniorityFor,nextRank,nextRecommended,liturgicalBreviary,LITURGICAL_COLOUR_HEX,LITURGICAL_LATIN_NAME,GIRM_COLOUR_RATIONALE};
 if(typeof module!=='undefined')Object.assign(module.exports,{PRACTICE_STORAGE_KEY,PRACTICE_SCENARIOS,
   PRACTICE_GAMES,PRACTICE_GAME_META,practiceHandsOn,practiceHandsOnTick,practiceHandsOnAim,practiceHandsOnAction,practiceHandsOnResult,
-  PRACTICE_ALTAR_MODES,PRACTICE_ALTAR_STEPS,practiceAltarRound,practiceAltarAction,practiceAltarResult,
+  PRACTICE_ALTAR_MODES,PRACTICE_ALTAR_THINGS,PRACTICE_ALTAR_STEPS,practiceAltarRound,practiceAltarAction,practiceAltarResult,
   practiceOptions,practiceScenarioBrief,practiceTableau,practiceChurchRound,practiceSacristyRound,practiceSacristyCards,practiceInspectionRound,practiceInspectionAnswer,practiceProcessionRound,
   practiceSacristyResult,practiceProcessionResult,PRACTICE_SEQUENCE_SCENARIOS,practiceSequenceRound,practiceSequenceAnswer,
   PRACTICE_BOOK_ROLES,PRACTICE_RIBBON_COLOURS,practiceBookRound,practiceBookRibbonResult,practiceBookFindAnswer,

@@ -1,5 +1,5 @@
 'use strict';
-// The Practice room: the full-screen shell around the mini-games. It owns the instruction line, the thumb
+// The Practice room: the full-screen shell around the mini-games. It owns the question, the thumb
 // buttons, the hub, the how-to-play and result cards, the records and the input. The scenes are built by
 // mass-game-practice-3d.js and mass-game-practice-games.js. The celebration itself is never rebuilt.
 const PracticeRoom=(()=>{
@@ -81,8 +81,9 @@ const PracticeRoom=(()=>{
   }
 
   // ---------- the card that sits over the scene: hub, how to play, results ----------
+  let pressed=false;
   function sheet(kind,label,...children){
-    const s=byId('practiceSheet');
+    const s=byId('practiceSheet');pressed=false;
     s.className=kind;s.setAttribute('aria-label',label);s.replaceChildren(...children);s.hidden=false;s.scrollTop=0;
     byId('practiceRoom').dataset.sheet=kind;
     // The game below waits, and cannot be reached with the keyboard, while a card is open.
@@ -155,7 +156,7 @@ const PracticeRoom=(()=>{
     if(!round)return;
     const old=round;round=null;
     old.ended=true;old.play?.stop?.();old.stage.dispose();voice.stop();timer(null);
-    byId('practiceSpots').replaceChildren();byId('practiceChoices').replaceChildren();
+    byId('practiceSpots').replaceChildren();clearChoices();
     say('');task('','');
     if(old.church&&saved)camera3d.clearViewOffset();
   }
@@ -164,6 +165,7 @@ const PracticeRoom=(()=>{
   function start(id,intro=false,change={}){
     const game=PracticeGames[id],chosen=chosenOptions[id]={...Object.fromEntries(questionsOf(game).map(q=>[q.key,q.value])),...chosenOptions[id],...change};
     stop();
+    const asks=questionsOf(game).length>0;
     const me=round={id,game,church:!!game.usesChurch,chosen,seed:Date.now()+':'+(++serial),timers:[],paused:false,ended:false};
     byId('practiceTitle').textContent=titleOf(id);
     byId('practiceMenu').hidden=byId('practiceHelp').hidden=false;
@@ -180,7 +182,7 @@ const PracticeRoom=(()=>{
         b.classList.toggle('pressed',on);if(b.hasAttribute('aria-pressed'))b.setAttribute('aria-pressed',String(on));
       },
       // The buttons are gone for good: the scene may use their place.
-      wide(){dock([]);me.dockSpace=null;},
+      wide(){dock([]);delete byId('practiceChoices').dataset.kept;me.dockSpace=null;},
       later:(ms,action)=>me.timers.push({left:ms/1000,action}),
       // The button works once, and is gone unless the action put up others.
       next(action,label='Next'){
@@ -190,8 +192,10 @@ const PracticeRoom=(()=>{
       finish:result=>finish(result)
     })||{};
     layout();
-    if(intro)howTo(true);
-    else byId('practiceTask').focus({preventScroll:true});
+    // With nothing to choose the game begins at once; the way to play is behind the question mark.
+    if(intro&&asks)howTo(true);
+    else{voice.unlock();byId('practiceTask').focus({preventScroll:true});}
+    byId('practiceHelp').classList.toggle('hello',intro&&!asks&&!records.games[id]);
   }
   function task(text,detail=''){
     byId('practiceInstruction').textContent=text;
@@ -214,8 +218,11 @@ const PracticeRoom=(()=>{
     bar.setAttribute('aria-label',Math.min(at,total)+' of '+total+' done');
     bar.replaceChildren(...Array.from({length:total},(_,i)=>node('i','',i<at?'done':i===at?'now':'')));
   }
+  function clearChoices(){const box=byId('practiceChoices');box.replaceChildren();delete box.dataset.kept;box.style.height='';}
   function dock(list,{columns=list.length>2?2:Math.max(1,list.length),focus=false}={}){
     const box=byId('practiceChoices'),had=box.contains(document.activeElement);
+    if(list.length){delete box.dataset.kept;box.style.height='';}
+    else if(box.childElementCount){box.dataset.kept='';box.style.height=box.offsetHeight+'px';}
     box.dataset.columns=columns;
     box.replaceChildren(...list.map(item=>{
       const b=button('',()=>item.act&&item.act(b),item.kind||'');
@@ -254,36 +261,101 @@ const PracticeRoom=(()=>{
     me.paused=true;
     const art=node('div','','practiceArt');art.innerHTML=gameBannerSvg(me.id);
     const steps=node('ol','','practiceSteps');for(const step of typeof me.game.how==='function'?me.game.how(me.chosen):me.game.how)steps.append(node('li',step));
-    const parts=[art,node('h3',first?titleOf(me.id):'How to play'),steps];
-    if(first)for(const o of questionsOf(me.game)){
-      const row=node('div','','practiceOption'),group=node('div','','practiceSegments');
-      group.setAttribute('role','group');group.setAttribute('aria-label',o.label);
-      for(const [value,name] of o.values){
-        const b=button(name,()=>{
-          const card=byId('practiceSheet'),was=card.scrollTop;start(me.id,true,{[o.key]:value});
-          card.querySelector('[data-option="'+value+'"]')?.focus({preventScroll:true});card.scrollTop=was;card.classList.add('steady');
-        });
-        b.dataset.option=value;b.setAttribute('aria-pressed',String(value===me.chosen[o.key]));group.append(b);
+    const parts=[art,node('h3',first?titleOf(me.id):'How to play')],asks=questionsOf(me.game),row=node('div','','practiceSheetButtons');
+    const note=me.game.note?[node('p',me.game.note,'practiceNote')]:[];
+    let go;
+    const play=change=>{start(me.id,false,change);};
+    if(!first)parts.push(steps,...note);
+    else{
+      // Whoever has played before only has to choose; the steps are folded away.
+      if(records.games[me.id]){
+        const fold=node('details','','practiceFold');fold.append(node('summary','How to play'),steps,...note);
+        if(asks.length===1)parts.push(modes(asks[0],me.chosen,play));else for(const o of asks)parts.push(choice(me,o));
+        parts.push(fold);
+      }else{
+        parts.push(steps);
+        if(asks.length===1)parts.push(modes(asks[0],me.chosen,play));else for(const o of asks)parts.push(choice(me,o));
+        parts.push(...note);
       }
-      row.append(node('span',o.label),group);parts.push(row);
     }
-    if(me.game.note)parts.push(node('p',me.game.note,'practiceNote'));
-    const go=button(first?'Play':'Carry on',()=>{closeSheet();me.paused=false;if(first)voice.unlock();else{voice.resume();me.play.back?.();}byId('practiceTask').focus({preventScroll:true});},'primary big');
-    const row=node('div','','practiceSheetButtons');row.append(go);
-    if(!first)row.append(button('Start again',()=>start(me.id,true)));
-    parts.push(row);
+    if(first&&asks.length===1)go=parts.find(p=>p.classList.contains('practiceOption')).querySelector('.primary');
+    else{
+      go=button(first?'Play':'Carry on',()=>{closeSheet();me.paused=false;if(first)voice.unlock();else{voice.resume();me.play.back?.();}byId('practiceTask').focus({preventScroll:true});},'primary big');
+      row.append(go);
+      if(!first)row.append(button('Start again',()=>start(me.id,true)));
+      parts.push(row);
+    }
     sheet('card',first?titleOf(me.id):'How to play',...parts);go.focus({preventScroll:true});
+  }
+  // The answers to a question. `modes`: each one starts the game. `choice`: chosen first, and started with Play.
+  function modes(o,chosen,play,title=o.label){
+    const row=node('div','','practiceOption'),list=node('div','','practiceModes'+(o.values.every(([,name])=>name.length<12)&&o.values.length<4?' short':''));
+    list.setAttribute('role','group');list.setAttribute('aria-label',title);
+    for(const [value,name] of o.values){const b=button(name,()=>play({[o.key]:value}),value===chosen[o.key]?'primary':'');b.dataset.option=value;list.append(b);}
+    row.append(node('span',title),list);return row;
+  }
+  function choice(me,o){
+    const row=node('div','','practiceOption'),group=node('div','','practiceSegments');
+    group.setAttribute('role','group');group.setAttribute('aria-label',o.label);
+    for(const [value,name] of o.values){
+      const b=button(name,()=>{
+        const card=byId('practiceSheet'),was=card.scrollTop;start(me.id,true,{[o.key]:value});
+        card.querySelector('[data-option="'+value+'"]')?.focus({preventScroll:true});card.scrollTop=was;card.classList.add('steady');
+      });
+      b.dataset.option=value;b.setAttribute('aria-pressed',String(value===me.chosen[o.key]));group.append(b);
+    }
+    row.append(node('span',o.label),group);return row;
+  }
+
+  // ---------- after a game ----------
+  // The game that comes next in the list the player chose from.
+  function following(id){
+    const list=PRACTICE_GAMES.map(g=>g[0]).filter(g=>category==='all'||PRACTICE_GAME_META[g].category===category),at=list.indexOf(id);
+    return at<0?PRACTICE_GAMES[(PRACTICE_GAMES.findIndex(g=>g[0]===id)+1)%PRACTICE_GAMES.length][0]:list[(at+1)%list.length];
+  }
+  // A question may name its answers in the order in which they get harder: {levels:[...]}.
+  function nextLevel(me){
+    for(const o of questionsOf(me.game)){
+      const at=(o.levels||[]).indexOf(me.chosen[o.key]);
+      if(at>=0&&at+1<o.levels.length){const value=o.levels[at+1];return {change:{[o.key]:value},name:o.values.find(v=>v[0]===value)[1]};}
+    }
+    return null;
+  }
+  // The other ways to play the same game. One tap starts it.
+  function otherWays(me){
+    const asks=questionsOf(me.game);if(!asks.length)return [];
+    const box=node('div','','practiceMore');
+    for(const o of asks){
+      const row=node('div','','practiceOption'),group=node('div','','practiceSegments');
+      group.setAttribute('role','group');group.setAttribute('aria-label','Play again: '+o.label);
+      for(const [value,name] of o.values){
+        const b=button(name,()=>start(me.id,false,{[o.key]:value}));b.dataset.again=value;b.setAttribute('aria-pressed',String(value===me.chosen[o.key]));group.append(b);
+      }
+      row.append(node('span',o.label),group);box.append(row);
+    }
+    return [node('h4','Play again another way'),box];
+  }
+  // again: the words for the same game once more. ahead: offer the next level first. extra: more buttons.
+  function afterwards(me,again,ahead,extra=[]){
+    const row=node('div','','practiceSheetButtons'),level=ahead?nextLevel(me):null,other=following(me.id);
+    const first=level?button('Next: '+level.name,()=>start(me.id,false,level.change),'primary big whole'):button(again,()=>start(me.id),'primary big whole');
+    row.append(first);
+    if(level)row.append(button(again,()=>start(me.id)));
+    const next=button('',()=>start(other,true));next.dataset.next=other;next.append(node('span','Next game'),node('small',titleOf(other)));
+    row.append(...extra,next,button('All games',menu));
+    return {row,first};
   }
   // The end of something made rather than won: a picture to keep instead of stars.
   function showcase(me,result){
-    playCue('fanfare');say('');byId('practiceChoices').replaceChildren();
+    playCue('fanfare');say('');clearChoices();
     const parts=[node('h3',result.title)],shot=picture(me);
     if(shot){const img=node('img','','practicePicture');img.src=shot;img.alt='The Priest in the vestments you chose';parts.push(img);}
     parts.push(node('p',result.text,'practiceScore'));
-    const row=node('div','','practiceSheetButtons'),again=button(result.again||'Again',()=>start(me.id),'primary big');row.append(again);
-    if(shot){const save=node('a','Save picture','practiceSave');save.href=shot;save.download='vestments.jpg';row.append(save);}
-    row.append(button('Other games',menu));parts.push(row);
-    sheet('card result made',result.title,...parts);again.focus({preventScroll:true});
+    const extra=[];
+    if(shot){const save=node('a','Save picture','practiceSave');save.href=shot;save.download='vestments.jpg';extra.push(save);}
+    const {row,first}=afterwards(me,result.again||'Again',false,extra);
+    parts.push(...otherWays(me),row);
+    sheet('card result made',result.title,...parts);first.focus({preventScroll:true});
   }
   // What the middle of the scene shows now.
   function picture(me){
@@ -306,7 +378,7 @@ const PracticeRoom=(()=>{
     try{localStorage.setItem(PRACTICE_STORAGE_KEY,JSON.stringify(records));}
     catch(error){storageError='Your stars could not be saved: '+error.message;}
     try{window.dispatchEvent(new CustomEvent('practiceRecordsChanged',{detail:{id:me.id,stars:count}}));}catch{}
-    playCue(count===3?'fanfare':'ok');say('');byId('practiceChoices').replaceChildren();
+    playCue(count===3?'fanfare':'ok');say('');clearChoices();
     const missed=(result.details||[]).filter(d=>!d.correct);
     const parts=[stars(count,'large'),node('h3',count===3?'Excellent!':count===2?'Well done!':'Good practice!'),
       node('p',result.correct+' out of '+result.total+(count>best&&best?' \u00B7 a new best':''),'practiceScore')];
@@ -317,9 +389,9 @@ const PracticeRoom=(()=>{
       parts.push(node('h4','Worth another look'),list);
     }
     if(storageError)parts.push(node('p',storageError,'practiceWarning'));
-    const row=node('div','','practiceSheetButtons'),again=button('Play again',()=>start(me.id),'primary big');
-    row.append(again,button('Other games',menu));parts.push(row);
-    sheet('card result','Result: '+count+' of 3 stars',...parts);again.focus({preventScroll:true});
+    const {row,first}=afterwards(me,'Play again',count>1);
+    parts.push(...otherWays(me),row);
+    sheet('card result','Result: '+count+' of 3 stars',...parts);first.focus({preventScroll:true});
   }
 
   // ---------- opening and closing ----------
@@ -385,12 +457,13 @@ const PracticeRoom=(()=>{
     const surface=byId('practiceScene'),w=surface.clientWidth,h=surface.clientHeight;
     if(!w||!h)return;
     if(renderer.domElement.clientWidth!==w||renderer.domElement.clientHeight!==h)renderer.setSize(w,h);
-    const box=surface.getBoundingClientRect(),top=byId('practiceTop').getBoundingClientRect(),choices=byId('practiceChoices');
+    const box=surface.getBoundingClientRect(),top=byId('practiceTop').getBoundingClientRect(),choices=byId('practiceChoices'),task=byId('practiceTask');
     const free={l:0,r:0,b:8,...round.dockSpace,t:Math.max(0,top.bottom-box.top)};
-    if(choices.childElementCount){
-      const d=choices.getBoundingClientRect();
-      const side=d.left-box.left>w*.45;
-      // Kept while the buttons are briefly away, so that the view does not jump.
+    // The question and the buttons lie together: below the scene, or beside it on a phone on its side.
+    const first=!task.hidden?task:choices.childElementCount?choices:null;
+    if(first){
+      const d=first.getBoundingClientRect(),side=d.left-box.left>w*.45;
+      // Kept while they are briefly away, so that the view does not jump.
       Object.assign(free,round.dockSpace=side?{r:box.right-d.left+8,b:8}:{r:0,b:box.bottom-d.top+6});
     }
     round.stage.resize(w,h,free);
@@ -431,10 +504,18 @@ const PracticeRoom=(()=>{
   function initialise(){
     byId('openPractice').onclick=open;byId('openMiniGames').onclick=open;byId('practiceClose').onclick=close;
     byId('practiceMenu').onclick=menu;
+    // A card can open while a finger still holds a button of the game. Letting go there is not a tap on the card:
+    // only a press that began on the card counts (and the keyboard or a screen reader, whose clicks have no detail).
+    const card=byId('practiceSheet');
+    card.addEventListener('pointerdown',()=>{pressed=true;},true);
+    card.addEventListener('click',event=>{
+      const own=pressed||!event.detail;pressed=false;
+      if(!own){event.stopPropagation();event.preventDefault();}
+    },true);
     byId('practiceHelp').onclick=()=>{if(round&&!round.ended&&byId('practiceSheet').hidden)howTo(false);};
     if(typeof ResizeObserver!=='undefined'){
       const watch=new ResizeObserver(()=>{layoutDirty=true;});
-      for(const id of ['practiceTop','practiceChoices'])watch.observe(byId(id));
+      for(const id of ['practiceTop','practiceTask','practiceChoices'])watch.observe(byId(id));
     }
     const surface=byId('practiceScene');
     let press=null,heldKey=null;
@@ -486,6 +567,8 @@ const PracticeRoom=(()=>{
     };
     surface.addEventListener('pointerup',event=>release(event,false));
     surface.addEventListener('pointercancel',event=>release(event,true));
+    // A wheel or two fingers on a trackpad: only games that ask for it, such as turning pages.
+    surface.addEventListener('wheel',event=>{if(playing()&&round.play.wheel){event.preventDefault();round.play.wheel(event.deltaX,event.deltaY);}},{passive:false});
     surface.addEventListener('contextmenu',event=>event.preventDefault());
     // After a touch the browser also sends a click to whatever is now under the finger, such as a name that has just
     // appeared there. The scene has already dealt with the touch.

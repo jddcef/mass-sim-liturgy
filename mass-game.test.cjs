@@ -453,55 +453,43 @@ const G=name=>run(name);
   }
   assert.throws(()=>G('recordPractice')(null,'MG18',1),/Invalid/);
 
-  // MG13: At the altar (Preparation of the Altar + Fraction & Commingling)
-  const altarModes=G('PRACTICE_ALTAR_MODES'),altarRound=G('practiceAltarRound'),altarAct=G('practiceAltarAction'),altarRes=G('practiceAltarResult');
-  same(Object.keys(altarModes),['full','prep','fraction']);
+  // MG13: At the altar: the gifts, the consecration and the breaking of the Host
+  const altarRound=G('practiceAltarRound'),altarAct=G('practiceAltarAction'),altarRes=G('practiceAltarResult'),altarSteps=G('PRACTICE_ALTAR_STEPS');
+  same(Object.keys(G('PRACTICE_ALTAR_MODES')),['prep','consecration','fraction','full']);
   assert.throws(()=>altarRound('bogus'),/Unsupported/);
-
-  // Prep mode has 4 steps; fraction starts directly at Agnus Dei with prep already placed
-  const prep0=altarRound('prep');
-  assert.equal(prep0.steps.length,4);same(prep0.placed,[]);
-  const frac0=altarRound('fraction');
-  assert.equal(frac0.steps.length,3);same(frac0.placed,['corporal','missal','purificator','vessels']);
-
-  // Full 7-step flow with immutability, wrong-order/wrong-zone, select:, hint, skip, and 3-star completion
-  let full=altarRound('full');
-  const snapshot=JSON.stringify(full);
-  assert.equal(full.steps.length,7);assert.equal(full.done,false);
-
-  // Wrong zone on step 1 (corporal expects zone:centre)
-  const badZone=altarAct(full,'zone:left');
-  assert.equal(JSON.stringify(full),snapshot,'practiceAltarAction must not mutate input state');
-  assert.equal(badZone.index,0);assert.equal(badZone.mistakes,1);assert.equal(badZone.attempts,1);assert.match(badZone.message,/Wrong place/);
-
-  // Wrong gesture during prep (cannot breakHost before prep completes)
-  const badGesture=altarAct(badZone,'action:breakHost');
-  assert.equal(badGesture.index,0);assert.equal(badGesture.mistakes,2);assert.match(badGesture.message,/Not that gesture/);
-
-  // Hint does not penalise mistakes or advance step
-  const hinted=altarAct(full,'hint');
-  assert.equal(hinted.hintsUsed,1);assert.equal(hinted.mistakes,0);assert.equal(hinted.index,0);assert.match(hinted.message,/GIRM/);
-
-  // Selecting wrong item penalises order; selecting right item arms placement
-  assert.equal(altarAct(full,'select:missal').mistakes,1);
-  const pickedCorp=altarAct(full,'select:corporal');
-  assert.equal(pickedCorp.selectedItem,'corporal');assert.equal(pickedCorp.mistakes,0);
-
-  // Perfect completion of all 7 steps yields 7/7 (3 stars)
-  const targets=['zone:centre','zone:left','zone:right','zone:centre','action:breakHost','action:breakParticle','zone:chalice'];
-  for(const t of targets)full=altarAct(full,t);
-  assert.equal(full.done,true);
-  assert.equal(full.hostBroken,true);
-  assert.equal(full.particleBroken,true);
-  assert.equal(full.commingled,true);
-  same(full.placed,['corporal','missal','purificator','vessels']);
-  same(altarRes(full),{correct:7,total:7,details:[]});
-  assert.equal(G('practiceStars')(7,7),3);
-
-  // Idempotent once done, and skip advances step cleanly with mistake penalty
-  same(altarAct(full,'hint'),full);
-  const skippedFrac=altarAct(frac0,'skip');
-  assert.equal(skippedFrac.hostBroken,true);assert.equal(skippedFrac.index,1);assert.equal(skippedFrac.mistakes,1);
+  same(altarRound('prep').steps.map(x=>x.id),['corporal','missal','purificator','chalice','paten','ciborium','offerBread','hosts','wine','water','offerWine','wash','prayer']);
+  same(altarRound('consecration').steps.map(x=>x.id),['epiclesis','body','showHost','blood','showChalice','doxology']);
+  same(altarRound('fraction').steps.map(x=>x.id),['breakHost','particle','commingle','behold']);
+  assert.equal(altarRound('full').steps.length,altarSteps.length);
+  for(const x of altarSteps){assert.ok(x.ask&&x.hint&&x.why&&x.ref,x.id+' needs its words');if(x.kind==='lift')assert.ok(['low','mid','high'].includes(x.height)&&x.lift,x.id);}
+  // Every spoken line has a recording.
+  {const box={window:{}};vm.runInNewContext(fs.readFileSync('audio/audio-manifest.js','utf8'),box);
+    for(const x of altarSteps)for(const [role,text] of [...(x.before||[]),...(x.voice||[])])assert.ok(box.window.MASS_STATIC_AUDIO.clips[JSON.stringify(['en',role,text])],'no recording for: '+text);}
+  // The right way through all of it
+  const altarRight=x=>x.kind==='place'?[...(x.object?['select:'+x.object]:[]),'zone:'+x.zones[0]]:x.kind==='gesture'?['gesture:'+x.gesture]:[...(x.object?['select:'+[].concat(x.object)[0]]:[]),'do'];
+  let altar=altarRound('full');const untouched=JSON.stringify(altar);
+  for(const x of altar.steps)for(const move of altarRight(x))altar=altarAct(altar,move);
+  assert.equal(JSON.stringify(altarRound('full')),untouched);assert.ok(altar.done);
+  same([altarRes(altar).correct,altarRes(altar).total],[23,23]);assert.equal(altarAct(altar,'do'),altar);
+  // The chalice and the paten do not go onto the corporal at once; either side will do for the paten.
+  let prep0=altarRound('prep');for(const id of ['corporal','missal','purificator'])for(const move of altarRight(prep0.steps.find(x=>x.id===id)))prep0=altarAct(prep0,move);
+  prep0=altarAct(prep0,'select:chalice');
+  const early=altarAct(prep0,'zone:centre');assert.equal(early.ok,false);assert.equal(early.index,3);assert.match(early.message,/still empty/);same(early.missed,['chalice']);same(prep0.missed,[]);
+  prep0=altarAct(early,'zone:right');assert.equal(prep0.index,4);
+  assert.match(altarAct(altarAct(prep0,'select:paten'),'zone:centre').message,/First he lifts it up/);
+  for(const side of ['left','right'])assert.equal(altarAct(altarAct(prep0,'select:paten'),'zone:'+side).index,5);
+  // Bread before wine, wine before water, and only a little water
+  prep0=altarAct(altarAct(prep0,'select:paten'),'zone:left');prep0=altarAct(altarAct(prep0,'select:ciborium'),'zone:left');
+  assert.equal(altarAct(prep0,'do'),prep0,'nothing is offered before it is chosen');
+  assert.match(altarAct(prep0,'select:chalice').message,/bread comes first/);
+  prep0=altarAct(altarAct(prep0,'select:paten'),'do');prep0=altarAct(altarAct(prep0,'select:ciborium'),'zone:centre');
+  assert.match(altarAct(prep0,'select:water').message,/First the wine/);
+  prep0=altarAct(altarAct(prep0,'select:wine'),'do');
+  const much=altarAct(altarAct(prep0,'select:water'),'slip:Only a little water.');assert.equal(much.ok,false);assert.equal(much.selected,'water');assert.equal(altarAct(much,'do').index,10);
+  // A step counts as missed once, however often it goes wrong.
+  let gesture=altarRound('consecration');gesture=altarAct(altarAct(gesture,'gesture:open'),'gesture:open');same(gesture.missed,['epiclesis']);
+  gesture=altarAct(gesture,'gesture:over');assert.equal(gesture.index,1);assert.equal(altarRes({...gesture}).correct,5);
+  assert.match(altarAct(altarAct(altarAct(altarRound('fraction'),'do'),'do'),'zone:paten').message,/into the chalice/);
   const rec13=G('recordPractice')(null,'MG13',3);
   assert.equal(rec13.games.MG13.completed,1);assert.equal(rec13.games.MG13.stars,3);
 
