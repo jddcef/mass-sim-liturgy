@@ -2032,6 +2032,14 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
   assert.ok(cues.some(c=>c.part==='candles'),'a slide for the antiphon at the lighting of candles');
   assert.ok(cues.some(c=>c.part==='entrance'&&/Simeon/.test(c.title)));
   assert.ok(!cues.some(c=>c.part==='confiteor'||c.part==='kyrie'),'no Penitential Act or Kyrie');
+  // With incense and fewer than five servers, the first server holds the holy water, then brings the thurible and leads.
+  for(let serverCount=1;serverCount<=5;serverCount++)for(const deacon of [true,false]){
+    const small=setup('S',{...raw,serverCount,incense:true,deacon}).options;
+    assert.ok(small.incense&&small.candlemas&&small.serverCount===serverCount);
+    const acts=G('deriveDuties')('S',STEPS,small).filter(d=>d.key===-.5&&d.type==='act').map(d=>d.text);
+    same(acts,['holds the holy water for the Priest',...(serverCount<5?['puts the holy water down on the gift table','brings the thurible to the Priest']:[])]);
+    assert.equal(G('deriveDuties')('S',STEPS,small).some(d=>d.key===0&&/holy water back/.test(d.text)),serverCount===5);
+  }
   setup('P',{});assert.equal(STEPS[0].key,0);
 }
 // ---- round 21: Ash Wednesday ----
@@ -2253,6 +2261,14 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
   assert.ok(cues.some(c=>c.part==='entrance'&&/All Glory, Laud and Honour/.test(c.title)));
   assert.ok(cues.some(c=>c.part==='passion'),'slide and track for the Passion');
   assert.ok(!cues.some(c=>c.part==='confiteor'||c.part==='kyrie'||c.part==='gloria'));
+  // With incense and fewer than five servers, the first server holds the holy water, then brings the thurible and leads.
+  for(let serverCount=1;serverCount<=5;serverCount++)for(const deacon of [true,false]){
+    const small=setup('S',{...raw,serverCount,incense:true,deacon}).options;
+    assert.ok(small.incense&&small.palmSunday&&small.serverCount===serverCount);
+    const acts=G('deriveDuties')('S',STEPS,small).filter(d=>d.key===-.5&&d.type==='act').map(d=>d.text);
+    same(acts,['holds the holy water for the Priest',...(serverCount<5?['puts the holy water down on the gift table','brings the thurible to the Priest']:[])]);
+    assert.equal(G('deriveDuties')('S',STEPS,small).some(d=>d.key===0&&/holy water back/.test(d.text)),serverCount===5);
+  }
   setup('P',{});assert.equal(STEPS[0].key,0);
 }
 

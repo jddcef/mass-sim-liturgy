@@ -246,6 +246,7 @@ function buildMassScenario(requested){
       for(const events of Object.values(s.props||{})){
         for(const event of events)if(event.by==='D')event.by='P';
       }
+      if(s.smoke)s.smoke=s.smoke.map(([role,...rest])=>[role==='D'?'P':role,...rest]);
     }
   }
 
@@ -375,7 +376,7 @@ function buildMassScenario(requested){
       // Park the thurible while the same person handles books, vessels and water.
       for(const key of [3,14,21,30]){
         const step=steps.find(s=>s.key===key);
-        (step.props??={}).thurible=[{at:[760,90],a:0,b:.06}];
+        (step.props??={}).thurible=[{at:THURIBLE_REST.slice(),a:0,b:.06}];
       }
       for(const key of [12,24,39]){
         const step=steps.find(s=>s.key===key);
@@ -901,6 +902,33 @@ function applyNativity(steps,options){
   }
 }
 
+// The blessing at the back of the church (Candlemas, Palm Sunday) with incense and one to four altar servers:
+// there is no separate thurifer, so the first server (S) holds the holy water and then carries the thurible
+// (GAME-DECISIONS R302-R304). Both are ready at the gift table: S puts the holy water down there before
+// taking up the thurible, and never has the two in hand together.
+const THURIBLE_REST=[760,90];
+const ONE_SERVER_BLESSING={wait:[554,806],offer:[536,814],atTable:[606,797],waterDown:[603,777],thurible:[591,770],incense:[548,796]};
+// t gives the times: offer, hold, toTable, bring, incense and lead are [from,to]; take is when S takes up the thurible.
+function oneServerWaterThenIncense(blessing,initialPos,initialProps,t){
+  const B=ONE_SERVER_BLESSING;
+  initialPos.S=B.wait.slice();
+  initialProps.ewer={by:'S'};
+  initialProps.thurible={at:B.thurible.slice()};
+  blessing.mv.S=[M([B.offer],...t.offer),M([B.atTable],...t.toTable),M([B.incense],...t.bring),M([[548,700],START_POS.T],...t.lead)];
+  blessing.props.ewer=[{at:B.waterDown.slice(),a:t.toTable[1],b:t.toTable[1]+.015}];
+  blessing.props.thurible=[{by:'S',t:t.take}];
+  blessing.acts.S=[['holds the holy water for the Priest',...t.hold],['puts the holy water down on the gift table',t.toTable[1],t.take],['brings the thurible to the Priest',...t.bring]];
+  blessing.acts.P.push(['puts incense in the thurible and blesses it',...t.incense]);
+  blessing.face={S:[[B.waterDown,t.toTable[1],t.bring[0]],[START_POS.P,t.bring[1],t.lead[0]]]};
+  blessing.smoke=[['S',t.take,1]];
+}
+// The procession that follows: S leads it with the thurible, so the holy water is left on the gift table. Who takes
+// it to the credence is not shown; it is there by the end of the procession, ready for the Washing of Hands.
+function oneServerLeadsProcession(entrance){
+  (entrance.props??={}).ewer=[{at:START_PROPS.ewer.at.slice(),a:.86,b:.86}];
+  entrance.text+=' The altar server who held the holy water now leads with the thurible, so the holy water is left on the gift table and is put back at the credence meanwhile.';
+}
+
 // The Presentation of the Lord (Candlemas), second form: the Solemn Entrance (Roman Missal, 2 February,
 // nn. 13-15, with nn. 2-7). The faithful hold candles; the Priest and ministers go to a suitable place in
 // the church, here the back where the procession forms. The candles are lit and blessed, the procession
@@ -914,8 +942,9 @@ function applyCandlemas(steps,options,initialPos,initialProps){
   const hasS=options.serverCount>0;
   const caller=options.deacon?'D':'P';
   const incense=options.incense;
+  const oneServer=incense&&options.serverCount<5;
   const blessing={key:-.5,part:'Introductory Rites',title:'Blessing of Candles',dur:32,posture:'stand',pplCandles:[[.06,1]],
-    text:'The faithful gather holding candles. The Priest and the ministers wait at the back of the church, where most of the people can see them, and the candles are lit while the antiphon "Behold, our Lord will come with power" is '+(sung?'sung':'said')+'. The Priest makes the Sign of the Cross, greets the people and briefly introduces the feast: forty days after Christmas, Christ is presented in the Temple and meets Simeon and Anna. He blesses the candles and sprinkles them with holy water in silence'+(incense?', then puts incense into the thurible for the procession':'')+'. '+(options.deacon?'The Deacon':'The Priest')+' invites all to go forth in peace.',
+    text:'The faithful gather holding candles. The Priest and the ministers wait at the back of the church, where most of the people can see them, and the candles are lit while the antiphon "Behold, our Lord will come with power" is '+(sung?'sung':'said')+'. The Priest makes the Sign of the Cross, greets the people and briefly introduces the feast: forty days after Christmas, Christ is presented in the Temple and meets Simeon and Anna. He blesses the candles and sprinkles them with holy water in silence'+(incense?', then puts incense into the thurible for the procession':'')+'. '+(options.deacon?'The Deacon':'The Priest')+' invites all to go forth in peace.'+(oneServer?' One altar server does both tasks: the holy water is put down on the gift table before the thurible is brought.':''),
     ref:'Roman Missal, Presentation of the Lord (2 February), nn. 2-7, 13-15',
     say:[['ppl',chant('Behold, our Lord will come with power, to enlighten the eyes of his servants\u2026'),.02,.16],
       ['P','In the name of the Father, and of the Son, and of the Holy Spirit.',.17,.22],['ppl','Amen.',.22,.24],
@@ -926,14 +955,16 @@ function applyCandlemas(steps,options,initialPos,initialProps){
     acts:{P:[['signs himself \u2720',.17,.22],['blesses the candles',.52,.58],['sprinkles the candles with holy water, saying nothing',.62,.76]]},
     orans:{P:[[.25,.28],[.44,.52]]},
     mv:{},props:{},smoke:incense?[['T',0,1]]:[]};
-  if(hasS){
+  if(oneServer){
+    oneServerWaterThenIncense(blessing,initialPos,initialProps,{offer:[.58,.62],hold:[.6,.76],toTable:[.765,.805],take:.825,bring:[.83,.862],incense:[.862,.9],lead:[.905,.98]});
+  }else if(hasS){
     // The holy water is ready at the back; the server holds it beside the Priest and then takes it to the credence.
     initialPos.S=CANDLEMAS_HOLY_WATER.slice();
     initialProps.ewer={by:'S'};
     blessing.acts.S=[['holds the holy water for the Priest',.6,.78]];
     blessing.mv.S=[M([[464,814]],.58,.62),M([CANDLEMAS_HOLY_WATER],.77,.81)];
   }
-  if(incense){
+  if(incense&&!oneServer){
     blessing.mv.T=[M([[548,700],[548,796]],.76,.8),M([[548,700],[500,700]],.87,.9)];
     blessing.acts.T=[['brings the thurible to the Priest',.76,.8]];
     blessing.acts.P.push(['puts incense in the thurible and blesses it',.8,.86]);
@@ -945,7 +976,8 @@ function applyCandlemas(steps,options,initialPos,initialProps){
   entrance.text='The procession goes to the altar, led by the '+(incense?'thurifer':'cross')+', while all carry lighted candles and sing the Canticle of Simeon with its antiphon "A light for revelation to the Gentiles". As the procession enters the sanctuary the Entrance Antiphon is sung. '+entrance.text.replace(/^When the people are gathered, the Priest and ministers go to the altar while the Entrance Chant is sung\. /,'');
   entrance.ref='Roman Missal, Presentation of the Lord, nn. 6-7, 15; GIRM 120-121';
   entrance.say=[['ppl',chant('A light for revelation to the Gentiles, and the glory of your people Israel (Canticle of Simeon)'),.03,.82],['ppl',chant('Entrance Antiphon'),.82,1]];
-  if(hasS){
+  if(oneServer)oneServerLeadsProcession(entrance);
+  else if(hasS){
     entrance.mv.S=[M([[446,824],[880,824],[880,300],[850,165],[850,150]],.3,.82),M([HOME.S],.88,.96)];
     entrance.props=entrance.props||{};
     entrance.props.ewer=[{at:[850,144],a:.83,b:.86}];
@@ -961,7 +993,11 @@ function applyCandlemas(steps,options,initialPos,initialProps){
   gloria.mv=gloria.mv||{};
   gloria.mv.P=M([[560,90],CHAIR],0,.24);
   if(options.deacon)gloria.mv.D=M([[440,90],DCHAIR],0,.24);
-  if(incense)gloria.mv.T=M([[760,55]],0,.3);
+  if(oneServer){
+    // The Sign of the Cross, when this server usually puts the thurible down, is not a separate step here.
+    gloria.mv.S=[M([[760,105]],0,.26),M([HOME.S],.31,.4)];
+    (gloria.props??={}).thurible=[{at:THURIBLE_REST.slice(),a:.26,b:.3}];
+  }else if(incense)gloria.mv.T=M([[760,55]],0,.3);
   gloria.say=[['P','Glory to God in the highest\u2026',.26,.38],['ppl',chant('\u2026and on earth peace to people of good will\u2026'),.38,1]];
   gloria.pplCandles=[[0,.3]];
 
@@ -1092,8 +1128,10 @@ function applyPalmSunday(steps,options,initialPos,initialProps){
   const hasS=options.serverCount>0;
   const caller=options.deacon?'D':'P';
   const incense=options.incense;
+  const oneServer=incense&&options.serverCount<5;
   const blessing={key:-.5,part:'Introductory Rites',title:'Blessing of Palms',dur:36,posture:'stand',pplPalms:[[.04,1]],
-    text:'The faithful gather in the church holding branches. The Priest and the ministers go to a suitable place at the back of the church where the procession forms. The antiphon "Hosanna to the Son of David" is '+(sung?'sung':'said')+'. The Priest makes the Sign of the Cross, greets the people and gives a brief address. He says the prayer of blessing and sprinkles the branches with holy water in silence'+(incense?', then puts incense into the thurible for the procession':'')+'. The Gospel of the Lord\u2019s entrance into Jerusalem is proclaimed. '+(options.deacon?'The Deacon':'The Priest')+' invites all to go forth in peace.',
+    text:'The faithful gather in the church holding branches. The Priest and the ministers go to a suitable place at the back of the church where the procession forms. The antiphon "Hosanna to the Son of David" is '+(sung?'sung':'said')+'. The Priest makes the Sign of the Cross, greets the people and gives a brief address. He says the prayer of blessing and sprinkles the branches with holy water in silence'+(incense&&!oneServer?', then puts incense into the thurible for the procession':'')+'. The Gospel of the Lord\u2019s entrance into Jerusalem is proclaimed. '+
+      (oneServer?'The altar server who held the holy water has put it down on the gift table and now brings the thurible, and the Priest puts in incense for the procession. ':'')+(options.deacon?'The Deacon':'The Priest')+' invites all to go forth in peace.',
     ref:'Roman Missal, Palm Sunday of the Passion of the Lord, nn. 12-17',
     say:[['ppl',chant('Hosanna to the Son of David; blessed is he who comes in the name of the Lord, the King of Israel. Hosanna in the highest!'),.02,.16],
       ['P','In the name of the Father, and of the Son, and of the Holy Spirit.',.17,.22],['ppl','Amen.',.22,.24],
@@ -1108,13 +1146,17 @@ function applyPalmSunday(steps,options,initialPos,initialProps){
     acts:{P:[['signs himself \u2720',.17,.22],['blesses the branches',.48,.54],['sprinkles the branches with holy water, saying nothing',.58,.7]]},
     orans:{P:[[.25,.28],[.42,.48]]},
     mv:{},props:{},smoke:incense?[['T',0,1]]:[]};
-  if(hasS){
+  if(oneServer){
+    // The incense is put in after the Gospel, just before the procession sets out (GIRM 120), so that a Priest
+    // without a Deacon does not do it while he proclaims the Gospel.
+    oneServerWaterThenIncense(blessing,initialPos,initialProps,{offer:[.54,.58],hold:[.56,.7],toTable:[.71,.75],take:.77,bring:[.86,.888],incense:[.89,.93],lead:[.935,1]});
+  }else if(hasS){
     initialPos.S=[446,806];
     initialProps.ewer={by:'S'};
     blessing.acts.S=[['holds the holy water for the Priest',.56,.72]];
     blessing.mv.S=[M([[464,814]],.54,.58),M([[446,806]],.71,.75)];
   }
-  if(incense){
+  if(incense&&!oneServer){
     blessing.mv.T=[M([[548,700],[548,796]],.72,.76),M([[548,700],[500,700]],.83,.87)];
     blessing.acts.T=[['brings the thurible to the Priest',.72,.76]];
     blessing.acts.P.push(['puts incense in the thurible and blesses it',.76,.82]);
@@ -1126,7 +1168,8 @@ function applyPalmSunday(steps,options,initialPos,initialProps){
   entrance.text='The procession goes to the altar, led by the '+(incense?'thurifer':'cross')+', while all carry palm branches and sing "All Glory, Laud and Honour" with its verses. As the procession enters the sanctuary the Entrance Antiphon is sung. '+entrance.text.replace(/^When the people are gathered, the Priest and ministers go to the altar while the Entrance Chant is sung\. /,'');
   entrance.ref='Roman Missal, Palm Sunday, nn. 16-17; GIRM 120-121';
   entrance.say=[['ppl',chant('All glory, laud and honour to you, Redeemer, King, to whom the lips of children made sweet hosannas ring\u2026'),.03,.82],['ppl',chant('Entrance Antiphon'),.82,1]];
-  if(hasS){
+  if(oneServer)oneServerLeadsProcession(entrance);
+  else if(hasS){
     entrance.mv.S=[M([[446,824],[880,824],[880,300],[850,165],[850,150]],.3,.82),M([HOME.S],.88,.96)];
     entrance.props=entrance.props||{};
     entrance.props.ewer=[{at:[850,144],a:.83,b:.86}];
@@ -1142,7 +1185,13 @@ function applyPalmSunday(steps,options,initialPos,initialProps){
   collect.mv=collect.mv||{};
   collect.mv.P=M([[560,90],CHAIR],0,.24);
   if(options.deacon)collect.mv.D=M([[440,90],DCHAIR],0,.24);
-  if(incense)collect.mv.T=M([[760,55]],0,.3);
+  if(oneServer){
+    // The server puts the thurible down before bringing the Missal, which takes a little longer.
+    collect.dur=16;
+    collect.mv.S=[M([[760,105]],0,.14),M([[850,100]],.17,.23),M([[540,82]],.25,.4),M([[850,100]],.88,.96),M([HOME.S],.96,1)];
+    collect.props.thurible=[{at:THURIBLE_REST.slice(),a:.14,b:.165}];
+    collect.props.missal[0]={by:'S',t:.24};
+  }else if(incense)collect.mv.T=M([[760,55]],0,.3);
 
   const acclamation=at(12);
   if(acclamation){
@@ -1153,7 +1202,10 @@ function applyPalmSunday(steps,options,initialPos,initialProps){
       delete acclamation.mv.C1;
       delete acclamation.mv.C2;
       delete acclamation.mv.T;
+      if(oneServer)delete acclamation.mv.S;
     }
+    // The first server leaves the thurible where it is until the preparation of the gifts.
+    if(oneServer)delete acclamation.props.thurible;
     if(acclamation.acts?.P)acclamation.acts.P=acclamation.acts.P.filter(([t])=>!/incense/.test(t));
     acclamation.smoke=[];
   }
