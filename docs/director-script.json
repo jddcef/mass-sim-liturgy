@@ -2372,7 +2372,7 @@
       "title": "Offering of the Bread and Wine",
       "dur": 13,
       "posture": "sit",
-      "text": "At the altar the Priest holds the paten with the bread slightly raised and says the prayer of blessing in a low voice. The Deacon pours wine and a little water into the chalice while the Priest prays quietly. The Priest holds the chalice slightly raised, says the second prayer and places it on the corporal. If there is no singing, the people may respond aloud. The Priest then bows profoundly and prays quietly.",
+      "text": "At the altar the Priest holds the paten with the bread slightly raised and says the prayer of blessing in a low voice. The Deacon pours wine and a little water into the chalice, saying the accompanying prayer quietly. The Priest holds the chalice slightly raised, says the second prayer and places it on the corporal. If there is no singing, the people may respond aloud. The Priest then bows profoundly and prays quietly.",
       "ref": "Order of Mass 23–27; GIRM 141–143, 178",
       "mv": {
         "P": {
@@ -2506,7 +2506,7 @@
           0.5
         ],
         [
-          "P",
+          "D",
           "(quietly) By the mystery of this water and wine may we come to share in the divinity of Christ who humbled himself to share in our humanity.",
           0.5,
           0.63

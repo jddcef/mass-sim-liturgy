@@ -2,6 +2,8 @@
 
 // Move the existing controls so layout changes retain values and event handlers.
 window.SetupMenus=(()=>{
+  // Without a 3D view the game never builds its setup form (see initialiseGame), so there is nothing to lay out.
+  if(typeof scene!=='undefined'&&!scene)return null;
   const setupModal=document.getElementById('gameSetup');
   const form=document.getElementById('setupForm');
   const fieldsets=Array.from(form.children).filter(node=>node.tagName==='FIELDSET');
