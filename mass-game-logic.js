@@ -2719,7 +2719,7 @@ const PRACTICE_TREE_SIGNS=[
   {id:'hammer',name:'Hammer',asks:'Joseph, the husband of Mary, worked with his hands.',why:'Jesus was known as the carpenter\u2019s son.',ref:'Matthew 13:55'},
   {id:'shell',name:'Shell',asks:'John the Baptist baptised people in the river.',why:'A shell is often used to pour the water at Baptism.',ref:'Mark 1:4\u20135'},
   {id:'wheat',name:'Wheat',asks:'Jesus called himself the living bread.',why:'Bethlehem, where he was born, means \u201Chouse of bread\u201D.',ref:'John 6:51'},
-  {id:'candle',name:'Candle',asks:'Jesus is the light of the world.',why:'Christ is the true light, who gives light to everyone.',ref:'John 8:12'}
+  {id:'candle',name:'Candle',asks:'Jesus is the light of the world.',why:'Christ is the true light, who gives light to everyone.',ref:'John 1:9; 8:12'}
 ];
 const PRACTICE_TREE_GIFTS=[
   {id:'poor',name:'Something for the poor',right:true},{id:'big',name:'The biggest box'},{id:'self',name:'One for myself'}
