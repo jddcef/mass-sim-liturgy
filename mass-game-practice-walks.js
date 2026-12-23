@@ -163,6 +163,9 @@ Object.assign(PracticeGames,(()=>{
           if(path.length<2){path=null;return;}
           judge();if(stage==='draw')path=null;
         },
+        // A line broken off by the phone, or by opening the how-to card, is wiped and does not count as a try.
+        cancel(){if(path&&stage==='draw'){path=null;drawWay([],'#1e569c');}},
+        leave(){this.cancel();},
         key(k){
           const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[k];if(!d)return false;
           // The arrow keys work whichever way of steering was chosen.
