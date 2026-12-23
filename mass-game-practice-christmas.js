@@ -442,10 +442,31 @@ Object.assign(PracticeGames,(()=>{
       const GUESTS={water:[-1.74,1.78],baker:[1.62,1.5],drummer:[-.72,2.05],children:[.62,1.95],poor:[-.4,1.12]};
       function free(){
         stage='free';busy=false;c.progress(STEPS-1,STEPS);
-        c.task('Now make the crib your own.','Everyone may come. Drag a figure to move it.');
         S.view({at:[0,1.42,.35],dir:[0,.36,1],w:4.25,h:5.1,d:1.1},1400);
         for(const m of movers)grip(m);
-        c.dock([...PRACTICE_CRIB_VISITORS.map(v=>({text:v.name,act:b=>{b.disabled=true;visit(v);}})),{text:'Finish',kind:'primary',act:()=>{stage='done';c.progress(STEPS,STEPS);c.finish({correct,total,details});}}],{columns:3});
+        invite();
+      }
+      function invite(){
+        c.task('Now make the crib your own.','Everyone may come. Tap a figure to move it, or drag it.');
+        c.dock([...PRACTICE_CRIB_VISITORS.map(v=>({text:v.name,disabled:movers.some(m=>m.id===v.id),act:b=>{b.disabled=true;visit(v);}})),{text:'Finish',kind:'primary',act:()=>{stage='done';c.progress(STEPS,STEPS);c.finish({correct,total,details});}}],{columns:3});
+      }
+      // Moving without dragging: tap a figure, then tap a place or use the buttons.
+      let picked=null,aim=null;
+      function pickUp(m){
+        if(stage!=='free')return;
+        picked?.spot.mark('picked',false);picked=m;m.spot.mark('picked');c.cue('tick');c.say('');
+        c.task('Moving: '+m.name,'Tap a place on the ground, or use the buttons.');
+        const by=(dx,dz)=>()=>move(m,m.it.position.x+dx,m.it.position.z+dz);
+        c.dock([{text:'\u25C0 Left',act:by(-.2,0)},{text:'\u25B2 Back',act:by(0,-.2)},{text:'Right \u25B6',act:by(.2,0)},{text:'\u25BC Forward',act:by(0,.2)},{text:'Done',kind:'primary',act:putDown}],{columns:3,focus:true});
+      }
+      function putDown(){
+        const m=picked,byButton=byKeyboard();if(!m)return;
+        picked=null;m.spot.mark('picked',false);invite();if(byButton)m.spot.el.focus({preventScroll:true});
+      }
+      const byKeyboard=()=>!!document.activeElement?.matches(':focus-visible');
+      function walk(m,x,z){
+        const p=m.it.position,x0=p.x,z0=p.z,trip=m.trip={};c.cue('tick');
+        S.tween(450,k=>{if(m.trip===trip){place(m,x0+(x-x0)*k,z0+(z-z0)*k);p.y=Math.abs(Math.sin(k*9.4))*.05;}});
       }
       const faceCrib=(x,z)=>Math.atan2(manger.position.x-x,manger.position.z-z)*.8;
       function visit(v){
@@ -454,14 +475,21 @@ Object.assign(PracticeGames,(()=>{
         m.coming=S.tween(1300,k=>{if(m.held)return;it.position.set(from.x+(x-from.x)*k,Math.abs(Math.sin(k*13))*.05*(1-k),from.z+(z-from.z)*k);it.rotation.y=Math.PI+(faceCrib(x,z)-Math.PI)*Math.max(0,k*2-1);});
       }
       // Each figure can be dragged, or moved with the arrow keys when it has the focus.
-      function grip(m){S.tap(m.it,()=>{});m.spot=S.spot(m.it,m.name,()=>{},{kind:'grip',dy:.35,aria:'Move the figure: '+m.name+'. Use the arrow keys.'});}
-      function move(m,x,z){
+      function grip(m){S.tap(m.it,()=>{});m.spot=S.spot(m.it,m.name,()=>{if(m===picked)putDown();else pickUp(m);},{kind:'grip',dy:new THREE.Box3().setFromObject(m.it).max.y-m.it.position.y+.16,alone:true,aria:'Move the figure: '+m.name});}
+      function move(m,x,z){m.trip=null;place(m,x,z);}
+      function place(m,x,z){
         m.held=true;m.it.position.x=clamp(x,-1.95,1.95);m.it.position.z=clamp(z,-1.5,2.3);m.turning=m.id!=='manger';
         if(m.id==='manger'){holy.position.set(m.it.position.x,.5,m.it.position.z+.02);warm.position.set(m.it.position.x,.72,m.it.position.z+.24);}
       }
       const ground=new THREE.Plane(new THREE.Vector3(0,1,0),0);
       const share=(x,y)=>[(x-S.free.l)/Math.max(1,S.size.w-S.free.l-S.free.r),(y-S.free.t)/Math.max(1,S.size.h-S.free.t-S.free.b)];
       const onScreen=p=>{const q=p.clone().project(S.cam);return [(q.x+1)/2*S.size.w,(1-q.y)/2*S.size.h];};
+      // Fingers are wide and the figures small: just beside one is near enough.
+      function close(x,y){
+        let best=null,near=30;
+        for(const m of movers){const [a,b]=onScreen(m.it.position.clone().add(V(0,.25,0))),d=Math.hypot(a-x,b-y);if(d<near){near=d;best=m;}}
+        return best;
+      }
       // Where a dragged figure would go if it were let go here.
       function under(x,y){
         let best=null,near=stage==='child'?120:86;
@@ -475,8 +503,8 @@ Object.assign(PracticeGames,(()=>{
       return {
         down(x,y){
           if(stage==='free'){
-            const hit=S.hitAt(x,y),m=hit&&movers.find(o=>o.it===hit.object),p=m&&S.onPlane(x,y,ground);if(!p)return false;
-            drag={m,dx:m.it.position.x-p.x,dz:m.it.position.z-p.z};c.say('');return true;
+            const hit=S.hitAt(x,y),m=hit&&movers.find(o=>o.it===hit.object)||!picked&&close(x,y),p=m&&S.onPlane(x,y,ground);aim=[x,y];if(!p)return false;
+            drag={m,x,y,dx:m.it.position.x-p.x,dz:m.it.position.z-p.z,moved:false};c.say('');return true;
           }
           if(busy||!show?.on)return false;
           const [fx,fy]=share(x,y);
@@ -485,20 +513,33 @@ Object.assign(PracticeGames,(()=>{
         },
         move(x,y){
           if(!drag)return;
-          if(drag.m){const p=S.onPlane(x,y,ground);if(p)move(drag.m,p.x+drag.dx,p.z+drag.dz);return;}
+          if(drag.m){
+            if(Math.hypot(x-drag.x,y-drag.y)>9)drag.moved=true;
+            const p=drag.moved&&S.onPlane(x,y,ground);if(p)move(drag.m,p.x+drag.dx,p.z+drag.dz);return;
+          }
           const [fx,fy]=share(x,y);show.fx=fx+drag.fx;show.fy=fy+drag.fy;
           const over=under(x,y);for(const [id,p] of Object.entries(spots))p.spot.mark('chosen',id===over);drag.over=over;
         },
         up(){
-          if(!drag)return;
-          const d=drag;drag=null;for(const p of Object.values(spots))p.spot.mark('chosen',false);
-          if(d.m)return;
-          if(d.over)choose(d.over);else if(!busy)[show.fx,show.fy]=d.home;
+          const d=drag;if(!d)return;
+          this.cancel();
+          if(d.m){if(!d.moved){if(d.m===picked)putDown();else pickUp(d.m);}}
+          else if(d.over)choose(d.over);
         },
-        // The how-to card opened in the middle of a drag: the figure goes back to the hand, and nothing is chosen.
-        leave(){if(drag)drag.over=null;this.up();},
+        // The how-to card opened in the middle of a drag, or the phone broke the touch off: the figure goes back
+        // to the hand, and nothing is chosen.
+        cancel(){
+          const d=drag;drag=null;for(const p of Object.values(spots))p.spot.mark('chosen',false);
+          if(d&&!d.m&&!busy)[show.fx,show.fy]=d.home;
+        },
+        leave(){this.cancel();},
+        // With a figure picked up, a tap on the ground sends it there.
+        tap(){
+          const p=stage==='free'&&picked&&aim&&S.onPlane(...aim,ground);if(!p)return false;
+          walk(picked,p.x,p.z);return true;
+        },
         key(k){
-          const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[k],m=d&&stage==='free'&&movers.find(o=>o.spot?.el===document.activeElement);if(!m)return false;
+          const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[k],m=d&&stage==='free'&&(movers.find(o=>o.spot?.el===document.activeElement)||picked);if(!m)return false;
           move(m,m.it.position.x+d[0]*.1,m.it.position.z+d[1]*.1);return true;
         },
         update(dt){
@@ -556,7 +597,7 @@ Object.assign(PracticeGames,(()=>{
     note:'A Christmas tree is a custom of homes and parishes, not a part of the Mass. Never put real candles on a tree.',
     option:{label:'What will you do?',value:'signs',values:[['signs','Signs of the story'],['free','Just decorate']]},
     start(c){
-      const S=c.S,V=S.V,{radius,rise}=PRACTICE_TREE,LOW=.62,round=c.option==='signs'?practiceTreeRound(c.seed):[],STEPS=round.length+5;
+      const S=c.S,V=S.V,{radius,rise,sizes}=PRACTICE_TREE,LOW=.62,round=c.option==='signs'?practiceTreeRound(c.seed):[],STEPS=round.length+5;
       const {hemi,sun}=S.scene.userData.lights,hung=[],answers=[],pretty=[];
       let stage='lights',index=0,step=0,yaw=0,speed=0,press=null,turning=false,busy=false,tray=[],item=null,show=null,gift=null,tune=null,lit=-1,chosen='red';
       room();
@@ -593,7 +634,7 @@ Object.assign(PracticeGames,(()=>{
           geometry.setAttribute('color',new THREE.Float32BufferAttribute(shade,3));geometry.computeVertexNormals();S.part(spin,geometry,green,0,y+tall/2,0);
           for(let k=0,m=Math.round(10+bottom*24);k<m;k++){const a=k*TURN/m+i,o=new THREE.Object3D();o.position.set(Math.sin(a)*bottom*.95,y+.02+Math.sin(k*5.3)*.03,Math.cos(a)*bottom*.95);o.rotation.set(0,a,0);o.rotateX(1.95+Math.sin(k*3.1)*.22);o.scale.setScalar(.75+.3*Math.abs(Math.sin(k*1.7)));o.updateMatrix();sprigs.push(o.matrix);}
         }
-        const tips=S.own(new THREE.InstancedMesh(sprig,S.mat('#2f7d47'),sprigs.length));sprigs.forEach((m,i)=>tips.setMatrixAt(i,m));tips.castShadow=true;spin.add(tips);
+        const tips=S.own(new THREE.InstancedMesh(sprig,S.mat('#2f7d47'),sprigs.length));sprigs.forEach((m,i)=>tips.setMatrixAt(i,m));tips.castShadow=true;tips.frustumCulled=false;spin.add(tips);
         S.tube(spin,.085,.1,LOW,S.mat('#6a4226','wood'),0,LOW/2,0);
         S.lathe(spin,[[0,0],[.26,0],[.33,.34],[.35,.35],[.35,.4],[.3,.4],[.28,.34],[0,.33]],S.mat('#b8603a'));S.ring(spin,.318,.012,S.mat('#f3ddb0'),0,.25,0,Math.PI/2);
       }
@@ -661,7 +702,7 @@ Object.assign(PracticeGames,(()=>{
           for(const x of tray){S.untap(x.it);if(x!==t){x.off=true;x.show.stop();x.it.visible=false;}}
           item=t.it;show=t.show;stage='hang';const from=show.fx;S.tween(350,k=>{show.fx=from+(.5-from)*k;show.fy=.87-.13*k;}); // clear of the message below
           c.task('Hang the '+sign.name.toLowerCase()+' on the tree.','Tap a place, or drag it there. Swipe to turn the tree.');
-          c.dock([{text:'Hang it here',kind:'primary',act:()=>hangSign(practiceTreeFree(hung,-yaw))}]);
+          c.dock([{text:'Hang it here',kind:'primary',act:()=>hangSign(practiceTreeFree(hung,-yaw,sizes.sign))}]);
         };
         const buttons=c.dock(sign.choices.map(id=>({text:name(id),act:b=>pick(id,b)})),{columns:3});
         tray=sign.choices.map((id,i)=>{
@@ -674,7 +715,7 @@ Object.assign(PracticeGames,(()=>{
       function hangSign(want){
         if(stage!=='hang'||busy)return;
         busy=true;show.stop();speed=0;c.dock([]);
-        const spot=practiceTreeHang(hung,want),it=item,size=1.12,p=on(spot.a,spot.h,.15);hung.push(spot);
+        const spot=practiceTreeHang(hung,want,sizes.sign),it=item,size=1.12,p=on(spot.a,spot.h,.15);hung.push(spot);
         S.fly(it,{at:spin.localToWorld(p.clone()).add(V(0,-it.userData.tall*size/2,0)),scale:size,turn:spot.a+yaw},620,()=>{
           // Set afresh: read back from the turned tree, the same direction can come out as a half turn about two axes.
           spin.attach(it);it.rotation.set(0,spot.a,0);it.userData.swing=.3;swinging.push(it);c.cue('tick');S.burst(it.position.clone().applyMatrix4(spin.matrixWorld).add(V(0,.15,.1)),undefined,10);
@@ -687,7 +728,7 @@ Object.assign(PracticeGames,(()=>{
       const swinging=[],models={},PALETTE=[['red','Red','#c9252d'],['gold','Gold','#e3ac2c'],['blue','Blue','#2b62c0'],['straw','Star','#e9c977'],['bow','Bow','#c8242c'],['bell','Bell','#e2b13c']],MOST=60;
       function add(want){
         if(stage!=='decorate')return;
-        const spot=pretty.length<MOST&&practiceTreeHang(hung,want);if(!spot){c.say('The tree is full. Light it, or take something off.','hint');return;}
+        const spot=pretty.length<MOST&&practiceTreeHang(hung,want,sizes[chosen]);if(!spot){c.say('The tree is full. Light it, or take something off.','hint');return;}
         const holder=S.group(spin),p=on(spot.a,spot.h,.05);
         const model=models[chosen]||(models[chosen]=bake(S,Decor[chosen](S))),copy=model.clone();
         holder.add(copy);holder.position.copy(p);holder.rotation.y=spot.a;holder.userData.swing=.35;swinging.push(holder);
@@ -695,7 +736,7 @@ Object.assign(PracticeGames,(()=>{
       }
       function undo(){
         const last=pretty.pop();if(!last){c.say('Nothing to take off.','hint');return;}
-        hung.splice(hung.indexOf(last.spot),1);spin.remove(last.holder);c.cue('tick');tell();
+        hung.splice(hung.indexOf(last.spot),1);swinging.splice(swinging.indexOf(last.holder),1);spin.remove(last.holder);c.cue('tick');tell();
       }
       let full=false;
       function tell(){
@@ -707,7 +748,7 @@ Object.assign(PracticeGames,(()=>{
         stage='decorate';busy=false;S.view(wide,700);
         // A button both chooses a decoration and hangs one on the side in front; the tree turns on a little for the next.
         c.dock([...PALETTE.map(([id,text,colour])=>({text,colour,id,aria:'Hang: '+text,kind:id===chosen?'chosen':'',act:b=>{
-          chosen=id;for(const x of b.parentNode.children)x.classList.toggle('chosen',x===b);add(practiceTreeFree(hung,-yaw));nudge+=.42;}})),
+          chosen=id;for(const x of b.parentNode.children)x.classList.toggle('chosen',x===b);add(practiceTreeFree(hung,-yaw,sizes[id]));nudge+=.42;}})),
           {text:'Undo',act:undo},{text:'Done',kind:'primary',act:top}],{columns:4});
         tell();
       }
@@ -806,7 +847,9 @@ Object.assign(PracticeGames,(()=>{
           const d={ArrowLeft:-1,ArrowRight:1}[k];if(!d||busy||stage==='top')return false;
           speed=clamp(speed+d*(stage==='lights'?3:1.6),-7,7);return true;
         },
-        leave(){if(press?.item&&!busy)[show.fx,show.fy]=press.item.home;turning=false;press=null;c.pressed(false,'turn');},
+        leave(){this.cancel();turning=false;c.pressed(false,'turn');},
+        // A touch that the phone breaks off chooses nothing and hangs nothing.
+        cancel(){if(press?.item&&!busy)[show.fx,show.fy]=press.item.home;press=null;},
         update(dt){
           for(const t of tray)if(t.show.on)t.show.frame(dt);
           tune?.(dt);

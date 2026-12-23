@@ -2731,7 +2731,9 @@ function practiceTreeRound(seed,count=6){
     .map(sign=>({...sign,choices:shuffled([sign,...shuffled(PRACTICE_TREE_SIGNS.filter(s=>s!==sign),random).slice(0,2)],random).map(s=>s.id)}));
 }
 // A thing on the tree hangs at an angle `a` round the trunk and a height `h` from 0 (lowest branches) to 1 (top).
-const PRACTICE_TREE={levels:3,sides:4,gap:.2,low:.03,high:.86,
+// `sizes` is how far each thing reaches from the point where it hangs, so that no two ever touch.
+const PRACTICE_TREE={levels:3,sides:4,low:.03,high:.86,
+  sizes:{sign:.21,red:.13,gold:.13,blue:.13,straw:.17,bow:.19,bell:.16},
   radius:h=>1.1*(1-h)+.08,rise:2.65};
 const treeGap=(p,q)=>{
   const turn=Math.atan2(Math.sin(p.a-q.a),Math.cos(p.a-q.a));
@@ -2747,31 +2749,31 @@ function practiceTreeParts(hung){
   return {done:seen.size,total:levels*sides};
 }
 // Where a thing really ends up: as near as possible to the place asked for, without covering another.
-function practiceTreeHang(hung,{a,h}){
-  const {gap,low,high}=PRACTICE_TREE,want={a,h:Math.max(low,Math.min(high,h))};
-  const free=p=>hung.every(q=>treeGap(p,q)>=gap);
+function practiceTreeHang(hung,{a,h},size){
+  const {low,high}=PRACTICE_TREE,want={a,h:Math.max(low,Math.min(high,h)),size};
+  const free=p=>hung.every(q=>treeGap(p,q)>=size+q.size);
   if(free(want))return want;
   for(let r=.06;r<1.2;r+=.06)for(let i=0;i<12;i++){
     const t=i*Math.PI/6,height=want.h+Math.sin(t)*r/PRACTICE_TREE.rise;
     if(height<low||height>high)continue;
-    const p={a:a+Math.cos(t)*r/PRACTICE_TREE.radius(height),h:height};
+    const p={a:a+Math.cos(t)*r/PRACTICE_TREE.radius(height),h:height,size};
     if(free(p))return p;
   }
   // Crowded all round: the nearest free place anywhere on the tree, or null when it is full.
   let best=null,nearest=Infinity;
   for(let height=low;height<=high;height+=.025)for(let i=0;i<90;i++){
-    const p={a:a+i*Math.PI/45,h:height},far=treeGap(p,want);
+    const p={a:a+i*Math.PI/45,h:height,size},far=treeGap(p,want);
     if(far<nearest&&free(p)){nearest=far;best=p;}
   }
   return best;
 }
 // The emptiest place on the side that faces the player, for hanging with a button. Bare parts of the tree come first.
-function practiceTreeFree(hung,front){
+function practiceTreeFree(hung,front,size){
   const done=practiceTreeParts(hung).done;
   let best=null,most=-1;
   for(let i=0;i<8;i++)for(let k=-2;k<=2;k++){
-    const p={a:front+k*.36+(i%2)*.18,h:.07+i*.105},near=Math.min(9,...hung.map(q=>treeGap(p,q)));
-    const room=near-Math.abs(k)*.01-Math.abs(i-3)*.004+(near>=PRACTICE_TREE.gap&&practiceTreeParts([...hung,p]).done>done?1:0);
+    const p={a:front+k*.36+(i%2)*.18,h:.07+i*.105},near=Math.min(9,...hung.map(q=>treeGap(p,q)-size-q.size));
+    const room=near-Math.abs(k)*.01-Math.abs(i-3)*.004+(near>=0&&practiceTreeParts([...hung,p]).done>done?1:0);
     if(room>most){most=room;best=p;}
   }
   return best;

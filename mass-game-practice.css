@@ -46,9 +46,10 @@
 .practiceSpot.pop.best { background:#c58a12; }
 .practiceSpot.pop.poor { background:#6b6f7c; }
 .practiceSpot.off { visibility:hidden; }
-/* A figure that can be moved with the arrow keys: its name shows only while it has the focus. */
+/* A figure that can be moved: its name shows only while it has the focus or is picked up. */
 #practiceRoom .practiceSpot.grip { pointer-events:none; opacity:0; min-height:32px; padding:4px 11px; border-radius:16px; border:1px solid #123a6c; background:#fffaf0; font-size:.85rem; font-weight:700; }
-#practiceRoom .practiceSpot.grip:focus-visible { opacity:1; }
+#practiceRoom .practiceSpot.grip:focus-visible, #practiceRoom .practiceSpot.grip.picked { opacity:1; }
+#practiceRoom .practiceSpot.grip.picked { background:#ffe58f; }
 
 /* feedback and thumb buttons */
 #practiceDock { position:absolute; left:0; right:0; bottom:0; z-index:2; padding:0 var(--edge) max(12px,env(safe-area-inset-bottom)); display:flex; flex-direction:column; align-items:center; gap:8px; pointer-events:none; }

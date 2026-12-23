@@ -140,13 +140,13 @@ const PracticeStage=(()=>{
     }
     // A label that stays with a thing in the scene. With an action it is a real button, so every game can
     // also be played with the keyboard or a screen reader.
-    function spot(target,text,action=null,{dy=0,kind='',aria='',hold=null}={}){
+    function spot(target,text,action=null,{dy=0,kind='',aria='',hold=null,alone=false}={}){
       const el=document.createElement(action?'button':'span');
       if(action){el.type='button';el.onclick=()=>action();el.holdAction=hold;}
       el.className='practiceSpot '+kind;el.textContent=text;
       if(aria)el.setAttribute('aria-label',aria);
       spots.append(el);
-      const s={el,target,dy,w:0,h:0,remove(){el.remove();const i=spotList.indexOf(s);if(i>=0)spotList.splice(i,1);},
+      const s={el,target,dy,alone,w:0,h:0,remove(){el.remove();const i=spotList.indexOf(s);if(i>=0)spotList.splice(i,1);},
         mark(name,on=true){el.classList.toggle(name,on);return s;},say(t){el.textContent=t;s.w=0;}};
       spotList.push(s);return s;
     }
@@ -162,10 +162,12 @@ const PracticeStage=(()=>{
         if(!s.w){s.w=s.el.offsetWidth;s.h=s.el.offsetHeight;}
         s.x=(point.x+1)/2*size.w;s.y=(1-point.y)/2*size.h;live.push(s);
       }
-      // Push overlapping labels apart, then keep them inside the free part of the screen.
+      // Push overlapping labels apart, then keep them inside the free part of the screen. A label that is shown
+      // `alone` stays with its thing.
       for(let round=0;round<8;round++){
         for(let i=0;i<live.length;i++)for(let j=i+1;j<live.length;j++){
-          const a=live[i],b=live[j],ox=(a.w+b.w)/2+4-Math.abs(a.x-b.x),oy=(a.h+b.h)/2+4-Math.abs(a.y-b.y);
+          const a=live[i],b=live[j];if(a.alone||b.alone)continue;
+          const ox=(a.w+b.w)/2+4-Math.abs(a.x-b.x),oy=(a.h+b.h)/2+4-Math.abs(a.y-b.y);
           if(ox<=0||oy<=0)continue;
           if(oy<ox){const m=(a.y<=b.y?1:-1)*oy/2;a.y-=m;b.y+=m;}else{const m=(a.x<=b.x?1:-1)*ox/2;a.x-=m;b.x+=m;}
         }

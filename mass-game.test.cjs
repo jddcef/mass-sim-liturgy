@@ -438,20 +438,29 @@ const G=name=>run(name);
   const all=[];for(const h of [.1,.45,.8])for(let i=0;i<4;i++)all.push({a:i*Math.PI/2,h});
   assert.equal(parts(all).done,12);assert.equal(parts(all.map(p=>({...p,a:p.a-40*Math.PI}))).done,12);
   assert.equal(parts([{a:.1,h:.1},{a:-.1,h:.2},{a:2*Math.PI,h:.05}]).done,1);
-  // Things never cover each other, however often the same branch is tapped.
-  // The most a game can hang is six signs and sixty decorations.
-  const gap=run('treeGap'),apart=G('PRACTICE_TREE').gap-1e-9;
-  for(const h of [.03,.4,.86]){
+  // Things never touch each other, however often the same branch is tapped: measured straight through the air,
+  // from the points where they hang (signs hang a little further out).
+  const tree=G('PRACTICE_TREE'),{sizes}=tree,out=p=>tree.radius(p.h)+(p.size===sizes.sign?.15:.05);
+  const apart=(p,q)=>Math.hypot(Math.sin(p.a)*out(p)-Math.sin(q.a)*out(q),Math.cos(p.a)*out(p)-Math.cos(q.a)*out(q),(p.h-q.h)*tree.rise);
+  const clear=(hung,p)=>hung.every(q=>apart(p,q)>=p.size+q.size-1e-9);
+  const pretty=['red','straw','gold','bow','blue','bell'].map(id=>sizes[id]);
+  for(const h of [.03,.4,.86])for(const kinds of [pretty,[sizes.red],[sizes.bow]]){
     const hung=[];
-    for(let i=0;i<66;i++){const p=hang(hung,{a:0,h});assert.ok(p&&hung.every(q=>gap(p,q)>=apart),'number '+(i+1)+' at height '+h);hung.push(p);}
+    for(let i=0;i<66;i++){
+      const p=hang(hung,{a:0,h},i<6?sizes.sign:kinds[i%kinds.length]);
+      if(!p){assert.ok(i>=46,'room for forty decorations, not only '+(i-6));break;}
+      assert.ok(clear(hung,p),'number '+(i+1)+' at height '+h);hung.push(p);
+    }
   }
   // A tree with no room left says so.
-  const packed=[];for(let h=0;h<=.9;h+=.03)for(let i=0;i<80;i++)packed.push({a:i*Math.PI/40,h});
-  assert.equal(hang(packed,{a:0,h:.4}),null);
-  same(hang([],{a:1,h:2}),{a:1,h:G('PRACTICE_TREE').high});
-  // Pressing the button while the tree turns decorates all of it.
-  const auto=[];for(let i=0;i<30;i++)auto.push(hang(auto,free(auto,i*.45)));
-  assert.equal(parts(auto).done,12);
+  const packed=[];for(let h=0;h<=.9;h+=.03)for(let i=0;i<80;i++)packed.push({a:i*Math.PI/40,h,size:sizes.red});
+  assert.equal(hang(packed,{a:0,h:.4},sizes.red),null);
+  same(hang([],{a:1,h:2},sizes.red),{a:1,h:tree.high,size:sizes.red});
+  // Pressing the button while the tree turns decorates all of it, whatever is chosen.
+  for(const kinds of [pretty,...pretty.map(x=>[x])]){
+    const auto=[];for(let i=0;i<32;i++){const size=kinds[i%kinds.length],p=hang(auto,free(auto,i*.45,size),size);if(p){assert.ok(clear(auto,p));auto.push(p);}}
+    assert.equal(parts(auto).done,12,'all round with '+kinds);
+  }
   const right=round(1).map(s=>({...s,correct:true})),wrong=right.map(s=>({...s,correct:false}));
   same([result({signs:right,hung:all,gift:{correct:true}}).correct,result({signs:right,hung:all,gift:{correct:true}}).total],[10,10]);
   assert.equal(stars(result({signs:right,hung:all.slice(0,5),gift:{correct:true}}).correct,10),2);

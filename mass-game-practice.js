@@ -402,7 +402,8 @@ const PracticeRoom=(()=>{
       if(!press||event.pointerId!==press.id)return;
       const p=press,[x,y]=place(event);press=null;
       if(!opened||!round)return;
-      if(p.mine){round.play.up?.();return;}
+      // A game may say what happens to a touch that is broken off by the phone; otherwise it simply ends.
+      if(p.mine){if(cancelled&&round.play.cancel)round.play.cancel();else round.play.up?.();return;}
       if(cancelled||!playing())return;
       if(p.moved){round.play.swipe?.(x-p.x,y-p.y);return;}
       const hit=round.stage.hitAt(x,y);
