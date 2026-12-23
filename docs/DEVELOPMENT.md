@@ -79,6 +79,8 @@ What the product must do is specified in [`SPEC.md`](SPEC.md).
   between two places: the layout moves neighbouring zones by different amounts, so
   a figure crossing from one to the next would jump. Use `walkSpot(step, role, u)`
   for a minister and `walkRoute(points)` for any other walk (`mass-walks.js`).
+- `standAt()` says where somebody sent to a place really stands. Parish churches squeeze
+  the plan but not the furniture, so `world()` may lie inside an ambo or a table there.
 - `layoutAt()` is already a place in the chosen layout. Put a fixture there with
   `laidOut()` or `fixtureFloor()`; `world()` would move it a second time.
 - New furniture that stands in somebody's way belongs in `walkObstacles()`.
@@ -101,11 +103,12 @@ The repository is `jddcef/mass-sim-liturgy`, renamed from
 and pull requests; do not commit directly to `main`. Consult the Magisterium MCP
 server for liturgical or Catholic questions and clarifications.
 
-**Next decision number: R296.** (R283-R289 are used twice, by the open branches of
+**Next decision number: R300.** (R283-R289 are used twice, by the open branches of
 rounds 55 and 56; see there.)
 
 | Round | PR | Content |
 |---|---|---|
+| 58 | (local) | Room at the ambo (R296-R299): a place beside furniture keeps its real distance from it in the parish churches, and a body keeps 25-30 cm clear, so servers no longer stand inside the ambo, altar or credence; five ambos moved clear of a wall; chairs and servers' bench clear of the tabernacle (`parishFit`); the reader in "What comes next?" stands behind the ambo; `mass-walks.test.cjs` checks every standing place in every layout and in all 124 parish churches. |
 | 57 | (local) | Walks without jumps in every layout (R290-R295): new `mass-walks.js` maps only the waypoints and walks between them in metres, round the furniture; the playback clock waits so that nobody goes faster than 2 m/s; the congregation, the objects, the game's own walkers and the parish churches use the same; furniture, lamp and crucifix are no longer moved twice, so the tabernacle stands behind the altar again; new `mass-walks.test.cjs` plays every celebration in every preset at 20 frames a second |
 | 54 | (local) | Six new 3D mini-games, seventeen in all (R276-R282): MG07 Route rehearsal, MG09 Sound desk, MG14 Ring the tower bells, MG15 Colour of the day, MG16 Ring the altar bell, MG17 Carry the candle. Pure rules and tests in `mass-game-logic.js`/`mass-game.test.cjs`; scenes in `mass-game-practice-bells.js` and `mass-game-practice-walks.js`; synthesised bells, organ, draught and squeal in `mass-game-audio.js`; several options per game, multi-touch and a pinned Play button in the shell |
 | 53 | [#34](https://github.com/jddcef/mass-sim-liturgy/pull/34) (merged) | Mini-games rebuilt as full-screen 3D games (R271-R275): new shared stage and prop library `mass-game-practice-3d.js` (`PracticeStage`), eleven scenes in `mass-game-practice-games.js` (`PracticeGames`), new shell, hub and cards in `mass-game-practice.js`/`.css`; MG11 breeze steering and MG12 hold-and-release rules, `practiceScenarioBrief`, `practiceTableau` and `practiceSacristyCards` in `mass-game-logic.js` with tests |

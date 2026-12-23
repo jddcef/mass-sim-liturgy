@@ -10,7 +10,7 @@ const SCALE=.025;       // metres per plan unit
 // Above about 2 m/s people run. The clock of the rite waits for whoever would have to go faster (walkClock).
 const WALK_PACE=2;
 const WALK_CLEARANCE=.3; // metres a walk keeps from furniture, where there is room
-const STAND_CLEARANCE=.15;
+const BODY=[.3,.25];     // half the width and depth of somebody standing in a robe: furniture stays out of that
 const SEAT_STEP=.6;     // moves shorter than this along one bench are made without standing out in front of it
 const PLACE_DETOUR=2;   // metres somebody will go out of their way so as not to walk through a reader or the Priest
 
@@ -45,7 +45,7 @@ function floorState(){
     !!options.baptism,!!options.nativity,...altarFootprint];
   for(const name in LAYOUT_DEFAULTS)key.push(churchLayout[name][0],churchLayout[name][1]);
   if(!floorCache||key.some((value,i)=>value!==floorCache.key[i])){
-    floorCache={key,obstacles:null,places:null,nodes:new Map(),ways:new Map()};
+    floorCache={key,obstacles:null,places:null,stands:new Map(),fits:new Map(),nodes:new Map(),ways:new Map()};
   }
   return floorCache;
 }
@@ -58,6 +58,37 @@ function stepState(){
 }
 
 // ---------- furniture ----------
+// The parish churches squeeze the plan together, but this furniture keeps its size. There the ambo takes the nearest
+// place with room for the reader behind it, the candle-bearers at its sides and the thurifer in front. The chairs, with
+// the book stand, keep clear of the tabernacle, and the servers' bench of both; it is shorter where the church is narrow.
+// Room: metres needed to the left, to the right, behind and in front, and how far it stays behind the step.
+const AMBO_ROOM=[1.25,1.25,.83,1.2,.6],CHAIR_ROOM=[1.7,1.5,.35,.85,.85],TWO_CHAIRS=[1.7,.55,.35,.4,.6];
+function parishFit(name){
+  const {fits}=floorState(),p=churchLayout[name],space=walkSpace();
+  if(fits.has(name))return fits.get(name);
+  const around=(id,[left,right,behind,before])=>{const [x,z]=fixtureFloor(layoutAt(id));return [x-left,x+right,z-behind,z+before];};
+  // Each try: room, footprints to keep clear of, how far it may move, size. The last ones are for the smallest churches.
+  let tries=[[AMBO_ROOM,[],3,1]];
+  if(name!=='ambo'){
+    const [w,d]=altarFootprint,altar=around('altar',[2.55*w,2.55*w,.83*d+.6,.83*d]);
+    // Seats never stand between the altar and the people.
+    const never=[around('tabernacle',[.85,.85,.63,.63]),[-Infinity,Infinity,altar[3],Infinity]];
+    if(name==='chair')tries=[[CHAIR_ROOM,[...never,altar],1.6,1],[TWO_CHAIRS,never,3,1]];
+    else{
+      const bench=size=>[2*size+.02,2*size+.02,.35,.4,.6],all=[...never,altar,around('chair',CHAIR_ROOM),around('credence',[1,1,.75,.75])];
+      const few=[...never,around('chair',TWO_CHAIRS)],some=[...few,around('altar',[2.55*w,2.55*w,.83*d,.83*d]),all[4]];
+      tries=[...[1,.85,.7,.55].map(size=>[bench(size),all,1.6,size]),...[.7,.55].map(size=>[bench(size),some,3,size]),[bench(.55),few,3,.55]];
+    }
+  }
+  let fit={at:p,size:tries[tries.length-1][3]};
+  for(const [room,taken,reach,size] of tries){
+    const at=RealParishSpace.fitInside(p,space,room,taken,reach);
+    if(at){fit={at,size};break;}
+  }
+  fits.set(name,fit);
+  return fit;
+}
+const benchSize=()=>walkSpace()?parishFit('ministers').size:1;
 // Footprints in metres, [left,right,back,front], measured from the shapes built in mass-3d.js (buildChurch).
 // Seats are used from the front; everything else is kept clear of.
 function walkObstacles(){
@@ -71,12 +102,12 @@ function walkObstacles(){
   };
   add('altar',beside('altar',[500,170]),5.1*altarFootprint[0],1.66*altarFootprint[1]);
   add('washing stand',beside('altar',[650,142]),.9,.6);
-  add('ambo',beside('ambo',[200,245]),1.2,.8);
+  add('ambo',beside('ambo',[200,245]),1.2,.6); // the desk: its reading board juts out a little above it
   add('credence',beside('credence',[866,130]),2,1.5);
   add('chair',beside('chair',CHAIR),1,.7,{seat:true});
   add('Deacon\'s chair',beside('chair',DCHAIR),.8,.7,{seat:true});
   add('book stand',beside('chair',[545,82]),.65,.4);
-  add('bench',beside('ministers',[700,55]),4,.7,{seat:true});
+  add('bench',beside('ministers',[700,55]),4*benchSize(),.7,{seat:true});
   add('tabernacle',beside('tabernacle',[137,85]),1.7,1.25);
   add('gift table',floorAt([621,770]),1.25,.7);
   const options=walkOptions();
@@ -97,27 +128,57 @@ function walkObstacles(){
 // Where somebody usually stands at the ambo and behind the altar: others pass by rather than through.
 function walkPlaces(){
   const state=floorState();
-  return state.places||(state.places=[AMBO,ALT_P,ALT_D].map(p=>{const [x,z]=floorAt(p);return {box:[x-.25,x+.25,z-.2,z+.2]};}));
+  return state.places||(state.places=[AMBO,ALT_P,ALT_D].map(p=>{const [x,z]=standAt(p);return {box:[x-.25,x+.25,z-.2,z+.2]};}));
 }
 // How far a spot is from a footprint; 0 inside it.
 const clearOf=(p,{box:[l,r,b,f]})=>Math.max(l-p[0],p[0]-r,b-p[1],p[1]-f,0);
-function stepOut(p,clearance,obstacles){
-  let q=p;
-  for(let i=0;i<4;i++){
-    const hit=obstacles.find(o=>clearOf(q,o)<clearance-1e-6);
-    if(!hit)return q;
-    const [l,r,b,f]=hit.box,gap=clearance+.001;
-    // The nearest side; the front when it is as near as another. A seat is only left by the front.
-    const sides=[[f+gap-q[1],[q[0],f+gap]],...(hit.seat?[]:[[q[1]-b+gap,[q[0],b-gap]],[q[0]-l+gap,[l-gap,q[1]]],[r+gap-q[0],[r+gap,q[1]]]])];
-    q=sides.reduce((best,side)=>side[0]<best[0]-1e-6?side:best)[1];
-  }
-  return null;
+// Inside the church, and not behind the seats at the back wall; `room` is what is kept from the walls of a parish church.
+function insideWalls(q,room=0){
+  const space=walkSpace();
+  if(!space)return q[0]>-11.3&&q[0]<11.3&&q[1]>-10.15&&q[1]<10.5;
+  return [[0,0],...(room?[[-room,0],[room,0],[0,-room],[0,room]]:[])].every(([x,z])=>RealParishSpace.pointInPolygon(q[0]+x,q[1]+z,space.polygon));
 }
-// Where somebody sent to a place of the reference plan really stands: never inside a table, whatever the layout.
+const planOf=q=>[q[0]/SCALE+500,q[1]/SCALE+440];
+const chancelBars=(a,b)=>sanctuaryShape==='chancel'&&!walkSpace()&&chancelBlocks(planOf(a),planOf(b));
+// The nearest spot to p that is `side` metres to the side of all these footprints or `front` metres before or behind
+// them; the front when it is as near as another. Null when there is none within reach.
+function freeSpot(p,[side,front],obstacles){
+  const boxes=obstacles.map(({box:[l,r,b,f],seat})=>[l-side,r+side,seat?-Infinity:b-front,f+front]); // nobody stands behind a seat
+  const free=([x,z])=>boxes.every(([l,r,b,f])=>x<=l+1e-6||x>=r-1e-6||z<=b+1e-6||z>=f-1e-6);
+  if(free(p))return p;
+  // The nearest spot outside a number of boxes lies straight across one side, or where two sides meet.
+  const xs=[p[0],...boxes.flatMap(([l,r])=>[l-.001,r+.001])],zs=boxes.flatMap(([,,b,f])=>[f+.001,b-.001]).filter(Number.isFinite);
+  let best=null,length=2.5;
+  for(const z of [...zs,p[1]])for(const x of xs){
+    const d=metresApart(p,[x,z]);
+    if(d<length-1e-6&&free([x,z])&&insideWalls([x,z],front)&&!chancelBars(p,[x,z])){best=[x,z];length=d;}
+  }
+  return best;
+}
+// Metres on the floor for a place of the reference plan. Next to furniture it keeps its real distance from it: small
+// churches squeeze the plan together, but an ambo is as wide there as anywhere, and the servers beside it would stand
+// inside it. The altar is made smaller in those churches, and the places round it move in with it.
+function placeAt(p){
+  const spot=floorAt(p);
+  if(!walkSpace())return spot;
+  const name=Object.keys(LAYOUT_ZONES).find(id=>{const [l,r,t,b]=LAYOUT_ZONES[id];return p[0]>=l&&p[0]<=r&&p[1]>=t&&p[1]<=b;});
+  if(!name||name==='altar'&&p[1]>240)return spot; // the ministers in line before the altar are not beside it
+  const [x,z]=fixtureFloor(layoutAt(name)),base=LAYOUT_DEFAULTS[name],size=SCALE*(name==='altar'?altarFootprint[1]:name==='ministers'?benchSize():1);
+  // Whoever is up in the sanctuary stays behind the edge of its step.
+  const beside=[x+(p[0]-base[0])*size,Math.min(z+(p[1]-base[1])*size,floorOf([500,295])[1])];
+  return insideWalls(beside,BODY[1])?beside:spot;
+}
+// Where somebody sent to a place of the reference plan really stands: never inside a table, whatever the church.
 function standAt(p){
-  const spot=floorAt(p),obstacles=walkObstacles();
-  if(obstacles.some(o=>o.seat&&!clearOf(spot,o)))return spot;
-  return stepOut(spot,STAND_CLEARANCE,obstacles.filter(o=>!o.block&&!o.seat))||spot;
+  const {stands}=floorState(),key=p.join();
+  if(!stands.has(key)){
+    if(stands.size>5000)stands.clear();
+    const spot=placeAt(p),obstacles=walkObstacles().filter(o=>!o.block),tables=obstacles.filter(o=>!o.seat);
+    const seated=obstacles.some(o=>o.seat&&!clearOf(spot,o));
+    stands.set(key,seated||freeSpot(spot,BODY,tables)===spot?spot
+      :freeSpot(spot,BODY,obstacles)||freeSpot(spot,[.15,.15],tables)||spot);
+  }
+  return stands.get(key);
 }
 
 // ---------- the way round ----------
@@ -138,9 +199,7 @@ function walkBarred(a,b,clearance){
     if(o.block&&near<=0)continue;
     if(near>=clearance||crossesBox(a,b,o.box,near-.002))return true;
   }
-  if(sanctuaryShape!=='chancel'||walkSpace())return false;
-  const plan=q=>[q[0]/SCALE+500,q[1]/SCALE+440];
-  return chancelBlocks(plan(a),plan(b));
+  return chancelBars(a,b);
 }
 // Length of a straight walk, with PLACE_DETOUR for each place it goes through; Infinity when furniture bars it.
 function walkCost(a,b,clearance){
@@ -161,9 +220,7 @@ function walkNodes(clearance){
     for(const span of Object.values(CHANCEL.archDoors))
       for(const side of [-14,14])points.push(floorOf([(span[0]+span[1])/2,CHANCEL.face+side]));
   }
-  const within=q=>space?RealParishSpace.pointInPolygon(q[0],q[1],space.polygon)
-    :q[0]>-11.3&&q[0]<11.3&&q[1]>-10.15&&q[1]<10.5;
-  const nodes=points.filter(q=>within(q)&&obstacles.every(o=>clearOf(q,o)>=clearance-1e-6)).map(at=>({at,to:null}));
+  const nodes=points.filter(q=>insideWalls(q)&&obstacles.every(o=>clearOf(q,o)>=clearance-1e-6)).map(at=>({at,to:null}));
   state.nodes.set(clearance,nodes);
   return nodes;
 }
@@ -212,7 +269,7 @@ function findWay(a,b){
 // planned point i is reached; seat is the distance at which somebody turns to step back into a seat.
 function walkRoute(planned){
   const obstacles=walkObstacles(),open=obstacles.filter(o=>!o.block);
-  const stops=planned.map((p,i)=>i===0||i===planned.length-1?standAt(p):stepOut(floorAt(p),WALK_CLEARANCE,open));
+  const stops=planned.map((p,i)=>i===0||i===planned.length-1?standAt(p):freeSpot(placeAt(p),[WALK_CLEARANCE,WALK_CLEARANCE],open));
   const seatOf=q=>obstacles.find(o=>o.seat&&!clearOf(q,o));
   const front=(q,seat)=>[q[0],seat.box[3]+WALK_CLEARANCE+.005];
   const pts=[stops[0]],legs=[0];

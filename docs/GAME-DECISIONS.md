@@ -749,3 +749,18 @@ Rounds 55 and 56 and decisions R283-R289 belong to branches that were open then.
 | R293 | What happens to walks during a spoken line? | The timeline used to skip the rest of a line's window once it had been spoken, which also moved walkers in one frame. It now goes on at walking pace while somebody is walking, and skips only when all stand still. | Skipping as before | Developer |
 | R294 | Do other walks follow the same rules? | Communicants, objects sliding or carried, the Master of Ceremonies during Mass and all parish churches do. The game's own errands before and after Mass use the same ways but keep their brisk 4 to 6 m/s, because the player waits for them. The trailer keeps its shortened shots. | Walking pace everywhere, about doubling the wait before Mass | Developer |
 | R295 | Where does the furniture stand? | Where the layout says. Since the church models arrived, fixtures were moved twice: the tabernacle "behind the altar" stood behind the chair at the side, the crucifix hung there too, and the altar of three presets stood up to 90 cm further forward than the ministers expected. | Routing people round the wrong places | Developer |
+
+## Round 58: Room for the servers at the ambo
+
+The user reported that servers stand inside some ambos with only their heads sticking
+out. It happened in half of the parish churches (62 of 124), where the plan is squeezed but
+the furniture keeps its size: the two candle-bearers for the Gospel stood in the middle
+of the ambo. Round 57 moved the middle of their bodies out of it, but not all of their
+robes. The altar, credence and washing stand had the same fault.
+
+| # | Question | Choice | Alternatives considered | Source |
+|---|---|---|---|---|
+| R296 | Where does somebody stand who has a place beside furniture? | At its real distance from that furniture, in every church (`placeAt` in `mass-walks.js`). Places round the altar move in with the altar, which is made smaller in small churches. The line of ministers before the altar still follows the floor. | Making the ambo as small as the plan is squeezed: 30 cm wide in the smallest church; moving each place by hand | User request; developer |
+| R297 | How much room does a body need? | 30 cm to each side and 25 cm in front and behind, the size of a robe, so that nobody's robe goes into a table or ambo. Where a place has less, it moves to the nearest spot with that room inside the walls. | The 15 cm of Round 57, which only kept the middle of the body out | User request; developer |
+| R298 | What if the ambo itself stands against a wall? | It moves to the nearest place with room for the reader, both candle-bearers and the thurifer. This changes five of the 124 parish churches, by 5 cm to 1.15 m (most in Observatory and Camps Bay, where it stood partly in a wall). | Letting the reader stand elsewhere: in Camps Bay that was 5 m from the ambo | Developer |
+| R299 | What about the seats in small churches? | With the tabernacle behind the altar again (R295), the servers' bench ran into it in 77 parish churches, so that the cross-bearer sat inside it. The chairs and the bench now move clear of the tabernacle, never in front of the altar, and the bench is shorter in 25 narrow churches (at least 2.2 m). In four very small sanctuaries (Franschhoek, Gansbaai, Kommetjie, Montana) the bench still touches the credence, book stand, altar or Deacon's chair: there is no room for everything. | Moving the tabernacle aside in small churches; a bench in front of the altar, between it and the people | Developer |

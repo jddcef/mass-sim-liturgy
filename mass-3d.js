@@ -350,6 +350,7 @@ function setAltarSize(size){
   const factor=(ALTAR_SIZES[size]||1)*scale;
   altarParts.forEach(part=>{part.scale.x=factor;part.scale.z=scale;});
   altarFootprint=[factor,scale];
+  if(walkSpace())refreshFurniture(); // in the parish churches the chairs and the bench keep clear of the altar
 }
 function setTabernacleStyle(style){
   if(!tabernacleMount)return;

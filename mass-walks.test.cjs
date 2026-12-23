@@ -1,4 +1,4 @@
-// Walks in every layout: nobody jumps, runs or passes through the furniture (mass-walks.js).
+// Walks and places in every church: nobody jumps, runs, passes through the furniture or stands in it (mass-walks.js).
 const fs=require('node:fs');
 const vm=require('node:vm');
 const assert=require('node:assert/strict');
@@ -138,6 +138,37 @@ vm.runInContext(`
     assert.ok(altar[2]-priest[1]>.3&&altar[2]-priest[1]<.5,'the Priest stands close behind the altar in '+name);
   }
 
+  // Wherever somebody stands still, there is room for the body: nobody's head sticks out of an ambo or a table.
+  const standing=new Map();
+  for(const request of REQUESTS){
+    scenario=buildScenario(request);
+    const {baptism,nativity}=scenario.options;
+    STEPS.forEach((step,i)=>{for(const role of Object.keys(ACTORS)){
+      if(!scenario.visible.has(role))continue;
+      for(const at of [starts[i].pos[role],...segs(step.mv&&step.mv[role]).map(s=>s.p[s.p.length-1])])
+        standing.set(JSON.stringify([at,!!baptism,!!nativity]),{at,options:{baptism,nativity},who:role+' in '+step.title});
+    }});
+  }
+  function checkStanding(where){
+    for(const {at,options,who} of standing.values()){
+      scenario={options};
+      const spot=standAt(at),obstacles=walkObstacles();
+      if(obstacles.some(o=>o.seat&&!clearOf(spot,o)))continue;
+      for(const {name,seat,block,box:[l,r,b,f]} of obstacles)if(!seat&&!block)
+        assert.ok(Math.max(l-spot[0],spot[0]-r)>.29||Math.max(b-spot[1],spot[1]-f)>.24,who+' stands in the '+name+', '+where);
+    }
+    // The candle-bearers and the thurifer stand round whoever reads the Gospel, not in one another.
+    scenario={options:{}};
+    const round=[AMBO,[160,240],[240,248],[200,282]].map(standAt);
+    round.forEach((a,i)=>round.slice(0,i).forEach(b=>assert.ok(metresApart(a,b)>.7,'room for each server at the ambo, '+where)));
+    assert.ok(round.every(q=>metresApart(q,round[0])<1.8),'they all stand at the ambo, '+where);
+  }
+  for(const [name,positions] of Object.entries(LAYOUTS))for(sanctuaryShape of ['open','chancel']){
+    churchLayout=structuredClone(positions);
+    checkStanding(name+' '+sanctuaryShape);
+  }
+  sanctuaryShape='open';
+
   // The game's own errands between places use the same ways (walkTo in mass-game.js).
   for(const [name,positions] of Object.entries(LAYOUTS)){
     churchLayout=structuredClone(positions);
@@ -151,14 +182,25 @@ vm.runInContext(`
     }
   }
 
-  // The parish churches have their own shapes and scales: there, too, nobody jumps or runs.
+  // The parish churches have their own shapes and scales: there, too, nobody jumps, runs or stands in the furniture.
   churchLayout=structuredClone(LAYOUTS.opening);
-  for(let n=0;n<ADCT_PARISHES.length;n+=41){
-    const parish=ADCT_PARISHES[n],space=RealParishSpace.create(parish),seats=[];
+  ADCT_PARISHES.forEach((parish,n)=>{
+    const space=RealParishSpace.create(parish),seats=[];
     RealParishShells={space:()=>space,seats:()=>seats};
     altarFootprint=[space.altarScale,space.altarScale];
+    checkStanding('in '+parish.name);
+    // The chairs and the servers' bench keep clear of the tabernacle, and leave the space before the altar free.
+    const box=name=>walkObstacles().find(o=>o.name===name).box,tabernacle=box('tabernacle');
+    for(const seat of ['chair',"Deacon's chair",'bench']){
+      const [l,r,b,f]=box(seat);
+      assert.ok(l>=tabernacle[1]||r<=tabernacle[0]||b>=tabernacle[3]||f<=tabernacle[2],'the '+seat+' stands in the tabernacle in '+parish.name);
+      assert.ok(f<=box('altar')[3]+1e-6,'the '+seat+' stands before the altar in '+parish.name);
+    }
+    const bench=[640,680,720,760].map(x=>standAt([x,55]));
+    bench.forEach((q,i)=>assert.ok(!i||q[0]-bench[i-1][0]>.5,'room for each server on the bench in '+parish.name));
+    if(n%41)return;
     scenario=buildScenario(three);
     play('in '+parish.name);
-  }
+  });
   console.log('Passed '+walks+' walks past the furniture and '+frames+' frames at '+FPS+' a second in '+Object.keys(LAYOUTS).length+' layouts.');
 `,context,{filename:'walk checks'});

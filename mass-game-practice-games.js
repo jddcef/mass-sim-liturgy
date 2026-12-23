@@ -276,6 +276,9 @@ const PracticeGames=(()=>{
       const spot=([x,y])=>{const d=x-500,a=Math.abs(d);return [Math.sign(d)*(.0125*Math.min(a,150)+.0068*Math.max(0,a-150)),Math.max(-2.05,Math.min(3.3,(y-170)*.0135))];};
       F.altar(S);
       for(const [name,at,turn] of [['chair',[500,46]],['ambo',[200,240],.35]]){const g=F[name](S),[x,z]=spot(at);g.position.set(x,0,z);g.rotation.y=turn||0;}
+      // On this small plan the reader's place would be inside the ambo: they stand a step behind it, turned the same way.
+      const [amboX,amboZ]=spot([200,240]),reader=[amboX-Math.sin(.35)*.45,amboZ-Math.cos(.35)*.45];
+      const place=at=>distance(at,AMBO)<1?reader:spot(at);
       const credence=F.table(S,.8);credence.position.set(2.75,0,-.15);
       for(const cx of [-.8,.8]){const k=P.candle(S,.24);k.position.set(cx,.99,-.1);S.scene.add(k);}
       const cross=P.procCross(S,1.9);cross.position.set(1.25,0,-1.7);S.scene.add(cross);
@@ -300,7 +303,7 @@ const PracticeGames=(()=>{
         if(host.visible){host.position.set(0,t.raise==='host-low'?1.25:1.95,-.42);}
         const goblet=t.raise==='chalice'||t.raise==='both';
         for(const [who,p] of Object.entries(people)){
-          const [x,z]=spot(t.at[who]),server=who==='S'||who==='T';
+          const [x,z]=place(t.at[who]),server=who==='S'||who==='T';
           const settle=()=>{
             const seated=t.posture==='sit'&&z<-1&&!t.orans;
             p.root.rotation.y=z>.9&&!(who==='P'||who==='D')?Math.PI:x<-2?.35:0;
