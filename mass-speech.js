@@ -199,16 +199,18 @@ function speakText(text,role,holdTimeline,quiet){
   return true;
 }
 
-function interceptSpeech(nextElapsed){
+function interceptSpeech(nextElapsed,pace=time=>time){
   if(!speechInitialised||!$('speechEnabled').checked)return nextElapsed;
   const now=stepStart[cur3d]+progress3d*STEPS[cur3d].dur;
   // The timeline was held while the line was spoken, so its caption window is already used up:
   // continue from the end of that window (at most a few seconds) instead of replaying it in silence.
   if(speechWindowEnd!==null){
     let target=Math.min(speechWindowEnd,now+4,TOTAL);
-    speechWindowEnd=null;
     if(typeof gameTimeLimit==='function')target=Math.min(target,gameTimeLimit(target));
-    if(target>nextElapsed)nextElapsed=target;
+    // Whoever is walking meanwhile walks on at the usual pace, so this may take more than one frame.
+    const reached=pace(target);
+    speechWindowEnd=reached<target-1e-6?target:null;
+    if(reached>nextElapsed)nextElapsed=reached;
   }
   const pack=selectedPack();
   for(let i=cur3d;i<STEPS.length;i++){

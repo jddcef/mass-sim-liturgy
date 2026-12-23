@@ -320,7 +320,14 @@ or tabernacle. Edit **X** (left-right, 100-900) and **Depth** (back-front, 35-26
 then apply. Related nearby destinations, vessels, labels and cameras follow the
 furniture. Positions are restricted to the sanctuary; at least 100 layout units
 of centre clearance from the altar are required for other furniture.
-Movement paths are schematically deformed, not collision-aware route planning.
+Figures walk from one mapped place to the next, round the altar and the other
+furniture. A few steps are taken calmly (1.4 m a second), a long way briskly (up to
+2.4). Where the rite leaves too little time for a walk, the timeline waits, so a
+Mass at 1x takes longer than the time shown: with a Deacon, three servers and
+incense about 11 minutes instead of 8, and longer in the mirrored arrangement.
+**Walking**, beside the animation speed, makes everybody walk more slowly (Calm,
+about 13 minutes) or faster (Brisk, about 10); the choice is remembered on the
+device. A higher animation speed moves everybody faster as well.
 The church shell, pews and nave remain fixed. Rotation and floor-height editing
 are not included.
 

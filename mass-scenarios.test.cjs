@@ -669,7 +669,7 @@ vm.runInContext(fs.readFileSync('mass-rite-exposition.js','utf8')+'\n'+fs.readFi
     if(visible.has('S')){
       assert.equal(propAt(idx(14.5),'basin',.5).by,'S','the server holds the basin');
     }
-    // Below five servers the first server is also the thurifer (GAME-DECISIONS R290).
+    // Below five servers the first server is also the thurifer (GAME-DECISIONS R312).
     assert.equal(!!options.incense,!!requested.incense&&options.serverCount>0);
     if(options.incense){
       const team=options.serverCount+' servers'+(options.deacon?' and a Deacon':''),thurifer=options.serverCount<5?'S':'T',t=idx(38.5);

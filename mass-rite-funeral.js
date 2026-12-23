@@ -31,7 +31,7 @@ function funeralRiteSteps({minister,server,thurifer,sung}){
   add('reception',{...funeralReception({cel,who,helper,within:false}),smoke:T?[['T',0,1]]:undefined});
 
   const toChair=[[478,600],[478,420],[500,300],[625,250],[625,90],CHAIR];
-  const procession={mv:{FD:M([F.directorRest],.22,.86),FM:M([[526,470],[560,380],HOME.FM],.42,.98)},
+  const procession={mv:{FD:M([F.door,F.directorRest],.22,.86),FM:M([[526,470],[560,380],HOME.FM],.42,.98)},
     acts:{FD:[['brings the coffin before the altar',.22,.86]]},
     props:{coffin:[{at:F.rest,a:.87,b:.87}],drape:[{at:F.rest,a:.87,b:.87}]}};
   if(server){
