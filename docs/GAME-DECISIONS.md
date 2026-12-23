@@ -764,3 +764,14 @@ robes. The altar, credence and washing stand had the same fault.
 | R297 | How much room does a body need? | 30 cm to each side and 25 cm in front and behind, the size of a robe, so that nobody's robe goes into a table or ambo. Where a place has less, it moves to the nearest spot with that room inside the walls. | The 15 cm of Round 57, which only kept the middle of the body out | User request; developer |
 | R298 | What if the ambo itself stands against a wall? | It moves to the nearest place with room for the reader, both candle-bearers and the thurifer. This changes five of the 124 parish churches, by 5 cm to 1.15 m (most in Observatory and Camps Bay, where it stood partly in a wall). | Letting the reader stand elsewhere: in Camps Bay that was 5 m from the ambo | Developer |
 | R299 | What about the seats in small churches? | With the tabernacle behind the altar again (R295), the servers' bench ran into it in 77 parish churches, so that the cross-bearer sat inside it. The chairs and the bench now move clear of the tabernacle, never in front of the altar, and the bench is shorter in 25 narrow churches (at least 2.2 m). In four very small sanctuaries (Franschhoek, Gansbaai, Kommetjie, Montana) the bench still touches the credence, book stand, altar or Deacon's chair: there is no room for everything. | Moving the tabernacle aside in small churches; a bench in front of the altar, between it and the people | Developer |
+
+## Round 59: A walking pace that varies
+
+Asked whether 2 m/s (R292) was the right limit, the user suggested that the walking
+speed could be variable. Durations are for a Mass with a Deacon, three servers and
+incense at 1x, in the layout the pages open with; the rite itself is timed at 8:13.
+
+| # | Question | Choice | Alternatives considered | Source |
+|---|---|---|---|---|
+| R300 | How fast does somebody walk? | It depends on the way: at most 1.4 m/s for up to 2 m, rising evenly to 2.4 m/s from 10 m. This replaces the single limit of R292: short moves at the altar look calmer, and a Mass takes 11:11 instead of 11:43. People going to Communion keep the limit of 2 m/s. | One limit of 2.5 m/s (10:38) or 3 m/s (9:56) for every walk, which makes the short moves hasty | User request; developer |
+| R301 | Can the viewer choose? | Yes: **Walking** beside the playback speed, in the simulator and the game. Calm is three quarters of the natural pace (12:53), Brisk 1.3 times (10:04, up to 3.1 m/s, which looks like hurrying). It is remembered on the device. The playback speed still speeds up everything, speech windows included. The game's own errands before and after Mass keep their pace (R294). | A slider in m/s; a setting in the church appearance, where it would be hard to find during Mass | User request; developer |

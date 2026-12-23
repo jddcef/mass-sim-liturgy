@@ -7,8 +7,14 @@
 // No DOM and no Three.js: tested in mass-walks.test.cjs.
 
 const SCALE=.025;       // metres per plan unit
-// Above about 2 m/s people run. The clock of the rite waits for whoever would have to go faster (walkClock).
-const WALK_PACE=2;
+// Nobody goes faster than this, in m/s: a few steps are taken calmly, a long way briskly. The clock of the rite waits for
+// whoever would have to go faster (walkClock). The viewer may slow all walks down or speed them up (walkPace).
+const PACE_SHORT=1.4,PACE_LONG=2.4; // up to 2 m, and from 10 m
+const WALK_PACE=2;                  // the most for people going to Communion; also the pace the leg movement is drawn for
+const WALK_PACES={calm:.75,natural:1,brisk:1.3};
+let walkPace=1;
+const paceFor=metres=>PACE_SHORT+(PACE_LONG-PACE_SHORT)*Math.min(1,Math.max(0,(metres-2)/8));
+const crowdPace=metres=>Math.min(WALK_PACE,paceFor(metres));
 const WALK_CLEARANCE=.3; // metres a walk keeps from furniture, where there is room
 const BODY=[.3,.25];     // half the width and depth of somebody standing in a robe: furniture stays out of that
 const SEAT_STEP=.6;     // moves shorter than this along one bench are made without standing out in front of it
@@ -378,32 +384,32 @@ function crowdSpot(walk,u){
 // ---------- the clock ----------
 // The rite gives every walk a share of its step, which was chosen for a diagram: a server may have one second for
 // eight metres. Instead of letting anybody run, the clock waits, as it does for a spoken line. walkClock(i) lists the
-// metres covered by the fastest walker up to each moment of step i; paceClock lets time go on only as far as that
-// walker gets.
+// seconds that whoever has the most to do needs for the walks up to each moment of step i, at the natural pace;
+// paceClock lets time go on only as far as that walker gets.
 function walkClock(i){
   const {clocks}=stepState();
   if(clocks.has(i))return clocks.get(i);
-  const step=STEPS[i],count=Math.max(1,Math.ceil(step.dur*100)),metres=new Float64Array(count+1);
+  const step=STEPS[i],count=Math.max(1,Math.ceil(step.dur*100)),seconds=new Float64Array(count+1);
   const visible=typeof scenario!=='undefined'&&scenario?.visible;
   const parts=Object.keys(ACTORS).filter(role=>!visible||visible.has(role)).map(role=>walksOf(i,role).parts).filter(p=>p.length);
   const crowd=(typeof crowdWalks==='function'?crowdWalks(step):[]).map(w=>{
     const span=w.b-w.a;
-    return [[w.a,w.a+span*CROWD_THERE,w.there.length],[w.a+span*CROWD_BACK,w.b,w.back.length]];
+    return [[w.a,w.a+span*CROWD_THERE,w.there.length],[w.a+span*CROWD_BACK,w.b,w.back.length]].map(([a,b,length])=>[a,b,length/crowdPace(length)]);
   });
   for(let k=0;k<count;k++){
     const from=k/count,to=(k+1)/count;
     let most=0;
-    for(const p of parts)most=Math.max(most,p.reduce((sum,s)=>sum+walkDone(s,to)-walkDone(s,from),0));
+    for(const p of parts)most=Math.max(most,p.reduce((sum,s)=>sum+(walkDone(s,to)-walkDone(s,from))/paceFor(s.length),0));
     // Communicants set out at full speed, so a moment of which they walk only a part counts whole.
-    for(const w of crowd)most=Math.max(most,w.reduce((sum,[a,b,length])=>to>a&&from<b?sum+length*(to-from)/(b-a):sum,0));
-    metres[k+1]=metres[k]+most;
+    for(const w of crowd)most=Math.max(most,w.reduce((sum,[a,b,needs])=>to>a&&from<b?sum+needs*(to-from)/(b-a):sum,0));
+    seconds[k+1]=seconds[k]+most;
   }
-  clocks.set(i,metres);
-  return metres;
+  clocks.set(i,seconds);
+  return seconds;
 }
-// The time of the rite, not later than `to`, that can be reached from `from` while nobody walks further than `metres`.
-function paceClock(from,to,metres){
-  let i=STEPS.length-1,time=from,left=metres;
+// The time of the rite, not later than `to`, that can be reached from `from` by walking for so many seconds.
+function paceClock(from,to,seconds){
+  let i=STEPS.length-1,time=from,left=seconds*walkPace;
   while(i>0&&stepStart[i]>from)i--;
   for(;i<STEPS.length&&time<to;i++){
     const clock=walkClock(i),count=clock.length-1,dur=STEPS[i].dur;

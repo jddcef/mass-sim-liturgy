@@ -43,7 +43,7 @@ Classic scripts load in this order and share globals:
 | `mass-scenarios.js` | Rite registry `RITES`; `buildScenario(options)` dispatches on `options.rite` (default Mass) and for Mass reassigns duties for deacon, lector, 0–5 servers, incense and both kinds. Steps keep their original index as `key`. |
 | `mass-parishes.js` | Versioned prepared-shell profiles, validation, reversible nave mapping and pure aisle routing. |
 | `mass-features.js` | Church-layout editor and presets; server training cues. |
-| `mass-walks.js` | How figures cross the floor, in metres: mapped waypoints, ways round the furniture (`walkRoute`), places with room for the body (`standAt`), positions and headings (`walkSpot`, `walkHeading`), the way to Communion, and the clock that waits for walkers (`paceClock`). Pure; tested in `mass-walks.test.cjs`. |
+| `mass-walks.js` | How figures cross the floor, in metres: mapped waypoints, ways round the furniture (`walkRoute`), places with room for the body (`standAt`), positions and headings (`walkSpot`, `walkHeading`), the way to Communion, the pace for each length of walk (`paceFor`), and the clock that waits for walkers (`paceClock`). Pure; tested in `mass-walks.test.cjs`. |
 | `mass-speech.js`, `audio/` | Browser voices or pre-generated MP3s (`audio/audio-manifest.js`, `audio/index.csv`). |
 | `mass-graphics.js` | Detail levels, congregation budgets, device-hint Auto and the pure frame-time performance-check state machine. |
 | `mass-people.js` | Deterministic, offline skinned figures, appearance variation, vestments, hand props and five people-quality tiers, including flat cuboids. |

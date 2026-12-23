@@ -2146,7 +2146,7 @@ function finishGame(){
 // Walks one figure towards a place that may itself move (beside the Priest in a procession). Returns true on the way.
 function tweenTowards(key,target,dt,spot=null){
   const from=game.overrides[key]||(game.overrides[key]=target.slice()),at=spotOf(key),to=spot||standAt(target);
-  const far=metresApart(at,to),step=WALK_PACE*1.25*dt*Math.max(1,Number($('rate').value));
+  const far=metresApart(at,to),step=PACE_LONG*1.05*walkPace*dt*Math.max(1,Number($('rate').value));
   if(far<=step){moveFigure(key,target.slice(),to);return far>.025;}
   const way=[at,...wayRound(at,to)],next=alongRoute({pts:way},step);
   const length=way.reduce((sum,q,i)=>i?sum+metresApart(way[i-1],q):0,0);

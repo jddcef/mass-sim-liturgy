@@ -84,8 +84,9 @@ What the product must do is specified in [`SPEC.md`](SPEC.md).
 - `layoutAt()` is already a place in the chosen layout. Put a fixture there with
   `laidOut()` or `fixtureFloor()`; `world()` would move it a second time.
 - New furniture that stands in somebody's way belongs in `walkObstacles()`.
-- `WALK_PACE` is the highest walking speed. The playback clock (`paceClock`) waits
-  for walkers, so the time of the rite runs slower than the wall clock.
+- `paceFor(metres)` is the highest walking speed for a walk of that length, and
+  `walkPace` the viewer's choice (`mass-walk-pace-v1`). The playback clock
+  (`paceClock`) waits for walkers, so the time of the rite runs slower than the wall clock.
 - `mass-3d.css` styles `header span`. Panels placed inside the header must
   reset `color` and `font-size`.
 - Audio pipeline: `prepare-audio.cjs`, then `generate-audio.py`, then
@@ -103,11 +104,12 @@ The repository is `jddcef/mass-sim-liturgy`, renamed from
 and pull requests; do not commit directly to `main`. Consult the Magisterium MCP
 server for liturgical or Catholic questions and clarifications.
 
-**Next decision number: R300.** (R283-R289 are used twice, by the open branches of
+**Next decision number: R302.** (R283-R289 are used twice, by the open branches of
 rounds 55 and 56; see there.)
 
 | Round | PR | Content |
 |---|---|---|
+| 59 | (local) | Variable walking pace (R300-R301): short moves calm, long walks brisk (`paceFor`), and a Walking choice (Calm, Natural, Brisk) beside the playback speed in both pages; `mass-walks.test.cjs` holds every walk to its own limit. |
 | 58 | (local) | Room at the ambo (R296-R299): a place beside furniture keeps its real distance from it in the parish churches, and a body keeps 25-30 cm clear, so servers no longer stand inside the ambo, altar or credence; five ambos moved clear of a wall; chairs and servers' bench clear of the tabernacle (`parishFit`); the reader in "What comes next?" stands behind the ambo; `mass-walks.test.cjs` checks every standing place in every layout and in all 124 parish churches. |
 | 57 | (local) | Walks without jumps in every layout (R290-R295): new `mass-walks.js` maps only the waypoints and walks between them in metres, round the furniture; the playback clock waits so that nobody goes faster than 2 m/s; the congregation, the objects, the game's own walkers and the parish churches use the same; furniture, lamp and crucifix are no longer moved twice, so the tabernacle stands behind the altar again; new `mass-walks.test.cjs` plays every celebration in every preset at 20 frames a second |
 | 54 | (local) | Six new 3D mini-games, seventeen in all (R276-R282): MG07 Route rehearsal, MG09 Sound desk, MG14 Ring the tower bells, MG15 Colour of the day, MG16 Ring the altar bell, MG17 Carry the candle. Pure rules and tests in `mass-game-logic.js`/`mass-game.test.cjs`; scenes in `mass-game-practice-bells.js` and `mass-game-practice-walks.js`; synthesised bells, organ, draught and squeal in `mass-game-audio.js`; several options per game, multi-touch and a pinned Play button in the shell |

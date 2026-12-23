@@ -560,6 +560,7 @@ function setSanctuaryFloor(name){
   finishSurface(sanctuaryFloor,kind,material(FLOOR_COLOURS[kind]));
 }
 const APPEARANCE_DEFAULTS={corpus:'yes',windows:'stained',floor:'sandstone',vestment:'season',serverRobe:'#fbfbf6',cincture:'#ffffff',seniorCross:'yes',tabernacle:'behind',tabernacleStyle:'projecting',altarSize:'standard',nave:'aisles',sanctuary:'open',lampMount:'hanging',lampStyle:'auto',lampPlace:'tabernacle'};
+const WALK_PACE_KEY='mass-walk-pace-v1';
 function readAppearance(){
   const a={...APPEARANCE_DEFAULTS};
   for(const key of Object.keys(a))if($('app_'+key))a[key]=$('app_'+key).value;
@@ -1861,6 +1862,9 @@ function initialise(){
   setCamera('overview');
   for(const id of ['deacon','serverCount','lector','incense','bothKinds','crucifix','crossStand','readerCount','lectorProcession','collection','emhc','reservedCommunion',...Object.keys(APPEARANCE_DEFAULTS).map(k=>'app_'+k)])if($(id))$(id).onchange=applySetup;
   $('camera').onchange=event=>setCamera(event.target.value);
+  const chooseWalking=name=>{const known=Object.hasOwn(WALK_PACES,name)?name:'natural';walkPace=WALK_PACES[known];$('walkPace').value=known;};
+  try{chooseWalking(localStorage.getItem(WALK_PACE_KEY));}catch{chooseWalking('natural');}
+  $('walkPace').onchange=event=>{chooseWalking(event.target.value);try{localStorage.setItem(WALK_PACE_KEY,event.target.value);}catch{}};
   $('resetCamera').onclick=()=>setCamera($('camera').value);
   $('play3d').onclick=()=>{
     if(!playing3d&&cur3d===STEPS.length-1&&progress3d>=1)jump(0);
@@ -1913,7 +1917,7 @@ function initialise(){
     }else if(playing3d&&!speechBusy){
       const from=stepStart[cur3d]+progress3d*STEPS[cur3d].dur,seconds=dt*Number($('rate').value);
       // Time only goes on as far as the figures get at a walking pace.
-      const pace=time=>paceClock(from,time,seconds*WALK_PACE);
+      const pace=time=>paceClock(from,time,seconds);
       let elapsed=pace(from+seconds);
       elapsed=Math.min(elapsed,TOTAL);
       if(typeof gameTimeLimit==='function')elapsed=Math.min(elapsed,gameTimeLimit(elapsed));

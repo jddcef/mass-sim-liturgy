@@ -9,7 +9,7 @@ for(const file of ['mass-rite.js','mass-scenarios.js','mass-rite-exposition.js',
 }
 vm.runInContext(`
   // One frame's walk, with a little room for the steps in which walkClock measures.
-  const FPS=20,FRAME=1/FPS,FURTHEST=WALK_PACE*FRAME*1.02;
+  const FPS=20,FRAME=1/FPS,ROOM=1.02;
   let sceneLabels=[],scenario,naveStyle='aisles',RealParishShells={space:()=>null,seats:()=>null};
   const LAYOUTS=Object.fromEntries(Object.entries(LAYOUT_PRESETS).map(([id,preset])=>[id,preset.positions]));
   // What the pages open with (applyAppearance in mass-3d.js): the tabernacle behind the altar, the chair at the side.
@@ -26,19 +26,22 @@ vm.runInContext(`
 
   // Plays the whole celebration at 20 frames a second, exactly as the page does, and measures every step taken.
   // Returns the seconds it takes. A step already played in this church, with the same walks, is not played again.
-  function play(where,advance=(time)=>paceClock(time,time+FRAME,WALK_PACE*FRAME),known=new Map()){
+  function play(where,advance=(time)=>paceClock(time,time+FRAME,FRAME),known=new Map()){
     const roles=Object.keys(ACTORS).filter(role=>scenario.visible.has(role));
-    // Those who walk in one step; everybody else is where the step before left them.
-    const moving=i=>new Map([...roles.filter(role=>walksOf(i,role).parts.length).map(role=>[role,u=>walkSpot(i,role,u)]),
-      ...crowdWalks(STEPS[i]).map((walk,n)=>['person '+n,u=>crowdSpot(walk,u)?.spot||walk.there.pts[0]])]);
+    // Those who walk in one step, and how fast they may: the longer the way, the faster. Everybody else is where the step
+    // before left them.
+    const moving=i=>new Map([...roles.filter(role=>walksOf(i,role).parts.length).map(role=>[role,{at:u=>walkSpot(i,role,u),
+        pace:(from,to)=>Math.max(PACE_SHORT,...walksOf(i,role).parts.filter(s=>s.a<=to&&s.b>=from).map(s=>paceFor(s.length)))}]),
+      ...crowdWalks(STEPS[i]).map((walk,n)=>['person '+n,{at:u=>crowdSpot(walk,u)?.spot||walk.there.pts[0],pace:()=>WALK_PACE}])]);
     const shown=new Map(roles.map(role=>[role,walkSpot(0,role,0)]));
-    let time=0,i=0,count=0,walkers=moving(0),seconds=0,began=0;
+    let time=0,i=0,count=0,walkers=moving(0),seconds=0,began=0,last=0;
     const same=()=>JSON.stringify([STEPS[i].dur,STEPS[i].special,roles.flatMap(role=>walksOf(i,role).parts)]);
-    const check=u=>{for(const [who,spotAt] of walkers){
-      const spot=spotAt(u),step=shown.has(who)?metresApart(shown.get(who),spot):0;
-      assert.ok(step<=FURTHEST,who+' moves '+step.toFixed(2)+' m in one frame in '+STEPS[i].title+', '+where);
+    const check=u=>{for(const [who,{at,pace}] of walkers){
+      const spot=at(u),step=shown.has(who)?metresApart(shown.get(who),spot):0;
+      // The frame in which a step begins also holds what was left of the step before, so it is measured by the fastest pace.
+      assert.ok(step<=(last?pace(last,u):PACE_LONG)*walkPace*FRAME*ROOM,who+' moves '+step.toFixed(2)+' m in one frame in '+STEPS[i].title+', '+where);
       shown.set(who,spot);
-    }};
+    }last=u;};
     for(;;){
       while(i<STEPS.length-1&&time>=stepStart[i+1]){
         check(1);
@@ -47,7 +50,7 @@ vm.runInContext(`
         i++;began=count;
         while(i<STEPS.length-1&&known.has(same())){seconds+=known.get(same());time=stepStart[++i];}
         for(const role of roles)shown.set(role,walkSpot(i,role,0));
-        walkers=moving(i);
+        walkers=moving(i);last=0;
       }
       check(Math.min(1,(time-stepStart[i])/STEPS[i].dur));
       count++;
@@ -113,10 +116,18 @@ vm.runInContext(`
   }
   // Faster playback moves people faster in proportion, and catching up after a spoken line does not make them jump.
   play('at three times the speed',time=>{
-    const next=paceClock(time,time+3*FRAME,3*WALK_PACE*FRAME);
-    return Math.min(next,paceClock(time,next,WALK_PACE*FRAME));
+    const next=paceClock(time,time+3*FRAME,3*FRAME);
+    return Math.min(next,paceClock(time,next,FRAME));
   });
-  play('after spoken lines',time=>paceClock(time,Math.min(TOTAL,time+4),WALK_PACE*FRAME));
+  play('after spoken lines',time=>paceClock(time,Math.min(TOTAL,time+4),FRAME));
+  // The viewer's choice of pace holds for everybody, and changes how long the Mass takes.
+  {
+    const lengths=Object.entries(WALK_PACES).map(([name,pace])=>{walkPace=pace;return play('walking '+name);});
+    walkPace=WALK_PACES.natural;
+    assert.ok(lengths[0]>lengths[1]+60&&lengths[1]>lengths[2]+30,'a calm Mass takes longer, a brisk one less: '+lengths.map(Math.round));
+    assert.equal(paceFor(1),PACE_SHORT);assert.equal(paceFor(20),PACE_LONG);
+    assert.ok(paceFor(4)>PACE_SHORT&&paceFor(4)<paceFor(8),'the longer the way, the faster');
+  }
   {
     const still=STEPS.findIndex(step=>step.title==='Greeting');
     assert.ok(!Object.keys(ACTORS).some(role=>walksOf(still,role).parts.length));
