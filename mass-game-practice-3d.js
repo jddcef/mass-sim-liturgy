@@ -289,7 +289,7 @@ const PracticeStage=(()=>{
       else if(scene.userData.lights){const s=scene.userData.lights.sun.shadow;s.map&&s.map.dispose();}
       for(const x of owned)x.dispose();
     }
-    const S={scene,cam,V,mat,ownMat,part,box,tube,ball,ring,lathe,group,picture,tint,tween,fly,shake,view,orbit,inFront,onPlane,
+    const S={scene,cam,V,own,mat,ownMat,part,box,tube,ball,ring,lathe,group,picture,tint,tween,fly,shake,view,orbit,inFront,onPlane,
       tap,hitAt,spot,clearSpots,bit,burst,puff,person,dusk,resize,update,render,dispose,
       get size(){return size;},get free(){return free;},get clock(){return clock;},get disposed(){return disposed;}};
     return S;
@@ -586,14 +586,15 @@ const PracticeStage=(()=>{
     holder.userData={tilt,tall:flat?0:d.y,big:Math.max(d.x,flat?d.z:d.y),lean:flat};
     tilt.rotation.x=flat;return holder;
   }
-  // Keeps an item turning in front of the player, `px` pixels tall, until it is placed.
+  // Keeps an item turning in front of the player, `px` pixels tall, until it is placed. Its place on the screen
+  // (show.fx, show.fy) may be changed, so that it can be dragged.
   function present(S,holder,fx,fy,px){
-    const u=holder.userData,scaleFor=()=>S.inFront(fx,fy,px).scale/u.big;
-    const show={on:true,grow:0,stop(){show.on=false;}};
+    const u=holder.userData;
+    const show={on:true,grow:0,fx,fy,stop(){show.on=false;}};
     show.frame=dt=>{
       if(!show.on)return;
       show.grow=Math.min(1,show.grow+dt*3.5);
-      const {at}=S.inFront(fx,fy,px),k=scaleFor()*ease(show.grow);
+      const {at,scale}=S.inFront(show.fx,show.fy,px),k=scale/u.big*ease(show.grow);
       const up=new THREE.Vector3(0,1,0).applyQuaternion(S.cam.quaternion);
       holder.position.copy(at).addScaledVector(up,-u.tall/2*k);
       holder.scale.setScalar(Math.max(.0001,k));holder.rotation.y=Math.sin(S.clock*1.3)*.45;

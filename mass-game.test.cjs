@@ -61,7 +61,7 @@ const G=name=>run(name);
   assert.equal(recorded.games.MG01.completed,3);assert.equal(recorded.games.MG01.stars,3);
   assert.equal(previous.games.MG01.completed,2);assert.equal(recorded.celebrations,undefined);
   same(G('normalisePracticeRecords')({_v:1,games:{MG01:{completed:-1,stars:8}}}),{_v:1,games:{}});
-  assert.throws(()=>G('recordPractice')(null,'MG18',1),/Invalid/);
+  assert.throws(()=>G('recordPractice')(null,'MG99',1),/Invalid/);
   assert.equal(G('PRACTICE_STORAGE_KEY'),'massGamePractice');
 }
 
@@ -403,15 +403,64 @@ const G=name=>run(name);
   assert.match(answer(moments.find(m=>m.id==='reading'),[],'').say,/lector/);
   assert.match(answer(moments.find(m=>m.id==='silence'),['music'],'').say,/silent/);
 }
+// MG18: the nativity scene
+{
+  const figures=G('PRACTICE_CRIB_FIGURES'),places=G('PRACTICE_CRIB_PLACES'),round=G('practiceCribRound'),answer=G('practiceCribAnswer'),gifts=G('practiceCribGifts');
+  for(const f of figures)assert.ok(f.clue&&f.why&&f.ref&&f.places.every(p=>places[p]),f.id);
+  same(figures.filter(f=>f.places.includes('later')).map(f=>f.id),['jesus','kings'],'the Child waits for Christmas and the Wise Men for the Epiphany');
+  const orders=new Set();
+  for(let seed=0;seed<40;seed++){
+    const list=round(seed);same(list,round(seed));orders.add(list.map(f=>f.id).join());
+    assert.equal(list[0].id,'manger');same(list.map(f=>f.id).sort(),figures.map(f=>f.id).sort());
+    const waits=list.map((f,i)=>f.places[0]==='later'?i:-1).filter(i=>i>=0);assert.ok(waits[0]>=2&&waits[1]-waits[0]>1);
+    for(const f of list){
+      for(const p of f.places)same([answer(f,p).correct,answer(f,p).goal],[true,p]);
+      const wrong=Object.keys(places).find(p=>!f.places.includes(p));same([answer(f,wrong).correct,answer(f,wrong).goal],[false,f.places[0]]);
+    }
+    same(gifts(seed).map(g=>g.id).sort(),['gold','incense','myrrh']);
+  }
+  assert.ok(orders.size>20);
+  assert.ok(answer(figures.find(f=>f.id==='angel'),'above').correct,'an angel may also hang above the stable');
+  assert.match(answer(figures.find(f=>f.id==='jesus'),'middle').text,/^The Child Jesus: kept for later/);
+}
+// MG19: the Christmas tree
+{
+  const signs=G('PRACTICE_TREE_SIGNS'),round=G('practiceTreeRound'),parts=G('practiceTreeParts'),hang=G('practiceTreeHang'),free=G('practiceTreeFree'),result=G('practiceTreeResult'),stars=G('practiceStars');
+  assert.equal(new Set(signs.map(s=>s.id)).size,signs.length);
+  for(const s of signs)assert.ok(s.asks&&s.why&&/\d/.test(s.ref)&&!s.asks.toLowerCase().includes(s.name.toLowerCase()),s.id+' does not give itself away');
+  for(let seed=0;seed<40;seed++){
+    const list=round(seed);same(list,round(seed));assert.equal(new Set(list.map(s=>s.id)).size,6);
+    const order=list.map(s=>signs.findIndex(x=>x.id===s.id));same(order,[...order].sort((a,b)=>a-b),'in the order of the Bible');
+    for(const s of list){assert.equal(new Set(s.choices).size,3);assert.ok(s.choices.includes(s.id));}
+  }
+  // Every part counts once, whichever way the tree has been turned.
+  same(parts([]),{done:0,total:12});
+  const all=[];for(const h of [.1,.45,.8])for(let i=0;i<4;i++)all.push({a:i*Math.PI/2,h});
+  assert.equal(parts(all).done,12);assert.equal(parts(all.map(p=>({...p,a:p.a-40*Math.PI}))).done,12);
+  assert.equal(parts([{a:.1,h:.1},{a:-.1,h:.2},{a:2*Math.PI,h:.05}]).done,1);
+  // Things never cover each other, however often the same branch is tapped.
+  const hung=[];for(let i=0;i<40;i++)hung.push(hang(hung,{a:0,h:.4}));
+  for(let i=0;i<hung.length;i++)for(let j=0;j<i;j++)assert.ok(run('treeGap')(hung[i],hung[j])>=G('PRACTICE_TREE').gap-1e-9,i+' and '+j);
+  same(hang([],{a:1,h:2}),{a:1,h:G('PRACTICE_TREE').high});
+  // Pressing the button while the tree turns decorates all of it.
+  const auto=[];for(let i=0;i<30;i++)auto.push(hang(auto,free(auto,i*.45)));
+  assert.equal(parts(auto).done,12);
+  const right=round(1).map(s=>({...s,correct:true})),wrong=right.map(s=>({...s,correct:false}));
+  same([result({signs:right,hung:all,gift:{correct:true}}).correct,result({signs:right,hung:all,gift:{correct:true}}).total],[10,10]);
+  assert.equal(stars(result({signs:right,hung:all.slice(0,5),gift:{correct:true}}).correct,10),2);
+  assert.equal(result({signs:wrong,hung:[],gift:{correct:false}}).correct,0);
+  same([result({hung:all,gift:{correct:true}}).correct,result({hung:all,gift:{correct:true}}).total],[4,4],'decorating freely');
+  assert.match(result({hung:all.slice(0,5)}).details[0].text,/5 of its 12 parts/);
+}
 
 // MG04, MG05, MG08, MG13 and expanded practice metadata
 {
   const games=G('PRACTICE_GAMES'),meta=G('PRACTICE_GAME_META'),icons=G('GameIcons').PATHS;
-  same(games.map(g=>g[0]),['MG01','MG02','MG03','MG04','MG05','MG06','MG07','MG08','MG09','MG10','MG11','MG12','MG13','MG14','MG15','MG16','MG17']);
+  same(games.map(g=>g[0]),['MG01','MG02','MG03','MG04','MG05','MG06','MG07','MG08','MG09','MG10','MG11','MG12','MG13','MG14','MG15','MG16','MG17','MG18','MG19']);
   for(const [id] of games){
     assert.ok(meta[id]&&meta[id].tagline&&meta[id].modeLabel&&!meta[id].duration&&icons[meta[id].icon],id+' metadata and icon exist');
   }
-  assert.throws(()=>G('recordPractice')(null,'MG18',1),/Invalid/);
+  assert.throws(()=>G('recordPractice')(null,'MG99',1),/Invalid/);
 
   // MG13: At the altar (Preparation of the Altar + Fraction & Commingling)
   const altarModes=G('PRACTICE_ALTAR_MODES'),altarRound=G('practiceAltarRound'),altarAct=G('practiceAltarAction'),altarRes=G('practiceAltarResult');

@@ -1004,6 +1004,6 @@ const PracticeGames=(()=>{
     }
   };
 
-  // `tools` is shared with the games in mass-game-practice-bells.js and mass-game-practice-walks.js.
+  // `tools` is shared with the games in mass-game-practice-bells.js, mass-game-practice-walks.js and mass-game-practice-christmas.js.
   return {cite,tools:{F,P,GOLD,GREEN,GO,WAIT,BAD,CALM_NOTE,paceOption,cap,inline,vestFor,held},MG01:church,MG02:setup,MG03:procession,MG04:sequence,MG05:marking,MG06:inspect,MG08:packAway,MG10:thurible,MG11:candles,MG12:charcoal,MG13:altarGame};
 })();

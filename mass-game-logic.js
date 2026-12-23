@@ -1643,7 +1643,8 @@ const PRACTICE_GAMES=[
   ['MG07','Route rehearsal'],['MG08','Pack away properly'],['MG09','Sound desk'],
   ['MG10','Swing the thurible'],['MG11','Light the candle'],['MG12','Light the charcoal for the thurible'],
   ['MG13','At the altar'],['MG14','Ring the tower bells'],['MG15','Colour of the day'],
-  ['MG16','Ring the altar bell'],['MG17','Carry the candle']
+  ['MG16','Ring the altar bell'],['MG17','Carry the candle'],
+  ['MG18','Build the nativity scene'],['MG19','Decorate the Christmas tree']
 ];
 const PRACTICE_GAME_META={
   MG01:{id:'MG01',category:'orientation',categoryLabel:'Church & Order',icon:'church',modeLabel:'Explore',tagline:'Fly around the church and find what you are asked for.'},
@@ -1662,7 +1663,9 @@ const PRACTICE_GAME_META={
   MG14:{id:'MG14',category:'sound',categoryLabel:'Bells & Music',icon:'bell',modeLabel:'Music',tagline:'Pull the ropes in time and play a tune on the bells.'},
   MG15:{id:'MG15',category:'preparation',categoryLabel:'Preparation & Care',icon:'vestment',modeLabel:'Dress up',tagline:'Dress the Priest in the right colour for the day.'},
   MG16:{id:'MG16',category:'sound',categoryLabel:'Bells & Music',icon:'bell',modeLabel:'Right moment',tagline:'Watch the Priest and ring at just the right moment.'},
-  MG17:{id:'MG17',category:'handson',categoryLabel:'Virtual Coordination',icon:'candle',modeLabel:'Keep pace',tagline:'Walk beside the cross and keep your flame alight.'}
+  MG17:{id:'MG17',category:'handson',categoryLabel:'Virtual Coordination',icon:'candle',modeLabel:'Keep pace',tagline:'Walk beside the cross and keep your flame alight.'},
+  MG18:{id:'MG18',category:'christmas',categoryLabel:'Christmas',icon:'star',modeLabel:'Build it',tagline:'Set out the crib from Advent to the Epiphany.'},
+  MG19:{id:'MG19',category:'christmas',categoryLabel:'Christmas',icon:'tree',modeLabel:'Create',tagline:'Hang the signs of the Bible story, then light the tree.'}
 };
 function practiceHandsOn(id,mode,seed){
   if(!['MG10','MG11','MG12'].includes(id)||!['standard','slow','assisted'].includes(mode))
@@ -2656,6 +2659,121 @@ function practiceDeskAnswer(moment,up,slide){
   return {faders,slide:slideOk,correct:Number(faders)+Number(slideOk&&!!moment.slide),total:moment.slide?2:1,say,
     text:moment.name+': '+want+(moment.slide?', with the words of the '+moment.slide.replace(/^The /,''):''),ref:moment.ref};
 }
+// ---------- MG18: Build the nativity scene ----------
+// Which figure goes where, and what waits. The order follows Pope Francis, Admirabile signum (2019): the Child is
+// laid in the manger at Christmas (n. 8) and the Wise Men come as the Epiphany draws near (n. 9).
+const PRACTICE_CRIB_PLACES={above:'above the stable',roof:'on the roof',back:'at the back of the stable',
+  beside:'beside the manger',middle:'in the middle',field:'out in the field',later:'kept for later'};
+const PRACTICE_CRIB_FIGURES=[
+  {id:'manger',name:'the manger',places:['middle'],clue:'Everyone will gather round it.',why:'Animals eat from a manger. It became the first bed of Jesus.',ref:'Luke 2:7'},
+  {id:'mary',name:'Mary',places:['beside'],clue:'She will stay close to her Child.',why:'Mary looks at her Child and shows him to everyone who comes.',ref:'Admirabile signum 7'},
+  {id:'joseph',name:'Joseph',places:['beside'],clue:'He protects the Child and his Mother.',why:'Joseph watches over Jesus and Mary.',ref:'Admirabile signum 7'},
+  {id:'ox',name:'the ox',places:['back'],clue:'It lives here, and makes room for its guests.',why:'Saint Francis had an ox and a donkey at the first crib, in Greccio in 1223.',ref:'Admirabile signum 2'},
+  {id:'donkey',name:'the donkey',places:['back'],clue:'It rests indoors, next to the ox.',why:'Isaiah says that the ox and the donkey know the crib of their master.',ref:'Isaiah 1:3'},
+  {id:'shepherds',name:'the shepherds',places:['field'],clue:'They were keeping watch over their flock at night.',why:'The shepherds were in the fields when the angel came. They were the first to hear the news.',ref:'Luke 2:8\u201311'},
+  {id:'sheep',name:'the sheep',places:['field'],clue:'They stay near the shepherds.',why:'All creation rejoices at the coming of the Messiah.',ref:'Admirabile signum 5'},
+  {id:'angel',name:'the angel',places:['roof','above'],clue:'The angel brings good news from heaven.',why:'The angel told the shepherds that a Saviour was born for them.',ref:'Luke 2:10\u201311'},
+  {id:'star',name:'the star',places:['above','roof'],clue:'People far away must be able to see it.',why:'The star led the Wise Men to the place where the Child was.',ref:'Matthew 2:9'},
+  {id:'jesus',name:'the Child Jesus',places:['later'],clue:'It is still Advent.',why:'We lay the Child Jesus in the manger at Christmas.',ref:'Admirabile signum 8'},
+  {id:'kings',name:'the Wise Men',places:['later'],clue:'It is still Advent, and they have a long way to come.',why:'The Wise Men come as the Epiphany draws near.',ref:'Admirabile signum 9'}
+];
+const PRACTICE_CRIB_GIFTS=[
+  {id:'gold',name:'Gold',asks:'Which gift honours Jesus as King?',why:'Gold honours Jesus as King.',ref:'Admirabile signum 9'},
+  {id:'incense',name:'Frankincense',asks:'Which gift honours Jesus as God?',why:'Incense honours Jesus as God.',ref:'Admirabile signum 9'},
+  {id:'myrrh',name:'Myrrh',asks:'Which gift shows that Jesus became man, and would die for us?',why:'Myrrh was used at burials. It honours his humanity.',ref:'Admirabile signum 9'}
+];
+// Everyone may come to the crib: these visitors are all right (Admirabile signum 6).
+const PRACTICE_CRIB_VISITORS=[{id:'water',name:'Water carrier'},{id:'baker',name:'Baker'},{id:'drummer',name:'Musician'},{id:'children',name:'Children'},{id:'poor',name:'Someone poor'}];
+function practiceCribRound(seed){
+  const random=seededRandom(seed+'|crib'),later=shuffled(PRACTICE_CRIB_FIGURES.filter(f=>f.places[0]==='later'),random);
+  const [manger,...others]=PRACTICE_CRIB_FIGURES.filter(f=>f.places[0]!=='later');
+  const list=[manger,...shuffled(others,random)];
+  // The two that must wait come up among the others, never at the very start.
+  list.splice(2+Math.floor(random()*3),0,later[0]);
+  list.splice(6+Math.floor(random()*4),0,later[1]);
+  return list;
+}
+function practiceCribAnswer(figure,place){
+  const correct=figure.places.includes(place),goal=correct?place:figure.places[0];
+  return {correct,goal,text:figure.name.charAt(0).toUpperCase()+figure.name.slice(1)+': '+PRACTICE_CRIB_PLACES[goal]+'. '+figure.why,ref:figure.ref};
+}
+function practiceCribGifts(seed){return shuffled(PRACTICE_CRIB_GIFTS,seededRandom(seed+'|gifts'));}
+
+// ---------- MG19: Decorate the Christmas tree ----------
+// Signs of the Bible story, in its own order. The tree itself recalls the tree in Eden and the Cross (Directory on
+// Popular Piety 109). Hanging the story on a tree is a custom, often called a Jesse tree.
+const PRACTICE_TREE_SIGNS=[
+  {id:'apple',name:'Apple',asks:'Adam and Eve ate the fruit of the tree.',why:'Painters often show that fruit as an apple.',ref:'Genesis 3:6'},
+  {id:'ark',name:'Ark',asks:'Noah and the animals were saved from the flood.',why:'God kept Noah and his family safe in the ark.',ref:'Genesis 7:7'},
+  {id:'ram',name:'Ram',asks:'Abraham did not have to give up his son Isaac.',why:'God gave Abraham a ram to offer in place of Isaac.',ref:'Genesis 22:13'},
+  {id:'ladder',name:'Ladder',asks:'Jacob dreamed of angels going up and down.',why:'Jacob saw a ladder that reached to heaven.',ref:'Genesis 28:12'},
+  {id:'coat',name:'Coat',asks:'Jacob gave his son Joseph a special present.',why:'His brothers were jealous of the fine coat.',ref:'Genesis 37:3\u20134'},
+  {id:'tablets',name:'Stone tablets',asks:'Moses came down the mountain with God\u2019s commandments.',why:'The Ten Commandments were written on two tablets of stone.',ref:'Exodus 31:18'},
+  {id:'harp',name:'Harp',asks:'David, the shepherd boy, played music for the king.',why:'David played the harp for King Saul.',ref:'1 Samuel 16:23'},
+  {id:'shoot',name:'Green shoot',asks:'Isaiah promised new life from the family of Jesse.',why:'A shoot grows from the stump of Jesse, the father of David. Jesus was born of that family.',ref:'Isaiah 11:1'},
+  {id:'fish',name:'Big fish',asks:'Jonah spent three days in the deep.',why:'Jonah prayed to God from inside a great fish.',ref:'Jonah 2'},
+  {id:'lily',name:'Lily',asks:'Mary said yes to the angel Gabriel.',why:'Artists put a lily beside Mary when the angel comes to her.',ref:'Luke 1:26\u201338'},
+  {id:'hammer',name:'Hammer',asks:'Joseph, the husband of Mary, worked with his hands.',why:'Jesus was known as the carpenter\u2019s son.',ref:'Matthew 13:55'},
+  {id:'shell',name:'Shell',asks:'John the Baptist baptised people in the river.',why:'A shell is often used to pour the water at Baptism.',ref:'Mark 1:4\u20135'},
+  {id:'wheat',name:'Wheat',asks:'Jesus called himself the living bread.',why:'Bethlehem, where he was born, means \u201Chouse of bread\u201D.',ref:'John 6:51'},
+  {id:'candle',name:'Candle',asks:'Jesus is the light of the world.',why:'Christ is the true light, who gives light to everyone.',ref:'John 8:12'}
+];
+const PRACTICE_TREE_GIFTS=[
+  {id:'poor',name:'Something for the poor',right:true},{id:'big',name:'The biggest box'},{id:'self',name:'One for myself'}
+];
+const PRACTICE_TREE_GIFT={asks:'Which gift should every family remember?',why:'Among the gifts there should be something for the poor. They belong to every Christian family.',ref:'Directory on Popular Piety 109'};
+function practiceTreeRound(seed,count=6){
+  const random=seededRandom(seed+'|tree'),order=new Map(PRACTICE_TREE_SIGNS.map((s,i)=>[s.id,i]));
+  return shuffled(PRACTICE_TREE_SIGNS,random).slice(0,count).sort((a,b)=>order.get(a.id)-order.get(b.id))
+    .map(sign=>({...sign,choices:shuffled([sign,...shuffled(PRACTICE_TREE_SIGNS.filter(s=>s!==sign),random).slice(0,2)],random).map(s=>s.id)}));
+}
+// A thing on the tree hangs at an angle `a` round the trunk and a height `h` from 0 (lowest branches) to 1 (top).
+const PRACTICE_TREE={levels:3,sides:4,gap:.2,low:.03,high:.86,
+  radius:h=>1.1*(1-h)+.08,rise:2.65};
+const treeGap=(p,q)=>{
+  const turn=Math.atan2(Math.sin(p.a-q.a),Math.cos(p.a-q.a));
+  return Math.hypot(turn*PRACTICE_TREE.radius((p.h+q.h)/2),(p.h-q.h)*PRACTICE_TREE.rise);
+};
+// How much of the tree is decorated, looking from all four sides at the bottom, the middle and the top.
+function practiceTreeParts(hung){
+  const {levels,sides}=PRACTICE_TREE,seen=new Set();
+  for(const {a,h} of hung){
+    const turn=((a+Math.PI/sides)/(2*Math.PI)%1+1)%1;
+    seen.add(Math.min(levels-1,Math.max(0,Math.floor(h/.9*levels)))+':'+Math.floor(turn*sides)%sides);
+  }
+  return {done:seen.size,total:levels*sides};
+}
+// Where a thing really ends up: as near as possible to the place asked for, without covering another.
+function practiceTreeHang(hung,{a,h}){
+  const {gap,low,high}=PRACTICE_TREE,want={a,h:Math.max(low,Math.min(high,h))};
+  const free=p=>hung.every(q=>treeGap(p,q)>=gap);
+  if(free(want))return want;
+  for(let r=.06;r<1.2;r+=.06)for(let i=0;i<12;i++){
+    const t=i*Math.PI/6,height=want.h+Math.sin(t)*r/PRACTICE_TREE.rise;
+    if(height<low||height>high)continue;
+    const p={a:a+Math.cos(t)*r/PRACTICE_TREE.radius(height),h:height};
+    if(free(p))return p;
+  }
+  return want;
+}
+// The emptiest place on the side that faces the player, for hanging with a button. Bare parts of the tree come first.
+function practiceTreeFree(hung,front){
+  const done=practiceTreeParts(hung).done;
+  let best=null,most=-1;
+  for(let i=0;i<8;i++)for(let k=-2;k<=2;k++){
+    const p={a:front+k*.36+(i%2)*.18,h:.07+i*.105},near=Math.min(9,...hung.map(q=>treeGap(p,q)));
+    const room=near-Math.abs(k)*.01-Math.abs(i-3)*.004+(near>=PRACTICE_TREE.gap&&practiceTreeParts([...hung,p]).done>done?1:0);
+    if(room>most){most=room;best=p;}
+  }
+  return best;
+}
+function practiceTreeResult({signs=[],hung=[],gift=null}){
+  const details=signs.map(s=>({correct:s.correct,text:s.name+': '+s.asks+' '+s.why,ref:s.ref}));
+  const parts=practiceTreeParts(hung),spread=Math.floor(parts.done/parts.total*3+1e-9);
+  if(spread<3)details.push({correct:false,text:'Go all the way round the tree: '+parts.done+' of its '+parts.total+' parts had something on them'});
+  if(gift)details.push({correct:gift.correct,text:PRACTICE_TREE_GIFT.why,ref:PRACTICE_TREE_GIFT.ref});
+  return {correct:signs.filter(s=>s.correct).length+spread+Number(!!gift?.correct),total:signs.length+3+(gift?1:0),details};
+}
 function practiceStars(correct,total){
   const percent=total>0?correct/total*100:0;
   return percent>=THREE_STAR_PERCENT?3:percent>=TWO_STAR_PERCENT?2:1;
@@ -3448,6 +3566,8 @@ if(typeof module!=='undefined')Object.assign(module.exports,{PRACTICE_STORAGE_KE
   practiceCandleWalk,practiceCandleTick,practiceCandleTurn,practiceCandleResult,
   PRACTICE_FLOOR,PRACTICE_FLOOR_EXTRAS,PRACTICE_ERRANDS,practiceRouteRound,practiceRouteCheck,practiceRouteBest,practiceRouteResult,
   PRACTICE_DESK_CHANNELS,PRACTICE_DESK_MOMENTS,practiceDeskRound,practiceDeskAnswer,
+  PRACTICE_CRIB_PLACES,PRACTICE_CRIB_FIGURES,PRACTICE_CRIB_GIFTS,PRACTICE_CRIB_VISITORS,practiceCribRound,practiceCribAnswer,practiceCribGifts,
+  PRACTICE_TREE,PRACTICE_TREE_SIGNS,PRACTICE_TREE_GIFTS,PRACTICE_TREE_GIFT,practiceTreeRound,practiceTreeParts,practiceTreeHang,practiceTreeFree,practiceTreeResult,
   practiceStars,normalisePracticeRecords,recordPractice});
 if(typeof module!=='undefined')Object.assign(module.exports,{SETUP_CELEBRATION_GROUPS,SETUP_CELEBRATION_FLAGS,SETUP_CORPUS_FLAGS,setupCelebrationFlags,
   TRAILER_REELS,TRAILER_SHOTS,trailerShotsForReel,interpolateTrailerShot,fitTrailerFrame,SETUP_MENU_LAYOUTS,normaliseMenuLayout});

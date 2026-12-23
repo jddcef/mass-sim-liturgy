@@ -371,3 +371,27 @@ Vigil and the Rite of Committal are not modelled.
 Round eight choices: the entrance hymn stopping before the Sign of the Cross follows
 [GIRM 47](https://www.magisterium.com/docs/db52efa7-5906-412d-b27c-ca92e0ce6c86/ref/47) (the chant accompanies the procession). Search, hover tips,
 wall fading, nave seating and the feedback dialog are interface choices and need no liturgical source.
+
+Round 55 (Christmas mini-games), checked through Magisterium AI on 23 December
+2026. MG18 follows Pope Francis, *Admirabile signum* (2019):
+[2](https://www.magisterium.com/docs/72cf8f27-a8b0-48c4-bc02-8cedd20cf418/ref/2)
+(Greccio, the ox and the donkey),
+[5](https://www.magisterium.com/docs/72cf8f27-a8b0-48c4-bc02-8cedd20cf418/ref/5)
+(shepherds, sheep, angels and star),
+[6](https://www.magisterium.com/docs/72cf8f27-a8b0-48c4-bc02-8cedd20cf418/ref/6)
+(the poor and other visitors),
+[7](https://www.magisterium.com/docs/72cf8f27-a8b0-48c4-bc02-8cedd20cf418/ref/7)
+(Mary and Joseph),
+[8](https://www.magisterium.com/docs/72cf8f27-a8b0-48c4-bc02-8cedd20cf418/ref/8)
+(the Infant Jesus is placed at Christmas) and
+[9](https://www.magisterium.com/docs/72cf8f27-a8b0-48c4-bc02-8cedd20cf418/ref/9)
+(the Three Kings as the Epiphany approaches, and the meaning of their gifts).
+MG19 follows the
+[Directory on Popular Piety and the Liturgy 109](https://www.magisterium.com/docs/4fba701f-fda0-47a5-a2de-2e210d81f770/ref/109)
+(the tree recalls Eden and the Cross; something for the poor among the gifts) and
+[St John Paul II, 18 December 1999](https://www.magisterium.com/docs/39dcb6bd-189e-4514-9df8-fd564c203933/ref/2)
+(its lights symbolise Christ, the true light). The Bible signs give their own
+references. An apple for the fruit in Eden, a lily for Mary and a shell for Baptism
+are customs of Christian art, and are described as such. Where a crib stands in the
+church and when it is blessed could not be checked there, so the game does not say.
+The figures, medals and banners were made for this project.

@@ -91,10 +91,11 @@ The repository is `jddcef/mass-sim-liturgy`, renamed from
 and pull requests; do not commit directly to `main`. Consult the Magisterium MCP
 server for liturgical or Catholic questions and clarifications.
 
-**Next decision number: R283.**
+**Next decision number: R288.**
 
 | Round | PR | Content |
 |---|---|---|
+| 55 | (local) | Two Christmas mini-games, nineteen in all (R283-R287): MG18 Build the nativity scene and MG19 Decorate the Christmas tree. Rules and tests in `mass-game-logic.js`/`mass-game.test.cjs`; scenes, statues and medals in the new `mass-game-practice-christmas.js`; hub filter "Christmas"; `GameAudio.chime` for the carols |
 | 54 | (local) | Six new 3D mini-games, seventeen in all (R276-R282): MG07 Route rehearsal, MG09 Sound desk, MG14 Ring the tower bells, MG15 Colour of the day, MG16 Ring the altar bell, MG17 Carry the candle. Pure rules and tests in `mass-game-logic.js`/`mass-game.test.cjs`; scenes in `mass-game-practice-bells.js` and `mass-game-practice-walks.js`; synthesised bells, organ, draught and squeal in `mass-game-audio.js`; several options per game, multi-touch and a pinned Play button in the shell |
 | 53 | [#34](https://github.com/jddcef/mass-sim-liturgy/pull/34) (merged) | Mini-games rebuilt as full-screen 3D games (R271-R275): new shared stage and prop library `mass-game-practice-3d.js` (`PracticeStage`), eleven scenes in `mass-game-practice-games.js` (`PracticeGames`), new shell, hub and cards in `mass-game-practice.js`/`.css`; MG11 breeze steering and MG12 hold-and-release rules, `practiceScenarioBrief`, `practiceTableau` and `practiceSacristyCards` in `mass-game-logic.js` with tests |
 | 52 | (local) | Updated v3 VLM church models & shared PBR textures: copied 26 shared seamless textures from `v2_archive/textures_procedural/` to `assets/parishes/textures/`, re-exported 124 updated v3 GLBs with UV coordinates (`27.97 MB`), `tex` profiles (`wall`/`roof`), and v3 architectural flags (`buttresses`, `roseWin`, `apse`, `capeDutch`, `transept`) in `parishes-adct.js` and `manifest.json` (`schemaVersion: 2`), added normal-map support in `mass-gltf-loader.js` + 3-tier runtime `RealParishShells.setTextureQuality()` (`Low` flat / `Standard` diffuse / `High+` diffuse+normal) wired to `applyGraphics()` in `mass-3d.js`, and regenerated all 125 textured WebP thumbnails (`R270`). |
