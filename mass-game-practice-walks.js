@@ -79,13 +79,17 @@ Object.assign(PracticeGames,(()=>{
       }
       const cross=S.group();for(const a of [.785,-.785])S.box(cross,.62,.05,.12,S.ownMat({color:'#e0301e'}),0,.09,0,0,a);cross.visible=false;
       const walkers={server:S.person({...vestFor('Server'),seed:'walkS',scale:SIZE}),usher:S.person({vest:'lay',seed:'usher3',scale:SIZE}),reader:S.person({vest:'lay',seed:'reader2',scale:SIZE})};
-      let index=0,tries=0,path=null,stage='draw',me=null,here=null,bumps=0;
+      let index=0,tries=0,path=null,stage='draw',me=null,here=null,bumps=0,bumpAt='';
       const results=[],goalSpot=S.spot(V(),'',null,{kind:'tag',dy:.2});
       S.view({at:[0,.1,Z(tall?455:470)+.05],dir:[0,1.45,1],w:(R-L)*K+.4,h:(B-T)*D*(tall?.87:.97),d:.4},1);S.orbit.on=false;
+      // Back to the blue ring, whatever the arrows did before.
+      function home(){
+        const [x,y]=errands[index].from;me.route=[];me.then=null;me.put(X(x),Z(y),Math.PI);me.set('stand');here=[x,y];
+      }
       function next(){
-        const e=errands[index];stage='draw';tries=0;bumps=0;path=null;
+        const e=errands[index];stage='draw';tries=0;bumps=0;bumpAt='';path=null;
         for(const [id,w] of Object.entries(walkers))w.root.visible=id===e.who;
-        me=walkers[e.who];me.route=[];me.put(X(e.from[0]),Z(e.from[1]),Math.PI);me.set('stand');here=e.from.slice();
+        me=walkers[e.who];home();
         obstacle(e.extra);flag.position.copy(at(e.to));goalSpot.target.copy(at(e.to)).setY(1.75);goalSpot.say(e.place);
         startRing.position.copy(at(e.from)).setY(.05);startRing.visible=!steps;cross.visible=false;drawWay([],'#1e569c');
         c.progress(index,errands.length);ask();
@@ -106,7 +110,7 @@ Object.assign(PracticeGames,(()=>{
       }
       function showWay(asked){
         if(stage!=='draw')return;
-        const e=errands[index],way=practiceRouteBest(e);stage='show';cross.visible=false;
+        const e=errands[index],way=practiceRouteBest(e);stage='show';cross.visible=false;home();
         drawWay(way,GO);c.say(asked?'This way. Watch.':'Watch: this way keeps clear of everything.','hint');c.dock([]);
         walk(way,()=>{results[index]=0;index++;c.progress(index,errands.length);c.next(()=>{c.say('');if(index<errands.length)next();else c.finish(practiceRouteResult(errands,results));});});
       }
@@ -123,13 +127,20 @@ Object.assign(PracticeGames,(()=>{
         }
         stage='walk';c.say('');drawWay([e.from,...path],GO);c.dock([]);walk([e.from,...path,e.to],()=>arrive(tries));
       }
-      // Arrow steps: a bump costs a point.
+      // Arrow steps: a bump costs a point. Every step is walked to its end, with at most one more waiting, so that
+      // a held arrow key cannot make the walker cut a corner.
       function step(dx,dy){
-        if(stage!=='draw')return;
+        if(stage!=='draw'||me.route.length>1)return;
         const e=errands[index],STEP=34,to=[here[0]+dx*STEP,here[1]+dy*STEP],hit=routeBlock(e,to);
-        if(hit&&distance(to,e.to)>26){bumps++;c.cue('bad');c.say('Not through '+hit.name+'.','bad');S.shake(me.root);return;}
-        c.say('');here=to;me.go([[X(to[0]),0,Z(to[1])]],()=>me.set('stand'),4);
-        if(distance(here,e.to)<=46){stage='walk';walk([here,e.to],()=>arrive(bumps?bumps<3?2:3:1));}
+        if(hit&&distance(to,e.to)>26){
+          // Pushing on against the same thing is one bump.
+          if(bumpAt!==to.join()){bumpAt=to.join();bumps++;c.cue('bad');c.say('Not through '+hit.name+'.','bad');cross.visible=true;cross.position.copy(at(to));}
+          return;
+        }
+        const way=[...me.route.map(p=>p.toArray()),[X(to[0]),0,Z(to[1])]],there=distance(to,e.to)<=46;
+        c.say('');cross.visible=false;here=to;bumpAt='';
+        if(there){stage='walk';way.push([X(e.to[0]),0,Z(e.to[1])]);}
+        me.go(way,()=>{me.set('stand');if(there)arrive(bumps?bumps<3?2:3:1);},4);
       }
       const ground=new THREE.Plane(new THREE.Vector3(0,1,0),0);
       next();
@@ -139,7 +150,7 @@ Object.assign(PracticeGames,(()=>{
           const p=S.onPlane(x,y,ground);if(!p)return true;
           const q=plan(p),e=errands[index];
           if(distance(q,e.from)>70){c.say('Start on the person in the blue ring.','hint');return true;}
-          path=[e.from.slice()];c.say('');cross.visible=false;return true;
+          home();path=[e.from.slice()];c.say('');cross.visible=false;return true;
         },
         move(x,y){
           if(!path||stage!=='draw')return;
@@ -242,7 +253,8 @@ Object.assign(PracticeGames,(()=>{
           right.g.visible=true;right.g.position.copy(right.home);right.g.scale.setScalar(1);
           if(index+1<days.length){c.wide();next();}else c.finish({correct,total,details});
         };
-        if(r.correct)c.later(3000,go);else c.next(go);
+        // Next comes when he is wearing it.
+        if(r.correct)c.later(3000,go);else c.later(1450,()=>c.next(go));
       }
       vest();
       return {update(){for(const [i,r] of robes.entries())if(r.g.visible&&!busy)r.g.rotation.z=Math.sin(S.clock*1.1+i)*.012;}};

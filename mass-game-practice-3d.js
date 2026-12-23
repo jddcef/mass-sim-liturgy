@@ -139,9 +139,9 @@ const PracticeStage=(()=>{
     }
     // A label that stays with a thing in the scene. With an action it is a real button, so every game can
     // also be played with the keyboard or a screen reader.
-    function spot(target,text,action=null,{dy=0,kind='',aria=''}={}){
+    function spot(target,text,action=null,{dy=0,kind='',aria='',hold=null}={}){
       const el=document.createElement(action?'button':'span');
-      if(action){el.type='button';el.onclick=()=>action();}
+      if(action){el.type='button';el.onclick=()=>action();el.holdAction=hold;}
       el.className='practiceSpot '+kind;el.textContent=text;
       if(aria)el.setAttribute('aria-label',aria);
       spots.append(el);

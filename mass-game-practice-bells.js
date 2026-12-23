@@ -67,7 +67,7 @@ Object.assign(PracticeGames,(()=>{
         const m=S.ownMat({color:colour}),target=S.ring(S.scene,.2,.026,m,x,HIT,.03),fill=S.ownMat({color:colour,transparent:true,opacity:.16,depthWrite:false});
         const disc=S.part(S.scene,new THREE.CircleGeometry(.19,28),fill,x,HIT,.01);
         const waves=[0,1].map(()=>{const w=S.ownMat({color:'#fff1bf',transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}),o=S.part(S.scene,new THREE.RingGeometry(.94,1,40),w,x,HANG-r*1.3,.5);return {o,w,at:9};});
-        const spot=S.spot(V(x,HIT-(low?.68:.98),0),n===1?'Pull':String(i+1),()=>{pull(i);release(i);},{kind:'lane',aria:n===1?'Pull the rope':'Pull rope '+(i+1)+(i===0?', the lowest bell':i===3?', the highest bell':'')});
+        const spot=S.spot(V(x,HIT-(low?.68:.98),0),n===1?'Pull':String(i+1),()=>{pull(i);release(i);},{kind:'lane',hold:on=>on?pull(i):release(i),aria:n===1?'Pull the rope':'Pull rope '+(i+1)+(i===0?', the lowest bell':i===3?', the highest bell':'')});
         const pop=S.spot(V(x,HIT+.5,.05),'Good',null,{kind:'pop'});
         return {i,x,r,colour,swing,bell,clapper,rope,grip,target,m,disc,fill,waves,pop,popAt:9,spot,angle:0,speed:0,tug:0,flash:0,peal:0};
       }
@@ -103,7 +103,14 @@ Object.assign(PracticeGames,(()=>{
       function tell(){
         const asked=state.notes.filter(x=>!x.auto),at=asked.filter(x=>state.marks[x.i]).length;
         c.progress(Math.floor(at/asked.length*10+1e-6),10);
-        if(c.option!=='angelus')c.task(tune.name,still?'Pull the glowing rope. The music waits for you.':state.streak>=4?state.streak+' in a row':'Pull as the light reaches the ring.');
+        if(c.option!=='angelus'&&!still)c.task(tune.name,state.streak>=4?state.streak+' in a row':'Pull as the light reaches the ring.');
+      }
+      // Without timing the next rope is also named, for anyone who cannot see it glow.
+      let named=-1;
+      function name(){
+        const w=bellPending(state);if(!w||w.i===named||state.time<w.t-state.lead)return;
+        const asked=state.notes.filter(x=>!x.auto);named=w.i;
+        c.task(tune.name,'Pull the glowing rope: number '+(w.lane+1)+'. Bell '+(asked.indexOf(w)+1)+' of '+asked.length+'.');
       }
       // The Angelus is prayed between the strokes.
       function pray(){
@@ -116,7 +123,7 @@ Object.assign(PracticeGames,(()=>{
         else c.task(section<3?'Three slow strokes.':'Now nine strokes.',still&&section?tune.words[section-1]:section===0?'Pull the rope as the light reaches the ring.':'');
       }
       const begin=()=>{
-        phase='ring';c.say('');c.wide();tell();
+        phase='ring';c.say('');c.wide();if(still)c.task(tune.name,'Pull the glowing rope. The music waits for you.');tell();
         if(c.option!=='angelus'&&c.option!=='call')sound('organ',[tune.root-12,tune.root-5,tune.root],state.lead+.4,.03);
       };
       // Bells are not rung on every day of the year.
@@ -162,6 +169,7 @@ Object.assign(PracticeGames,(()=>{
               if(last.kind==='auto')strike(b,last.midi,.13);
               else if(last.kind==='missed'){say(b,'Missed','poor');falling.push({x:b.x,y:HIT-.25,at:0});tell();}
             }
+            if(still&&n>1&&!state.done)name();
             if(c.option==='angelus')pray();
             else if(c.option!=='call'&&state.time-droneAt>4.4&&state.time>=0&&state.time<state.notes[state.notes.length-1].t){droneAt=state.time;sound('organ',[tune.root-12,tune.root-5,tune.root],4.6,.028);}
             if(state.done){
@@ -266,10 +274,10 @@ Object.assign(PracticeGames,(()=>{
         if(!was&&beat.ring===true)S.burst(V(0,.75,1.4),'#ffe27a',14);
         tell();
       }
-      if(!still)c.dock([{text:'Ring the bell',kind:'primary hold',icon:'bell',hold:on=>{c.pressed(on);if(on)ring();}}],{columns:1});
+      if(!still)c.dock([{text:'Ring the bell',kind:'primary hold',icon:'bell',once:true,hold:on=>{c.pressed(on);if(on)ring();}}],{columns:1});
       ask();
       return {
-        keyUp:!still,
+        keyUp:!still,leave(){c.pressed(false);},
         key(k,down){if(still||k!==' '&&k!=='Enter')return false;c.pressed(down);if(down)ring();return true;},
         update(dt){
           if(started>0)started-=dt;
@@ -347,7 +355,7 @@ Object.assign(PracticeGames,(()=>{
         ch.goal=ch.goal>=.5?0:1;c.cue('tick');paint();
       }
       function paint(){
-        for(const ch of channels){const on=ch.goal>=.5;ch.spot.mark('chosen',on);ch.spot.el.setAttribute('aria-pressed',String(on));ch.spot.el.setAttribute('aria-label',ch.name+' fader, '+(on?'up':'down'));}
+        for(const ch of channels){const on=ch.goal>=.5;ch.spot.mark('chosen',on);ch.spot.el.setAttribute('aria-pressed',String(on));ch.spot.el.setAttribute('aria-label',ch.name+' fader, '+(ch===squealing?'squealing':on?'up':'down'));}
       }
       function place(m){
         // People go where the moment needs them.
@@ -388,10 +396,10 @@ Object.assign(PracticeGames,(()=>{
       }
       function squeal(m){
         stage='squeal';squealing=channels.find(ch=>ch.id===m.live[0]);left=still?Infinity:c.option==='standard'?4:7;squealAt=0;
-        c.say('');c.task('A squeal!','Quick: tap the red fader to turn it down a little.');c.dock([]);
+        c.say('');c.task('The '+squealing.name+' microphone squeals!','Quick: tap its red fader to turn it down a little.');c.dock([]);paint();
       }
       function calm(ok){
-        const ch=squealing;squealing=null;stage='live';total++;if(ok)correct++;ch.goal=.7;ch.face.color.copy(S.tint(colours[ch.id]));
+        const ch=squealing;squealing=null;stage='live';total++;if(ok)correct++;ch.goal=.7;ch.face.color.copy(S.tint(colours[ch.id]));paint();
         c.cue(ok?'ok':'bad');c.say(ok?'Quiet again. A microphone squeals when it is too loud or too near a loudspeaker.':'Too slow. Turn a squealing microphone down at once.',ok?'ok':'bad');
         details.push({correct:ok,text:'A microphone squeals: turn it down a little at once',ref:''});
         c.later(2300,advance);
@@ -427,6 +435,7 @@ Object.assign(PracticeGames,(()=>{
           return false;
         },
         leave(){if(music){sound('stopTrack',.3);music=false;}},
+        back(){if((stage==='live'||stage==='squeal')&&channels.some(ch=>ch.id==='music'&&ch.goal>=.5)){sound('startTrack',moments[index].name);music=true;}},
         stop(){if(music)sound('stopTrack',.3);},
         update(dt){
           if(stage==='set'&&!still){left-=dt;if(left<=0)judge();}

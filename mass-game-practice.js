@@ -132,11 +132,18 @@ const PracticeRoom=(()=>{
       S:me.stage,option:chosen.option||'',pace:chosen.pace||'',seed:me.seed,task,say,cue:playCue,leave:menu,
       progress,
       dock:(list,opts)=>dock(list.map(b=>({...b,act:b.act&&live(b.act),hold:b.hold&&live(b.hold)})),opts),
-      pressed:(on,which)=>byId('practiceChoices').querySelector(which?'.hold[data-id="'+which+'"]':'.hold')?.classList.toggle('pressed',on),
+      pressed(on,which){
+        const b=byId('practiceChoices').querySelector(which?'.hold[data-id="'+which+'"]':'.hold');if(!b)return;
+        b.classList.toggle('pressed',on);if(b.hasAttribute('aria-pressed'))b.setAttribute('aria-pressed',String(on));
+      },
       // The buttons are gone for good: the scene may use their place.
       wide(){dock([]);me.dockSpace=null;},
       later:(ms,action)=>me.timers.push({left:ms/1000,action}),
-      next:(action,label='Next')=>{dock([{text:label,kind:'primary',act:live(action)}],{columns:1,focus:true});},
+      // The button works once, and is gone unless the action put up others.
+      next(action,label='Next'){
+        let used=false;
+        const [b]=dock([{text:label,kind:'primary',act:live(()=>{if(used)return;used=true;action();if(b.isConnected)dock([]);})}],{columns:1,focus:true});
+      },
       finish:result=>finish(result)
     })||{};
     layout();
@@ -171,6 +178,14 @@ const PracticeRoom=(()=>{
         b.onpointerdown=event=>{event.preventDefault();b.focus({preventScroll:true});try{b.setPointerCapture(event.pointerId);}catch{}item.hold(true);};
         b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>item.hold(false);
         b.oncontextmenu=event=>event.preventDefault();
+        // Space and Enter hold the focused button too. A click without a pointer comes from assistive technology:
+        // it rings a bell once, or switches a held button on and off.
+        b.holdAction=item.hold;
+        if(!item.once)b.setAttribute('aria-pressed','false');
+        b.onclick=event=>{
+          if(event.detail)return;
+          if(item.once){item.hold(true);item.hold(false);}else item.hold(!b.classList.contains('pressed'));
+        };
       }
       return b;
     }));
@@ -183,6 +198,8 @@ const PracticeRoom=(()=>{
   // ---------- how to play, and the result ----------
   function howTo(first){
     const me=round;if(!me)return;
+    // Whatever is held is let go: its release would not be seen behind the card.
+    if(!first)me.play.leave?.();
     me.paused=true;
     const art=node('div','','practiceArt');art.innerHTML=gameBannerSvg(me.id);
     const steps=node('ol','','practiceSteps');for(const step of me.game.how)steps.append(node('li',step));
@@ -200,7 +217,7 @@ const PracticeRoom=(()=>{
       row.append(node('span',o.label),group);parts.push(row);
     }
     if(me.game.note)parts.push(node('p',me.game.note,'practiceNote'));
-    const go=button(first?'Play':'Carry on',()=>{closeSheet();me.paused=false;byId('practiceTask').focus({preventScroll:true});},'primary big');
+    const go=button(first?'Play':'Carry on',()=>{closeSheet();me.paused=false;if(!first)me.play.back?.();byId('practiceTask').focus({preventScroll:true});},'primary big');
     const row=node('div','','practiceSheetButtons');row.append(go);
     if(!first)row.append(button('Start again',()=>start(me.id,true)));
     parts.push(row);
@@ -242,7 +259,9 @@ const PracticeRoom=(()=>{
       mode:cameraMode,cameraSelect:byId('camera').value,follow:followPosition,fov:camera3d.fov,enabled:controls.enabled,
       damping:controls.enableDamping,wasAttract,
       parent:renderer.domElement.parentNode,next:renderer.domElement.nextSibling,
-      setupHidden:byId('gameSetup').hidden,playing:playing3d,started:performance.now()};
+      setupHidden:byId('gameSetup').hidden,playing:playing3d,started:performance.now(),track:GameAudio.trackPlaying};
+    // The simulator's music would sound under the bells; it comes back on closing.
+    GameAudio.stopTrack(.4);
     pauseGameTasks();
     setPlaying(false);
     load();opened=true;followPosition=null;
@@ -275,6 +294,7 @@ const PracticeRoom=(()=>{
     if(gameView.speaker)gameView.speaker.started+=elapsed;
     for(const key of Object.keys(game.kneel||{}))game.kneel[key]+=elapsed/1000;
     resumeGameTasks();
+    if(saved.track)GameAudio.startTrack(saved.track);
     if(saved.playing)setPlaying(true);
     if(saved.wasAttract&&!saved.setupHidden&&typeof game!=='undefined'&&game.phase==='setup'&&typeof MassTrailer!=='undefined'){
       MassTrailer.startAttract();
@@ -341,7 +361,7 @@ const PracticeRoom=(()=>{
       for(const id of ['practiceTop','practiceChoices'])watch.observe(byId(id));
     }
     const surface=byId('practiceScene');
-    let press=null;
+    let press=null,heldKey=null;
     const touches=new Map();
     const playing=()=>opened&&round&&!round.paused&&!round.ended;
     const place=event=>{const r=surface.getBoundingClientRect();return [event.clientX-r.left,event.clientY-r.top];};
@@ -401,10 +421,14 @@ const PracticeRoom=(()=>{
         else if(!s.hidden&&round.paused&&!round.ended&&s.querySelector('.primary'))s.querySelector('.primary').click();
         else menu();
       }else if(playing()&&!event.altKey&&!event.ctrlKey&&!event.metaKey){
-        const onButton=event.target.tagName==='BUTTON'&&!event.target.classList.contains('hold');
-        const native=onButton&&(event.key===' '||event.key==='Enter');
+        const enter=event.key===' '||event.key==='Enter',grip=enter&&event.target.holdAction;
+        const native=enter&&event.target.tagName==='BUTTON';
         const key=event.key.length===1?event.key.toLowerCase():event.key;
-        if(!native&&event.key!=='Tab'){
+        if(grip){
+          // The focused button or rope is held for as long as the key is.
+          event.preventDefault();
+          if(!event.repeat){heldKey={key:event.key,round,hold:grip};grip(true);}
+        }else if(!native&&event.key!=='Tab'){
           if(round.play.keyUp&&event.repeat)event.preventDefault();
           else if(round.play.key?.(key,true))event.preventDefault();
           else if(/^[1-9]$/.test(key)){
@@ -425,6 +449,11 @@ const PracticeRoom=(()=>{
       }
     },true);
     document.addEventListener('keyup',event=>{
+      if(heldKey?.key===event.key){
+        const held=heldKey;heldKey=null;event.preventDefault();
+        if(playing()&&round===held.round)held.hold(false);
+        return;
+      }
       if(!playing()||!round.play.keyUp)return;
       const key=event.key.length===1?event.key.toLowerCase():event.key;
       if(round.play.key(key,false))event.preventDefault();

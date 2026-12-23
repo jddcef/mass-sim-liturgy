@@ -178,7 +178,9 @@ startup must appear **before** the `<script>` tags in the HTML.
 Optional **Practice room** opens through a **Mini-games** button at the top
 of every setup layout and in the simulator header, without submitting setup
 or rebuilding the celebration. Playback, answer time and pending game delays
-pause; closing restores the prior setup visibility, camera and playback state.
+pause and the music stops; closing restores the prior setup visibility, camera,
+playback state and music.
+
 All seventeen games are played in 3D on the whole screen. On every screen size:
 
 - one instruction line at the top, and the choices as large buttons (54 px high, or
@@ -188,7 +190,9 @@ All seventeen games are played in 3D on the whole screen. On every screen size:
 - a how-to-play card of at most three steps before the first round, reachable
   again with **?**, which pauses the game;
 - each scene has named, focusable labels, so touch, mouse, keyboard and screen
-  readers all use the same places.
+  readers all use the same places. A button that is held can also be held with
+  Space or Enter, and a screen reader's click switches it on and off. Opening the
+  card lets go of whatever is held.
 
 MG01 uses the simulator's own church and camera; the others use an isolated
 scene, during which the simulator's frame is skipped (`PracticeRoom.takeover`).
