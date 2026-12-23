@@ -133,19 +133,15 @@ const G=name=>run(name);
   assert.throws(()=>create('MG10','invalid',1),/Unsupported/);
   for(const id of ['MG10','MG11','MG12']){
     for(const mode of ['standard','slow','assisted']){
-      let s=create(id,mode,42),original=JSON.stringify(s);
+      let s=create(id,mode,42);
       assert.equal(result(s).correct,0);assert.equal(G('practiceStars')(result(s).correct,result(s).total),1);
-      const moved=tick(s,id==='MG10'?.1:1);
-      assert.equal(JSON.stringify(s),original,'ticks do not mutate state');
-      if(id==='MG10'){
-        const expected=mode==='assisted'?0:.5-.5*Math.cos((mode==='slow'?.05:.1)*Math.PI);
-        assert.ok(Math.abs(moved.phase-expected)<1e-12,'MG10 cosine pendulum phase');
-      }else{
-        assert.ok(Math.abs(moved.phase-(mode==='assisted'?0:mode==='slow'?.0225:.05))<1e-12);
-      }
+      if(id==='MG10')same(tick(s,.1),s,'nothing moves until the thurible is swung');
+      if(id==='MG10')s=act(s,'forward');
+      const flying=JSON.stringify(s),moved=tick(s,id==='MG10'?.1:1);
+      assert.equal(JSON.stringify(s),flying,'ticks do not mutate state');
+      if(id==='MG10')assert.ok(Math.abs(moved.phase-(mode==='assisted'?1:.1/G('PRACTICE_SWING').time[mode]))<1e-12,'MG10 swings out');
+      else assert.ok(Math.abs(moved.phase-(mode==='assisted'?0:mode==='slow'?.0225:.05))<1e-12);
       if(mode==='assisted')same(tick(s,100),s,'assisted mode has no clock or drift');
-      for(let i=0;i<5;i++)s=act(s,'step');
-      if(mode==='assisted')assert.equal(s.phase,.5);
       for(let i=0;i<3;i++)s=act(s,'skip');
       assert.ok(result(s).total>0);
       const record=G('recordPractice')({_v:1,games:{MG01:{completed:2,stars:3}}},id,1);
@@ -153,38 +149,48 @@ const G=name=>run(name);
       assert.equal(record.games.MG01.completed,2);
     }
   }
-  const p10=create('MG10','assisted',42);
+  // MG10: one tap swings the thurible out, the next pulls it back.
+  const p10=create('MG10','assisted',42),swingRules=G('PRACTICE_SWING');
   same(p10,create('MG10','assisted',42),'seeded replay');
-  assert.ok(p10.pattern.every(d=>['left','centre','right'].includes(d)),'MG10 uses 3 sanctuary directions');
-  assert.notEqual(JSON.stringify(p10.pattern),JSON.stringify(create('MG10','assisted',43).pattern));
-  for(const [phase,points] of [[0,1],[.299,1],[.30,2],[.70,2],[.701,1],[.99,1]]){
-    let s=create('MG10','standard',42);s.phase=phase;
-    const next=act(s,s.pattern[0]);assert.equal(next.correct,points);
-    assert.equal(s.correct,0,'actions do not mutate state');
+  assert.equal(p10.pattern.length,9);
+  for(let i=0;i<9;i+=3)assert.ok(p10.pattern[i]===p10.pattern[i+1]&&p10.pattern[i]===p10.pattern[i+2],'three swings each (GIRM 277)');
+  same([...new Set(p10.pattern)].sort(),['centre','left','right']);
+  same(Object.keys(G('PRACTICE_INCENSED')).sort(),['centre','left','right']);
+  assert.ok([43,44,45].some(seed=>create('MG10','assisted',seed).pattern.join()!==p10.pattern.join()),'the order changes');
+  same(act(p10,'pull'),p10,'there is nothing to pull back yet');
+  for(const mode of ['standard','slow']){
+    const limit=swingRules.limit[mode],inner=swingRules.inner[mode],out=act(create('MG10',mode,42),'forward');
+    same(act(out,'forward'),out,'a swing in the air cannot be started again');
+    for(const [phase,quality,points] of [[.1,'early',0],[.45,'early',1],[1-limit-.01,'early',1],[1-limit,'good',2],[1-inner,'perfect',2],[1,'perfect',2],
+      [1+inner,'perfect',2],[1+limit,'good',2],[1+limit+.01,'late',1],[1.79,'late',1]]){
+      const state={...out,phase},next=act(state,'pull');
+      assert.equal(next.lastSwing.quality,quality,mode+' '+phase);assert.equal(next.correct,points);
+      assert.equal(next.flying,false);assert.equal(next.index,1);assert.equal(state.correct,0,'actions do not mutate state');
+    }
+    // Nobody pulls: the hot bowl comes back to the hand, once.
+    let s=out,seconds=0;
+    while(s.flying&&seconds<5){s=tick(s,.02);seconds+=.02;}
+    assert.equal(s.lastSwing.quality,'hot');assert.equal(s.correct,0);assert.equal(s.index,1);assert.match(s.message,/^Hot!/);
+    assert.ok(Math.abs(seconds-swingRules.burn*swingRules.time[mode])<.03);
+    same(tick(s,.1),s,'the next swing waits for the player');
   }
-  for(const [phase,points] of [[.219,1],[.22,2],[.78,2],[.781,1]]){
-    const s={...create('MG10','slow',42),phase};
-    assert.equal(act(s,s.pattern[0]).correct,points,'slow timing has wider boundaries');
-  }
+  assert.ok(swingRules.limit.slow*swingRules.time.slow>1.8*swingRules.limit.standard*swingRules.time.standard,'Easy gives much more time');
   for(const [id,correct,attempts,stars] of [
-    ['MG10',11,8,1],['MG10',12,8,2],['MG10',14,8,2],['MG10',15,8,3],
+    ['MG10',11,9,1],['MG10',14,9,2],['MG10',16,9,2],['MG10',17,9,3],
     ['MG11',2,2,1],['MG11',3,4,2],['MG11',3,5,1],['MG12',3,3,3],['MG12',3,4,2]
   ]){
     const points=result({...create(id,'assisted',1),correct,attempts});
     assert.equal(G('practiceStars')(points.correct,points.total),stars,'full round denominator and retry penalties');
   }
   let swing=create('MG10','assisted',42);
-  while(!swing.done){
-    for(let i=0;i<5;i++)swing=act(swing,'step');
-    swing=act(swing,swing.pattern[swing.index]);
-  }
-  same(result(swing),{correct:16,total:16,details:[]});
-  assert.equal(swing.bestStreak,8);
-  same(act(swing,'left'),swing,'completed state ignores input');
+  while(!swing.done)swing=act(act(swing,'forward'),'pull');
+  same(result(swing),{correct:18,total:18,details:[]});
+  assert.equal(swing.bestStreak,9);
+  same(act(swing,'forward'),swing,'completed state ignores input');
   same(tick(swing,.1),swing,'completed state stops animating');
-  let wrong=create('MG10','standard',1);
-  while(!wrong.done)wrong=act(wrong,wrong.pattern[wrong.index]==='left'?'right':'left');
-  assert.equal(result(wrong).correct,0,'wrong direction and off-beat still completes');
+  let burnt=create('MG10','standard',1);
+  for(let i=0;i<2000&&!burnt.done;i++)burnt=burnt.flying?tick(burnt,.05):act(burnt,'forward');
+  assert.equal(burnt.done,true);assert.equal(result(burnt).correct,0,'never pulling back still finishes');
 
   // MG11 3D Candle lighting (progressive Easy -> Hard + Trim boost)
   let candle=create('MG11','assisted',1);
@@ -232,35 +238,37 @@ const G=name=>run(name);
   const pushed=aim(gust,50,32,.1).x-50,pushedSlow=aim({...gust,mode:'slow'},50,32,.1).x-50;
   assert.ok(pushed>pushedSlow&&pushedSlow>0);
 
-  // MG12: hold to brighten, let go in the green
+  // MG12: hold the coal in the candle flame, and take it out when it has caught
   let coal=create('MG12','standard',1);
-  same([...coal.glows].sort(),[45,62,80]);
+  same([...coal.glows].sort(),[50,64,78]);
   assert.ok(coal.band<create('MG12','slow',1).band,'Slow has a wider green zone');
   coal=act(coal,'hold');assert.equal(coal.holding,true);
   const brighter=tick(coal,.1);assert.ok(brighter.glow>coal.glow);
-  assert.ok(tick({...brighter,holding:false},.1).glow<brighter.glow,'it dims when let go');
-  same(act({...coal,glow:7},'release').attempts,0,'a brush of the button is not an attempt');
+  assert.ok(tick({...brighter,holding:false},.1).glow<brighter.glow,'it cools out of the flame');
+  same(act({...coal,glow:7},'release').attempts,0,'brushing past the flame is not an attempt');
   const target=coal.glows[0];
   for(const [glow,ok] of [[target-9,true],[target+9,true],[target-9.1,false],[target+9.1,false]]){
     const next=act({...coal,glow},'release');
     assert.equal(next.index,ok?1:0);assert.equal(next.lastPulse.ok,ok);assert.equal(next.attempts,1);
   }
-  assert.match(act({...coal,glow:target-20},'release').message,/Too dim/);
-  assert.match(act({...coal,glow:target+15},'release').message,/Too bright/);
+  const short=act({...coal,glow:target-20},'release'),long=act({...coal,glow:target+15},'release');
+  assert.match(short.message,/Too soon/);assert.equal(short.lastPulse.why,'short');assert.equal(short.glow,target-20,'a coal that is still warm can go straight back');
+  assert.match(long.message,/Too long/);assert.equal(long.lastPulse.why,'long');assert.equal(long.glow,0,'a fresh coal is cold');
   const over=tick({...coal,glow:99.9},.1);
-  assert.equal(over.glow,0);assert.equal(over.holding,false);assert.equal(over.attempts,1);assert.equal(over.index,0);
-  coal=create('MG12','assisted',1);
-  while(!coal.done){
-    while(coal.glow<coal.glows[coal.index]-coal.band)coal=act(coal,'more');
-    coal=act(coal,'release');
+  assert.equal(over.glow,0);assert.equal(over.holding,false);assert.equal(over.attempts,1);assert.equal(over.index,0);assert.equal(over.lastPulse.why,'long');
+  for(let seed=0;seed<6;seed++){
+    coal=create('MG12','assisted',seed);
+    while(!coal.done){
+      while(coal.glow<coal.glows[coal.index]-coal.band)coal=act(coal,'more');
+      coal=act(coal,'release');
+    }
+    same(result(coal),{correct:3,total:3,details:[]});
   }
-  same(result(coal),{correct:3,total:3,details:[]});
   same(coal.lit,[0,1,2]);
   assert.equal(coal.pulseSeq,3);assert.equal(coal.lastPulse.ok,true);
   const skippedCoal=act(create('MG12','assisted',1),'skip');
   same(skippedCoal.lit,[],'skipping must not light a charcoal symbol');
   assert.equal(act({...create('MG12','assisted',1),glow:100},'more').glow,100);
-  assert.equal(act(create('MG12','assisted',1),'less').glow,0);
   const saved=G('recordPractice')(G('recordPractice')(null,'MG12',3),'MG12',1);
   assert.equal(saved.games.MG12.completed,2);assert.equal(saved.games.MG12.stars,3);
 }
@@ -318,6 +326,13 @@ const G=name=>run(name);
 {
   const days=G('PRACTICE_COLOUR_DAYS'),round=G('practiceColourRound'),answer=G('practiceColourAnswer'),colours=G('PRACTICE_VEST_COLOURS');
   same(colours.map(k=>k),['green','purple','white','red','rose']);
+  const vesting=G('PRACTICE_VESTING'),rail=G('practiceVestingRail');
+  same(vesting.map(v=>v.id),['alb','cincture','stole','chasuble'],'GIRM 336-337');
+  for(let seed=0;seed<8;seed++){
+    same(rail(seed),rail(seed));same(rail(seed).map(v=>v.id).sort(),['alb','chasuble','cincture','dalmatic','stole']);
+    assert.ok(rail(seed).every(v=>v.name&&v.why&&/^GIRM 33/.test(v.ref)));
+  }
+  assert.ok(!vesting.some(v=>v.id==='dalmatic'),'the dalmatic is the Deacon\u2019s (GIRM 338)');
   for(const day of days){
     assert.ok(colours.includes(day.colour)&&/^GIRM 346/.test(day.ref)&&day.why,day.id);
     assert.ok(answer(day,day.colour).correct);assert.ok(!answer(day,day.colour==='red'?'green':'red').correct);
@@ -521,17 +536,33 @@ const G=name=>run(name);
   assert.throws(()=>bookRound('X',1),/Unsupported/);
 
   // MG08: Pack away properly
-  const packRound=G('practicePackAwayRound'),packResult=G('practicePackAwayResult');
-  for(const scenario of G('PRACTICE_SCENARIOS')){
-    const items=packRound(scenario.id,'pack-42');
-    same(items,packRound(scenario.id,'pack-42'),'MG08 deterministic replay '+scenario.id);
-    assert.equal(items.length,10);
-    assert.ok(items.some(i=>i.expected==='do')&&items.some(i=>i.expected==='skip')&&items.some(i=>i.expected==='refuse'));
-    const choices=Object.fromEntries(items.map(i=>[i.id,i.expected]));
+  const packRound=G('practicePackAwayRound'),packResult=G('practicePackAwayResult'),drop=G('practicePackAwayDrop');
+  const packPlaces=G('PRACTICE_PACK_PLACES').map(([id])=>id),packItems=G('PRACTICE_PACK_ITEMS'),thing=id=>packItems.find(i=>i.id===id);
+  for(const item of packItems){
+    assert.ok(item.places.length&&item.places.every(id=>packPlaces.includes(id)),item.id);
+    for(const id of Object.keys(item.no||{}))assert.ok(packPlaces.includes(id)&&!item.places.includes(id),item.id+' '+id);
+    for(const id of packPlaces){const d=drop(item,id);assert.equal(d.correct,item.places.includes(id));assert.ok(d.correct||d.text);}
+  }
+  // Holy water goes back to the earth, never into the sewer; the Precious Blood is never poured away at all.
+  same(thing('holyWater').places,['garden','sacrarium']);
+  assert.match(drop(thing('holyWater'),'sink').text,/sewer/);
+  same(thing('firstRinse').places,['garden','sacrarium'],'Redemptionis Sacramentum 120');
+  same(thing('preciousBlood').places,['priest']);
+  for(const id of ['sink','sacrarium','garden'])assert.match(drop(thing('preciousBlood'),id).text,/Never/);
+  assert.equal(drop(thing('charcoal'),'bin').correct,false);
+  assert.throws(()=>drop(thing('bell'),'attic'),/Unsupported/);
+  for(const scenario of G('PRACTICE_SCENARIOS'))for(let seed=0;seed<12;seed++){
+    const items=packRound(scenario.id,'pack-'+seed);
+    same(items,packRound(scenario.id,'pack-'+seed),'MG08 deterministic replay '+scenario.id);
+    assert.equal(items.length,10);assert.equal(new Set(items.map(i=>i.id)).size,10);
+    assert.ok(items.some(i=>i.id==='holyWater')&&items.some(i=>i.id==='preciousBlood'));
+    assert.equal(items.some(i=>i.id==='charcoal'),scenario.id==='incense','hot charcoal only where there was incense');
+    assert.ok(scenario.id!=='weekday'||!items.some(i=>i.id==='procSet'),'no processional cross with one server');
+    const choices=Object.fromEntries(items.map(i=>[i.id,i.places[i.places.length-1]]));
     const perfect=packResult(items,choices);
     assert.equal(perfect.correct,10);assert.equal(perfect.total,10);
-    assert.ok(perfect.details.every(d=>d.ref&&d.text));
-    choices[items[0].id]=items[0].expected==='do'?'refuse':'do';
+    assert.ok(perfect.details.every(d=>d.text));
+    choices[items[0].id]=packPlaces.find(id=>!items[0].places.includes(id));
     assert.equal(packResult(items,choices).correct,9);
     assert.equal(packResult(items,{}).correct,0);
   }
@@ -708,6 +739,11 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
   assert.ok(pack.find(i=>i.id==='thuribleOut').needed);
   assert.ok(pack.find(i=>i.id==='lampOut').trap&&!pack.find(i=>i.id==='lampOut').needed);
   assert.equal(G('sacristanPackAway')(options).find(i=>i.id==='thuribleOut').needed,false);
+  // Leftover holy water goes into the garden or the sacrarium; an ordinary drain is always a mistake.
+  const waterJobs=G('sacristanPackAway')({...options,introductory:'sprinkling'});
+  assert.equal(waterJobs.find(i=>i.id==='holyWaterSink').trap,true);assert.equal(waterJobs.find(i=>i.id==='holyWaterSink').needed,false);
+  for(const id of ['aspersoryBack','emptyStoups','pallAway'])assert.match(waterJobs.find(i=>i.id===id).name,/garden or the sacrarium/,id);
+  assert.equal(waterJobs.find(i=>i.id==='aspersoryBack').needed,true);
 }
 
 // ---- NPC lapses, nudges and M.C. cues ----

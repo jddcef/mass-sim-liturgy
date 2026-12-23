@@ -146,7 +146,8 @@ const PracticeStage=(()=>{
       if(aria)el.setAttribute('aria-label',aria);
       spots.append(el);
       const s={el,target,dy,w:0,h:0,remove(){el.remove();const i=spotList.indexOf(s);if(i>=0)spotList.splice(i,1);},
-        mark(name,on=true){el.classList.toggle(name,on);return s;},say(t){el.textContent=t;s.w=0;}};
+        quiet:/\bquiet\b/.test(kind),
+        mark(name,on=true){el.classList.toggle(name,on);if(name==='quiet')s.quiet=on;return s;},say(t){el.textContent=t;s.w=0;}};
       spotList.push(s);return s;
     }
     function clearSpots(){for(const s of spotList.slice())s.remove();}
@@ -164,7 +165,8 @@ const PracticeStage=(()=>{
       // Push overlapping labels apart, then keep them inside the free part of the screen.
       for(let round=0;round<8;round++){
         for(let i=0;i<live.length;i++)for(let j=i+1;j<live.length;j++){
-          const a=live[i],b=live[j],ox=(a.w+b.w)/2+4-Math.abs(a.x-b.x),oy=(a.h+b.h)/2+4-Math.abs(a.y-b.y);
+          const a=live[i],b=live[j];if(a.quiet||b.quiet||a.loose||b.loose)continue;
+          const ox=(a.w+b.w)/2+4-Math.abs(a.x-b.x),oy=(a.h+b.h)/2+4-Math.abs(a.y-b.y);
           if(ox<=0||oy<=0)continue;
           if(oy<ox){const m=(a.y<=b.y?1:-1)*oy/2;a.y-=m;b.y+=m;}else{const m=(a.x<=b.x?1:-1)*ox/2;a.x-=m;b.x+=m;}
         }
@@ -370,6 +372,73 @@ const PracticeStage=(()=>{
       for(const s of [-1,1])S.box(g,.5,1.62,.04,S.mat('#9c6a40','wood'),s*.8,.85,.28,0,s*-.35,0);
       g.userData.top=.62;return g;
     },
+    // ---------- the sacristy after Mass; each stands or hangs with its foot at y=0 ----------
+    wallShelf(S){
+      const g=S.group();
+      S.box(g,.86,.72,.03,S.mat(DARK,'wood'),0,.36,-.13);for(const x of [-.42,.42])S.box(g,.04,.72,.28,S.mat(WOOD,'wood'),x,.36,0);
+      for(const y of [.02,.38,.71])S.box(g,.86,.035,.28,S.mat(WOOD,'wood'),0,y,0);
+      [['#2c6e68',.2],['#7a4c9c',.24],['#8a5a34',.22],['#34507e',.25]].forEach(([c,h],i)=>S.box(g,.055,h,.18,S.mat(c,'cloth'),-.34+i*.062,.4+h/2,.01));
+      return g;
+    },
+    wallCupboard(S){
+      const g=S.group();
+      S.box(g,.86,.76,.03,S.mat(DARK,'wood'),0,.38,-.13);for(const x of [-.42,.42])S.box(g,.04,.76,.3,S.mat(WOOD,'wood'),x,.38,0);
+      for(const y of [.02,.38,.75])S.box(g,.86,.035,.3,S.mat(WOOD,'wood'),0,y,0);
+      for(const s of [-1,1]){const d=S.group(g,s*.43,.38,.16);d.rotation.y=s*.95;S.box(d,.4,.72,.025,S.mat('#9c6a40','wood'),-s*-.19,0,0);S.ball(d,.018,S.mat(GOLD,'gold'),s*.34,0,.02);}
+      return g;
+    },
+    robeRail(S){
+      const g=S.group(),steel=S.mat('#b9bec4','silver');
+      S.tube(g,.016,.016,.9,steel,0,.86,0,0,0,Math.PI/2);for(const x of [-.42,.42])S.box(g,.03,.03,.16,S.mat(DARK,'wood'),x,.86,-.07);
+      const alb=Props.alb(S);alb.scale.setScalar(.82);alb.position.set(-.24,.02,0);alb.rotation.y=.3;g.add(alb);
+      for(const x of [.08,.34]){S.tube(g,.006,.006,.07,steel,x,.825,0);S.box(g,.2,.018,.02,S.mat(WOOD,'wood'),x,.79,0);}
+      return g;
+    },
+    // An ordinary sink: steel, with a tap, and a pipe to the sewer.
+    sink(S){
+      const g=S.group(),steel=S.mat('#c3ccd1','silver');
+      S.box(g,.64,.66,.46,S.mat('#e9ecea','matt'),0,.33,0);S.box(g,.68,.05,.5,steel,0,.7,0);S.box(g,.5,.012,.34,S.mat('#8d989e','silver'),0,.727,.02);S.tube(g,.03,.03,.01,S.mat('#3f474b','matt'),0,.735,.02);
+      S.box(g,.02,.5,.01,S.mat('#aab4b6','matt'),0,.32,.232);
+      S.tube(g,.016,.016,.24,steel,0,.84,-.18);S.tube(g,.014,.014,.16,steel,0,.95,-.11,Math.PI/2);S.tube(g,.014,.014,.05,steel,0,.925,-.035);S.ball(g,.026,S.mat('#4a86c5','matt'),.06,.88,-.18);
+      S.box(g,.72,.6,.02,S.mat('#dfe9ec','matt'),0,1.04,-.24);for(const x of [-.18,0,.18])S.box(g,.008,.6,.004,S.mat('#b9c7cc','matt'),x,1.04,-.228);S.box(g,.72,.008,.004,S.mat('#b9c7cc','matt'),0,1.04,-.228);
+      return g;
+    },
+    // The sacrarium: a stone basin with a cross, whose drain goes straight into the earth.
+    sacrarium(S){
+      const g=S.group(),stone=S.mat('#d9cfba','stone');
+      const soil=S.part(g,new THREE.CircleGeometry(.36,28),S.mat('#6b4a2e','matt'),0,.012,.02,-Math.PI/2);soil.castShadow=false;
+      for(let i=0;i<9;i++){const a=i*.7+.2;S.part(g,new THREE.ConeGeometry(.022,.13,5),S.mat(i%2?'#4c8f4f':'#62a35a','matt'),Math.cos(a)*.27,.07,Math.sin(a)*.24+.02,(i%3-1)*.2,0,(i%2-.5)*.4);}
+      S.lathe(g,[[0,0],[.15,0],[.1,.08],[.085,.46],[.12,.52],[.3,.62],[.33,.76],[.35,.78],[.31,.78],[.27,.66],[.05,.6],[0,.6]],stone);
+      S.tube(g,.035,.035,.01,S.mat('#3a332a','matt'),0,.62,0);S.box(g,.03,.2,.012,S.mat(GOLD,'gold'),0,.33,.098);S.box(g,.11,.03,.012,S.mat(GOLD,'gold'),0,.36,.098);
+      S.box(g,.05,.36,.03,S.mat(GOLD,'gold'),0,1.18,-.22);S.box(g,.24,.05,.03,S.mat(GOLD,'gold'),0,1.25,-.22);
+      return g;
+    },
+    // The door to the garden stands open.
+    garden(S){
+      const g=S.group(),view=S.picture(256,384,(c,w,h)=>{
+        const sky=c.createLinearGradient(0,0,0,h*.6);sky.addColorStop(0,'#8ec7ee');sky.addColorStop(1,'#e2f3fb');c.fillStyle=sky;c.fillRect(0,0,w,h);
+        c.fillStyle='#ffffff';for(const [x,y,r] of [[60,60,18],[84,52,24],[108,62,17],[190,96,14],[208,90,18]]){c.beginPath();c.arc(x,y,r,0,7);c.fill();}
+        c.fillStyle='#7bb163';c.beginPath();c.ellipse(60,235,150,60,0,0,7);c.fill();c.fillStyle='#5d9a4e';c.fillRect(0,230,w,h);
+        c.fillStyle='#7a5433';c.fillRect(186,130,14,110);c.fillStyle='#3f7d3f';for(const [x,y,r] of [[170,130,34],[210,120,38],[192,92,36]]){c.beginPath();c.arc(x,y,r,0,7);c.fill();}
+        c.fillStyle='#d8c59c';c.beginPath();c.moveTo(96,h);c.lineTo(120,240);c.lineTo(140,240);c.lineTo(190,h);c.fill();
+      });
+      S.part(g,new THREE.PlaneGeometry(.74,1.42),S.ownMat({map:view}),0,.73,-.2);
+      for(const x of [-.41,.41])S.box(g,.08,1.52,.12,S.mat(DARK,'wood'),x,.76,-.17);S.box(g,.9,.08,.12,S.mat(DARK,'wood'),0,1.5,-.17);
+      const door=S.group(g,.45,0,-.12);door.rotation.y=.5;S.box(door,.05,1.42,.02,S.mat('#9c6a40','wood'),0,.73,0);
+      S.box(g,.74,.1,.3,S.mat('#6b4a2e','matt'),0,.05,-.02);
+      const bed=S.group(g,0,.1,0);
+      for(let i=0;i<5;i++){
+        const x=-.29+i*.145,h=.14+(i%2)*.07;S.tube(bed,.008,.01,h,S.mat('#4c8f4f','matt'),x,h/2,.02*(i%3));
+        S.ball(bed,.042,S.mat(['#d8433a','#f0b429','#d879a6','#ffffff','#7a4c9c'][i],'matt'),x,h+.02,.02*(i%3));const bush=S.ball(bed,.075,S.mat('#4c8f4f','matt'),x+.05,.03,-.07);bush.scale.set(1.2,.8,1);
+      }
+      g.userData.bed=bed;return g;
+    },
+    wicker(S){const g=S.group();S.lathe(g,[[0,0],[.22,0],[.27,.36],[.29,.37],[.255,.36],[.2,.03],[0,.03]],S.mat('#b98a55','wood'));for(const y of [.1,.2,.3])S.ring(g,.225+y*.13,.012,S.mat('#94693b','wood'),0,y,0,Math.PI/2);for(const s of [-1,1])S.ring(g,.06,.014,S.mat('#94693b','wood'),s*.28,.36,0,0,Math.PI/2);return g;},
+    sandBucket(S){const g=S.group(),b=Props.bucket(S,'#c0392b');b.scale.setScalar(1.25);g.add(b);S.part(g,new THREE.ConeGeometry(.19,.07,20),S.mat('#d9c08a','matt'),0,.32,0);return g;},
+    bin(S){
+      const g=S.group();S.lathe(g,[[0,0],[.19,0],[.24,.44],[.26,.45],[.225,.44],[.18,.03],[0,.03]],S.mat('#4a5b6a','matt'));S.tube(g,.215,.21,.01,S.mat('#26303a','matt'),0,.34,0);
+      for(const [x,y,z,r] of [[-.06,.38,.02,.3],[.07,.39,-.04,1.1],[.0,.42,.06,2]])S.part(g,new THREE.DodecahedronGeometry(.06,0),S.mat('#f1ede2','matt'),x,y,z,r,r,0);return g;
+    },
     tabernacle(S){
       const g=S.group();
       S.box(g,.6,1,.5,S.mat(STONE,'stone'),0,.5,0);S.box(g,.5,.5,.4,S.mat(GOLD,'gold'),0,1.27,0);
@@ -507,7 +576,63 @@ const PracticeStage=(()=>{
       S.lathe(g,[[0,0],[.08,0],[.12,.06],[.125,.14],[.14,.16],[.125,.16],[.11,.06],[0,.03]],silver);S.tube(g,.108,.1,.006,S.mat('#7fbfe0','matt'),0,.12,0);
       S.ring(g,.13,.008,silver,0,.18,0);S.tube(g,.012,.012,.3,silver,.07,.24,0,0,0,-.45);S.ball(g,.035,silver,.14,.38,0);return g;
     },
+    // ---------- things for the Priest to put on, hanging from y=1 ----------
+    hanger(S,g){S.tube(g,.007,.007,.1,S.mat('#7b7f84','silver'),0,.97,0);S.box(g,.3,.02,.025,S.mat(WOOD,'wood'),0,.915,0);return g;},
+    alb(S){
+      const g=S.group(null),white=S.mat('#fbfaf5','cloth');S.tube(g,.007,.007,.1,S.mat('#7b7f84','silver'),0,.97,0);
+      S.lathe(g,[[.07,.92],[.17,.86],[.19,.6],[.24,.02],[.22,.02]],white).scale.z=.42;for(const s of [-1,1])S.tube(g,.055,.075,.44,white,s*.235,.67,0,0,0,s*.24);
+      S.ring(g,.07,.012,S.mat('#e6e2d4','cloth'),0,.92,0,Math.PI/2).scale.y=.6;for(const x of [-.09,0,.09])S.box(g,.006,.66,.004,S.mat('#dedacb','cloth'),x,.4,.1-Math.abs(x)*.2,-.02);return g;
+    },
+    cincture(S){
+      const g=Props.hanger(S,S.group(null)),rope=S.mat('#f3ead2','cloth');
+      for(const [x,l] of [[-.055,.62],[.045,.72],[.075,.55],[-.025,.78]]){S.tube(g,.014,.014,l,rope,x,.915-l/2,.02);}
+      for(const [x,l] of [[.045,.72],[-.025,.78]]){S.ball(g,.028,S.mat('#dcae45','gold'),x,.915-l,.02);S.part(g,new THREE.ConeGeometry(.04,.12,12),rope,x,.915-l-.08,.02);}
+      S.ring(g,.055,.014,rope,0,.93,.02,0,0,0);return g;
+    },
+    stole(S,colour=GREEN){
+      const g=Props.hanger(S,S.group(null)),m=S.mat(colour,'cloth'),gold=S.mat('#e4c36d','gold');
+      for(const s of [-1,1]){S.box(g,.1,.82,.014,m,s*.075,.52,.03,0,0,s*.03);S.box(g,.1,.03,.018,gold,s*.088,.135,.032);S.box(g,.022,.13,.018,gold,s*.086,.24,.032);S.box(g,.07,.022,.018,gold,s*.086,.26,.032);}
+      S.ring(g,.075,.03,m,0,.925,.02,.4).scale.y=.45;return g;
+    },
+    // The Deacon's vestment: straight sides, wide sleeves and two bands.
+    dalmatic(S,colour=GREEN){
+      const g=S.group(null),m=S.mat(colour,'cloth'),gold=S.mat('#e4c36d','gold');S.tube(g,.007,.007,.1,S.mat('#7b7f84','silver'),0,.97,0);
+      S.box(g,.42,.72,.14,m,0,.53,0);for(const s of [-1,1]){S.box(g,.24,.24,.13,m,s*.29,.75,0,0,0,s*-.35);S.box(g,.03,.7,.15,gold,s*.12,.53,0);S.box(g,.02,.2,.14,gold,s*.385,.705,0,0,0,s*-.35);}
+      for(const y of [.36,.7])S.box(g,.24,.03,.152,gold,0,y,0);S.ring(g,.07,.014,gold,0,.89,0,Math.PI/2).scale.y=.7;return g;
+    },
     // ---------- after Mass ----------
+    linenPile(S){
+      const g=S.group(null);[['#fdfbf4',0],['#f1ede0',.35],['#fdfbf4',-.2]].forEach(([c,r],i)=>S.box(g,.34-i*.02,.035,.26,S.mat(c,'cloth'),0,.02+i*.038,0,0,r));
+      S.box(g,.02,.005,.1,S.mat(RED,'cloth'),0,.117,0,0,-.2);S.box(g,.1,.005,.02,S.mat(RED,'cloth'),0,.117,0,0,-.2);g.userData.rest=.45;return g;
+    },
+    rinseBowl(S){
+      const g=S.group(null);S.lathe(g,[[0,0],[.12,0],[.2,.14],[.215,.15],[.19,.14],[.11,.02],[0,.02]],S.mat('#f4f7f7','matt'));S.tube(g,.18,.17,.008,S.mat('#a9d6ea','matt'),0,.11,0);
+      S.box(g,.16,.03,.1,S.mat(LINEN,'cloth'),.03,.125,.02,.15,.4,.1);S.box(g,.1,.14,.012,S.mat(LINEN,'cloth'),-.16,.13,.1,-.2,-.6,.1);return g;
+    },
+    vase(S){
+      const g=S.group(null);S.lathe(g,[[0,0],[.075,0],[.1,.1],[.06,.24],[.08,.29]],S.mat('#bfe0ea','glass'));S.lathe(g,[[0,.01],[.07,.01],[.092,.1],[.075,.16],[0,.16]],S.mat('#a9bd8d','matt'));
+      for(const [x,z,c] of [[-.09,.02,'#c9a07c'],[.08,.03,'#b98a6a'],[.01,-.06,'#d2b18c']]){const t=S.tube(g,.007,.007,.3,S.mat('#7d8a4a','matt'),x*.7,.33,z,0,0,-x*3.6);t.castShadow=false;S.ball(g,.04,S.mat(c,'matt'),x*1.7,.46,z).scale.y=.7;}return g;
+    },
+    papers(S){
+      const g=S.group(null),print=S.picture(96,128,(c,w,h)=>{c.fillStyle='#fffdf6';c.fillRect(0,0,w,h);c.fillStyle='#34507e';c.fillRect(8,8,80,16);c.fillStyle='#9a968a';for(let y=34;y<120;y+=9)c.fillRect(8,y,y%2?80:66,3);});
+      for(let i=0;i<4;i++)S.box(g,.27,.014,.36,S.mat('#f6f1e2','matt'),(i%2)*.012,.008+i*.015,0,0,i*.1-.15);
+      S.part(g,new THREE.PlaneGeometry(.27,.36),S.ownMat({map:print}),.012,.062,0,-Math.PI/2,0,.15);g.userData.rest=.6;return g;
+    },
+    hotCoals(S){
+      const g=S.group(null),t=Props.thuribleHang(S,true,.34);t.position.y=.56;g.add(t);
+      for(const [x,z] of [[-.04,.02],[.045,.0],[.0,-.05]])S.part(g,new THREE.CylinderGeometry(.036,.038,.03,14),S.ownMat({color:'#ff6a24',toneMapped:false}),x,.2,z);return g;
+    },
+    // A round coal with a dish in the top, and tongs. The coal is held at the origin; the handle comes to the player.
+    coal(S,m){const g=S.group(null);S.part(g,new THREE.CylinderGeometry(.085,.09,.055,26),m);S.ring(g,.055,.011,m,0,.028,0,Math.PI/2);return g;},
+    tongs(S,way){
+      const g=S.group(null),steel=S.mat('#b9bec4','silver'),along=way.clone().normalize(),side=new THREE.Vector3(0,1,0).cross(along).normalize();
+      for(const s of [-1,1]){
+        const from=side.clone().multiplyScalar(s*.088),to=way.clone().addScaledVector(side,s*.022),d=to.clone().sub(from);
+        const rod=S.tube(g,.009,.012,d.length(),steel,0,0,0);rod.position.copy(from).addScaledVector(d,.5);rod.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());
+        S.box(g,.03,.05,.03,steel,from.x,from.y,from.z);
+      }
+      return g;
+    },
     snuffer(S){
       const g=S.group(null),c=Props.candle(S);c.position.x=-.1;g.add(c);
       S.tube(g,.01,.01,.5,S.mat(WOOD,'wood'),.13,.42,0,0,0,.35);S.lathe(g,[[.05,0],[.02,.07],[0,.08]],S.mat(GOLD,'gold'),.04,.64,0);return g;
@@ -600,5 +725,33 @@ const PracticeStage=(()=>{
     };
     show.frame(0);return show;
   }
-  return {create,flame,church,hand,Furniture,Props,item,present};
+  // Things to choose from in the scene. A mouse shows the name of the thing under it, and a click chooses it.
+  // A finger cannot hover: the first tap shows the name, and a second tap on the same thing chooses it.
+  function picker(S,pick){
+    let on=null,byTouch=false;
+    function show(x,touch=false){
+      if(on===x&&byTouch===touch)return;
+      if(on&&on!==x)on.spot.mark('quiet').mark('glow',false).say(on.name);
+      on=x;byTouch=touch;
+      if(x){x.spot.mark('quiet',false).mark('glow').say(touch?x.name+' \u00B7 tap again':x.name);}
+    }
+    return {
+      get on(){return on;},show,
+      // at: an object in the scene that the name stays with.
+      add(object,name,at,id){
+        const x={id,object,name};
+        x.spot=S.spot(at,name,()=>{show(null);pick(x);},{kind:'place name quiet',aria:name});x.spot.loose=true;
+        x.spot.el.onfocus=()=>{if(x.spot.el.matches(':focus-visible'))show(x);};x.spot.el.onblur=()=>{if(on===x)show(null);};
+        S.tap(object,()=>{});object.userData.choice=x;return x;
+      },
+      hover(hit){show(hit?.object.userData.choice||null);},
+      tap(hit,pointer){
+        const x=hit?.object.userData.choice;
+        if(!x){show(null);return false;}
+        if(pointer==='mouse'||on===x&&byTouch){show(null);pick(x);}else show(x,true);
+        return true;
+      }
+    };
+  }
+  return {create,flame,church,hand,Furniture,Props,item,present,picker};
 })();

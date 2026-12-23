@@ -560,127 +560,273 @@ const PracticeGames=(()=>{
 
   // ---------- MG08: After Mass ----------
   const packAway={
-    how:['Mass is over. One job at a time comes up.','Do it, leave it because it was not used today, or never do it at all.','Some jobs would be wrong at any Mass. Watch for them!'],
+    how:['Mass is over. Drag each thing to the place where it belongs. You can also tap a thing, then tap its place.','To see what a thing is, touch it or point at it.','The sacrarium is a stone basin. Its drain runs into the earth, not into the sewer.'],
     option:scenarioOption(['weekday','sunday','incense'],'sunday'),
     start(c){
-      const S=c.S,items=practicePackAwayRound(c.option,c.seed),choices={},brief=practiceScenarioBrief(c.option);
-      PracticeStage.church(S,{wall:-1.5,step:false,windows:false});
-      const table=F.vesting(S);table.position.set(0,0,0);table.scale.x=1.25;
-      const cupboard=F.cupboard(S);cupboard.position.set(-1.35,0,-.95);cupboard.rotation.y=.3;
-      const lit=P.vestments(S);lit.position.set(1.35,.75,-1.2);S.scene.add(lit);
-      S.view({at:[0,1.18,0],dir:[0,.3,1],w:2.1,h:1.7,d:.6},1);
-      const models={dustCover:'dustCover',cruets:'cruets',vessels:'vessels',booksBack:'booksPile',procBack:'procSet',aspersoryBack:'aspersory',candlesOut:'snuffer',
-        lampOut:'lamp',charcoalBin:'coalBin',pourAway:'pourAway',vestments:'vestments',linens:'linens',thuribleOut:'ashes',hostsAway:'toTabernacle',giftTable:'giftTable'};
-      const names={do:'Do it',skip:'Not used today',refuse:'Never do this'};
-      const mark=S.group();for(const r of [-1,1])S.box(mark,.13,1.05,.05,S.ownMat({color:'#e2392b'}),0,0,0,0,0,r*Math.PI/4);
-      mark.visible=false;
-      let index=0,item=null,open=false,shelf=0;
+      const S=c.S,V=S.V,items=practicePackAwayRound(c.option,c.seed),names=Object.fromEntries(PRACTICE_PACK_PLACES),firstTry={},tries={};
+      PracticeStage.church(S,{wall:-1.35,step:false,windows:false,crucifix:false});
+      const models={holyWater:'aspersory',hosts:S=>P.ciborium(S,true),preciousBlood:S=>P.cup(S,true),charcoal:'hotCoals',firstRinse:'rinseBowl',linens:'linenPile',flowerWater:'vase',
+        vestments:'vestments',books:'booksPile',vessels:'vessels',cruets:'cruets',bell:'handBell',boat:'boat',procSet:'procSet',newsletters:'papers'};
+      const poured=['holyWater','firstRinse','flowerWater'];
+      // hit: the middle of the place. rest: where the n-th thing comes to stand, and how large.
+      const make={
+        shelf:{build:()=>F.wallShelf(S),hit:[0,.36],rest:()=>[.12,.05,.03,.42]},
+        cupboard:{build:()=>F.wallCupboard(S),hit:[0,.38],rest:n=>[-.24+n%2*.42,n<2?.4:.04,.04,.3]},
+        rail:{build:()=>F.robeRail(S),hit:[0,.5],rest:()=>[.2,.06,.05,.76]},
+        priest:{build:()=>{const g=S.group();g.userData.person=S.person({role:'P',vest:'alb',seed:'after mass'});return g;},hit:[0,1],rest:n=>[-.12+n*.26,1.02,.34,.24]},
+        sink:{build:()=>F.sink(S),hit:[0,.78],rest:()=>[0,.76,.05,.3]},
+        sacrarium:{build:()=>F.sacrarium(S),hit:[0,.8],rest:()=>[0,.8,.05,.3]},
+        garden:{build:()=>F.garden(S),hit:[0,.65],rest:()=>[0,.3,.2,.3]},
+        stand:{build:()=>F.crossStand(S),hit:[0,.36],rest:()=>[0,.1,0,.86]},
+        basket:{build:()=>F.wicker(S),hit:[0,.3],rest:()=>[0,.27,0,.42]},
+        bucket:{build:()=>F.sandBucket(S),hit:[0,.3],rest:()=>[0,.33,0,.2]},
+        bin:{build:()=>F.bin(S),hit:[0,.32],rest:()=>[0,.3,0,.36]}
+      };
+      const places=PRACTICE_PACK_PLACES.map(([id,name])=>{
+        const g=make[id].build(),hit=S.group(g,make[id].hit[0],make[id].hit[1],.1),foot=S.group(g,0,0,.1),p={id,name,g,hit,foot,person:g.userData.person,count:0};
+        const touch=S.part(g,new THREE.BoxGeometry(.8,id==='garden'||id==='priest'?1.5:.95,.1),S.ownMat({transparent:true,opacity:0,depthWrite:false}),0,id==='garden'||id==='priest'?.75:.45,.2);touch.castShadow=false;
+        S.tap(g,()=>choosePlace(id));
+        p.spot=S.spot(foot,name,()=>choosePlace(id),{kind:'place small',aria:name});return p;
+      });
+      const table=F.table(S,3.1);let tall=null,narrow=false;
+      const slots=[0,1,2,3,4].map(()=>S.group());
+      // An upright screen has three rows of places over the table. A wide one has the walls behind and the floor at the sides.
+      const upright={shelf:[-1.14,2.72,-1.15],cupboard:[-.02,2.72,-1.15],rail:[1.14,2.62,-1.12],priest:[-1.22,.55,-.95],sink:[-.42,.55,-1],sacrarium:[.36,.55,-1],garden:[1.2,.55,-1.05],
+        stand:[-1.22,0,.05],basket:[-.42,0,.05],bucket:[.42,0,.05],bin:[1.22,0,.05]};
+      const wide={shelf:[-2.75,.78,-1.15],cupboard:[-1.75,.78,-1.15],rail:[-.72,.72,-1.12],priest:[.12,0,-.75],sink:[.92,0,-1],sacrarium:[1.75,0,-1],garden:[2.72,0,-1.1],
+        stand:[-2.85,0,.75],basket:[-2.1,0,.85],bucket:[2.1,0,.85],bin:[2.85,0,.75]};
+      const ledge=S.box(S.scene,3.6,.55,.9,S.mat('#d3c6ab','stone'),0,.275,-.95);
+      function arrange(){
+        const now=S.size.w/S.size.h<1.1,tight=now&&S.size.w<360;
+        if(tight!==narrow){
+          // Shorter words where four labels must fit on a narrow phone.
+          narrow=tight;const short={rail:'Vestments',stand:'Stand',basket:'Linens',bucket:'Sand',bin:'Bin'};
+          for(const p of places)p.spot.say(tight&&short[p.id]||p.name);
+        }
+        if(now===tall)return;
+        tall=now;const at=tall?upright:wide;ledge.visible=tall;
+        for(const p of places){
+          p.g.position.set(...at[p.id]);
+          if(p.person)p.person.root.position.set(...at[p.id]);
+        }
+        const z=tall?2.05:1.1,y=tall?-.5:-.42;table.position.set(0,y,z);
+        slots.forEach((s,i)=>s.position.set((i-2)*.6,y+.86,z+.08));
+        S.view(tall?{at:[0,.92,0],dir:[0,.62,1],w:3.3,h:5.1,d:1.4}:{at:[0,.62,0],dir:[0,.5,1],w:6.4,h:2.75,d:.9},1);S.orbit.on=false;
+        for(const t of things)if(t.state==='table'){t.holder.position.copy(slots[t.slot].position);}
+      }
+      let things=[],dealt=0,done=0,chosen=null,drag=null,near=null;
+      const name=S.spot(S.group(),'',null,{kind:'place name quiet'});name.loose=true;
+      const total=items.length,task=()=>c.task(chosen?'Where does this go?':'Put everything away.',chosen?chosen.item.name:dealt<total?(total-done)+' things to go':'');
       function deal(){
-        const job=items[index];open=true;c.progress(index,items.length);c.say('');mark.visible=false;
-        item=PracticeStage.item(S,P[models[job.id]](S));
-        const big=.82/item.userData.big;
-        item.userData.tilt.rotation.x=item.userData.lean?.5:0;
-        item.position.set(1.8,.9,.05);item.scale.setScalar(big*.3);
-        S.fly(item,{at:S.V(0,.9+(item.userData.lean?.12:0),.05),scale:big},520);
-        c.task(job.name+'?','Today: '+brief);
-        c.dock(PRACTICE_PACK_BINS.map(([id])=>({text:names[id],id,kind:id,act:()=>choose(id)})),{columns:3});
-      }
-      function choose(id){
-        if(!open)return;
-        open=false;
-        const job=items[index],ok=id===job.expected,thing=item;choices[job.id]=id;
-        c.cue(ok?'ok':'bad');
-        const why=job.reason||(job.expected==='skip'?ok?'It was not used at this Mass.':'':job.expected==='do'?'This is part of tidying up after Mass.':'');
-        c.say((ok?'Yes. ':'No: '+names[job.expected].toLowerCase()+'. ')+why+cite(job.ref),ok?'ok':'bad');
-        if(job.expected==='refuse'){
-          mark.visible=true;mark.position.set(0,1.3,.6);mark.scale.setScalar(.01);S.tween(260,k=>mark.scale.setScalar(.01+k*.75));S.shake(thing);
-        }else c.later(ok?450:900,()=>{
-          if(job.expected==='do'){
-            const i=shelf++,at=S.V(-1.65+(i%3)*.28,.62+Math.floor(i/3)%2*.54,-.72);
-            S.fly(thing,{at,scale:.24/thing.userData.big},700,()=>S.burst(at,undefined,8));
-          }else S.fly(thing,{at:S.V(2.4,.9,.2),scale:thing.scale.x*.6,lift:.1},550,()=>{thing.visible=false;});
+        const batch=items.slice(dealt,dealt+5);dealt+=batch.length;
+        things=batch.map((item,i)=>{
+          const m=models[item.id],prop=typeof m==='string'?P[m](S):m(S),holder=PracticeStage.item(S,prop),u=holder.userData;
+          u.tilt.rotation.x=u.lean?.35:0;
+          const size=(['vestments','procSet'].includes(item.id)?.62:.46)/u.big,t={item,holder,size,slot:i,state:'fly'};
+          const box=S.part(holder,new THREE.BoxGeometry(.56/size,.62/size,.4/size),S.ownMat({transparent:true,opacity:0,depthWrite:false}),0,.26/size,0);box.castShadow=false;
+          t.mid=S.group(holder,0,.24/size,0);t.top=S.group(holder,0,.6/size,0);
+          holder.position.copy(slots[i].position).add(V(0,.2,1.6));holder.scale.setScalar(size*.5);
+          S.fly(holder,{at:slots[i].position.clone(),scale:size},420+i*70,()=>{t.state='table';});
+          S.tap(holder,()=>{});holder.userData.thing=t;
+          t.spot=S.spot(t.mid,'',()=>pick(t),{kind:'grip',aria:'Pick up: '+item.name});t.spot.loose=true;
+          t.spot.el.onfocus=()=>{if(t.spot.el.matches(':focus-visible')&&!chosen)label(t);};t.spot.el.onblur=()=>{if(!chosen&&!drag)label(null);};
+          return t;
         });
-        index++;c.progress(index,items.length);
-        const go=()=>{
-          if(job.expected==='refuse')thing.visible=false;
-          if(index===items.length)c.finish(practicePackAwayResult(items,choices));else deal();
-        };
-        if(ok&&job.expected!=='refuse')c.later(1700,go);else c.next(go);
+        task();
       }
-      deal();
-      return {update(){if(item&&open)item.rotation.y=Math.sin(S.clock*1.2)*.4;}};
+      // On a low screen the message lies over a corner of the floor, so it goes away by itself once it has been read.
+      let told=0;
+      function tell(text,kind){const n=++told;c.say(text,kind);if(!tall)c.later(2600+text.length*60,()=>{if(n===told)c.say('');});}
+      function label(t){name.mark('quiet',!t);if(t){name.target=t.top;name.say(t.item.name);}}
+      function pick(t){
+        if(chosen===t){chosen=null;label(null);task();return;}
+        if(t.state!=='table')return;
+        chosen=t;label(t);c.cue('tick');c.say('');task();
+      }
+      function choosePlace(id){
+        if(!chosen){c.say('First choose a thing on the table.','hint');return;}
+        const t=chosen;chosen=null;put(t,places.find(p=>p.id===id));
+      }
+      const screen=(o,v=V())=>{o.getWorldPosition(v).project(S.cam);return [(v.x+1)/2*S.size.w,(1-v.y)/2*S.size.h];};
+      // How many pixels one unit is at a thing on the table.
+      const scale=()=>{const a=screen(slots[1]),b=screen(slots[3]);return Math.hypot(a[0]-b[0],a[1]-b[1])/1.2;};
+      function light(p){if(p===near)return;near?.spot.mark('glow',false);near=p;near?.spot.mark('glow');}
+      function home(t){t.state='fly';S.fly(t.holder,{at:slots[t.slot].position.clone(),scale:t.size},380,()=>{t.state='table';});}
+      function put(t,p){
+        const r=practicePackAwayDrop(t.item,p.id);label(null);light(null);
+        if(!Object.hasOwn(firstTry,t.item.id))firstTry[t.item.id]=p.id;
+        if(!r.correct){
+          tries[t.item.id]=(tries[t.item.id]||0)+1;c.cue(t.item.id==='charcoal'&&p.id==='bin'?'hiss':'bad');tell(r.text,'bad');
+          p.spot.mark('wrong');c.later(1100,()=>p.spot.mark('wrong',false));
+          // After two wrong tries the right place shows itself.
+          if(tries[t.item.id]>1)for(const q of places)if(t.item.places.includes(q.id)){q.spot.mark('right');c.later(3500,()=>q.spot.mark('right',false));}
+          t.state='fly';S.shake(t.holder,()=>home(t));task();return;
+        }
+        t.state='gone';t.spot.remove();done++;c.progress(done,total);c.cue('ok');tell('Yes, '+(p.id==='priest'?'the Priest':'the '+p.name.toLowerCase())+'. '+r.text+cite(t.item.ref),'ok');
+        p.spot.mark('right');c.later(900,()=>p.spot.mark('right',false));
+        const g=p.g,h=t.holder,[x,y,z,big]=make[p.id].rest(p.count++),goal=V(x,y,z).add(g.position),end=big/h.userData.big;
+        if(poured.includes(t.item.id)){
+          // Tipped out; then the empty vessel is put aside.
+          const over=goal.clone().add(V(-.2,.42,.12));
+          S.fly(h,{at:over,scale:t.size*.8,lift:.12},420,()=>{
+            c.cue('pour');const tint=t.item.id==='flowerWater'?'#a9bd8d':'#7fc4ea';let n=0;
+            S.tween(900,k=>{h.userData.tilt.rotation.z=-1.5*Math.min(1,k*3);if(k*26>n){n++;S.bit(over.clone().add(V(.16,.06,0)),V(.12+Math.random()*.1,-.3,(Math.random()-.5)*.1),{colour:tint,life:.5,size:.022,fall:3.4,opacity:.9});}},()=>{
+              if(p.id==='garden')S.burst(goal,'#d879a6',10);S.fly(h,{at:over.clone().add(V(0,.1,.1)),scale:.01},320,()=>{h.visible=false;});
+            });
+          });
+        }else S.fly(h,{at:goal,scale:end,tilt:0},560,()=>{
+          g.attach(h);S.burst(goal,undefined,8);
+          if(t.item.id==='charcoal'){c.cue('hiss');for(let i=0;i<6;i++)S.puff(goal);}
+          if(t.item.id==='newsletters'||t.item.id==='linens')S.fly(h,{at:h.position.clone().add(V(0,-.12,0)),scale:h.scale.x},200);
+        });
+        const left=things.filter(q=>q.state!=='gone');task();
+        if(done===total){c.task('Everything is in its place.','');c.later(3200,()=>c.finish(practicePackAwayResult(items,firstTry)));}
+        else if(!left.length)c.later(1500,deal);
+      }
+      arrange();c.progress(0,total);deal();
+      return {
+        down(x,y){
+          const k=scale();let best=null,gap=Math.max(26,k*.33);
+          for(const t of things)if(t.state==='table'){const [a,b]=screen(t.mid),d=Math.hypot(a-x,(b-y)*.85);if(d<gap){gap=d;best=t;}}
+          if(!best)return false;
+          drag={t:best,x,y,moved:false,was:chosen===best};label(best);c.say('');return true;
+        },
+        move(x,y){
+          if(!drag)return;
+          const t=drag.t;
+          if(!drag.moved){if(Math.hypot(x-drag.x,y-drag.y)<9)return;drag.moved=true;chosen=t;label(null);t.state='held';drag.plane=new THREE.Plane().setFromNormalAndCoplanarPoint(S.cam.getWorldDirection(V()),slots[t.slot].position.clone().add(V(0,.3,.25)));task();}
+          // The thing is held a little above the finger, so that it can be seen.
+          const k=scale(),at=S.onPlane(x,y-k*.12,drag.plane);if(!at)return;
+          t.holder.position.copy(at);
+          const [a,b]=screen(t.mid);let best=null,gap=k*.62;
+          for(const p of places){const [px,py]=screen(p.hit),d=Math.min(Math.hypot(px-a,(py-b)*.8),Math.hypot(px-x,(py-y)*.8)+k*.08);if(d<gap){gap=d;best=p;}}
+          light(best);
+        },
+        up(id,cancelled){
+          if(!drag)return;
+          const d=drag;drag=null;
+          if(!d.moved){if(d.was){chosen=null;label(null);task();}else{chosen=null;pick(d.t);}return;}
+          chosen=null;const p=near;light(null);
+          if(p&&!cancelled)put(d.t,p);else{label(null);home(d.t);task();}
+        },
+        leave(){if(drag?.moved){home(drag.t);chosen=null;label(null);light(null);task();}drag=null;},
+        hover(hit){if(!chosen)label(hit?.object.userData.thing?.state==='table'?hit.object.userData.thing:null);},
+        update(){
+          arrange();
+          for(const t of things){
+            if(t.state!=='table')continue;
+            const up=t===chosen;t.holder.position.y=slots[t.slot].position.y+(up?.12+Math.sin(S.clock*4)*.02:0);t.holder.rotation.y=up?Math.sin(S.clock*1.6)*.5:Math.sin(S.clock*.9+t.slot)*.12;
+          }
+        }
+      };
     }
   };
 
   // ---------- MG10: Swing the thurible ----------
   const thurible={
-    how:['A ring closes on the left, in the centre or on the right.','When it turns green, swing that way: tap the ring, swipe, or use the buttons.','Eight swings. A steady rhythm scores best.'],
-    note:CALM_NOTE+' It is not a guide to how incense is used at Mass.',option:paceOption(),
+    how:['Tap once: the thurible swings out.','Tap again to pull it back, just when the bowl is in the ring and the ring is green.','Too soon, and the chains only rattle. Too late, and the hot bowl comes back to your hand!'],
+    note:CALM_NOTE+' The Book of the Gospels, the altar cross and the Easter candle are each incensed with three swings (GIRM 277). The order here is only for the game.',option:paceOption(),
     start(c){
-      const S=c.S,dirs=['left','centre','right'],hard=c.option==='standard',still=c.option==='assisted';
+      const S=c.S,V=S.V,still=c.option==='assisted';
       let hand=practiceHandsOn('MG10',c.option,c.seed);
-      PracticeStage.church(S,{wall:-2.7});S.dusk();
-      const altar=F.altar(S);altar.position.z=-1.5;
-      for(const x of [-.75,.75]){const k=P.candle(S,.3,true,true);k.position.set(x,.99,-1.55);S.scene.add(k);flames(k);}
-      const ambo=F.ambo(S);ambo.position.set(-1.75,0,-1.2);ambo.rotation.y=.25;
-      const gospels=P.gospels(S);gospels.position.set(-1.72,1.15,-1.16);gospels.rotation.set(.32,.25,0);S.scene.add(gospels);
-      const paschal=paschalCandle(S,1.35);paschal.position.set(1.7,0,-1.2);S.scene.add(paschal);flames(paschal);
-      function flames(o){(flames.all=flames.all||[]).push(o.userData.flame);}
-      const lamps=flames.all.slice();flames.all=null;
-      const spots={left:S.V(-1.45,1.42,-.75),centre:S.V(0,1.42,-.75),right:S.V(1.45,1.42,-.75)};
-      const goal=S.group(),fixed=S.ownMat({color:WAIT,transparent:true,opacity:.95}),moving=S.ownMat({color:WAIT,transparent:true,opacity:.95});
-      S.ring(goal,.34,.034,fixed,0,0,0);const closing=S.ring(goal,.34,.024,moving,0,0,.01);
-      const disc=S.part(goal,new THREE.CircleGeometry(.33,32),S.ownMat({color:GO,transparent:true,opacity:.0,depthWrite:false}),0,0,-.01);
-      const pads=dirs.map(d=>{const m=S.part(S.scene,new THREE.PlaneGeometry(1.4,2.4),S.ownMat({transparent:true,opacity:0,depthWrite:false}),spots[d].x,1.35,-.7);S.tap(m,()=>swing(d));return m;});
-      const pivot=S.group(S.scene,0,2.28,.55),censer=P.thuribleHang(S,false,.78);pivot.add(censer);
-      const fist=PracticeStage.hand(S,1,'');fist.position.set(.03,2.33,.62);fist.rotation.set(-.75,.75,0);
-      S.view({at:[0,1.42,-.2],dir:[0,.13,1],w:4.3,h:2.45,d:.8},1);
-      let rest=0,swingAt=null,puffAt=0,over=false;
-      const limit=hard?.2:.28;
-      const task=()=>{
-        c.progress(hand.index,8);
-        c.task(still?'Swing towards the ring.':'Swing when the ring turns green.','');
-      };
-      function swing(dir){
-        if(over||rest>0||hand.done)return;
-        const before=hand;hand=practiceHandsOnAction(still?{...hand,phase:.5}:hand,dir);
-        const s=hand.lastSwing;c.cue(s.quality==='perfect'||s.quality==='good'?'thurible':'bad');
-        c.say(hand.message,s.quality==='perfect'||s.quality==='good'?'ok':'bad');
-        swingAt={dir,at:0,ok:s.timing&&s.direction};rest=still?.7:.55;
-        if(swingAt.ok)S.burst(spots[before.pattern[before.index]],s.quality==='perfect'?'#7dffb4':undefined,s.quality==='perfect'?22:12);
-        else goal.visible=false;
-        c.progress(hand.index,8);
-        if(hand.done){over=true;c.dock([]);c.later(1100,()=>c.finish(practiceHandsOnResult(hand)));}
+      PracticeStage.church(S,{wall:-2.7});S.dusk();S.box(S.scene,34,6.4,.3,S.mat('#ece3d0','stone'),0,3.2,-2.9);
+      const altar=F.altar(S);altar.position.z=-1.6;
+      const lamps=[],lit=o=>{S.scene.add(o);lamps.push(o.userData.flame);return o;};
+      for(const x of [-.75,.75])lit(P.candle(S,.3,true,true)).position.set(x,.99,-1.65);
+      const cross=P.altarCross(S);cross.position.set(0,.99,-1.6);cross.scale.setScalar(1.15);S.scene.add(cross);
+      const ambo=F.ambo(S);ambo.position.set(-3.1,0,-1.25);ambo.rotation.y=.25;
+      const gospels=P.gospels(S);gospels.position.set(-3.07,1.15,-1.21);gospels.rotation.set(.32,.25,0);S.scene.add(gospels);
+      lit(paschalCandle(S,1.45)).position.set(3.1,0,-1.25);
+      // The thurifer stands to the right of each in turn and swings towards it, so that the swing is seen from the side.
+      const stand={left:-1.55,centre:1.6,right:4.65},Z=-.6,TURN=-1.68,SIZE=1.12,REST=.05,PEAK=1.2,TOP=[.02,1.4,.31];
+      const me=S.person({role:'T',vest:'alb',seed:'thurifer',scale:SIZE}),censer=P.thuribleHang(S,false,.6),bowl=censer.userData.bowl;S.scene.add(censer);
+      // The left hand holds the top of the chains, the right hand holds them just over the bowl. The shape of a fist is
+      // taken from the way the figures hold a pole.
+      const pole=PeopleModels.holdPlan(['cross']).hands[-1],fist=(m,x,y,z)=>[[m*x+pole[0][0]+.12,y+pole[0][1]-1.24,z+pole[0][2]-.3],pole[1],pole[2],pole[3]];
+      const wrist={x:-.03,y:1.05,z:.36},plan={hands:{},at:{thurible:{p:TOP,rx:0,ry:0,upright:true,scale:1}}};me.plan=plan;
+      const hang=(rx,rz)=>{PeopleModels.placeHeld(me.figure,plan,'thurible',censer,[-rx,rz]);censer.scale.setScalar(SIZE);};
+      const angle=p=>REST+(PEAK-REST)*Math.sin(Math.min(2,p)*Math.PI/2);
+      // The ring hangs where the bowl is at the far end of its swing.
+      const goal=S.group(),aim=()=>{const L=.72*SIZE;goal.position.set(me.root.position.x+Math.sin(TURN)*(TOP[2]*SIZE+Math.sin(PEAK)*L),TOP[1]*SIZE-Math.cos(PEAK)*L+.05,Z+Math.cos(TURN)*(TOP[2]*SIZE+Math.sin(PEAK)*L));};
+      const grip=S.group();
+      const fixed=S.ownMat({color:WAIT,transparent:true,opacity:.95}),moving=S.ownMat({color:WAIT,transparent:true,opacity:.9});
+      S.ring(goal,.27,.026,fixed,0,0,0);const closing=S.ring(goal,.27,.018,moving,0,0,.01);
+      const disc=S.part(goal,new THREE.CircleGeometry(.26,32),S.ownMat({color:GO,transparent:true,opacity:0,depthWrite:false}),0,0,-.01);
+      const pop=S.spot(goal,'',null,{kind:'pop',dy:.42}),hot=S.spot(grip,'Hot!',null,{kind:'pop poor',dy:.12});pop.loose=hot.loose=true;
+      let back=null,busy=false,over=false,puffAt=0,jerk=0,button=null,glowing=0;
+      function face(dir,ms,then){
+        const x=stand[dir];S.view({at:[x-.72,1.2,-.7],dir:[.03,.09,1],w:2.35,h:1.95,d:.7},ms);
+        const there=()=>{me.put(x,Z,TURN);aim();then&&then();};
+        if(ms<2)there();else me.go([[x,0,Z]],there,Math.max(3,Math.abs(x-me.root.position.x)/(ms/1000)));
       }
-      c.dock([{text:'\u25C0 Left',act:()=>swing('left')},{text:'\u25B2 Centre',act:()=>swing('centre')},{text:'Right \u25B6',act:()=>swing('right')}],{columns:3});
-      task();
+      const say=()=>{
+        const i=hand.index,dir=hand.pattern[i];c.progress(i,9);
+        c.task('Swing towards '+PRACTICE_INCENSED[dir]+'.','Swing '+(i%3+1)+' of 3');word();
+      };
+      // One button, whose word changes.
+      const word=()=>{if(button){button.querySelector('span').textContent=hand.flying?'Pull back':'Swing';button.classList.toggle('pressed',hand.flying);}};
+      function act(){
+        if(over||busy)return;
+        if(!hand.flying){hand=practiceHandsOnAction(hand,'forward');c.cue('out');c.say('');pop.mark('show',false);hot.mark('show',false);if(still)hand={...hand,phase:0,glide:true};word();return;}
+        // An early second tap is remembered until the bowl is at the far end.
+        if(hand.glide){hand={...hand,early:true};return;}
+        const before=hand;hand=practiceHandsOnAction(hand,'pull');ended(before);
+      }
+      function ended(before){
+        const s=hand.lastSwing,q=s.quality;busy=true;word();
+        c.cue({perfect:'clean',good:'clean',early:'slack',late:'clatter',hot:'hot'}[q]);c.say(hand.message,s.clean?'ok':'bad');
+        pop.say({perfect:'Perfect!',good:'Good',early:'Too soon',late:'Late',hot:''}[q]);
+        pop.mark('best',q==='perfect').mark('poor',!s.clean).mark('show',q!=='hot');
+        if(s.clean)S.burst(goal.getWorldPosition(V()),q==='perfect'?'#7dffb4':undefined,q==='perfect'?22:12);
+        if(q==='hot'){jerk=1;hot.mark('show');const at=grip.position.clone();for(let i=0;i<8;i++)S.puff(at,V(0,.7,0));}
+        back={from:angle(before.flying&&q!=='hot'?before.phase:PRACTICE_SWING.burn),at:0,quality:q};c.progress(hand.index,9);
+        const turn=hand.index%3===0;
+        if(hand.done){over=true;c.dock([]);button=null;c.later(1500,()=>c.finish({...practiceHandsOnResult(hand),note:hand.bestStreak>2?'Best run: '+hand.bestStreak+' clean swings':''}));return;}
+        c.later(q==='hot'?1300:turn?900:620,()=>{
+          pop.mark('show',false);hot.mark('show',false);
+          if(turn){
+            // A bow before turning to the next (GIRM 277).
+            me.set('stand',false,'bows');goal.visible=false;
+            c.later(700,()=>{me.set('stand');face(hand.pattern[hand.index],1100,()=>{busy=false;say();});});
+          }else{busy=false;say();}
+        });
+      }
+      face(hand.pattern[0],1);
+      [button]=c.dock([{text:'Swing',kind:'primary hold',once:true,hold:on=>{if(on)act();}}],{columns:1});say();
       return {
+        down(){act();return true;},
+        key(k,down){if(k!==' '&&k!=='Enter'&&k!=='ArrowUp'&&k!=='ArrowDown')return false;if(down)act();return true;},keyUp:true,
+        // Opening the help during a swing takes the thurible back without counting it.
+        leave(){if(over||!hand.flying)return;const {glide,early,...rest}=hand;hand={...rest,flying:false,phase:0};word();},
         update(dt){
           for(const f of lamps)f.userData.flicker(S.clock);
-          if(rest>0){rest-=dt;if(rest<=0&&!hand.done){hand={...hand,elapsed:0,phase:0};goal.visible=true;}}
-          else if(!over)hand=practiceHandsOnTick(hand,dt);
-          const dir=hand.pattern[Math.min(7,hand.index)];
-          if(rest<=0){
-            const gap=still?0:Math.abs(hand.phase-.5),green=gap<=limit;
-            goal.position.copy(spots[dir]);closing.scale.setScalar(1+gap*2.6);
-            const colour=S.tint(green?GO:WAIT);fixed.color.copy(colour);moving.color.copy(colour);disc.material.opacity=green?.22:0;
-          }else if(swingAt&&!swingAt.ok)goal.visible=false;
-          let rx=Math.sin(S.clock*1.6)*.05,rz=Math.sin(S.clock*1.1)*.04;
-          if(swingAt){
-            swingAt.at+=dt/(still?.9:.75);const k=Math.sin(Math.min(1,swingAt.at)*Math.PI);
-            rx+=.95*k;rz+=(swingAt.dir==='left'?-1:swingAt.dir==='right'?1:0)*.85*k;
-            if(swingAt.at>=1)swingAt=null;
+          let rx=REST+Math.sin(S.clock*1.6)*.03,rz=Math.sin(S.clock*1.1)*.025;
+          if(hand.flying){
+            const before=hand;
+            // Without timing the bowl swings out and waits at the far end.
+            if(hand.glide){const phase=Math.min(1,hand.phase+dt/.7);hand={...hand,phase};if(phase===1){const {glide,early,...rest}=hand;hand=rest;if(early)act();}}
+            else hand=practiceHandsOnTick(hand,dt);
+            if(hand.flying){rx=angle(hand.phase);rz=0;}else ended(before);
           }
-          pivot.rotation.set(rx,0,rz);
-          if(S.clock-puffAt>(swingAt?.045:.13)){puffAt=S.clock;S.puff(censer.userData.bowl.getWorldPosition(S.V()).add(S.V(0,.2,0)),S.V(0,.5,-.2));}
-        },
-        swipe(dx,dy){
-          if(Math.hypot(dx,dy)<26)return false;
-          swing(Math.abs(dx)<Math.abs(dy)*.6?'centre':dx<0?'left':'right');return true;
-        },
-        key(k){
-          const d={ArrowLeft:'left',a:'left',ArrowUp:'centre',w:'centre',' ':'centre',ArrowRight:'right',d:'right'}[k];
-          if(d)swing(d);return !!d;
+          if(back){
+            // Pulled back to the hand: smoothly, with slack chains that shake, or knocking against the hand.
+            back.at+=dt/(back.quality==='hot'?.7:.42);const k=Math.min(1,back.at),e=1-(1-k)*(1-k),shaky={early:.12,late:.07,hot:.1}[back.quality]||0;
+            rx=back.from+(REST-back.from)*e+(back.quality==='hot'?-Math.sin(k*Math.PI)*.35:0);rz=Math.sin(k*34)*shaky*(1-k);
+            if(back.at>=1)back=null;
+          }
+          // The lower hand lets go as the bowl swings out, waits, and draws the chains in again. A hot bowl makes it jump back.
+          jerk=Math.max(0,jerk-dt*1.1);
+          const reach=hand.flying?1:back?1-Math.min(1,back.at*1.6):0,j=Math.min(1,jerk*1.6);
+          wrist.x+=((-.03-reach*.05-j*.2)-wrist.x)*Math.min(1,dt*14);wrist.y+=((1.05+reach*.08+j*.24)-wrist.y)*Math.min(1,dt*14);wrist.z+=((.36+reach*.08-j*.1)-wrist.z)*Math.min(1,dt*14);
+          plan.hands[1]=fist(1,...TOP);plan.hands[-1]=fist(-1,wrist.x,wrist.y,wrist.z);me.dirty=true;hang(rx,rz);
+          bowl.getWorldPosition(grip.position).y+=.45;
+          goal.quaternion.copy(S.cam.quaternion);
+          const gap=hand.flying?Math.abs(hand.phase-1):1,limit=PRACTICE_SWING.limit[c.option],green=hand.flying&&gap<=limit;
+          const colour=S.tint(green?GO:hand.flying&&hand.phase>1?BAD:WAIT);fixed.color.copy(colour);moving.color.copy(colour);
+          glowing+=((green?1:0)-glowing)*Math.min(1,dt*18);disc.material.opacity=glowing*.28;
+          closing.scale.setScalar(hand.flying?1+gap*.9:1.9+Math.sin(S.clock*3)*.04);moving.opacity=hand.flying?.9:.35;
+          if(!busy)goal.visible=!over;
+          if(S.clock-puffAt>(hand.flying||back?.05:.13)){puffAt=S.clock;S.puff(bowl.getWorldPosition(V()).add(V(0,.2,0)),V(0,.5,-.2));}
         }
       };
     }
@@ -793,75 +939,118 @@ const PracticeGames=(()=>{
 
   // ---------- MG12: Light the charcoal ----------
   const charcoal={
-    how:['Press and hold: the coal glows brighter and the marker climbs.','Let go when the marker is in the green.','Light all three coals.'],
+    how:['Drag the coal with the tongs into the candle flame and keep it there. You can also hold the button.','The ring fills as the coal heats up. In the green part it has caught: take it out!','Too short, and it goes out again. Too long, and it crumbles.'],
     note:CALM_NOTE,option:paceOption(),
     start(c){
-      const S=c.S,still=c.option==='assisted';
+      const S=c.S,V=S.V,still=c.option==='assisted';
       let hand=practiceHandsOn('MG12',c.option,c.seed),over=false;
-      PracticeStage.church(S,{wall:-3.2,step:false});S.dusk();
-      const altar=F.table(S,2.6);altar.position.set(0,0,0);
-      const bowl=S.group(S.scene,0,.87,.02),gold=S.mat(GOLD,'gold');
+      PracticeStage.church(S,{wall:-3.2,step:false,crucifix:false});S.dusk();
+      F.table(S,2.9).position.set(0,0,0);
+      const gold=S.mat(GOLD,'gold'),FIRE=V(-.52,1.6,.16),REST=V(.12,1.36,.2),BOWL=V(.62,.857,-.02);
+      // A thick candle on a dish.
+      const wax=S.group(S.scene,FIRE.x,.857,FIRE.z);
+      S.lathe(wax,[[0,0],[.17,0],[.2,.03],[.18,.03],[.14,.012],[0,.012]],gold);const glow=S.ownMat({color:'#fff7e2',roughness:.8},false);glow.emissive=S.tint('#8a6a3a');glow.emissiveIntensity=.55;S.tube(wax,.075,.082,.56,glow,0,.29,0);S.tube(wax,.006,.006,.05,S.mat('#3a2c20','matt'),0,.59,0);
+      const fire=PracticeStage.flame(S,wax,.58,1.35,true);
+      const bowl=S.group(S.scene,BOWL.x,BOWL.y,BOWL.z);bowl.scale.setScalar(.92);
       S.lathe(bowl,[[0,0],[.17,0],[.15,.03],[.06,.07],[.07,.1],[.3,.2],[.36,.34],[.38,.36],[.34,.35],[.27,.22],[0,.17]],gold);
-      S.part(bowl,new THREE.CircleGeometry(.29,32),S.mat('#cdb994'),0,.235,0,-Math.PI/2);
-      S.ring(bowl,.365,.016,gold,0,.355,0,Math.PI/2);
-      const coals=[-.17,0,.17].map((x,i)=>{
-        const m=S.ownMat({color:'#34302d',roughness:.95},false);m.emissive=S.tint('#ff5a1a');m.emissiveIntensity=0;
-        const g=S.group(bowl,x,.29,i===1?.09:-.05);
-        S.part(g,new THREE.CylinderGeometry(.092,.098,.07,24),m);S.ring(g,.058,.012,m,0,.036,0,Math.PI/2);
-        const glow=S.part(g,new THREE.SphereGeometry(.15,16,12),S.ownMat({color:'#ff7a2a',transparent:true,opacity:0,depthWrite:false,toneMapped:false}),0,.02,0);
-        glow.castShadow=false;return {m,g,glow};
-      });
-      const light=new THREE.PointLight(S.tint('#ff7a2a'),0,3,1.6);light.position.set(0,1.55,.3);S.scene.add(light);
-      // The gauge is an arch over the bowl: a marker climbs it from left to right.
-      const gauge=S.group(S.scene,0,1.3,-.12),R=.62,arc=(from,to,r,colour)=>{
-        const a=Math.PI*(1-to/100),l=Math.PI*(to-from)/100;return S.part(gauge,new THREE.TorusGeometry(R,r,10,48,l),S.ownMat({color:colour}),0,0,0,0,0,a);
+      S.part(bowl,new THREE.CircleGeometry(.29,32),S.mat('#cdb994'),0,.235,0,-Math.PI/2);S.ring(bowl,.365,.016,gold,0,.355,0,Math.PI/2);
+      const coalMat=()=>{const m=S.ownMat({color:'#34302d',roughness:.95},false);m.emissive=S.tint('#ff5a1a');m.emissiveIntensity=0;return m;};
+      const lit=[[-.15,.04],[.15,.05],[0,-.13]].map(([x,z])=>{const m=coalMat(),g=P.coal(S,m);g.position.set(x,.28,z);g.scale.setScalar(1.25);g.visible=false;bowl.add(g);return {g,m};});
+      // The coals still to come, on a tray.
+      const tray=S.group(S.scene,.1,.857,.24);S.box(tray,.52,.02,.24,S.mat('#8d989e','silver'),0,.012,0);
+      const waiting=[-.13,.13].map(x=>{const g=P.coal(S,S.mat('#34302d','coal'));g.position.set(x,.05,0);tray.add(g);return g;});
+      const light=new THREE.PointLight(S.tint('#ff7a2a'),0,2.4,1.6);light.position.set(BOWL.x,1.5,.3);S.scene.add(light);
+      const tool=S.group(S.scene),way=V(.46,-.2,.42),held=coalMat(),coal=P.coal(S,held);tool.add(coal,P.tongs(S,way));
+      const fingers=PracticeStage.hand(S,1,'');tool.add(fingers);fingers.position.copy(way.clone().multiplyScalar(1.12));fingers.quaternion.setFromUnitVectors(V(0,0,-1),way.clone().negate().normalize());
+      tool.position.copy(REST);
+      // The ring round the flame is the gauge: it fills clockwise from the top.
+      const gauge=S.group(S.scene,FIRE.x,FIRE.y,FIRE.z),flat=(r,w,colour,from,to)=>{
+        const m=S.part(gauge,new THREE.RingGeometry(r-w,r+w,64,1,Math.PI/2-to/100*Math.PI*2,(to-from)/100*Math.PI*2),S.ownMat({color:colour,transparent:true,opacity:.95,side:THREE.DoubleSide,depthTest:false}));m.renderOrder=5;return m;
       };
-      arc(0,100,.03,'#efe5cf');let green=null;
-      const bead=S.group(gauge);S.ball(bead,.062,S.ownMat({color:'#ffffff'}),0,0,.04);const core=S.ball(bead,.045,S.ownMat({color:'#ff8a2a'}),0,0,.075);
-      S.view({at:[0,1.45,0],dir:[0,.42,1],w:1.75,h:1.45,d:.3},1);S.orbit.on=false;
-      const ends=[S.spot(S.V(-R,1.17,-.1),'Dim',null,{kind:'tag'}),S.spot(S.V(R,1.17,-.1),'Too bright',null,{kind:'tag'})];
-      function press(on){
-        if(over||still||hand.done||hand.holding===on)return;
-        const prev=hand;hand=practiceHandsOnAction(hand,on?'hold':'release');
-        c.pressed(hand.holding);if(!on)judge(prev);
+      flat(.27,.026,'#5a4d3f',0,100);let green=null;
+      const heat=S.ownMat({color:'#ff9a3c',transparent:true,side:THREE.DoubleSide,depthTest:false}),fill=S.part(gauge,new THREE.RingGeometry(.258,.282,100,1),heat);
+      fill.rotation.z=Math.PI/2;fill.scale.x=-1;fill.renderOrder=7;
+      const now=S.spot(gauge,'Take it out!',null,{kind:'pop',dy:.42});now.loose=true;
+      S.view({at:[.06,1.4,0],dir:[0,.2,1],w:1.95,h:1.45,d:.35},1);S.orbit.on=false;
+      let want=REST.clone(),inFire=false,busy=false,drag=null,pressed=false,crackAt=0,carry=null;
+      function enter(){inFire=true;if(!still)hand=practiceHandsOnAction(hand,'hold');c.say('');}
+      function out(){
+        if(!inFire)return;
+        inFire=false;const prev=hand;hand=practiceHandsOnAction(hand,'release');judge(prev);
       }
+      function press(on){
+        if(over||busy||still||pressed===on)return;
+        pressed=on;drag=null;c.pressed(on);
+        if(on)want=FIRE.clone();else{want=REST.clone();out();}
+      }
+      function free(){drag=null;if(pressed){pressed=false;c.pressed(false);}want=REST.clone();}
       function judge(prev){
         if(hand.pulseSeq===prev.pulseSeq)return;
-        const ok=hand.lastPulse.ok;c.cue(ok?'ok':'bad');c.say(hand.message,ok?'ok':'bad');
-        c.pressed(false);
-        if(ok){const p=coals[prev.index].g.getWorldPosition(S.V());S.burst(p,'#ff9a3c',24);for(let i=0;i<6;i++)S.puff(p,S.V(0,.6,0));ask();}
+        const {ok,why}=hand.lastPulse;c.say(hand.message,ok?'ok':'bad');
+        if(ok){
+          // The tongs carry it to the thurible and let go.
+          busy=true;free();carry={level:.9};want=V(BOWL.x+lit[prev.index].g.position.x,BOWL.y+.5,BOWL.z+.06);c.cue('ok');
+          c.later(620,()=>{
+            const x=lit[prev.index];x.g.visible=true;coal.visible=false;c.cue('hiss');const p=x.g.getWorldPosition(V());S.burst(p,'#ff9a3c',20);for(let i=0;i<5;i++)S.puff(p,V(0,.6,0));
+            c.later(280,()=>{want=REST.clone();next();});
+          });
+        }else if(why==='long'){
+          busy=true;free();inFire=false;c.cue('hiss');const p=tool.position.clone();
+          coal.visible=false;for(let i=0;i<14;i++)S.bit(p,V((Math.random()-.5)*.6,Math.random()*.4,(Math.random()-.5)*.4),{colour:i%3?'#5a504a':'#b9b0a6',life:.8,size:.028,fall:2.6});
+          c.later(700,()=>{fresh();busy=false;dock();});
+        }else{c.cue('bad');for(let i=0;i<4;i++)S.puff(tool.position,V(0,.4,0));if(still){want=REST.clone();dock();}}
       }
-      function ask(){
+      function fresh(){carry=null;coal.visible=true;coal.scale.setScalar(.01);S.tween(260,k=>coal.scale.setScalar(.01+k*.99));}
+      function next(){
         c.progress(hand.index,3);
-        if(green){gauge.remove(green);green=null;}
-        if(hand.done){over=true;c.task('All three coals are glowing.','');c.dock([]);c.later(1500,()=>c.finish(practiceHandsOnResult(hand)));return;}
-        const g=hand.glows[hand.index];green=arc(g-hand.band,g+hand.band,.045,GO);
-        c.task(still?'Bring the marker into the green, then tap \u201CLight it\u201D.':'Hold to glow. Let go in the green.','Coal '+(hand.index+1)+' of 3');
-        if(still)c.dock([{text:'Dimmer',act:()=>{hand=practiceHandsOnAction(hand,'less');}},
-          {text:'Light it',kind:'primary',act:()=>{const prev=hand;hand=practiceHandsOnAction(hand,'release');if(hand.pulseSeq===prev.pulseSeq)c.say('Make it brighter first.','hint');judge(prev);}},
-          {text:'Brighter',act:()=>{hand=practiceHandsOnAction(hand,'more');}}],{columns:3});
-        else if(!hand.index)c.dock([{text:'Hold',kind:'primary hold',hold:press}],{columns:1});
+        if(hand.done){over=true;coal.visible=false;gauge.visible=false;c.task('All three coals are glowing.','');c.dock([]);c.later(1500,()=>c.finish(practiceHandsOnResult(hand)));return;}
+        if(waiting[2-hand.index])waiting[2-hand.index].visible=false;
+        if(green)gauge.remove(green);
+        const g=hand.glows[hand.index];green=flat(.27,.034,GO,g-hand.band,g+hand.band);green.renderOrder=6;
+        const kind=g>70?'This one is a little damp. It needs longer.':g<56?'This one is very dry. It catches quickly.':'';
+        c.task(still?'Heat the coal, and take it out in the green.':'Hold the coal in the flame until it catches.','Coal '+(hand.index+1)+' of 3'+(kind?'. '+kind:''));
+        busy=false;if(hand.index)fresh();dock();
       }
-      ask();
+      function dock(){
+        if(!still){if(!byId())c.dock([{text:'Hold in the flame',kind:'primary hold',hold:press}],{columns:1});return;}
+        const inside=want.distanceTo(FIRE)<.01;
+        c.dock(inside?[{text:'Heat it more',act:()=>{if(busy)return;hand=practiceHandsOnAction(hand,'more');c.cue('crackle');}},
+          {text:'Take it out',kind:'primary',act:()=>{if(busy)return;if(hand.glow<8){c.say('Heat it first.','hint');return;}inFire=true;out();}}]
+          :[{text:'Put it in the flame',kind:'primary',act:()=>{if(busy)return;want=FIRE.clone();c.say('');dock();}}],{columns:inside?2:1});
+      }
+      let docked=false;function byId(){const was=docked;docked=true;return was;}
+      next();
       return {
-        down(){press(true);return !still;},up(){press(false);},
+        down(x,y){if(over||still||busy)return !still;drag={x,y,at:tool.position.clone()};if(pressed){pressed=false;c.pressed(false);}want=tool.position.clone();return true;},
+        move(x,y){
+          if(!drag||busy)return;
+          const k=2.9/Math.max(300,Math.min(S.size.w,S.size.h*1.35));
+          want.set(Math.max(-.9,Math.min(.95,drag.at.x+(x-drag.x)*k)),Math.max(1.05,Math.min(2.05,drag.at.y-(y-drag.y)*k)),REST.z);
+          // Near the flame the hand is steadied.
+          if(Math.hypot(want.x-FIRE.x,want.y-FIRE.y)<.13)want.copy(FIRE);
+        },
+        up(){if(!drag)return;drag=null;if(busy)return;want=REST.clone();out();},
         key(k,down){if(k!==' '&&k!=='Enter'||still)return false;press(down);return true;},keyUp:true,
-        leave(){press(false);},
+        // Opening the help takes the coal out without counting it.
+        leave(){if(over||busy||still)return;free();inFire=false;hand={...hand,holding:false};},
         update(dt){
+          fire.userData.flicker(S.clock);
+          tool.position.lerp(want,1-Math.exp(-dt*(busy?7:13)));
+          const d=Math.hypot(tool.position.x-FIRE.x,tool.position.y-FIRE.y);
+          if(!busy&&!still&&!over){if(!inFire&&d<.13&&(drag||pressed))enter();else if(inFire&&d>.2)out();}
           const prev=hand;if(!over)hand=practiceHandsOnTick(hand,dt);
           if(hand.pulseSeq!==prev.pulseSeq)judge(prev);
-          const a=Math.PI*(1-hand.glow/100);bead.position.set(Math.cos(a)*R,Math.sin(a)*R,0);
-          bead.scale.setScalar(hand.holding?1.2:1);
-          let sum=0;
-          coals.forEach((k,i)=>{
-            const level=hand.lit.includes(i)?.8+Math.sin(S.clock*3+i)*.1:i===hand.index?hand.glow/100:0;
-            sum+=level;k.m.emissiveIntensity=level*1.5;k.glow.material.opacity=level*.35;
-            k.g.position.y=.29+(i===hand.index&&!over?Math.abs(Math.sin(S.clock*3))*.015:0);
-          });
-          light.intensity=sum*1.2;
-          if(hand.lit.length&&Math.random()<.12*hand.lit.length)S.puff(coals[hand.lit[0]].g.getWorldPosition(S.V()),S.V(0,.45,0));
-          if(hand.holding&&Math.random()<.3)S.bit(coals[hand.index].g.getWorldPosition(S.V()),S.V((Math.random()-.5)*.4,.7,(Math.random()-.5)*.4),{colour:'#ffb04a',life:.6,size:.012});
-          for(const e of ends)e.mark('off',over);
+          const goal=hand.glows[hand.index],ready=goal!==undefined&&!busy&&Math.abs(hand.glow-goal)<=hand.band,past=goal!==undefined&&hand.glow>goal+hand.band;
+          fill.geometry.setDrawRange(0,Math.round(hand.glow)*6);heat.color.copy(S.tint(ready?'#ffffff':past?BAD:'#ff9a3c'));
+          gauge.quaternion.copy(S.cam.quaternion);now.mark('show',ready&&c.option!=='standard');
+          const level=carry?carry.level:hand.glow/100;held.emissiveIntensity=level*1.7;
+          lit.forEach((x,i)=>{x.m.emissiveIntensity=1.25+Math.sin(S.clock*3+i)*.2;});light.intensity=hand.lit.length*.9;
+          if(inFire&&S.clock-crackAt>.34-hand.glow*.0025){
+            // Small sparks run over the coal as it catches.
+            crackAt=S.clock-Math.random()*.08;c.cue('crackle');
+            for(let i=0;i<(ready?5:2);i++)S.bit(tool.position.clone().add(V((Math.random()-.5)*.14,.03,.05)),V((Math.random()-.5)*.6,.5+Math.random()*.5,(Math.random()-.5)*.4),{colour:ready?'#fff0a8':'#ffb04a',life:.5,size:.013});
+          }
+          if(hand.lit.length&&Math.random()<.05*hand.lit.length)S.puff(lit[hand.lit[0]].g.getWorldPosition(V()),V(0,.45,0));
         }
       };
     }

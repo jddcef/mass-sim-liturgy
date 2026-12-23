@@ -100,23 +100,26 @@ game.
 - **Route rehearsal** (MG07): draw the way through the church with your finger, or
   steer with arrows, without cutting through benches or people. The server then
   walks it.
-- **Pack away properly** (MG08): after Mass, **Do it**, **Not used today** or
-  **Never do this**.
+- **Pack away properly** (MG08): drag each thing on the table to its place in the
+  sacristy, or tap the thing and then the place. Leftover holy water goes into the
+  garden or the sacrarium (a basin whose drain runs into the earth), never the sink.
 - **Sound desk** (MG09): before each part of the Mass, slide up only the faders that
   are needed and choose the slide. Turn a squealing microphone down quickly.
-- **Swing the thurible** (MG10): a ring closes on the left, centre or right. Swing
-  that way when it turns green: tap the ring, swipe, or use the buttons.
+- **Swing the thurible** (MG10): tap to swing it out, and tap again to pull it back
+  when the ring is green. Too soon and the chains rattle; too late and the hot bowl is
+  back at your hand.
 - **Light the candle** (MG11): drag anywhere to carry the flame to the wick and
   hold it there against the breeze. Trim the wax when it hides the wick.
-- **Light the charcoal for the thurible** (MG12): press and hold to make the coal
-  glow; let go when the marker is in the green.
+- **Light the charcoal for the thurible** (MG12): drag the coal into the candle flame,
+  or hold the button, and take it out when the ring is in the green.
 - **At the altar** (MG13): through the Priest's eyes, bring the corporal, Missal,
   purificator and vessels to their places, then break the Host at the *Agnus Dei*.
 - **Ring the tower bells** (MG14): lights slide down four bell ropes. Pull each rope
   as its light reaches the ring, and hold for a long peal. Ring the Angelus, a call
   to Mass or one of four hymns, and learn when the bells stay silent.
-- **Colour of the day** (MG15): help the Priest to vest, then pick the vestment for
-  each day.
+- **Colour of the day** (MG15): find the vestments the Priest puts on, one after the
+  other, then the colour for each day. Point at a thing to see its name and click to
+  choose it; on a touch screen, tap once for the name and again to choose.
 - **Ring the altar bell** (MG16): watch the Priest during the Eucharistic Prayer and
   ring at the right moments.
 - **Carry the candle** (MG17): hold **Walk** to stay level with the processional
@@ -125,9 +128,9 @@ game.
 The games with timing (MG09-MG12, MG14, MG16 and MG17) open at an **Easy** pace, and
 also offer **Full speed** and **No timing**. Every game works with touch, mouse or
 keyboard: Tab and Enter reach every place and button, `1`-`9` press the buttons at the
-bottom (in the tower, `1`-`4` pull the ropes), arrow keys swing, steer, move the flame
-and turn pages, and the space bar holds the coal, rings the altar bell and walks with
-the candle, which `S` shields. Drag to look from the side in the games that place or
+bottom (in the tower, `1`-`4` pull the ropes), arrow keys steer, move the flame
+and turn pages, and the space bar swings the thurible, holds the coal, rings the altar
+bell and walks with the candle, which `S` shields. Drag to look from the side in the games that place or
 find things. **Escape** goes back to the list of games, and closes the Practice room
 from there.
 

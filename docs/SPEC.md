@@ -203,16 +203,25 @@ Missal/chair, chalice/credence and white altar cloth. Correct Book of the Gospel
 placement on the altar is permitted. Tapping the misplaced object, where it stands
 or the place left empty all count as finding the fault. Explanations cite GIRM
 117-118 and 306. This is a fixed training scene, not a saved parish inspection.
-MG10 is rhythm and direction, not a universal incensation pattern. MG11 moves a
+MG08 is drag and drop in one training sacristy. Leftover holy water and the water of the
+first washing of altar linens go to the garden or the sacrarium (custom; CIC 1171, GIRM
+334, Redemptionis Sacramentum 120), never to the sink. A chalice with some of the Precious
+Blood left goes only to the Priest (Redemptionis Sacramentum 107).
+MG10 is timing: the first tap swings the thurible out, the second pulls it back. Three
+swings each for the Gospels, the altar cross and the Easter candle follow GIRM 277; their
+order is only for the game. MG11 moves a
 virtual flame to three candles ending at the Easter Candle, not a ritual lighting
-order. MG12 is a hold-and-release game with no real units, ignition procedure or
-heat advice. MG17 keeps a virtual candle level with the processional cross and
-shields it from draughts; a flame that goes out is lit again. No activity instructs
-real fire handling or depicts injury.
+order. MG12 holds a coal in a candle flame until a ring is in the green; it gives no real
+times, temperatures or heat advice. MG17 keeps a virtual candle level with the processional cross and
+shields it from draughts; a flame that goes out is lit again. No activity is a guide to
+real fire handling. In MG10 a late pull says "Hot!" and the hand jumps back; no injury
+is shown.
 MG14 is a rhythm game on four bell ropes with six tunes; the 3-3-3-9 Angelus is
 presented as a custom. MG16 rings at the epiclesis and at the showing of the Host
 and the chalice, and says that the Missal leaves this to local custom (GIRM 150).
-MG15 follows GIRM 336-337 and 346: rose is optional on its two Sundays, and violet
+MG15 follows GIRM 336-338, 340 and 346. Its vestments hang in the scene: a mouse shows a
+name on hover and a click chooses; a finger shows the name with the first tap and chooses
+with the second. Rose is optional on its two Sundays, and violet
 is the answer for the Dead with other permitted colours mentioned. MG07 uses one
 training church, not the chosen parish. MG09 is a simplified desk of three faders.
 MG09-MG12, MG14, MG16 and MG17 have Easy (default), Full speed and No timing modes;

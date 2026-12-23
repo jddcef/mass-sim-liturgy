@@ -145,6 +145,39 @@ const GameAudio=(()=>{
       for(let n=0;n<3;n++)clink(at+.2+n*.035+Math.random()*.02,3600+Math.random()*1800,.014,.05);
     }
   }
+  // One swing at a time, for the mini-game. out: the chains run out. clean: they are drawn tight at the right
+  // moment. slack: pulled too soon, they only rattle. clatter: pulled late, the bowl knocks against them.
+  function chain(kind){
+    if(!enabled||!ensure())return;
+    const now=ctx.currentTime+.01;
+    if(kind==='out'){noiseBurst(now,.22,1700,.03,.8);clink(now+.02,3100,.02,.06);}
+    else if(kind==='clean'){
+      clink(now,2250,.12,.24);clink(now+.012,3370,.055,.15);tone(190,now,.1,.014);
+      clink(now+.13,2800,.035,.1);
+    }else if(kind==='slack'){
+      let at=now;for(let i=0;i<7;i++){clink(at,1500+Math.random()*900,.03*(1-i*.09),.03);noiseBurst(at,.03,1300,.03,1);at+=.03+Math.random()*.04;}
+    }else if(kind==='clatter'){
+      for(let i=0;i<5;i++)clink(now+i*.045+Math.random()*.015,1050+Math.random()*1100,.075*(1-i*.14),.07);
+      soft(170,now,.16,.12,.8,700,'triangle');
+    }
+  }
+  // Something hot: a short hiss.
+  function hiss(){
+    if(!enabled||!ensure())return;
+    const now=ctx.currentTime+.01;noiseBurst(now,.5,5200,.16,.7);noiseBurst(now+.05,.7,3400,.07,.7);
+  }
+  // One small spark of the coal.
+  function crackle(strength=1){
+    if(!enabled||!ensure())return;
+    const now=ctx.currentTime+.005;
+    for(let i=0;i<1+(Math.random()<.4?1:0);i++)noiseBurst(now+i*(.02+Math.random()*.03),.012+Math.random()*.014,2600+Math.random()*3200,(.22+Math.random()*.32)*strength,1.6);
+  }
+  // Water poured out.
+  function pour(){
+    if(!enabled||!ensure())return;
+    const now=ctx.currentTime+.01;noiseBurst(now,.8,1500,.16,.6);
+    for(let i=0;i<11;i++)soft(420+Math.random()*520,now+.04+i*.06+Math.random()*.03,.07,.11*(1-i*.05),1.5,2600);
+  }
   // A soft, slowly swelling hum marks a time of silence without breaking it.
   function silence(){
     if(!enabled||!ensure())return;
@@ -274,7 +307,7 @@ const GameAudio=(()=>{
       setTimeout(()=>state.bus.disconnect(),(fade+3)*1000);
     }
   }
-  return {ensure,towerBell,prepareBells,organ,thud,gust,squeal,altarBell,sacristyBell,thurible,silence,unlock,correct,wrong,tick,startTrack,stopTrack,
+  return {ensure,towerBell,prepareBells,organ,thud,gust,squeal,altarBell,sacristyBell,thurible,chain,hiss,crackle,pour,silence,unlock,correct,wrong,tick,startTrack,stopTrack,
     get trackPlaying(){return track?.name||null;},
     setEnabled(v){enabled=!!v;if(!enabled)stopTrack(.2);},get enabled(){return enabled;}};
 })();
