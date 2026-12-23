@@ -2039,6 +2039,14 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
     const acts=G('deriveDuties')('S',STEPS,small).filter(d=>d.key===-.5&&d.type==='act').map(d=>d.text);
     same(acts,['holds the holy water for the Priest',...(serverCount<5?['puts the holy water down on the gift table','brings the thurible to the Priest']:[])]);
     assert.equal(G('deriveDuties')('S',STEPS,small).some(d=>d.key===0&&/holy water back/.test(d.text)),serverCount===5);
+    // The player is asked for every stop, and nothing changes hands before the server is there.
+    const moves=key=>G('deriveDuties')('S',STEPS,small).filter(d=>d.key===key&&d.type==='move'),blessing=moves(-.5);
+    same(blessing.map(d=>d.place),serverCount<5?['giftTable','procession','nave']:[]);
+    if(serverCount<5){
+      const [toTable,toPriest]=blessing,held=(name,u)=>G('propAt')(0,name,u,G('START_POS')).by;
+      assert.equal(held('ewer',toTable.end),'S','the holy water is carried to the gift table');
+      assert.ok(!held('thurible',toTable.end)&&!held('ewer',toPriest.t)&&held('thurible',toPriest.t)==='S','and changed for the thurible there');
+    }
   }
   setup('P',{});assert.equal(STEPS[0].key,0);
 }
@@ -2268,6 +2276,20 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
     const acts=G('deriveDuties')('S',STEPS,small).filter(d=>d.key===-.5&&d.type==='act').map(d=>d.text);
     same(acts,['holds the holy water for the Priest',...(serverCount<5?['puts the holy water down on the gift table','brings the thurible to the Priest']:[])]);
     assert.equal(G('deriveDuties')('S',STEPS,small).some(d=>d.key===0&&/holy water back/.test(d.text)),serverCount===5);
+    // The player is asked for every stop, and nothing changes hands before the server is there.
+    const moves=key=>G('deriveDuties')('S',STEPS,small).filter(d=>d.key===key&&d.type==='move'),blessing=moves(-.5);
+    same(blessing.map(d=>d.place),serverCount<5?['giftTable','procession','nave']:[]);
+    if(serverCount<5){
+      const [toTable,toPriest]=blessing,held=(name,u)=>G('propAt')(0,name,u,G('START_POS')).by;
+      assert.equal(held('ewer',toTable.end),'S','the holy water is carried to the gift table');
+      assert.ok(!held('thurible',toTable.end)&&!held('ewer',toPriest.t)&&held('thurible',toPriest.t)==='S','and changed for the thurible there');
+    }
+    // At the Collect a server who is still holding the thurible puts it down, then fetches the Missal, then brings it.
+    const collect=moves(8),at=STEPS.findIndex(s=>s.key===8);
+    same(collect.map(d=>d.place),[...(serverCount<5?['serverBench']:[]),'credence','bookStand','home']);
+    const [fetch,bring]=collect.slice(-3);
+    assert.notEqual(G('propAt')(at,'thurible',fetch.t,G('START_POS')).by,'S','the thurible is down before the Missal is fetched');
+    assert.ok(G('propAt')(at,'missal',fetch.end-.01,G('START_POS')).at&&G('propAt')(at,'missal',bring.t,G('START_POS')).by==='S','the Missal is taken up at the credence');
   }
   setup('P',{});assert.equal(STEPS[0].key,0);
 }

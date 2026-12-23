@@ -910,6 +910,8 @@ function applyNativity(steps,options){
 const THURIBLE_REST=[760,90];
 const ONE_SERVER_BLESSING={wait:[554,806],offer:[536,814],atTable:[606,797],waterDown:[603,777],thurible:[591,770],incense:[548,796]};
 // t gives the times: offer, hold, toTable, bring, incense and lead are [from,to]; take is when S takes up the thurible.
+// Leave at least .04 between two walks here: deriveDuties (mass-game-logic.js) joins walks that follow each other
+// more closely, and the player would then not be asked to stop at the gift table.
 function oneServerWaterThenIncense(blessing,initialPos,initialProps,t){
   const B=ONE_SERVER_BLESSING;
   initialPos.S=B.wait.slice();
@@ -957,7 +959,7 @@ function applyCandlemas(steps,options,initialPos,initialProps){
     orans:{P:[[.25,.28],[.44,.52]]},
     mv:{},props:{},smoke:incense?[['T',0,1]]:[]};
   if(oneServer){
-    oneServerWaterThenIncense(blessing,initialPos,initialProps,{offer:[.58,.62],hold:[.6,.76],toTable:[.765,.805],take:.825,bring:[.83,.862],incense:[.862,.9],lead:[.905,.98]});
+    oneServerWaterThenIncense(blessing,initialPos,initialProps,{offer:[.58,.62],hold:[.6,.76],toTable:[.762,.797],take:.82,bring:[.837,.865],incense:[.865,.9],lead:[.905,.98]});
   }else if(hasS){
     // The holy water is ready at the back; the server holds it beside the Priest and then takes it to the credence.
     initialPos.S=CANDLEMAS_HOLY_WATER.slice();
@@ -1187,11 +1189,12 @@ function applyPalmSunday(steps,options,initialPos,initialProps){
   collect.mv.P=M([[560,90],CHAIR],0,.24);
   if(options.deacon)collect.mv.D=M([[440,90],DCHAIR],0,.24);
   if(oneServer){
-    // The server puts the thurible down before bringing the Missal, which takes a little longer.
-    collect.dur=16;
-    collect.mv.S=[M([[760,105]],0,.14),M([[850,100]],.17,.23),M([[540,82]],.25,.4),M([[850,100]],.88,.96),M([HOME.S],.96,1)];
-    collect.props.thurible=[{at:THURIBLE_REST.slice(),a:.14,b:.165}];
-    collect.props.missal[0]={by:'S',t:.24};
+    // The server puts the thurible down before fetching and bringing the Missal, which takes a little longer.
+    // The stops are .04 apart so that the player is asked for each of them (see ONE_SERVER_BLESSING).
+    collect.dur=18;
+    collect.mv.S=[M([[760,105]],0,.12),M([[850,100]],.16,.21),M([[540,82]],.25,.4),M([[850,100]],.88,.96),M([HOME.S],.96,1)];
+    collect.props.thurible=[{at:THURIBLE_REST.slice(),a:.12,b:.145}];
+    collect.props.missal[0]={by:'S',t:.225};
   }else if(incense)collect.mv.T=M([[760,55]],0,.3);
 
   const acclamation=at(12);
