@@ -11,7 +11,7 @@ What the product must do is specified in [`SPEC.md`](SPEC.md).
       [Status](#status).
 - [ ] Run `git fetch` and check open PRs (`gh pr list`) and issues
       (`gh issue list`). Merge `origin/main` into your branch if it moved.
-- [ ] Run the six tests (below) to confirm a green baseline before editing.
+- [ ] Run the tests (below) to confirm a green baseline before editing.
 - [ ] Note the user's request verbatim. Record any interpretation of an
       ambiguous request as a decision.
 - [ ] For liturgical or Catholic questions, consult the Magisterium MCP server
@@ -35,6 +35,7 @@ What the product must do is specified in [`SPEC.md`](SPEC.md).
       node mass-game.test.cjs
       node mass-corpus.test.cjs
       node mass-people.test.cjs
+      node mass-walks.test.cjs
       ```
 - [ ] Play it through in a real browser via `file://`: no console errors, and
       the new behaviour seen working. Automated checks used puppeteer-core
@@ -74,6 +75,15 @@ What the product must do is specified in [`SPEC.md`](SPEC.md).
   post-processing and fade by it.
 - Plan coordinates convert to world coordinates with `world([x,y])`
   (SCALE .025; plan x 500 is world 0).
+- `world()`, `floorAt()` and `layoutPoint()` map a *place*. Never map the points
+  between two places: the layout moves neighbouring zones by different amounts, so
+  a figure crossing from one to the next would jump. Use `walkSpot(step, role, u)`
+  for a minister and `walkRoute(points)` for any other walk (`mass-walks.js`).
+- `layoutAt()` is already a place in the chosen layout. Put a fixture there with
+  `laidOut()` or `fixtureFloor()`; `world()` would move it a second time.
+- New furniture that stands in somebody's way belongs in `walkObstacles()`.
+- `WALK_PACE` is the highest walking speed. The playback clock (`paceClock`) waits
+  for walkers, so the time of the rite runs slower than the wall clock.
 - `mass-3d.css` styles `header span`. Panels placed inside the header must
   reset `color` and `font-size`.
 - Audio pipeline: `prepare-audio.cjs`, then `generate-audio.py`, then
@@ -91,10 +101,12 @@ The repository is `jddcef/mass-sim-liturgy`, renamed from
 and pull requests; do not commit directly to `main`. Consult the Magisterium MCP
 server for liturgical or Catholic questions and clarifications.
 
-**Next decision number: R283.**
+**Next decision number: R296.** (R283-R289 are used twice, by the open branches of
+rounds 55 and 56; see there.)
 
 | Round | PR | Content |
 |---|---|---|
+| 57 | (local) | Walks without jumps in every layout (R290-R295): new `mass-walks.js` maps only the waypoints and walks between them in metres, round the furniture; the playback clock waits so that nobody goes faster than 2 m/s; the congregation, the objects, the game's own walkers and the parish churches use the same; furniture, lamp and crucifix are no longer moved twice, so the tabernacle stands behind the altar again; new `mass-walks.test.cjs` plays every celebration in every preset at 20 frames a second |
 | 54 | (local) | Six new 3D mini-games, seventeen in all (R276-R282): MG07 Route rehearsal, MG09 Sound desk, MG14 Ring the tower bells, MG15 Colour of the day, MG16 Ring the altar bell, MG17 Carry the candle. Pure rules and tests in `mass-game-logic.js`/`mass-game.test.cjs`; scenes in `mass-game-practice-bells.js` and `mass-game-practice-walks.js`; synthesised bells, organ, draught and squeal in `mass-game-audio.js`; several options per game, multi-touch and a pinned Play button in the shell |
 | 53 | [#34](https://github.com/jddcef/mass-sim-liturgy/pull/34) (merged) | Mini-games rebuilt as full-screen 3D games (R271-R275): new shared stage and prop library `mass-game-practice-3d.js` (`PracticeStage`), eleven scenes in `mass-game-practice-games.js` (`PracticeGames`), new shell, hub and cards in `mass-game-practice.js`/`.css`; MG11 breeze steering and MG12 hold-and-release rules, `practiceScenarioBrief`, `practiceTableau` and `practiceSacristyCards` in `mass-game-logic.js` with tests |
 | 52 | (local) | Updated v3 VLM church models & shared PBR textures: copied 26 shared seamless textures from `v2_archive/textures_procedural/` to `assets/parishes/textures/`, re-exported 124 updated v3 GLBs with UV coordinates (`27.97 MB`), `tex` profiles (`wall`/`roof`), and v3 architectural flags (`buttresses`, `roseWin`, `apse`, `capeDutch`, `transept`) in `parishes-adct.js` and `manifest.json` (`schemaVersion: 2`), added normal-map support in `mass-gltf-loader.js` + 3-tier runtime `RealParishShells.setTextureQuality()` (`Low` flat / `Standard` diffuse / `High+` diffuse+normal) wired to `applyGraphics()` in `mass-3d.js`, and regenerated all 125 textured WebP thumbnails (`R270`). |

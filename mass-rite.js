@@ -382,7 +382,7 @@ function propAt(i,name,u,pos){
     else if(e.hide!==undefined){ if(u>=e.t) st.h=e.hide; }
     else if(e.at){
       if(u>=e.b) st={at:e.at,h:st.h};
-      else if(u>e.a){ const p0=resolveProp(st,pos,name); st={at:lerp(p0,e.at,ease((u-e.a)/(e.b-e.a))),h:st.h}; break; }
+      else if(u>e.a){ const p0=resolveProp(st,pos,name); const k=ease((u-e.a)/(e.b-e.a)); st={at:lerp(p0,e.at,k),slide:{from:st.by?{by:st.by}:{at:st.at},to:e.at,k},h:st.h}; break; }
     }
   }
   return st;

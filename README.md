@@ -320,7 +320,11 @@ or tabernacle. Edit **X** (left-right, 100-900) and **Depth** (back-front, 35-26
 then apply. Related nearby destinations, vessels, labels and cameras follow the
 furniture. Positions are restricted to the sanctuary; at least 100 layout units
 of centre clearance from the altar are required for other furniture.
-Movement paths are schematically deformed, not collision-aware route planning.
+Figures walk from one mapped place to the next, round the altar and the other
+furniture, at no more than 2 m a second. Where the rite leaves too little time for
+a walk, the timeline waits, so a Mass at 1x takes longer than the time shown
+(about 11:45 instead of 8:13 with a Deacon, three servers and incense, and longer
+in the mirrored arrangement). A higher animation speed moves everybody faster.
 The church shell, pews and nave remain fixed. Rotation and floor-height editing
 are not included.
 

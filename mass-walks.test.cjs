@@ -1,0 +1,164 @@
+// Walks in every layout: nobody jumps, runs or passes through the furniture (mass-walks.js).
+const fs=require('node:fs');
+const vm=require('node:vm');
+const assert=require('node:assert/strict');
+const context=vm.createContext({assert,console,structuredClone,$:()=>({value:'',checked:false}),window:{}});
+for(const file of ['mass-rite.js','mass-scenarios.js','mass-rite-exposition.js','mass-rite-baptism.js','mass-rite-funeral.js','mass-rite-corpus.js',
+  'mass-parishes.js','parishes-adct.js','mass-parish-space.js','mass-features.js','mass-walks.js','mass-game-logic.js']){
+  vm.runInContext(fs.readFileSync(file,'utf8'),context,{filename:file});
+}
+vm.runInContext(`
+  // One frame's walk, with a little room for the steps in which walkClock measures.
+  const FPS=20,FRAME=1/FPS,FURTHEST=WALK_PACE*FRAME*1.02;
+  let sceneLabels=[],scenario,naveStyle='aisles',RealParishShells={space:()=>null,seats:()=>null};
+  const LAYOUTS=Object.fromEntries(Object.entries(LAYOUT_PRESETS).map(([id,preset])=>[id,preset.positions]));
+  // What the pages open with (applyAppearance in mass-3d.js): the tabernacle behind the altar, the chair at the side.
+  LAYOUTS.opening={...LAYOUT_DEFAULTS,chair:[320,65],tabernacle:[500,32]};
+  const full={serverCount:5,deacon:true,lector:true,incense:true,emhc:true,bothKinds:true,collection:true,lectorProcession:true,readerCount:3};
+  const three={serverCount:3,deacon:true,lector:true,incense:true},five={...three,serverCount:5};
+  const REQUESTS=[full,three,{serverCount:0,deacon:false,lector:false},{serverCount:1,deacon:false,lector:true},
+    ...['bishop','confirmation','nativity','candlemas','ashWednesday','palmSunday','holyThursday','goodFriday','baptism','funeral'].map(id=>({...five,[id]:true})),
+    ...['exposition','baptism','funeral','corpus'].map(rite=>({rite,serverCount:3,deacon:true}))];
+  // People in the benches, as in mass-3d.js, for the way to Communion.
+  const crowd=[];for(let y=356;y<=700;y+=34)for(const x of [185,255,325,395,605,675,745,815])crowd.push([x,y]);
+  const crowdWalks=step=>crowd.map((home,i)=>crowdWalk(step,i,crowd.length,home)).filter(Boolean);
+  let walks=0,frames=0;
+
+  // Plays the whole celebration at 20 frames a second, exactly as the page does, and measures every step taken.
+  // Returns the seconds it takes. A step already played in this church, with the same walks, is not played again.
+  function play(where,advance=(time)=>paceClock(time,time+FRAME,WALK_PACE*FRAME),known=new Map()){
+    const roles=Object.keys(ACTORS).filter(role=>scenario.visible.has(role));
+    // Those who walk in one step; everybody else is where the step before left them.
+    const moving=i=>new Map([...roles.filter(role=>walksOf(i,role).parts.length).map(role=>[role,u=>walkSpot(i,role,u)]),
+      ...crowdWalks(STEPS[i]).map((walk,n)=>['person '+n,u=>crowdSpot(walk,u)?.spot||walk.there.pts[0]])]);
+    const shown=new Map(roles.map(role=>[role,walkSpot(0,role,0)]));
+    let time=0,i=0,count=0,walkers=moving(0),seconds=0,began=0;
+    const same=()=>JSON.stringify([STEPS[i].dur,STEPS[i].special,roles.flatMap(role=>walksOf(i,role).parts)]);
+    const check=u=>{for(const [who,spotAt] of walkers){
+      const spot=spotAt(u),step=shown.has(who)?metresApart(shown.get(who),spot):0;
+      assert.ok(step<=FURTHEST,who+' moves '+step.toFixed(2)+' m in one frame in '+STEPS[i].title+', '+where);
+      shown.set(who,spot);
+    }};
+    for(;;){
+      while(i<STEPS.length-1&&time>=stepStart[i+1]){
+        check(1);
+        for(const role of roles)assert.ok(metresApart(walkSpot(i,role,1),walkSpot(i+1,role,0))<1e-9,role+' begins '+STEPS[i+1].title+' where the last step ended, '+where);
+        known.set(same(),(count-began)*FRAME);
+        i++;began=count;
+        while(i<STEPS.length-1&&known.has(same())){seconds+=known.get(same());time=stepStart[++i];}
+        for(const role of roles)shown.set(role,walkSpot(i,role,0));
+        walkers=moving(i);
+      }
+      check(Math.min(1,(time-stepStart[i])/STEPS[i].dur));
+      count++;
+      if(time>=TOTAL-1e-9)break;
+      const next=advance(time);
+      assert.ok(next>time,'the clock goes on in '+STEPS[i].title+', '+where);
+      time=next;
+    }
+    frames+=count;
+    return seconds+count*FRAME;
+  }
+  // Follows every planned walk closely past the furniture; one that has been followed in this church is not repeated.
+  function checkFurniture(where,known){
+    STEPS.forEach((step,i)=>{for(const role of Object.keys(ACTORS)){
+      if(!scenario.visible.has(role))continue;
+      for(const part of walksOf(i,role).parts){
+        walks++;
+        const way=JSON.stringify(part.pts)+walkObstacles().length;
+        if(known.has(way))continue;
+        known.add(way);
+        for(let metres=0;metres<=part.length;metres+=.1){
+          const spot=alongRoute(part,metres),what=role+' in '+step.title+', '+where;
+          for(const o of walkObstacles()){
+            const clear=clearOf(spot,o);
+            // A seat is entered and left within its own depth; people in the benches use their own row.
+            if(o.seat)assert.ok(clear>0||metres<.8||metres>part.length-.8,'through the '+o.name+': '+what);
+            else if(o.block)assert.ok(clear>0||part.pts.some(q=>q!==spot&&!clearOf(q,o)),'across the '+o.name+': '+what);
+            else assert.ok(clear>.1,'too near the '+o.name+': '+what);
+          }
+          if(sanctuaryShape==='chancel'&&metres){
+            const plan=q=>[q[0]/SCALE+500,q[1]/SCALE+440];
+            assert.ok(!chancelBlocks(plan(alongRoute(part,metres-.1)),plan(spot)),'through a chancel wall: '+what);
+          }
+        }
+      }
+    }});
+  }
+
+  for(const [name,positions] of Object.entries(LAYOUTS)){
+    churchLayout=structuredClone(positions);
+    const followed={open:new Set(),chancel:new Set()},played=new Map();
+    for(const request of REQUESTS){
+      scenario=buildScenario(request);
+      for(sanctuaryShape of ['open','chancel'])checkFurniture(name+' '+sanctuaryShape+' '+JSON.stringify(request),followed[sanctuaryShape]);
+      sanctuaryShape='open';
+      const seconds=play(name+' '+JSON.stringify(request),undefined,played);
+      assert.ok(seconds<TOTAL*1.75,'waiting for walkers stays within reason in '+name+': '+seconds.toFixed(0)+' s instead of '+TOTAL);
+    }
+  }
+  churchLayout=structuredClone(LAYOUTS.opening);
+  // The test does see the fault it is for: mapping every point of a walk made the Priest jump by metres.
+  scenario=buildScenario(three);
+  {
+    const i=STEPS.findIndex(step=>step.title==='Sign of the Cross');
+    let most=0;
+    for(let k=1;k<=STEPS[i].dur*FPS;k++)most=Math.max(most,metresApart(floorAt(actorAt(i,'P',(k-1)/STEPS[i].dur/FPS)),floorAt(actorAt(i,'P',k/STEPS[i].dur/FPS))));
+    assert.ok(most>1.5,'the old way jumps');
+    // After incensing the altar he goes from it to the chair at the side by the shortest way, round the corner of the altar.
+    const [walk]=walksOf(i,'P').parts;
+    assert.ok(metresApart(walk.pts[0],floorAt([625,232]))<.01&&walk.length<11.5,'no detours to the chair: '+walk.length);
+    assert.deepEqual(walkSpot(i,'P',1),floorAt(CHAIR));
+    assert.equal(walkHeading(i,'P',.3499),0,'he takes the chair facing the people');
+  }
+  // Faster playback moves people faster in proportion, and catching up after a spoken line does not make them jump.
+  play('at three times the speed',time=>{
+    const next=paceClock(time,time+3*FRAME,3*WALK_PACE*FRAME);
+    return Math.min(next,paceClock(time,next,WALK_PACE*FRAME));
+  });
+  play('after spoken lines',time=>paceClock(time,Math.min(TOTAL,time+4),WALK_PACE*FRAME));
+  {
+    const still=STEPS.findIndex(step=>step.title==='Greeting');
+    assert.ok(!Object.keys(ACTORS).some(role=>walksOf(still,role).parts.length));
+    assert.equal(paceClock(stepStart[still]+1,stepStart[still]+5,.001),stepStart[still]+5,'time does not wait when nobody walks');
+  }
+
+  // A fixture stands where the layout puts it, once; the ministers' places move with it.
+  for(const [name,positions] of Object.entries(LAYOUTS)){
+    churchLayout=structuredClone(positions);
+    for(const id of Object.keys(LAYOUT_DEFAULTS)){
+      let placed;
+      furnitureGroups[id]={position:{set:(...at)=>{placed=at;}}};
+      refreshFurniture();
+      delete furnitureGroups[id];
+      const expected=positions[id].map((n,k)=>(n-LAYOUT_DEFAULTS[id][k])*SCALE);
+      assert.ok(Math.hypot(placed[0]-expected[0],placed[1],placed[2]-expected[1])<1e-9,id+' stands at its place in '+name);
+    }
+    const altar=walkObstacles().find(o=>o.name==='altar').box,priest=floorAt(ALT_P);
+    assert.ok(altar[2]-priest[1]>.3&&altar[2]-priest[1]<.5,'the Priest stands close behind the altar in '+name);
+  }
+
+  // The game's own errands between places use the same ways (walkTo in mass-game.js).
+  for(const [name,positions] of Object.entries(LAYOUTS)){
+    churchLayout=structuredClone(positions);
+    for(const from of GAME_PLACES)for(const to of GAME_PLACES){
+      if(from===to||[from,to].some(place=>place.at[0]>1000||place.at[1]>870))continue;
+      const planned=[from.at,...routeBetween(from.at,to.at)],route=walkRoute(planned);walks++;
+      assert.equal(route.legs.length,planned.length);
+      assert.ok(route.legs.every((metres,k)=>!k||metres>=route.legs[k-1])&&route.legs[planned.length-1]===route.length);
+      for(let metres=0;metres<=route.length;metres+=.1)for(const o of walkObstacles())if(!o.seat&&!o.block)
+        assert.ok(clearOf(alongRoute(route,metres),o)>.1,'too near the '+o.name+' from '+from.id+' to '+to.id+' in '+name);
+    }
+  }
+
+  // The parish churches have their own shapes and scales: there, too, nobody jumps or runs.
+  churchLayout=structuredClone(LAYOUTS.opening);
+  for(let n=0;n<ADCT_PARISHES.length;n+=41){
+    const parish=ADCT_PARISHES[n],space=RealParishSpace.create(parish),seats=[];
+    RealParishShells={space:()=>space,seats:()=>seats};
+    altarFootprint=[space.altarScale,space.altarScale];
+    scenario=buildScenario(three);
+    play('in '+parish.name);
+  }
+  console.log('Passed '+walks+' walks past the furniture and '+frames+' frames at '+FPS+' a second in '+Object.keys(LAYOUTS).length+' layouts.');
+`,context,{filename:'walk checks'});

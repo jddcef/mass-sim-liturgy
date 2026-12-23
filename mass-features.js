@@ -186,13 +186,9 @@ function collectFurniture(name,firstIndex){
 
 function refreshFurniture(){
   for(const [name,group] of Object.entries(furnitureGroups)){
-    const p=layoutAt(name),base=LAYOUT_DEFAULTS[name];
-    if(typeof world==='function'&&typeof genericWorld==='function'){
-      const t=world(p),b=genericWorld(base);
-      group.position.set(t.x-b.x,t.y-b.y,t.z-b.z);
-    }else{
-      group.position.set((p[0]-base[0])*SCALE,0,(p[1]-base[1])*SCALE);
-    }
+    // layoutAt is already a place in the chosen layout: world() would move the fixture a second time.
+    const at=fixtureFloor(layoutAt(name)),base=LAYOUT_DEFAULTS[name];
+    group.position.set(at[0]-(base[0]-500)*SCALE,0,at[1]-(base[1]-440)*SCALE);
   }
   if(typeof updateSanctuaryLamp==='function')updateSanctuaryLamp();
   for(const sprite of sceneLabels){
