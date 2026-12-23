@@ -374,18 +374,23 @@ function buildMassScenario(requested){
           step.text=step.text.replace(/The bell may be rung[^.]*\./g,'The combined altar server incenses the elevation; the bell is omitted to avoid simultaneous duties.');
         }
       }
-      // Park the thurible while the same person handles books, vessels and water.
-      for(const key of [3,14,21,30]){
-        const step=steps.find(s=>s.key===key);
-        (step.props??={}).thurible=[{at:THURIBLE_REST.slice(),a:0,b:.06}];
+      // The same person also handles books, vessels and water, so on the way back S puts the thurible down.
+      putThuribleDown(steps.find(s=>s.key===3),[],.25,.42,M([HOME.S],.5,.6)); // after the Priest and the Deacon
+      putThuribleDown(steps.find(s=>s.key===14),[[300,292],[700,280]],0,.32,M([HOME.S],.4,.5)); // ahead of the others and in front of them
+      putThuribleDown(steps.find(s=>s.key===30),[],.78,.9,M([HOME.S],.965,1));
+      const washing=steps.find(s=>s.key===21);
+      if(washing.mv?.S){
+        washing.dur=13;
+        putThuribleDown(washing,[],0,.14,M([[850,105]],.21,.25),M([[642,126]],.29,.38),M([[850,105]],.74,.88),M([HOME.S],.92,1));
+        washing.props.ewer[0]={by:'S',t:.255};
+        // The Priest waits for the water.
+        for(const list of [washing.acts?.P,washing.acts?.S,washing.say])for(const entry of list||[])if(entry.at(-2)===.3)entry[entry.length-2]=.38;
       }
       for(const key of [12,24,39]){
         const step=steps.find(s=>s.key===key);
         if(!step.props?.thurible)(step.props??={}).thurible=[];
         step.props.thurible.unshift({by:'S',t:0});
       }
-      const incensing=at('Incensing the Gifts, Altar, Priest and People');
-      incensing.props.thurible.unshift({by:'S',t:0});
     }else if(serverCount===5){
       // The fifth server assists even when incense is not selected.
       initialPos.T=options.incense?START_POS.T:[500,700];
@@ -539,13 +544,24 @@ function applyParishMinistries(steps,options,initialPos,initialProps){
   // The Priest incenses the offerings first; the assisting minister then incenses him before the people.
   const incense=at(20),minister=options.deacon?'D':'S';
   if(options.incense){
-    incense.acts[minister]=[['receives the thurible from the Priest',.64,.69],['incenses the Priest',.7,.79],['incenses the people',.86,.95]];
-    incense.mv[minister]=[M([[605,155]],.62,.7),M([[625,262],[500,282]],.79,.86),M([minister==='D'?ALT_D:HOME.S],.96,1)];
+    // Everybody comes near enough to hand the thurible over. The thurifer brings it to the Priest and goes between the altar
+    // and the washing stand to wait in front, clear of his way round the altar. The Deacon receives it from him at his own
+    // place; a server comes to his side. The people are incensed from the front, and the thurifer receives it back there.
+    const thurifer=options.serverCount<5?'S':'T',small=thurifer==='S',alone=minister===thurifer;
+    const through=BESIDE_ALTAR,assisting=[['receives the thurible from the Priest',.68,.72],['incenses the Priest',.73,.79],['incenses the people',.88,.95]];
+    incense.mv[thurifer]=[M([...(small?[BY_THURIBLE]:[]),[546,104],[546,130]],0,.1),M([...through,THURIFER_WAIT],.18,.28)];
+    incense.acts[thurifer]=[['presents the thurible and boat',.1,.14]];
+    if(minister==='D')incense.mv.D=[M([[375,110],[375,262],[500,282]],.8,.87),M([[375,262],[375,122],ALT_D],.97,1)];
+    else incense.mv.S=[...(alone?incense.mv.S:[]),M([...(alone?[through[1],through[0]]:[]),[548,108]],.65,.71),M([...through,[500,282]],.8,.87),...(alone?[]:[M([HOME.S],.97,1)])];
+    incense.acts[minister]=[...(alone?incense.acts.S:[]),...assisting];
+    if(!alone){
+      incense.mv[thurifer].push(M([[560,286]],.85,.93));
+      incense.acts[thurifer].push(['receives the thurible back',.94,.97]);
+    }
     incense.face??={};
-    incense.face[minister]=[[ALT_P,.7,.79],[[500,500],.86,.95]];
-    const thurifer=options.serverCount<5?'S':'T';
-    incense.props.thurible=[{by:'P',t:.14},{by:minister,t:.69},{by:thurifer,t:.96}];
-    incense.smoke=[[thurifer,0,.14],['P',.14,.69],[minister,.69,.96],[thurifer,.96,1]];
+    incense.face[minister]=[[ALT_P,.73,.79],[[500,500],.88,.95]];
+    incense.props.thurible=[...(small?[{by:'S',t:.02}]:[]),{by:'P',t:.14},{by:minister,t:.72},...(alone?[]:[{by:thurifer,t:.96}])];
+    incense.smoke=[[thurifer,small?.02:0,.14],['P',.14,.72],...(alone?[[minister,.72,1]]:[[minister,.72,.96],[thurifer,.96,1]])];
     incense.posture=[['sit',0],['stand',.82]];
     incense.text+=' The assisting minister receives the thurible, turns to incense the Priest first, then turns towards the people.';
   }
@@ -903,11 +919,32 @@ function applyNativity(steps,options){
   }
 }
 
+// The Altar of Repose of Holy Thursday and Good Friday, and every place on the way to it and round it. Where the credence and
+// the servers' bench stand on that side of the sanctuary, all of them move to the other side (nearRepose in mass-walks.js).
+const REPOSE=[260,110];
+const REPOSE_PLACES=[REPOSE,[260,130],[260,135],[260,150],[260,200],[260,230],[260,250],[240,240],[215,150],[232,118],[238,178],
+  [285,165],[285,200],[308,184],[345,190],[325,265],[350,270],[365,280],[350,275],[350,285],[350,295],[425,245]];
+// Where the thurible rests by the servers' bench, and the server's place beside it: both move with the bench in every layout.
+const THURIBLE_REST=[760,90],BY_THURIBLE=[784,88];
+// The server walks there, puts the thurible down and goes on to what comes next. The stops are at least .04 apart so that
+// the player is asked for each of them.
+function putThuribleDown(step,way,a,b,...then){
+  (step.mv??={}).S=[M([...way,BY_THURIBLE],a,b),...then];
+  (step.props??={}).thurible=[{at:THURIBLE_REST.slice(),a:b,b:b+.025}];
+}
+// Where the Collect follows at once after the altar has been incensed, the first server of a small team puts the thurible down
+// before fetching and bringing the Missal, which takes a little longer.
+function missalAfterThurible(collect){
+  collect.dur=18;
+  for(const role of ['P','D'])if(collect.mv[role])segs(collect.mv[role])[0].b=.24;
+  putThuribleDown(collect,[],.2,.29,M([[850,100]],.33,.38),M([[540,82]],.42,.55),M([[850,100]],.88,.96),M([HOME.S],.96,1));
+  collect.props.missal[0]={by:'S',t:.39};
+}
+
 // The blessing at the back of the church (Candlemas, Palm Sunday) with incense and one to four altar servers:
 // there is no separate thurifer, so the first server (S) holds the holy water and then carries the thurible
 // (GAME-DECISIONS R302-R304). Both are ready at the gift table: S puts the holy water down there before
 // taking up the thurible, and never has the two in hand together.
-const THURIBLE_REST=[760,90];
 const ONE_SERVER_BLESSING={wait:[554,806],offer:[536,814],atTable:[606,797],waterDown:[603,777],thurible:[591,770],incense:[548,796]};
 // t gives the times: offer, hold, toTable, bring, incense and lead are [from,to]; take is when S takes up the thurible.
 // Leave at least .04 between two walks here: deriveDuties (mass-game-logic.js) joins walks that follow each other
@@ -998,8 +1035,7 @@ function applyCandlemas(steps,options,initialPos,initialProps){
   if(options.deacon)gloria.mv.D=M([[440,90],DCHAIR],0,.24);
   if(oneServer){
     // The Sign of the Cross, when this server usually puts the thurible down, is not a separate step here.
-    gloria.mv.S=[M([[760,105]],0,.26),M([HOME.S],.31,.4)];
-    (gloria.props??={}).thurible=[{at:THURIBLE_REST.slice(),a:.26,b:.3}];
+    putThuribleDown(gloria,[],.2,.34,M([HOME.S],.41,.5));
   }else if(incense)gloria.mv.T=M([[760,55]],0,.3);
   gloria.say=[['P','Glory to God in the highest\u2026',.26,.38],['ppl',chant('\u2026and on earth peace to people of good will\u2026'),.38,1]];
   gloria.pplCandles=[[0,.3]];
@@ -1189,12 +1225,7 @@ function applyPalmSunday(steps,options,initialPos,initialProps){
   collect.mv.P=M([[560,90],CHAIR],0,.24);
   if(options.deacon)collect.mv.D=M([[440,90],DCHAIR],0,.24);
   if(oneServer){
-    // The server puts the thurible down before fetching and bringing the Missal, which takes a little longer.
-    // The stops are .04 apart so that the player is asked for each of them (see ONE_SERVER_BLESSING).
-    collect.dur=18;
-    collect.mv.S=[M([[760,105]],0,.12),M([[850,100]],.16,.21),M([[540,82]],.25,.4),M([[850,100]],.88,.96),M([HOME.S],.96,1)];
-    collect.props.thurible=[{at:THURIBLE_REST.slice(),a:.12,b:.145}];
-    collect.props.missal[0]={by:'S',t:.225};
+    missalAfterThurible(collect);
   }else if(incense)collect.mv.T=M([[760,55]],0,.3);
 
   const acclamation=at(12);
@@ -1249,6 +1280,8 @@ function applyPalmSunday(steps,options,initialPos,initialProps){
       delete homily.mv.C2;
       delete homily.mv.T;
     }
+    // There was no incense at the Passion, so the thurible is still where it was put down and the server is at the seat.
+    if(oneServer){delete homily.mv.S;delete homily.props.thurible;}
     homily.text+=' On Palm Sunday a brief homily may follow.';
     homily.ref+='; Roman Missal, Palm Sunday, n. 22';
   }
@@ -1420,7 +1453,6 @@ function applyHolyThursday(steps,options,initialPos,initialProps){
 
   // 6. Transfer of the Blessed Sacrament to the Altar of Repose (key 38.5)
   const postCommunion=at(37);
-  const REPOSE=[260,110];
   const transfer={
     key:38.5,part:'Concluding Rites',title:'Transfer of the Blessed Sacrament to the Altar of Repose',dur:38,posture:'stand',
     text:'After the Prayer after Communion, the Priest kneels before the altar and incenses the Blessed Sacrament. He puts on the white humeral veil, takes the ciborium, and covers it with the veil. A solemn procession forms, led by the cross between candles and the thurifer with incense, carrying the Blessed Sacrament to the Altar of Repose while the hymn "Pange lingua" is sung. At the place of repose, the Priest places the ciborium in the tabernacle, kneels and incenses it while "Tantum ergo" is sung. The tabernacle door is closed, and after silent adoration, all genuflect.',
@@ -1452,34 +1484,28 @@ function applyHolyThursday(steps,options,initialPos,initialProps){
     ]
   };
   if(hasS){
-    // With a small team the cross and candles set off a little sooner, so that the server with the thurible, who comes
-    // from beside the Priest, can follow them and still be ahead of him.
-    const [sets,there]=incense&&thurifer==='S'?[.245,.46]:[.28,.64];
-    transfer.mv.X=M([[670,142],[625,262],[350,285],[260,240],[240,150]],sets,there);
-    transfer.mv.C1=M([[392,152],[392,262],[350,275],[260,230],[240,165]],sets,there);
-    transfer.mv.C2=M([[612,152],[612,262],[350,295],[260,250],[240,135]],sets,there);
-    transfer.acts.X=[['leads the procession with the cross',sets,there+.01]];
-    transfer.acts.C1=[['carries lighted candle in procession',sets,there+.01]];
-    transfer.acts.C2=[['carries lighted candle in procession',sets,there+.01]];
+    // The cross sets off before the Priest, and the candles follow it side by side. With incense the thurifer comes next.
+    transfer.mv.X=M([[670,142],[625,262],[350,285],[240,240],[215,150]],.245,.4);
+    transfer.mv.C1=M([[392,152],[392,262],[350,275],[260,230],[238,178]],.295,.42);
+    transfer.mv.C2=M([[612,152],[612,262],[350,295],[260,250],[232,118]],.275,.41);
+    transfer.acts.X=[['leads the procession with the cross',.245,.41]];
+    transfer.acts.C1=[['carries lighted candle in procession',.295,.43]];
+    transfer.acts.C2=[['carries lighted candle in procession',.275,.42]];
   }
   if(incense){
-    transfer.acts[thurifer]=[['presents the thurible and boat',0,.2],['leads with smoking thurible before the Blessed Sacrament',.28,.65]];
-    transfer.mv[thurifer]=M([[500,240],[450,270],[350,270],[260,215],[260,170]],.28,.64);
-    transfer.props.thurible=[{by:'P',t:.08},{by:thurifer,t:.22},{by:'P',t:.72},{by:thurifer,t:.86}];
-    if(thurifer==='S'){
-      // The first server put the thurible down after the Doxology: S takes it up on the way to the Priest and stays
-      // beside him until he hands it back, then goes round the altar, between it and the washing stand, and walks
-      // behind the cross and before the Priest. At the Altar of Repose S waits at the side until the Priest has passed
-      // and then comes to him. The times keep them apart in every church layout, and near enough
-      // to hand the thurible over (mass-walks.test.cjs).
-      transfer.acts.S=[['presents the thurible and boat',.09,.2],['leads with smoking thurible before the Blessed Sacrament',.235,.51],['brings the thurible to the Priest',.66,.71]];
-      transfer.mv.S=[M([[760,100],[540,104]],0,.09),M([[617,116],[617,222],[425,245]],.235,.35),M([[325,265],[345,190]],.37,.5),M([[308,184]],.66,.7)];
-      transfer.props.thurible=[{by:'S',t:.025},{by:'P',t:.15},{by:'S',t:.22},{by:'P',t:.72},{by:'S',t:.86}];
-      transfer.smoke=[['S',.025,1]];
-    }
+    // The first server of a small team put the thurible down after the Doxology and takes it up on the way to the Priest; a
+    // separate thurifer has it already. The thurifer stays beside the Priest until he hands it back, then goes round the
+    // altar, between it and the washing stand, and walks behind the cross and before the Priest. At the Altar of Repose the
+    // thurifer waits at the side until the Priest has passed and then comes to him. The times keep them apart in every
+    // church layout, and near enough to hand the thurible over (mass-walks.test.cjs).
+    const small=thurifer==='S';
+    transfer.acts[thurifer]=[['presents the thurible and boat',.09,.2],['leads with smoking thurible before the Blessed Sacrament',.235,.51],['brings the thurible to the Priest',.66,.71]];
+    transfer.mv[thurifer]=[M([[760,100],[540,104]],0,.09),M([[617,116],[617,222],[425,245]],.235,.35),M([[325,265],[345,190]],.37,.5),M([[308,184]],.66,.7)];
+    transfer.props.thurible=[...(small?[{by:'S',t:.025}]:[]),{by:'P',t:.15},{by:thurifer,t:.22},{by:'P',t:.72},{by:thurifer,t:.86}];
+    transfer.smoke=[[thurifer,small?.025:0,1]];
   }
   if(options.deacon){
-    transfer.mv.D=M([[452,122],[470,270],[350,270],[275,200],[275,150]],.3,.66);
+    transfer.mv.D=M([[452,122],[470,270],[365,280],[285,200],[285,165]],.36,.71);
     transfer.acts.D=[['accompanies the Priest and closes the tabernacle of repose',.3,.92]];
   }
   steps.splice(steps.indexOf(postCommunion)+1,0,transfer);
@@ -1510,7 +1536,8 @@ function applyHolyThursday(steps,options,initialPos,initialProps){
       P:[['strips the altar in silence',0,.5],['makes a profound bow and departs in silence',.6,1]]
     };
     if(options.deacon){
-      stripping.acts.D=[['assists in stripping the altar',0,.5],['makes a profound bow and departs in silence',.6,1]];
+      stripping.mv.D=M([[452,95],ALT_D],.5,.68); // follows the Priest
+      stripping.acts.D=[['assists in stripping the altar',0,.5],['makes a profound bow and departs in silence',.68,1]];
     }
   }
 }
@@ -1528,7 +1555,6 @@ function applyGoodFriday(steps,options,initialPos,initialProps){
   const sung=options.music!=='said';
   const chant=text=>sung?'\u266a '+text+' \u266a':text;
   const hasS=options.serverCount>0;
-  const REPOSE=[260,110];
 
   // 1. Initial props: bare altar beforehand, veiled cross in sacristy, main tabernacle empty
   initialProps.cross={at:[1180,190],h:true};
@@ -2068,12 +2094,15 @@ function applyBaptism(steps,options,initialPos,initialProps){
 
   // The Sign of the Cross and the greeting are omitted; the ministers go to their places during the next step.
   const sign=at(3),next=at(options.gloria?7:8);
+  const missal=next.key===8&&options.incense&&options.serverCount>0&&options.serverCount<5;
   for(const field of ['mv','props']){
     for(const [name,value] of Object.entries(sign[field]||{})){
+      if(missal&&(name==='S'||name==='thurible'))continue;
       next[field]??={};
       next[field][name]=field==='mv'?[...segs(value),...segs(next[field][name])]:[...value,...(next[field][name]||[])];
     }
   }
+  if(missal)missalAfterThurible(next);
   next.text='The Priest goes straight to the chair: the reception of the children has taken the place of the greeting and the Penitential Act. '+next.text;
   next.ref+='; Ordo Baptismi Parvulorum 29';
 
@@ -2282,12 +2311,15 @@ function applyFuneral(steps,options,initialPos,initialProps,visible){
 
   // The Sign of the Cross and the greeting are omitted; the ministers go to their places during the Collect.
   const sign=at(3),next=at(options.gloria?7:8);
+  const missal=next.key===8&&options.incense&&options.serverCount>0&&options.serverCount<5;
   for(const field of ['mv','props']){
     for(const [name,value] of Object.entries(sign[field]||{})){
+      if(missal&&(name==='S'||name==='thurible'))continue;
       next[field]??={};
       next[field][name]=field==='mv'?[...segs(value),...segs(next[field][name])]:[...value,...(next[field][name]||[])];
     }
   }
+  if(missal)missalAfterThurible(next);
   next.text='The Priest goes straight to the chair: the reception at the door has taken the place of the greeting and the Penitential Act. '+next.text;
   next.ref+='; Order of Christian Funerals 163-164';
 
@@ -2469,7 +2501,11 @@ const CROSS_STANDS={
   backLeft:{name:'Back of the sanctuary, left',at:[250,95]}
 };
 const ALTAR_RING={FL:[375,232],BL:[375,108],BR:[625,108],FR:[625,232]};
-const THURIFER_WAIT={BR:[660,94],FR:[662,246],BL:[340,94]};
+// While the Priest goes round the altar the thurifer waits in front, clear of his way. Where he ends behind the altar the
+// thurifer comes back to him between the altar and the washing stand, clear of the processional cross, and from the left side
+// returns to the right at once: the Priest and the Deacon go to their chairs next.
+const THURIFER_WAIT=[670,250],BESIDE_ALTAR=[[617,116],[617,222]];
+const THURIFER_RETURN={BR:[[664,100]],BL:[[546,102],[454,100],[418,100]]};
 
 // The cross the Priest incenses and the point where he stands to do it.
 function incensedCross(options){
@@ -2517,11 +2553,10 @@ function applyCrossPlacement(steps,options){
   const entrance=steps.find(s=>s.key===2);
   if(entrance){
     const circuit=altarCircuit(cross.stop);
-    const wait=THURIFER_WAIT[circuit.end];
-    const thuriferRoute={BR:[wait],FR:[[640,128],wait],BL:[[546,94],wait]}[circuit.end];
+    const comes=THURIFER_RETURN[circuit.end];
     entrance.dur=16;
     entrance.mv={
-      T:[M([[600,140],[546,130]],0,.06),M(thuriferRoute,.22,.34)],
+      T:[M([[600,140],[546,130]],0,.06),M([[640,128],THURIFER_WAIT],.175,.26),...(comes?[M([[617,222],[617,116],...comes],.7,.84)]:[]),...(circuit.end==='BL'?[M([[454,100],[546,102],[664,100]],.95,1)]:[])],
       P:[M(cross.kind==='crucifix'?[[625,122],[625,232],cross.stop]:[cross.stop],.2,.3),M(circuit.path,.46,.88)]
     };
     entrance.props={thurible:[{by:'P',t:.17},{by:'T',t:.93}]};
