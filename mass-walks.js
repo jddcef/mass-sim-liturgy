@@ -47,18 +47,20 @@ function nearCoffin(p){
   const {coffin}=floorState(),centre=p[1]>600?'door':'rest';
   if(!coffin.has(centre))coffin.set(centre,roomForCoffin(FUNERAL_PLACES[centre]));
   const [x,z]=coffin.get(centre),[dx,dz]=besideCoffin(p,FUNERAL_PLACES[centre]);
-  return [x+dx,z+dz];
+  // Out in the street only the direction matters: straight on from the door, as far as everybody else.
+  return [x+dx,p[1]===FUNERAL_PLACES.street[1]?Math.max(z+1.2,floorOf(p)[1]):z+dz];
 }
 // Where the walls or the front benches leave no room, the coffin and the places round it move together to the nearest
 // spot that does.
 function roomForCoffin(centre){
   const from=floorOf(layoutPoint(centre)),atDoor=q=>q[1]>600;
   if(!walkSpace())return from;
-  const round=Object.values(FUNERAL_PLACES).filter(q=>atDoor(q)===atDoor(centre)).map(q=>besideCoffin(q,centre));
+  const round=Object.values(FUNERAL_PLACES).filter(q=>atDoor(q)===atDoor(centre)&&q!==FUNERAL_PLACES.street).map(q=>besideCoffin(q,centre));
   const foot=floorOf([500,310])[1]+.6;             // one person can stand between the sanctuary step and the coffin
-  const front=[HOME.FM,HOME.L].map(floorOf),[w,l]=COFFIN; // the family and the reader in the benches on either side
+  const front=[HOME.FM,HOME.L,HOME.Ps].map(floorOf),[w,l]=COFFIN; // the family and the readers in the benches on either side
   const fits=([x,z])=>z-l>=foot&&front.every(q=>Math.abs(q[0]-x)>=w+.15||Math.abs(q[1]-z)>=l+.15)&&
-    round.every(([dx,dz])=>insideWalls([x+dx,z+dz],BODY[1]))&&[-w,w].every(dx=>[-l,0,l].every(dz=>insideWalls([x+dx,z+dz])));
+    round.every(([dx,dz])=>insideWalls([x+dx,z+dz],BODY[1]))&&
+    coffinPasses(atDoor(centre)?[x,z]:besideCoffin(FUNERAL_PLACES.directorRest).map((n,i)=>n+[x,z][i]),[x,z],COFFIN_WAY[1].beside);
   if(fits(from))return from;
   for(let far=.1;far<=4;far+=.1)for(let i=0;i<24;i++){
     const at=[from[0]+far*Math.cos(i*Math.PI/12),from[1]+far*Math.sin(i*Math.PI/12)];
@@ -280,6 +282,7 @@ function crossesBox(a,b,[l,r,back,front],margin){
 // A negative clearance goes round nothing but the walls of the church and keeps that far from their corners.
 const WALLS_ONLY=[-WALK_CLEARANCE,-.1];
 function walkBarred(a,b,clearance){
+  if(clearance.beside)return !coffinPasses(a,b,clearance.beside);
   if(leavesChurch(a,b))return true;
   const walls=clearance<0;
   clearance=Math.abs(clearance);
@@ -290,6 +293,22 @@ function walkBarred(a,b,clearance){
     if(near>=clearance||crossesBox(a,b,o.box,near-.002))return true;
   }
   return chancelBars(a,b);
+}
+// The coffin needs more room than a walker: its way is looked for with so many metres free on every side of it.
+const COFFIN_WAY=[{beside:.15},{beside:.02}];
+// Whether the coffin, which always lies along the church, can be wheeled straight from a to b past walls and furniture.
+function coffinPasses(a,b,beside){
+  if(!insideWalls(a)||!insideWalls(b))return !leavesChurch(a,b); // through the door
+  const state=floorState(),w=COFFIN[0]+beside,l=COFFIN[1]+beside,along=[b[1]-a[1],a[0]-b[0]];
+  state.coffinEdges??=[...parishWalls()?.edges||[],...walkObstacles().filter(o=>!o.block).flatMap(({box:[x0,x1,z0,z1]})=>
+    [[[x0,z0],[x1,z0]],[[x1,z0],[x1,z1]],[[x1,z1],[x0,z1]],[[x0,z1],[x0,z0]]])];
+  // Clear of an edge when some direction shows a gap between it and the strip of floor the coffin passes over.
+  const [x0,x1]=[Math.min(a[0],b[0])-w,Math.max(a[0],b[0])+w],[z0,z1]=[Math.min(a[1],b[1])-l,Math.max(a[1],b[1])+l];
+  return state.coffinEdges.every(([p,q])=>p[0]<=x0&&q[0]<=x0||p[0]>=x1&&q[0]>=x1||p[1]<=z0&&q[1]<=z0||p[1]>=z1&&q[1]>=z1||
+    [along,[q[1]-p[1],p[0]-q[0]]].some(([x,z])=>{
+      const at=s=>s[0]*x+s[1]*z,half=w*Math.abs(x)+l*Math.abs(z);
+      return (x||z)&&(Math.max(at(p),at(q))<=Math.min(at(a),at(b))-half+1e-6||Math.min(at(p),at(q))>=Math.max(at(a),at(b))+half-1e-6);
+    }));
 }
 // Length of a straight walk, with PLACE_DETOUR for each place it goes through; Infinity when furniture bars it.
 function walkCost(a,b,clearance){
@@ -304,6 +323,13 @@ const cornersOnly=()=>waysNow().corners||(waysNow().corners=[...parishWalls()?.c
 function walkNodes(clearance){
   const state=waysNow();
   if(state.nodes.has(clearance))return state.nodes.get(clearance);
+  if(clearance.beside){
+    const [w,l]=COFFIN.map(n=>n+clearance.beside+.004),turns=[...parishWalls()?.corners||[],...walkObstacles().filter(o=>!o.block)];
+    const nodes=turns.flatMap(({box:[x0,x1,z0,z1]})=>[[x0-w,z0-l],[x1+w,z0-l],[x0-w,z1+l],[x1+w,z1+l]])
+      .filter(q=>insideWalls(q)&&coffinPasses(q,q,clearance.beside)).map(at=>({at,to:null}));
+    state.nodes.set(clearance,nodes);
+    return nodes;
+  }
   const walls=clearance<0,obstacles=walls?cornersOnly():routeObstacles(),space=walkSpace();
   const gap=Math.abs(clearance)+.004;
   const corners=(list,gap)=>list.flatMap(({box:[l,r,b,f]})=>[[l-gap,b-gap],[r+gap,b-gap],[l-gap,f+gap],[r+gap,f+gap]]);
@@ -331,8 +357,9 @@ function wayRound(a,b){
   }
   return ways.get(key);
 }
-function findWay(a,b,clearances=[WALK_CLEARANCE,.12,...WALLS_ONLY]){
-  if(walkCost(a,b,WALK_CLEARANCE)<=metresApart(a,b))return [b];
+const USUAL_WAY=[WALK_CLEARANCE,.12,...WALLS_ONLY];
+function findWay(a,b,clearances=USUAL_WAY){
+  if(walkCost(a,b,clearances[0])<=metresApart(a,b))return [b];
   for(const clearance of clearances){
     const nodes=walkNodes(clearance),dist=new Map(),from=new Map(),open=new Set();
     const last=new Map();
@@ -362,9 +389,10 @@ function findWay(a,b,clearances=[WALK_CLEARANCE,.12,...WALLS_ONLY]){
 }
 // The walk through points of the reference plan, in metres: {pts, legs, length}. legs[i] is the distance at which
 // planned point i is reached; seat is the distance at which somebody turns to step back into a seat.
-function walkRoute(planned){
+// `coffin`: the walker brings the coffin along, and goes where that can pass.
+function walkRoute(planned,coffin=false){
   const obstacles=walkObstacles(),open=[...obstacles.filter(o=>!o.block),...(coffinInWay?[coffinBox()]:[])];
-  const stops=planned.map((p,i)=>i===0||i===planned.length-1?standAt(p):freeSpot(placeAt(p),[WALK_CLEARANCE,WALK_CLEARANCE],open));
+  const stops=planned.map((p,i)=>i===0||i===planned.length-1?standAt(p):coffin?placeAt(p):freeSpot(placeAt(p),[WALK_CLEARANCE,WALK_CLEARANCE],open));
   const seatOf=q=>obstacles.find(o=>o.seat&&!clearOf(q,o));
   const front=(q,seat)=>[q[0],seat.box[3]+WALK_CLEARANCE+.005];
   const pts=[stops[0]],legs=[0];
@@ -378,7 +406,7 @@ function walkRoute(planned){
       else if(metresApart(from,to)>1e-6){
         const start=leaving?front(from,leaving):from,end=taking?front(to,taking):to;
         go(start);
-        for(const q of wayRound(start,end))go(q);
+        for(const q of coffin?findWay(start,end,[...COFFIN_WAY,...USUAL_WAY]):wayRound(start,end))go(q);
         if(taking){seat=length;go(to);}
       }
     }
@@ -408,8 +436,9 @@ function walksOf(i,role){
   const {walks}=stepState(),key=i+role;
   if(walks.has(key))return walks.get(key);
   let p=starts[i].pos[role],end=0;
+  const coffin=[starts[i].props.coffin,...STEPS[i].props?.coffin||[]].some(state=>state?.by===role);
   const parts=segs(STEPS[i].mv&&STEPS[i].mv[role]).map(s=>{
-    const part={a:Math.max(s.a,end),b:s.b,...inStep(i,s.b,()=>walkRoute([p,...s.p]))};
+    const part={a:Math.max(s.a,end),b:s.b,...inStep(i,s.b,()=>walkRoute([p,...s.p],coffin))};
     p=s.p[s.p.length-1];end=s.b;
     return part;
   });
@@ -443,10 +472,7 @@ function coffinSpot(i,by,u){
   if(!part)return beside(walkSpot(i,by,u));
   const first=part.pts[0],last=part.pts[part.pts.length-1],done=walkDone(part,u);
   if(last[1]>first[1])return alongRoute({pts:[beside(first),...part.pts]},done);
-  // It sets out from beside its bearer, also where the way turns before it has gone its own length.
-  const way={pts:[...part.pts,beside(last)]},ahead=metresApart(last,beside(last)),spot=alongRoute(way,done+ahead);
-  const start=alongRoute(way,ahead),still=Math.max(0,1-done/ahead);
-  return beside(first).map((n,k)=>spot[k]+(n-start[k])*still);
+  return alongRoute({pts:[...part.pts,beside(last)]},done+metresApart(last,beside(last)));
 }
 
 // ---------- the people coming forward ----------

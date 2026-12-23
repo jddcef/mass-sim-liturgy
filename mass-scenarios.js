@@ -2089,7 +2089,7 @@ function applyBaptism(steps,options,initialPos,initialProps){
 // Texts are short paraphrases; "brother" and "he" stand for "brother or sister", "he or she".
 const FUNERAL_VIOLET='#5b3a7a';
 const FUNERAL_PLACES={
-  rest:[500,377],door:[500,790],stand:[460,345],paschal:[540,345],standReach:[470,334],
+  rest:[500,377],door:[500,790],street:[500,960],stand:[460,345],paschal:[540,345],standReach:[470,334],
   celDoor:[500,738],helperDoor:[528,744],thuriferDoor:[472,744],directorDoor:[500,836],familyDoor:[526,836],pallSpot:[528,800],
   directorRest:[500,423],celCoffin:[500,322],helperCoffin:[458,322],thuriferCoffin:[542,322],assistantCoffin:[478,300]
 };
@@ -2208,7 +2208,7 @@ function funeralProcessionOut({speaker,sung,key,order,lead={},bow=[],thurifer,wi
   order.forEach((role,i)=>{const a=.22+i*.05;mv[role]=[...segs(lead[role]),M(lane,a,a+.38)];});
   const lastA=.22+Math.max(0,order.length-1)*.05;
   const fdA=Math.min(.74,lastA+.16),fdB=Math.min(1,fdA+.4),fmA=fdA+.05;
-  mv.FD=M([FUNERAL_PLACES.door,[500,960]],fdA,fdB);
+  mv.FD=M([FUNERAL_PLACES.door,FUNERAL_PLACES.street],fdA,fdB);
   mv.FM=M([[540,380],[500,470],[500,870]],fmA,1);
   for(const role of bow)acts[role]=[['profound bow',.12,.2]];
   acts.FD=[['wheels the coffin out of the church',fdA,fdB]];
