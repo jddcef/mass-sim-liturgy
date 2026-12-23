@@ -279,8 +279,11 @@ function updateWalkers(dt){
     }
   }
 }
-function placeFigure(key,p,time){
+function placeFigure(key,p,time,dt=0,posture=''){
   const figure=figures[key];
+  // For a minister of the timeline, renderFrame has noted how this frame found the figure.
+  const {wasThere=figure.root.visible,faced=figure.root.rotation.y}=figure.root.userData;
+  const pace=wasThere?dt*(Number($('rate').value)||1):0;
   const w=game.walkers[key];
   const target=w?.path[0];
   figure.root.visible=true;
@@ -289,8 +292,14 @@ function placeFigure(key,p,time){
     const a=layoutPoint(p),b=layoutPoint(target);
     figure.root.rotation.y=Math.atan2(b[0]-a[0],b[1]-a[1]);
   }else if(game.facing?.[key]!==undefined)figure.root.rotation.y=game.facing[key];
+  turnTo(figure.root,faced,figure.root.rotation.y,pace);
   const kneeling=game.kneel?.[key]>time;
-  pose(figure,kneeling?'kneel':'stand',kneeling?'genuflects':'',time+(w?.phase||0),Boolean(target),false,{hold:heldPlans[key]});
+  pose(figure,kneeling?'kneel':posture||'stand',kneeling?'genuflects':'',time+(w?.phase||0),Boolean(target),false,{hold:heldPlans[key],dt:pace});
+}
+// Whether the game, rather than the timeline, places this minister now (see gameBeforeRender).
+function gameMoves(role){
+  return !performanceCheck&&!(typeof MassTrailer!=='undefined'&&MassTrailer.isActive())&&!PracticeRoom.isOpen()&&
+    !!game&&game.phase!=='setup'&&!!game.overrides[role];
 }
 
 function walk(key,from,to,speed){
@@ -2175,14 +2184,14 @@ function gameBeforeRender(dt,positions){
   for(const [key,p] of Object.entries(game.overrides)){
     if(!figures[key])continue;
     const base=positions[key];
-    placeFigure(key,p,now);
+    let stance='';
     if(game.phase==='mass'&&(key==='MC'||key==='SAC'||key==='AV')&&!game.walkers[key]){
       const posture=postureAt(cur3d,progress3d).name;
       const atRest=distance(p,{MC:MC_HOME,SAC:SACRISTAN_SEAT,AV:AV_DESK}[key])<6;
       // The screen operator stays standing at the desk, ready to change slides, but kneels with everyone.
-      pose(figures[key],posture==='kneel'?'kneel':posture==='sit'&&atRest&&key!=='AV'?'sit':'stand','',now,false);
-      if(key==='SAC')figures[key].root.rotation.y=Math.PI;
+      stance=posture==='kneel'?'kneel':posture==='sit'&&atRest&&key!=='AV'?'sit':'stand';
     }
+    placeFigure(key,p,now,dt,stance);
     if(base){
       // Carried props follow a minister whose position the game has taken over.
       placeHeldObjects(key);

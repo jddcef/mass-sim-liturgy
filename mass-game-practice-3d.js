@@ -202,12 +202,12 @@ const PracticeStage=(()=>{
         level:level.blocks?PeopleModels.levels.simple:level,castShadow:true});
       const p={figure,root:figure.root,posture:'stand',action:'',orans:false,extra:{},holding:{},plan:null,dirty:true,route:[],speed:1.5,pace:0,striding:false,
         hold(items){
-          for(const o of Object.values(p.holding))scene.remove(o);
+          for(const o of Object.values(p.holding))if(!Object.values(items).includes(o))scene.remove(o);
           p.holding=items;for(const o of Object.values(items))scene.add(o);
           p.lift(0);
         },
-        // Raises what is held; the hands stay on it.
-        lift(height){p.plan=PeopleModels.holdPlan(Object.keys(p.holding),{lift:[0,height,0]});p.dirty=true;},
+        // Raises what is held; the hands stay on it. travel: see PeopleModels.holdPlan.
+        lift(height,travel=null){p.plan=PeopleModels.holdPlan(Object.keys(p.holding),{lift:[0,height,0]});if(p.plan)p.plan.travel=travel;p.dirty=true;},
         set(posture,orans=false,action=''){p.posture=posture;p.orans=orans;p.action=action;p.dirty=true;},
         go(points,then=null,speed=1.5){p.route=points.map(q=>V(q[0],q[1]||0,q[2]));p.then=then;p.speed=calm()?speed*3:speed;},
         // Walks on the spot, for scenes in which the church moves past instead.
@@ -218,6 +218,7 @@ const PracticeStage=(()=>{
       scene.add(p.root);people.push(p);return p;
     }
     function movePeople(dt){
+      const still=calm();
       for(const p of people){
         let walking=false;
         if(p.route.length){
@@ -233,9 +234,10 @@ const PracticeStage=(()=>{
           p.dirty=true;
         }
         if(!p.dirty)continue;
-        PeopleModels.pose(p.figure,p.posture,p.action,walking?clock:p.striding?p.pace:p.phase||1,walking||p.striding,p.orans,{...p.extra,hold:p.plan});
+        // Until a new pose is reached the figure stays dirty, so that it moves there over several frames.
+        const moving=PeopleModels.pose(p.figure,p.posture,p.action,walking?clock:p.striding?p.pace:p.phase||1,walking||p.striding,p.orans,{...p.extra,hold:p.plan,dt:still?0:dt});
         for(const [name,o] of Object.entries(p.holding))PeopleModels.placeHeld(p.figure,p.plan,name,o);
-        p.dirty=false;
+        p.dirty=moving;
       }
     }
 
@@ -289,7 +291,7 @@ const PracticeStage=(()=>{
       else if(scene.userData.lights){const s=scene.userData.lights.sun.shadow;s.map&&s.map.dispose();}
       for(const x of owned)x.dispose();
     }
-    const S={scene,cam,V,mat,ownMat,part,box,tube,ball,ring,lathe,group,picture,tint,tween,fly,shake,view,orbit,inFront,onPlane,
+    const S={scene,cam,V,calm,mat,ownMat,part,box,tube,ball,ring,lathe,group,picture,tint,tween,fly,shake,view,orbit,inFront,onPlane,
       tap,hitAt,spot,clearSpots,bit,burst,puff,person,dusk,resize,update,render,dispose,
       get size(){return size;},get free(){return free;},get clock(){return clock;},get disposed(){return disposed;}};
     return S;

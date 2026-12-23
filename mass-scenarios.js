@@ -201,11 +201,17 @@ function buildMassScenario(requested){
     describe(prayer,'The Priest introduces the prayer at the chair. '+(options.lector?'The lector announces the intentions from the ambo.':'With no lector or Deacon, the Priest announces the intentions himself.')+' The people respond. The Priest concludes the prayer with hands extended.','GIRM 69-71, 138');
     const preparation=at('Preparation of the Altar');
     preparation.mv.P=M([[625,90],[625,122],ALT_P],0,.35);
+    preparation.mv.S[1]=M([[625,112],[546,122]],.14,.42);
     if(options.lector)preparation.mv.L=M([[255,222],[275,300],[420,322]],0,.3);
-    preparation.acts.P=[['arranges the altar',.46,.6]];
+    // The server beside him holds the things; the Priest lays the corporal and sets the chalice on it.
+    preparation.props.corporal=[{by:'S',t:.11},{by:'P',t:.43},{at:ON_ALTAR.corporal,a:.49,b:.55}];
+    preparation.props.chalice=[{by:'S',t:.11},{by:'P',t:.58},{at:ON_ALTAR.chalice,a:.64,b:.7}];
+    preparation.props.missal=[{by:'S',t:.11},{at:ON_ALTAR.missal,a:.67,b:.73}];
+    preparation.mv.S[2]=M([[625,112],[850,100]],.75,.87);preparation.mv.S[3]=M([[805,78]],.89,.98);
+    preparation.acts.P=[['arranges the altar',.44,.7]];
     describe(preparation,'The Offertory Chant begins. The Priest goes to the altar, where the ministers bring the corporal, purificator, chalice, pall and Missal. Without a Deacon, the Priest arranges them.','GIRM 139');
     const gifts=at('Presentation of the Gifts');
-    gifts.props.wine=[{by:'P',t:.58}];
+    gifts.props.wine=[{by:'G2',t:.05},{by:'P',t:.58}];
     gifts.acts.P=[['receives the bread and wine',.53,.62]];
     describe(gifts,'The faithful bring the bread and wine forward. The Priest receives both gifts, helped by an altar server if present, and brings them to the altar.','GIRM 140');
     const offering=at('Offering of the Bread and Wine');
@@ -278,14 +284,15 @@ function buildMassScenario(requested){
     preparation.mv[minister]=[
       M([[560,82]],0,.12),
       M([[700,90],[838,130]],.15,.35),
-      M([[640,140],minister==='D'?ALT_D:ALT_P],.48,.68)
+      M([[640,140],[528,122]],.48,.62),
+      M([minister==='D'?ALT_D:ALT_P],.7,.75)
     ];
     preparation.props={
-      missal:[{by:minister,t:.12},{at:[570,160],a:.7,b:.76}],
-      corporal:[{by:minister,t:.4},{at:[500,168],a:.72,b:.78}],
-      chalice:[{by:minister,t:.4},{at:[540,170],a:.74,b:.8}]
+      missal:[{by:minister,t:.12},{at:ON_ALTAR.missal,a:.63,b:.69}],
+      corporal:[{by:minister,t:.4},{at:ON_ALTAR.corporal,a:.76,b:.82}],
+      chalice:[{by:minister,t:.4},{at:ON_ALTAR.chalice,a:.84,b:.9}]
     };
-    preparation.acts={[minister]:[['prepares the altar and vessels',.68,.85]]};
+    preparation.acts={[minister]:[['prepares the altar and vessels',.68,.9]]};
     describe(preparation,'With no altar servers, the '+(options.deacon?'Deacon':'Priest')+' brings the book and vessels from their stands and the credence table, then prepares the altar. The Offertory Chant accompanies the preparation.','GIRM 139, 178');
     const offering=at('Offering of the Bread and Wine');
     const mixer=options.deacon?'D':'P';
@@ -297,7 +304,7 @@ function buildMassScenario(requested){
     describe(washing,'At the side of the altar, the Priest washes his hands, saying the prescribed prayer quietly. With no altar server to pour, the water, basin and towel are arranged within reach on a side stand. The practical handling is simplified in this animation.','GIRM 145');
     const purification=at('Purification & Sacred Silence');
     const purifier=options.deacon?'D':'P';
-    purification.props.corporal=[{by:purifier,t:.1},{at:[866,120],a:.75,b:.8}];
+    purification.props.corporal=[{by:purifier,t:.505},{at:[866,120],a:.75,b:.8}];
     for(const s of steps){
       for(const key of ['cross','cand1','cand2','ewer'])delete (s.props||{})[key];
       s.bell=[];
@@ -326,16 +333,16 @@ function buildMassScenario(requested){
   describe(mystery,'The Priest announces the mystery of faith, and the people make the acclamation.'+(options.deacon?' The Deacon rises.':''),'GIRM 151, 179');
   const communion=at('Holy Communion');
   if(!options.bothKinds){
-    communion.props.chalice=[{at:[540,170],a:0,b:.01}];
+    communion.props.chalice=[{at:ON_ALTAR.chalice,a:0,b:.01}];
     communion.say=communion.say.filter(([who])=>who!=='D');
     if(!options.deacon){
       communion.say=communion.say.filter(([,text])=>text!=='The Blood of Christ.');
       communion.acts.P=communion.acts.P.filter(a=>!a[0].includes('Deacon'));
     }
-    if(options.deacon)communion.mv.D=[M([[500,114]],.13,.2),M([DCHAIR],.22,.32),M([ALT_D],.92,1)];
+    if(options.deacon)communion.mv.D=[M([[500,114]],.13,.2),M([DCHAIR],.22,.32),M([ALT_D],.9,.985)];
     communion.mv.P=[
       M([[625,122],[625,262],[500,292]],.22,.32),
-      M([[625,262],[625,122],ALT_P],.92,1)
+      M([[625,262],[625,122],ALT_P],.9,.985)
     ];
   }
   describe(communion,'The Priest receives the Body and Blood of Christ. '+(options.deacon?'He then gives Communion to the Deacon. ':'')+'The faithful approach in procession. '+(options.bothKinds?'The Priest distributes the Host; the Deacon ministers the chalice.':'The Priest distributes the Host; the chalice remains on the altar. No extraordinary minister is assumed.')+' Each communicant replies Amen. The Communion Chant accompanies the procession.','GIRM 158-161, 182, 284');
@@ -515,7 +522,7 @@ function applyParishMinistries(steps,options,initialPos,initialProps){
   const gifts=at(18);
   if(options.giftsProcession){
     gifts.acts.P=[['receives the bread and wine, assisted by the ministers',.53,.62]];
-    gifts.props.wine=[{by:'P',t:.58},...(options.deacon?[{by:'D',t:.64}]:[])];
+    gifts.props.wine=[{by:'G2',t:.05},{by:'P',t:.58},...(options.deacon?[{by:'D',t:.64}]:[])];
     gifts.text+=' The Priest receives both bread and wine, assisted by the Deacon or another minister.';
     if(!options.collection)gifts.text+=' Other offerings for the Church and the poor are placed away from the altar.';
   }
@@ -561,7 +568,7 @@ function applyParishMinistries(steps,options,initialPos,initialProps){
       mv:{[ordinary]:[M([[375,110],[137,110],[137,85]],0,.32),M([[137,110],[375,110],ordinary==='D'?ALT_D:ALT_P],.58,.95)]},
       acts:{[ordinary]:[['genuflects before opening the tabernacle',.32,.42],['takes the reserved ciborium and closes the tabernacle',.43,.57]]},
       face:{[ordinary]:[[[137,85],.32,.57]]},
-      props:{ciborium:[{hide:false,t:.43},{by:ordinary,t:.43},{at:[580,170],a:.95,b:1}]},say:[]};
+      props:{ciborium:[{hide:false,t:.43},{by:ordinary,t:.43},{at:ON_ALTAR.ciborium,a:.95,b:1}]},say:[]};
     steps.splice(steps.indexOf(communion),0,fetch);
     initialProps.ciborium={at:[137,85],h:true};
   }else if(options.emhc)initialProps.ciborium={at:[866,152]};
@@ -570,17 +577,17 @@ function applyParishMinistries(steps,options,initialPos,initialProps){
     communion.mv.E=[M([[890,402],[890,300],[625,240],[580,210]],.14,.24),M([[625,262],[620,292]],.3,.36),M([[625,262],[580,210]],.9,.98)];
     communion.acts.E=[['approaches only after the Priest has received Communion',.14,.24],['receives Communion and the ciborium from the Priest',.25,.3],['distributes Holy Communion',.36,.89]];
     communion.acts.P.push(['gives Communion and the ciborium to the EMHC',.25,.3]);
-    communion.props.ciborium=[{by:'P',t:.24},{by:'E',t:.3},{by:ordinary,t:.98}];
+    communion.props.ciborium=[{by:'P',t:.2},{by:'E',t:.3},{by:ordinary,t:.98}];
     communion.say.push(['E','The Body of Christ.',.65,.72]);
     communion.special.emhc=true;
     communion.text+=' When assistance is genuinely needed, an authorised EMHC approaches after the Priest has received, receives Communion and the vessel from him, and helps distribute. The EMHC returns the vessel to the ordinary minister afterwards.';
   }
   // The Deacon is an ordinary minister of Communion: by default he gives the Host at a second station.
   if(options.deaconCommunion&&!options.bothKinds){
-    communion.mv.D=[M([[500,114]],.13,.2),M([[375,122],[375,262],[530,292]],.22,.32),M([[375,262],[375,122],ALT_D],.92,1)];
-    communion.mv.P=[M([[625,122],[625,262],[470,292]],.22,.32),M([[625,262],[625,122],ALT_P],.92,1)];
+    communion.mv.D=[M([[500,114]],.13,.2),M([[375,122],[375,262],[530,292]],.22,.32),M([[375,262],[375,122],ALT_D],.9,.985)];
+    communion.mv.P=[M([[625,122],[625,262],[470,292]],.22,.32),M([[625,262],[625,122],ALT_P],.9,.985)];
     communion.acts.D=[['receives Communion from the Priest',.13,.2],['takes a ciborium and distributes Holy Communion',.2,.9]];
-    communion.props.ciborium2=[{hide:false,t:.19},{by:'D',t:.2},{at:[455,170],a:.985,b:1}];
+    communion.props.ciborium2=[{hide:false,t:.19},{by:'D',t:.2},{at:ON_ALTAR.ciborium2,a:.985,b:1}];
     communion.say.push(['D','The Body of Christ.',.52,.6]);
     communion.special.deaconHosts=true;
     purification.props.ciborium2=[{by:'D',t:.02},{hide:true,t:.33}];
@@ -591,18 +598,24 @@ function applyParishMinistries(steps,options,initialPos,initialProps){
   purification.dur=22;
   purification.mv[ordinary]=[
     M([[375,110],[137,110],[137,85]],.04,.23),
-    M([[137,110],[375,110],[838,140]],.4,.57),
+    M([[137,110],[375,110],[481,122]],.4,.49),
+    M([[625,112],[838,140]],.53,.62),
     M([[700,95],ordinary==='D'?DCHAIR:CHAIR],.9,1)
   ];
   purification.acts[ordinary]=[
     ['opens the tabernacle and reposes the remaining hosts',.24,.33],
     ['closes the tabernacle and genuflects',.34,.4],
-    ['consumes remaining Precious Blood and purifies the vessels',.6,.88]
+    ['consumes remaining Precious Blood and purifies the vessels',.63,.88]
   ];
   purification.face??={};
   purification.face[ordinary]=[[[137,85],.23,.4]];
   purification.props.bread=[{by:ordinary,t:.02},{hide:true,t:.33}];
-  purification.props.chalice=[{at:[540,170],a:0,b:.01},{by:ordinary,t:.57},{at:[888,128],a:.88,b:.9}];
+  purification.props.chalice=[{at:ON_ALTAR.chalice,a:0,b:.01},{by:ordinary,t:.505},{at:[888,128],a:.88,b:.9}];
+  if(purification.props.corporal?.[0].by==='S'){
+    // The corporal is folded once the chalice no longer stands on it.
+    purification.mv.S=[M([[625,112],[518,122]],.54,.63),M([[625,112],[850,100]],.68,.8),M([[805,78]],.9,1)];
+    purification.props.corporal=[{by:'S',t:.65},{at:[866,120],a:.82,b:.87}];
+  }
   if(options.emhc||options.reservedCommunion)purification.props.ciborium=[{by:ordinary,t:.02},{hide:true,t:.33}];
   purification.text='After distribution, the '+(options.deacon?'Deacon':'Priest')+' reposes remaining hosts in the tabernacle, closes it and genuflects. Remaining Precious Blood is consumed, never reserved. The sacred vessels are purified by the Priest, Deacon or instituted acolyte, not a lay EMHC. Sacred silence follows.';
   purification.ref='GIRM 163-164, 182-183, 192, 279';
@@ -1348,15 +1361,18 @@ function applyHolyThursday(steps,options,initialPos,initialProps){
     purification.ref='Roman Missal, Holy Thursday, nn. 2, 36–37; GIRM 163';
     const ordinary=options.deacon?'D':'P';
     purification.mv[ordinary]=[
-      M([[625,122],[838,140]],0,.3),
+      M([[625,122],[838,140]],.08,.3),
       M([[700,95],ordinary==='D'?DCHAIR:CHAIR],.75,1)
     ];
     purification.acts[ordinary]=[
       ['consumes remaining Precious Blood and purifies the vessels',.25,.68]
     ];
     purification.face={};
-    purification.props.bread=[{at:[500,168],a:0,b:.01}];
-    purification.props.chalice=[{at:[540,170],a:0,b:.01},{by:ordinary,t:.28},{at:[888,128],a:.68,b:.72}];
+    purification.props.bread=[{at:ON_ALTAR.bread,a:0,b:.01}];
+    purification.props.chalice=[{at:ON_ALTAR.chalice,a:0,b:.01},{by:ordinary,t:.05},{at:[888,128],a:.68,b:.72}];
+    // The corporal stays under the ciborium until the altar is stripped, so no server fetches it.
+    delete purification.props.corporal;
+    delete purification.mv.S;
   }
 
   // 6. Transfer of the Blessed Sacrament to the Altar of Repose (key 38.5)
@@ -1700,7 +1716,7 @@ function applyGoodFriday(steps,options,initialPos,initialProps){
       ['spreads the corporal and places the Missal on the bare altar',.2,.8]
     ];
     prep.props={
-      corporal:[{hide:false,t:.2},{at:[500,168],a:.25,b:.9}]
+      corporal:[{hide:false,t:.2},{at:ON_ALTAR.corporal,a:.25,b:.9}]
     };
   }
 
@@ -1725,7 +1741,7 @@ function applyGoodFriday(steps,options,initialPos,initialProps){
       ]
     },
     props:{
-      ciborium:[{by:ordinary,t:.35},{at:[500,168],a:.8,b:.85}]
+      ciborium:[{by:ordinary,t:.35},{at:ON_ALTAR.bread,a:.8,b:.85}]
     },
     say:[]
   };
@@ -2355,7 +2371,7 @@ function applyOptionalElements(steps,options,initialProps,find){
     if(bearer==='S')gifts.mv.S=[M([[850,140]],0,.12),M([[640,150]],.2,.45),M([[850,100]],.62,.8),M([HOME.S],.82,.95)];
     else gifts.mv[bearer]=[M([[625,90],[850,140]],.05,.3),M([[625,122],bearer==='D'?ALT_D:ALT_P],.36,.6)];
     const pick=bearer==='S'?.12:.3;
-    gifts.props={bread:[{by:bearer,t:pick},{at:[500,160],a:.48,b:.54}],wine:[{by:bearer,t:pick},{at:[600,165],a:.5,b:.56}]};
+    gifts.props={bread:[{by:bearer,t:pick},{at:ON_ALTAR.bread,a:.48,b:.54}],wine:[{by:bearer,t:pick},{at:[600,165],a:.5,b:.56}]};
     gifts.acts={[bearer]:[['brings the bread and wine from the credence',pick,.56]]};
     gifts.text='With no procession of the faithful, the bread and wine are brought from the credence table to the altar'+(bearer==='S'?' by an altar server and received by the Priest.':bearer==='D'?' by the Deacon.':' by the Priest.');
     gifts.ref='GIRM 73, 118, 139–140';

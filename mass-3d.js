@@ -1232,7 +1232,7 @@ function reservedPew(point){
   return ['L','L2','Ps','U','E','K','SP','BP','GP','FM'].some(role=>scenario.visible.has(role)&&Math.hypot(point[0]-HOME[role][0],point[1]-HOME[role][1])<25);
 }
 
-function updatePeople(step,phase){
+function updatePeople(step,phase,dt=0){
   const posture=postureAt(cur3d,progress3d).name;
   const bow=(step.pplBow||[]).some(([a,b])=>progress3d>=a&&progress3d<=b);
   const genuflect=(step.pplGenuflect||[]).some(([a,b])=>progress3d>=a&&progress3d<=b);
@@ -1245,6 +1245,7 @@ function updatePeople(step,phase){
   congregation.forEach((person,i)=>{
     const realSeat=realSeats?realSeats[i]:null;
     const fitsReal=!realSeats||!!realSeat;
+    const wasThere=person.figure.root.visible,faced=person.figure.root.rotation.y;
     person.figure.root.visible=fitsReal&&!reservedPew(person.home)&&!person.figure.root.userData.gfxHidden&&(realSeats||!person.outer||naveStyle==='full');
     if(!person.figure.root.visible)return;
     let p=realSeat?RealParishSpace.worldToPlan(realSeat.x,realSeat.z,realSpace):person.home;
@@ -1269,13 +1270,10 @@ function updatePeople(step,phase){
     }
     if(!walking&&!receiving&&realSeat)person.figure.root.position.set(realSeat.x,0,realSeat.z);
     else person.figure.root.position.copy(world(p));
-    person.figure.root.rotation.y=Math.PI;
     const peace=step.special?.type==='peace'&&progress3d>=step.special.a&&progress3d<=step.special.b;
     pose(person.figure,walking||receiving?'stand':posture,receiving||bow?'bows':genuflect&&!walking?'genuflects':'',phase+i,walking,false,
-      {pew:true,handCandle:candles,handPalm:palms,peace:peace?(i%2?1:-1):0});
-    if(peace){
-      person.figure.root.rotation.y=Math.PI+(i%2?-.7:.7);
-    }
+      {pew:true,handCandle:candles,handPalm:palms,peace:peace?(i%2?1:-1):0,dt:wasThere?dt:0});
+    turnTo(person.figure.root,faced,peace?Math.PI+(i%2?-.7:.7):Math.PI,wasThere?dt:0);
   });
 }
 
@@ -1284,28 +1282,79 @@ function updatePeople(step,phase){
 // objects in the hands.
 let heldPlans={},heldSwing=null;
 const inHands=(name,by)=>name!=='coffin'&&name!=='drape'&&!(name==='mitre'&&by==='P');
+// Nothing jumps between a table and a pair of hands. The hands first reach for the object, then it moves with them; it
+// is put down the same way, and the hands let go last. `handling` remembers this for each object:
+// {by: who has it, k: 0 where it stood .. 1 in the hands, wait: seconds of reaching left, down: being put down,
+//  p, q, scale: the place it was taken from or is going to}
+const REACH=.42,HAND_OVER=.25,LIFT=.55,LOWER=.65,TOO_FAR=2.7;
+const handling={};
+function restPlace(name,p,out){out.copy(world(p));out.y=objectHeight(name,null,p);return out;}
+const restScale=(name,p)=>name==='corporal'&&Math.abs(p[0]-500)>120?PeopleModels.CORPORAL_FOLDED:PeopleModels.HELD[name]?.scale||1;
+const withinReach=(role,point)=>{const p=figures[role].root.position;return Math.hypot(p.x-point.x,p.z-point.z)<TOO_FAR;};
+function trackHandling(step,propStates,positions,dt){
+  // Hands start to reach just before the object is due to be taken, but never past a moment the game stops at.
+  let soon=dt?stepStart[cur3d]+step.dur*progress3d+REACH:0;
+  if(dt&&typeof gameTimeLimit==='function')soon=gameTimeLimit(soon);
+  soon=Math.min(1,(soon-stepStart[cur3d])/step.dur);
+  for(const name of Object.keys(PROP_DEF)){
+    const object=objects[name],state=propStates[name],holder=s=>s.by&&!s.h&&inHands(name,s.by)&&figures[s.by]?s.by:null;
+    const h=handling[name]||(handling[name]={by:null,k:0,wait:0,down:false,p:new THREE.Vector3(),q:new THREE.Quaternion(),scale:1});
+    let by=holder(state);
+    if(!dt){h.by=by;h.k=by?1:0;h.wait=0;h.down=false;continue;}
+    if(!by&&!state.h&&!state.to&&!h.down&&step.props?.[name]&&soon>progress3d){
+      const next=holder(propAt(cur3d,name,soon,positions));
+      if(next&&(next===h.by||!h.by&&withinReach(next,object.position)))by=next;
+    }
+    if(by&&(by!==h.by||h.down)){
+      if(by!==h.by||h.k>=1){h.p.copy(object.position);h.q.copy(object.quaternion);h.scale=object.scale.x;h.wait=h.by?HAND_OVER:REACH;h.k=0;}
+      h.by=by;h.down=false;
+      if(!withinReach(by,h.p))h.k=1;
+    }else if(!by&&h.by&&!h.down){
+      if(state.h)h.by=null;
+      else{
+        const p=state.to||state.at;
+        restPlace(name,p,h.p);h.q.identity();h.scale=restScale(name,p);
+        if(withinReach(h.by,h.p))h.down=true;else h.by=null;
+      }
+    }
+    if(h.down){h.k-=dt/LOWER;if(h.k<=0||state.h){h.down=false;h.by=null;}}
+    else if(h.by&&h.wait>0)h.wait-=dt;
+    else if(h.by)h.k=Math.min(1,h.k+dt/LIFT);
+    if(!h.by)h.k=0;
+  }
+}
+// Whether the scene is seen through this minister's own eyes: their head and body are hidden then.
+const throughOwnEyes=role=>!!figures[role].head&&!figures[role].head.visible;
 function planHeld(step,propStates){
-  const names={},lifts={};
-  for(const [name,state] of Object.entries(propStates))
-    if(state.by&&!state.h&&inHands(name,state.by)&&figures[state.by])(names[state.by]=names[state.by]||[]).push(name);
+  const names={},lifts={},travel={},shown={};
+  const hold=(role,name,trip)=>{(names[role]=names[role]||[]).push(name);if(trip.k<1)(travel[role]=travel[role]||{})[name]=trip;};
+  for(const name of Object.keys(propStates))if(handling[name].by)hold(handling[name].by,name,handling[name]);
+  const raise=(role,height)=>{
+    // Hands lifted beside one's own face would hide the vessel, so there it is held out a little lower and further off.
+    const out=throughOwnEyes(role)?ease((height-.26)/.25):0;
+    shown[role]=out;lifts[role]=[0,height*(1-.4*out),.2*out];
+  };
   // The elevations: the vessels rise from the altar in the hands and come down again.
-  const raised=(step.raise||[]).find(([,a,b])=>progress3d>=a&&progress3d<=b);
-  if(raised){
-    const [type,a,b]=raised,high=!type.endsWith('-low');
-    const lift=[0,.21+Math.sin(Math.PI*(progress3d-a)/(b-a))*(high?.6:.16),0];
-    const raise=(role,name)=>{(names[role]=names[role]||[]).push(name);lifts[role]=lift;};
-    if(type.startsWith('host'))raise('P',high?'host':'bread');
-    if(type.startsWith('chalice'))raise('P','chalice');
-    if(type==='both'){raise('P','bread');raise(scenario.options.deacon?'D':'P','chalice');}
+  for(const name of ['host','bread','chalice']){
+    const up=elevationAt(step,name,progress3d);if(!up)continue;
+    const role=name==='chalice'&&scenario.options.deacon&&(step.raise||[]).some(([type])=>type==='both')?'D':'P';
+    const h=handling[name],state=propStates[name==='host'?'bread':name];
+    const still=h?.by===role?h.k:0;
+    if(still>=1){raise(role,up.lift*up.k);continue;}
+    if(h?.by===role)names[role].splice(names[role].indexOf(name),1);
+    const place=restPlace(name==='host'?'bread':name,state.to||state.at,new THREE.Vector3());
+    if(name==='host')place.y+=.055;
+    hold(role,name,{p:place,q:new THREE.Quaternion(),scale:1,k:Math.max(still,up.k)});
+    raise(role,up.lift*(1-still*(1-up.k)));
   }
   const blessing=(step.blessWith||[]).find(([a,b])=>progress3d>=a&&progress3d<=b);
   if(blessing){
     // Benediction: the monstrance traces the Sign of the Cross, up and down then left and right.
-    const k=(progress3d-blessing[0])/(blessing[1]-blessing[0]);
+    const k=(progress3d-blessing[0])/(blessing[1]-blessing[0]),into=ease(Math.min(k,1-k)*8);
     for(const name of ['monstrance','lunette'])if(propStates[name].by)
-      lifts[propStates[name].by]=k<.5?[0,.12+.2*Math.cos(Math.PI*k*2),0]:[.18*Math.sin(Math.PI*(k-.5)*4),.12,0];
+      lifts[propStates[name].by]=(k<.5?[0,.12+.2*Math.cos(Math.PI*k*2),0]:[.18*Math.sin(Math.PI*(k-.5)*4),.12,0]).map(v=>v*into);
   }
-  return {names,lifts};
+  return {names,lifts,travel,shown};
 }
 const ownView=new THREE.Vector3();
 function placeHeldObjects(role){
@@ -1315,8 +1364,8 @@ function placeHeldObjects(role){
     PeopleModels.placeHeld(figure,plan,name,objects[name],name==='thurible'?heldSwing:null);
     // Seen through the bearer's own eyes (their head and body hidden), a cross or candle held at the chest
     // would fill the view, so it is carried lower, further out and to the side.
-    if(figure.head&&!figure.head.visible){
-      ownView.set(Math.sign(spot.p[0]||1)*.14,-.24,.4).multiplyScalar(figure.root.scale.y).applyQuaternion(figure.root.quaternion);
+    if(throughOwnEyes(role)){
+      ownView.set(Math.sign(spot.p[0]||1)*.14,-.24,.4).multiplyScalar(figure.root.scale.y*(plan.now?.[name]?.e??1)*(1-(plan.shown||0))).applyQuaternion(figure.root.quaternion);
       objects[name].position.add(ownView);
     }
   }
@@ -1335,24 +1384,37 @@ function objectHeight(name,state,p){
   return groundAt(p)+1.35;
 }
 
-function renderFrame(dt=1/60){
+// A figure turns to its new direction; it does not flip round.
+function turnTo(root,from,to,dt){
+  if(!dt){root.rotation.y=to;return;}
+  const d=Math.atan2(Math.sin(to-from),Math.cos(to-from));
+  root.rotation.y=Math.abs(d)<.002?to:from+Math.sign(d)*Math.min(Math.abs(d)*(1-Math.exp(-9*dt)),4.5*dt);
+}
+// dt: seconds since the last frame. With 0, as after a jump to another moment, everyone and everything is simply in place.
+function renderFrame(dt=0){
   if(!performanceCheck&&typeof PracticeRoom!=='undefined'&&PracticeRoom.takeover(dt))return;
   PeopleModels.pump(8);
   const step=STEPS[cur3d];
   const corpus=scenario.options.rite==='corpus';
+  // Movements keep pace with the Mass.
+  const pace=dt*(playing3d?Number($('rate').value)||1:1);
   if(tabernacleDoor)tabernacleDoor.rotation.y=((step.tabernacle||[]).some(([a,b])=>progress3d>=a&&progress3d<=b)||step.key===34.5&&progress3d>=.43&&progress3d<=.57||step.key===36&&progress3d>=.24&&progress3d<=.33)?-1.2:0;
   const elapsed=stepStart[cur3d]+step.dur*progress3d;
   const positions={},propStates={};
   const actionTexts=[];
   for(const role of Object.keys(ACTORS))positions[role]=actorAt(cur3d,role,progress3d);
   for(const name of Object.keys(PROP_DEF))propStates[name]=propAt(cur3d,name,progress3d,positions);
+  trackHandling(step,propStates,positions,pace);
   const held=planHeld(step,propStates);
   heldPlans={};
   for(const role of Object.keys(ACTORS)){
     const figure=figures[role];
     const p=positions[role];
+    const wasThere=figure.root.visible,faced=figure.root.rotation.y;
+    Object.assign(figure.root.userData,{wasThere,faced});
     figure.root.visible=scenario.visible.has(role)&&(p[1]<842||corpus);
     if(!figure.root.visible)continue;
+    const moving=wasThere?pace:0;
     figure.root.position.copy(world(p));
     const action=(step.acts?.[role]||[]).find(([,a,b])=>progress3d>=a&&progress3d<=b)?.[0]||'';
     const ahead=actorAt(cur3d,role,Math.min(1,progress3d+.008));
@@ -1380,14 +1442,20 @@ function renderFrame(dt=1/60){
     const posture=postureAt(cur3d,progress3d).name;
     const layInPew=['L','L2','Ps','U','E'].includes(role)&&p[1]>310&&!walking;
     const seated=posture==='sit'&&atSeat&&!walking&&!(role==='P'&&step.key===14&&!scenario.options.bishop);
-    const kneelingServer=ALB_ROLES.includes(role)&&posture==='kneel'&&!walking;
+    // Servers kneel with the people, but not while they are fetching something or putting it away.
+    const busy=held.names[role]?.some(name=>['corporal','missal','chalice','ewer','wine','basin'].includes(name));
+    const kneelingServer=ALB_ROLES.includes(role)&&posture==='kneel'&&!walking&&!busy;
     const kneeling=!walking&&(step.kneel?.[role]||[]).some(([a,b])=>progress3d>=a&&progress3d<=b);
     const carryingLight=corpus&&scenario.options.corpusTorches&&(role==='C1'||role==='C2');
     const hold=held.names[role]&&PeopleModels.holdPlan(held.names[role],
-      {action,sitting:seated||layInPew&&posture==='sit',lift:held.lifts[role],pastor:role==='P'});
-    if(hold)heldPlans[role]=hold;
-    pose(figure,layInPew?posture:seated?'sit':kneelingServer||kneeling?'kneel':'stand',action,elapsed,walking,orans,
-      {pew:layInPew,handCandle:carryingLight,hold});
+      {action,sitting:seated||layInPew&&posture==='sit',lift:held.lifts[role],pastor:role==='P',moving:Object.keys(held.travel[role]||{})});
+    if(hold){hold.travel=held.travel[role];hold.shown=held.shown[role];heldPlans[role]=hold;}
+    // The game may be moving this minister itself (placeFigure).
+    if(!(typeof gameMoves==='function'&&gameMoves(role))){
+      turnTo(figure.root,faced,figure.root.rotation.y,moving);
+      pose(figure,layInPew?posture:seated?'sit':kneelingServer||kneeling?'kneel':'stand',action,elapsed,walking,orans,
+        {pew:layInPew,handCandle:carryingLight,hold,dt:moving});
+    }
     if(figure.veil)figure.veil.visible=(step.veil?.[role]||[]).some(([a,b])=>progress3d>=a&&progress3d<=b);
     if(action)actionTexts.push(ROLE_NAMES[role]+': '+action);
   }
@@ -1399,7 +1467,7 @@ function renderFrame(dt=1/60){
       canopy.rotation.y=figures.P.root.rotation.y;
     }
   }
-  updatePeople(step,elapsed);
+  updatePeople(step,elapsed,pace);
   for(const name of Object.keys(PROP_DEF)){
     const state=propStates[name];
     const p=resolveProp(state,positions,name);
@@ -1409,12 +1477,12 @@ function renderFrame(dt=1/60){
     object.position.y=objectHeight(name,state,p);
     object.rotation.set(0,0,0);
     if(name==='missal'){
-      const open=!state.by&&Math.abs(p[0]-500)<110&&p[1]>130&&p[1]<210;
+      const open=!handling.missal.by&&!state.by&&Math.abs(p[0]-500)<110&&p[1]>130&&p[1]<210;
       object.userData.open.visible=open;object.userData.closed.visible=!open;
     }
     if(name==='bcandle')object.userData.flame.visible=state.by==='GP';
     // The corporal is unfolded only on the altar.
-    object.scale.setScalar(name==='corporal'&&Math.abs(p[0]-500)>120?PeopleModels.CORPORAL_FOLDED:PeopleModels.HELD[name]?.scale||1);
+    object.scale.setScalar(restScale(name,p));
     if(name==='mitre'&&state.by==='P'&&object.visible)PeopleModels.placeWorn(figures.P,object);
   }
   // Carried objects swing, turn and rise with the hands that hold them. The thurible swings forwards while incensing.
@@ -1903,7 +1971,8 @@ function initialise(){
   $('sceneStatus').hidden=true;
   let previousTime=performance.now();
   function frame(now){
-    const frameMs=now-previousTime,dt=Math.min(.1,frameMs/1000);
+    // Never 0: some browsers round their clocks, and renderFrame(0) means a still picture.
+    const frameMs=now-previousTime,dt=Math.max(.001,Math.min(.1,frameMs/1000));
     previousTime=now;
     if(!performanceCheck&&!(typeof PracticeRoom!=='undefined'&&PracticeRoom.isOpen())&&typeof MassTrailer!=='undefined'&&MassTrailer.isActive()){
       MassTrailer.update(dt);

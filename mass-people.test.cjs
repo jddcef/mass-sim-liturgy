@@ -137,4 +137,56 @@ for(const action of ['','profound bow']){
   assert.ok(Math.abs(brow.x)<.02&&brow.y>.15&&brow.y<.25&&Math.abs(brow.z)<.05,'the mitre stays on the head');
 }
 PeopleModels.dispose(bearer);
+
+// Given the time since the last frame, a figure moves into a new pose and arrives exactly there. Without it, it is
+// simply in the new pose, as after a jump to another moment.
+const palmsOf=person=>{
+  person.root.updateMatrixWorld(true);
+  return [1,-1].map(m=>person.bones[PeopleModels.SIDE[m].hand].localToWorld(new THREE.Vector3(0,-.09,0)));
+};
+const celebrant=seed=>{const look=peopleAppearance({seed,role:'P',vest:'chasuble'});look.phase=0;return PeopleModels.createFigure({app:look,level:'simple'});};
+{
+  const mover=celebrant('mover'),still=celebrant('mover');
+  PeopleModels.pose(mover,'stand','',0,false,false);
+  for(const [name,args] of [['opens his arms',['stand','',0,false,true]],['joins his hands',['stand','',0,false,false]],['bows',['stand','profound bow',0,false,false]],['kneels',['kneel','',0,false,false]]]){
+    const from=palmsOf(mover);
+    PeopleModels.pose(still,...args);
+    const goal=palmsOf(still);
+    let before=from,fastest=0,frames=0,moving=true;
+    while(moving&&frames<90){
+      moving=PeopleModels.pose(mover,...args,{dt:1/30});frames++;
+      const now=palmsOf(mover);
+      fastest=Math.max(fastest,...now.map((p,i)=>p.distanceTo(before[i])));before=now;
+    }
+    const seconds=frames/30,far=Math.max(...from.map((p,i)=>p.distanceTo(goal[i])));
+    assert.ok(seconds>.4&&seconds<1.4,'the Priest '+name+' in about a second, not '+seconds.toFixed(2)+' s');
+    assert.ok(fastest<Math.max(.03,far*.2),'the Priest '+name+' gradually: '+fastest.toFixed(3)+' m in one frame of '+far.toFixed(2)+' m');
+    assert.ok(Math.max(...before.map((p,i)=>p.distanceTo(goal[i])))<.002,'the Priest '+name+' completely');
+  }
+  assert.equal(PeopleModels.pose(mover,'stand','',0,false,true),false,'without a time the pose is taken at once');
+  PeopleModels.pose(still,'stand','',0,false,true);
+  assert.ok(Math.max(...palmsOf(mover).map((p,i)=>p.distanceTo(palmsOf(still)[i])))<.002,'without a time the pose is complete');
+  PeopleModels.dispose(mover);PeopleModels.dispose(still);
+}
+// A vessel on its way between the altar and the hands starts exactly where it stands, ends in the hands, and is held
+// all the way, however far he has to lean for it.
+for(const name of ['chalice','ciborium','bread','host'])for(const x of [-.45,0,.45]){
+  const priest=celebrant('altar'),object=new THREE.Object3D(),table=new THREE.Vector3(x,1.03,.72),flat=new THREE.Quaternion();
+  let last=null;
+  for(let i=0;i<=20;i++){
+    const plan=PeopleModels.holdPlan([name]);plan.travel={[name]:{p:table,q:flat,scale:1,k:i/20}};
+    PeopleModels.pose(priest,'stand','',0,false,false,{hold:plan});PeopleModels.placeHeld(priest,plan,name,object);
+    const palms=palmsOf(priest),where=name+' from '+x+' at '+i/20;
+    if(!i)assert.ok(object.position.distanceTo(table)<1e-6,where+' still stands on the altar');
+    object.updateMatrixWorld(true);
+    if(last)assert.ok(object.position.distanceTo(last)<.15,where+' does not jump');
+    last=object.position.clone();
+    const grip=object.localToWorld(new THREE.Vector3(0,PeopleModels.HELD[name].h,0));
+    assert.ok(Math.min(...palms.map(p=>p.distanceTo(grip)))<.2,where+' is held: '+Math.min(...palms.map(p=>p.distanceTo(grip))).toFixed(2)+' m');
+  }
+  const plan=PeopleModels.holdPlan([name]),usual=new THREE.Object3D();
+  PeopleModels.pose(priest,'stand','',0,false,false,{hold:plan});PeopleModels.placeHeld(priest,plan,name,usual);
+  assert.ok(usual.position.distanceTo(last)<.002,name+' ends in the usual place in the hands');
+  PeopleModels.dispose(priest);
+}
 console.log('Procedural people tiers, skinning, outfit layers and poses passed.');

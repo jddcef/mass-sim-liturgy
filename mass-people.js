@@ -1878,6 +1878,7 @@ const PeopleModels=(()=>{
     e0:new T3.Vector3(),e1:new T3.Vector3(),e2:new T3.Vector3(),e3:new T3.Vector3(),e4:new T3.Vector3(),
     q:new T3.Quaternion(),q2:new T3.Quaternion(),q3:new T3.Quaternion(),q4:new T3.Quaternion(),identity:new T3.Quaternion(),
     matrix:new T3.Matrix4(),e:new T3.Euler(),W:[0,0,0],D:[0,0,0]};
+  const FULL_REACH=.548;
   const POSES={
     prayer:[[.028,1.2,.2],[-.05,.8,.6],[-1,0,0],.05],
     clasped:[[.05,1,.17],[-.8,-.4,.3],[-.2,.4,-1],.6],
@@ -1924,11 +1925,15 @@ const PeopleModels=(()=>{
     const out=flat?.018:.03;
     return [g.map((v,i)=>v-d[i]*.09-n[i]/ln*out),D,N,curl];
   }
-  // names: the objects one minister carries now. opt: {action, sitting, lift: [x, y, z] added to the usual place}.
-  // Returns {hands: {1: left, -1: right} (missing = free), at: {name: {p: origin, rx, ry, upright, scale}}}, or null.
+  // names: the objects one minister carries now. opt: {action, sitting, lift: [x, y, z] added to the usual place,
+  // moving: the names of those being taken up or put down just now}.
+  // Returns {hands: {1: left, -1: right} (missing = free), at: {name: {p: origin, rx, ry, upright, scale}},
+  // grips: {1, -1: the object in that hand}, sig: changes when the way of holding does}, or null.
+  // The caller may add travel: {name: {p, q, scale, k}} for an object on its way between a resting place in the world
+  // (Vector3, Quaternion; k = 0) and the hands (k = 1). pose() then sends the hands after it, and placeHeld follows.
   function holdPlan(names,opt={}){
     const list=names.filter(name=>HELD[name]);if(!list.length)return null;
-    const action=opt.action||'',lift=opt.lift||[0,0,0],hands={},at={};
+    const action=opt.action||'',lift=opt.lift||[0,0,0],hands={},at={},grips={};
     const free=/signs|blesses|distribut|anoints|sprinkles|traces/i.test(action);
     const put=(name,x,y,z,extra={})=>{
       const spec=HELD[name];
@@ -1936,24 +1941,24 @@ const PeopleModels=(()=>{
       if(name==='corporal'){at[name].scale=CORPORAL_FOLDED;at[name].p[0]-=.5*CORPORAL_FOLDED;}
     };
     // x is mirrored for the right hand, as in POSES.
-    const hand=(m,x,y,z,shape,flat)=>{hands[m]=grasp([m*(x+lift[0]),y+lift[1],z+lift[2]],shape,flat);};
+    const hand=(m,x,y,z,shape,flat,name)=>{hands[m]=grasp([m*(x+lift[0]),y+lift[1],z+lift[2]],shape,flat);grips[m]=name;};
     const one=(name,m,x,y,z)=>{
       const spec=HELD[name];
       if(spec.grip==='stem'||spec.grip==='fist'){
         const out=Math.max(0,spec.w-.03);
-        hand(m,x+m*out,y+spec.h,z,FIST);put(name,x,y,z);
-      }else{const base=name==='pall'?-.06:name==='infant'?-.08:0;hand(m,x,y+base,z,UNDER,true);put(name,x,y,z);}
+        hand(m,x+m*out,y+spec.h,z,FIST,false,name);put(name,x,y,z);
+      }else{const base=name==='pall'?-.06:name==='infant'?-.08:0;hand(m,x,y+base,z,UNDER,true,name);put(name,x,y,z);}
     };
     // The lunette stands in the monstrance; the thurible and a free-standing staff leave the other hand for the rest.
-    let rest=list.slice();
+    let rest=list.slice(),moved='';
     const take=name=>{const i=rest.indexOf(name);if(i<0)return false;rest.splice(i,1);return true;};
     const inside=list.includes('monstrance')&&take('lunette');
     if(take('thurible')){
       const swing=/incenses/i.test(action),x=opt.sitting?-.36:swing?-.05:-.19,y=swing?1.32:1.14,z=swing?.42:.3;
-      hand(-1,x,y,z,FIST);put('thurible',x,y,z);
+      hand(-1,x,y,z,FIST,false,'thurible');put('thurible',x,y,z);
       if(rest.length){
         const name=rest[0];
-        if(HELD[name].grip==='book'){hand(1,.24,1.13,.3,BESIDE,true);put(name,.04,1.28,.27,{rx:Math.PI/2,upright:false});}
+        if(HELD[name].grip==='book'){hand(1,.24,1.13,.3,BESIDE,true,name);put(name,.04,1.28,.27,{rx:Math.PI/2,upright:false});}
         else one(name,1,.16,1.14,.32);
       }
     }else if(rest.length===1){
@@ -1961,24 +1966,27 @@ const PeopleModels=(()=>{
       if(spec.grip==='pole'){
         const side=opt.pastor&&name==='staff'?.27:.12;
         put(name,side,name==='staff'?.03:.1,.3,{upright:false,pole:true});
-        hand(1,side,opt.pastor?1.2:1,.3,FIST);if(!opt.pastor)hand(-1,side,1.24,.3,FIST);
+        hand(1,side,opt.pastor?1.2:1,.3,FIST,false,name);if(!opt.pastor)hand(-1,side,1.24,.3,FIST,false,name);
       }else if(spec.grip==='book'){
         put(name,0,1.29,.27,{rx:Math.PI/2,upright:false});
-        hand(1,spec.w,1.29+spec.h,.31,BESIDE,true);if(!free)hand(-1,-spec.w,1.29+spec.h,.31,BESIDE,true);
+        hand(1,spec.w,1.29+spec.h,.31,BESIDE,true,name);if(!free)hand(-1,-spec.w,1.29+spec.h,.31,BESIDE,true,name);
       }else if(spec.grip==='fist'){
-        hand(-1,-.12,1.16,.32,FIST);put(name,-.12,1.16-spec.h,.32);
+        hand(-1,-.12,1.16,.32,FIST,false,name);put(name,-.12,1.16-spec.h,.32);
       }else if(free&&name!=='monstrance'&&name!=='lunette'&&name!=='infant')one(name,1,.13,y,z);
       else if(spec.grip==='stem'){
         const out=Math.max(0,spec.w-.03);
-        put(name,0,y,z);hand(-1,-out,y+spec.h,z,FIST);hand(1,.02,y,z,UNDER,true);
+        put(name,0,y,z);hand(-1,-out,y+spec.h,z,FIST,false,name);hand(1,.02,y,z,UNDER,true,name);
       }else if(spec.grip==='sides'){
         const c=name==='lunette'?y-spec.h+.05:y;
-        put(name,0,c,z,{pivot:spec.h});for(const m of [1,-1])hand(m,m*spec.w,c+spec.h,z,BESIDE,true);
-      }else{put(name,0,y,z);for(const m of [1,-1])hand(m,m*spec.w,y+spec.h,z,UNDER,true);}
+        put(name,0,c,z,{pivot:spec.h});for(const m of [1,-1])hand(m,m*spec.w,c+spec.h,z,BESIDE,true,name);
+      }else{put(name,0,y,z);for(const m of [1,-1])hand(m,m*spec.w,y+spec.h,z,UNDER,true,name);}
     }else if(rest.includes('missal')){
       // The Missal lies flat across both hands and the vessels stand on it.
-      take('missal');put('missal',0,1.08,.42);for(const m of [1,-1])hand(m,m*.12,1.08,.36,UNDER,true);
+      take('missal');put('missal',0,1.08,.42);for(const m of [1,-1])hand(m,m*.12,1.08,.36,UNDER,true,'missal');
       rest.forEach((name,i)=>put(name,name==='corporal'?0:(i%2?1:-1)*.05*(rest.length-1),1.16+(name==='corporal'?0:.012),.42));
+      // One hand keeps the book while the other lifts a thing on to it or off it.
+      const name=rest.find(name=>(opt.moving||[]).includes(name));
+      if(name){const x=at[name].p[0]-lift[0],stem=HELD[name].grip==='stem';hand(-1,x-(stem?0:HELD[name].w),1.17+(stem?HELD[name].h:0),.42,stem?FIST:BESIDE,!stem,name);moved=name;}
     }else{
       // One in each hand; a third rests between them.
       const order=rest.slice().sort((a,b)=>(HELD[b].grip==='stem')-(HELD[a].grip==='stem'));
@@ -1986,7 +1994,7 @@ const PeopleModels=(()=>{
       order.slice(2).forEach((name,i)=>put(name,0,1.17+i*.06,.32));
     }
     if(inside)at.lunette={...at.monstrance};
-    return {hands,at};
+    return {hands,at,grips,sig:[names.join(),moved,free,/incenses/i.test(action),!!opt.sitting].join('|')};
   }
   // Puts an object where the plan says. swing: [x, z] angles for an object that hangs. Call it after pose().
   const heldQ=new T3.Quaternion(),heldQ2=new T3.Quaternion(),heldV=new T3.Vector3(),heldE=new T3.Euler();
@@ -1995,9 +2003,8 @@ const PeopleModels=(()=>{
     const chest=figure.bones[B.chest];
     chest.updateWorldMatrix(true,false);chest.getWorldQuaternion(heldQ);
     // A thing held by its sides stays between the palms, and upright, however far its bearer bows.
-    const pivot=spot.pivot||0;
-    object.position.set(spot.p[0],spot.p[1]+pivot-1.3,spot.p[2]);chest.localToWorld(object.position);
-    object.position.y-=pivot*spot.scale;
+    const now=plan.now&&plan.now[name];
+    heldSpot(figure,spot,now?now.p:spot.p,object.position);
     if(spot.upright){
       heldV.set(0,0,1).applyQuaternion(heldQ);const yaw=Math.atan2(heldV.x,heldV.z);
       heldQ.setFromAxisAngle(heldV.set(0,1,0),yaw);
@@ -2007,7 +2014,19 @@ const PeopleModels=(()=>{
     // A pole slides up through the hands rather than into the floor when its bearer kneels.
     if(spot.pole)object.position.y=Math.max(object.position.y,figure.root.position.y+.03);
     object.scale.setScalar(spot.scale);
+    if(now&&now.away){
+      const from=plan.travel[name];
+      object.position.add(now.away);
+      heldQ.copy(object.quaternion);object.quaternion.copy(from.q).slerp(heldQ,now.e);
+      object.scale.setScalar(lerp(from.scale,spot.scale,now.e));
+    }
     return true;
+  }
+  // Where a held object's origin is in the world when its place in the chest's frame is p.
+  function heldSpot(figure,spot,p,out){
+    const pivot=spot.pivot||0;
+    out.set(p[0],p[1]+pivot-1.3,p[2]);figure.bones[B.chest].localToWorld(out);out.y-=pivot*spot.scale;
+    return out;
   }
   // Puts a mitre (origin at the brow) on the head, so that it follows every bow and nod.
   function placeWorn(figure,object){
@@ -2024,7 +2043,7 @@ const PeopleModels=(()=>{
     const qC=temp.q.copy(clav.quaternion),start=temp.v.fromArray(rest[side.clav]);
     start.add(temp.a.fromArray(rest[side.arm]).applyQuaternion(qC));
     const target=temp.b.set(m*W[0],W[1]-1.3,W[2]);
-    const direction=temp.c.subVectors(target,start),distance=clamp(direction.length(),.12,.548);
+    const direction=temp.c.subVectors(target,start),distance=clamp(direction.length(),.12,FULL_REACH);
     if(direction.lengthSq()<1e-10)direction.set(0,-1,0);else direction.normalize();
     target.copy(start).addScaledVector(direction,distance);
     const pole=temp.d.set(m*.5,-1,-.35).addScaledVector(direction,-temp.d.dot(direction));
@@ -2070,9 +2089,97 @@ const PeopleModels=(()=>{
     hand.quaternion.copy(relative);
     rot(bones[side.fing],0,0,-m*curl);
   }
+  // ---- From one pose to the next --------------------------------------------------------------------------------------
+  // With extra.dt (seconds since the last frame) a figure moves into a new pose: the body turns joint by joint while the
+  // hands travel to their new place. Without it, or with 0, the pose is simply taken.
+  const MOVING=[B.hips,B.spine,B.chest,B.neck,B.head,B.thighL,B.thighR,B.shinL,B.shinR,B.footL,B.footR];
+  const HANDS_TIME=.75,REACH_TIME=.45,POSTURE_TIME=.9,BOW_TIME=.55,STEP_TIME=.25;
+  const newArm=()=>({W:[0,0,0],D:[0,0,0],N:[0,0,0],curl:0});
+  function copyArm(to,W,D,N,curl){for(let i=0;i<3;i++){to.W[i]=W[i];to.D[i]=D[i];to.N[i]=N[i];}to.curl=curl;return to;}
+  function mixArm(to,from,e){
+    for(let i=0;i<3;i++){to.W[i]=lerp(from.W[i],to.W[i],e);to.D[i]=lerp(from.D[i],to.D[i],e);to.N[i]=lerp(from.N[i],to.N[i],e);}
+    to.curl=lerp(from.curl,to.curl,e);return to;
+  }
+  function movement(figure){
+    const T=three(),joints=()=>({hips:new T.Vector3(),turns:MOVING.map(()=>new T.Quaternion())});
+    return figure.motion||(figure.motion={body:null,bodyAge:9,bodyTime:1,shown:joints(),from:joints(),
+      arms:null,armAge:9,armTime:1,held:'',arm:{1:newArm(),[-1]:newArm()},armFrom:{1:newArm(),[-1]:newArm()},spots:{},spotsFrom:{},lean:0,twist:0});
+  }
+  // The body: call it with the new pose set on the bones; it eases them there from the pose shown before.
+  function moveBody(figure,motion,posture,detail,dt){
+    const b=figure.bones,key=posture+'|'+detail;
+    if(!dt||motion.body===null)motion.bodyAge=9;
+    else if(motion.body!==key){
+      const was=motion.body.split('|')[0],steps=/walk|stand/;
+      [motion.from,motion.shown]=[motion.shown,motion.from];
+      motion.bodyTime=was===posture?BOW_TIME:steps.test(was)&&steps.test(posture)?STEP_TIME:POSTURE_TIME;
+      // A congregation does not rise or kneel like one machine.
+      const own=(figure.app.phase||0)%1;
+      motion.bodyAge=figure.crowd&&motion.bodyTime===POSTURE_TIME?-.35*own:0;motion.bodyTime*=.9+.25*own;
+    }
+    motion.body=key;motion.bodyAge+=dt;
+    if(motion.bodyAge<motion.bodyTime){
+      const e=smooth(0,motion.bodyTime,motion.bodyAge);
+      b[B.hips].position.lerpVectors(motion.from.hips,b[B.hips].position,e);
+      MOVING.forEach((bone,i)=>{const q=temp.q.copy(motion.from.turns[i]).slerp(b[bone].quaternion,e);b[bone].quaternion.copy(q);});
+    }
+    motion.shown.hips.copy(b[B.hips].position);
+    MOVING.forEach((bone,i)=>motion.shown.turns[i].copy(b[bone].quaternion));
+  }
+  // Bends and turns towards something out of arm's length that is being taken up or put down.
+  function leanTo(figure,motion,travel,upright,dt){
+    let lean=0,twist=0;
+    if(travel&&upright)figure.root.updateWorldMatrix(true,false);
+    if(travel&&upright)for(const trip of Object.values(travel)){
+      const p=figure.root.worldToLocal(temp.v.copy(trip.p)),w=1-smooth(0,1,trip.k);
+      if(p.z<.05)continue;
+      const short=Math.hypot(Math.max(0,Math.abs(p.x)-figure._rig.sx),p.y+.1-figure._rig.shoulderY,p.z)-FULL_REACH-.05;
+      lean=Math.max(lean,clamp(short/.36,0,.62)*w);
+      const side=Math.atan2(p.x,p.z)*.6*w;if(Math.abs(side)>Math.abs(twist))twist=clamp(side,-.6,.6);
+    }
+    const e=dt?1-Math.exp(-9*dt):1,b=figure.bones;
+    motion.lean+=(lean-motion.lean)*e;motion.twist+=(twist-motion.twist)*e;
+    if(motion.lean<.002&&Math.abs(motion.twist)<.002)return;
+    const turn=(bone,x,y)=>b[bone].quaternion.multiply(temp.q.setFromEuler(temp.e.set(x,y,0,'YXZ')));
+    turn(B.hips,.5*motion.lean,0);turn(B.spine,.3*motion.lean,.5*motion.twist);turn(B.chest,.2*motion.lean,.5*motion.twist);
+    for(const thigh of [B.thighL,B.thighR])b[thigh].quaternion.premultiply(temp.q.setFromEuler(temp.e.set(-.5*motion.lean,0,0)));
+    // The eyes stay on the work rather than on the floor.
+    turn(B.head,-.25*motion.lean,0);
+  }
+  // Where each held object is in this frame: its usual place in the hands, on the way there from the place it had
+  // before, or on the way between the hands and a place in the world (plan.travel).
+  function followHeld(figure,motion,plan,e){
+    plan.now={};
+    const chest=figure.bones[B.chest],spots={};let known=false;
+    for(const [name,spot] of Object.entries(plan.at)){
+      const from=e<1&&motion.spotsFrom[name],p=from?spot.p.map((v,i)=>lerp(from[i],v,e)):spot.p,now={p,shift:null,away:null,e:1};
+      if(from)now.shift=new T3.Vector3(p[0]-spot.p[0],p[1]-spot.p[1],p[2]-spot.p[2]);
+      const trip=plan.travel&&plan.travel[name];
+      if(trip&&trip.k<1){
+        if(!known){chest.updateWorldMatrix(true,false);chest.getWorldQuaternion(heldQ2).invert();known=true;}
+        const home=heldSpot(figure,spot,p,temp.b),rise=home.y-trip.p.y;
+        now.e=smooth(0,1,trip.k);now.away=new T3.Vector3().lerpVectors(trip.p,home,now.e);
+        // Things are lifted clear of the table before they come in to the chest, and go back over its edge.
+        now.away.y=trip.p.y+rise*(rise<0?smooth(.55,1,now.e):smooth(0,Math.min(1,.45+.9*rise),now.e))+.05*Math.sin(Math.PI*now.e);
+        now.away.sub(home);
+        const local=temp.a.copy(now.away).applyQuaternion(heldQ2).divideScalar(figure.root.scale.y||1);
+        now.shift=(now.shift||new T3.Vector3()).add(local);
+      }
+      plan.now[name]=now;spots[name]=p;
+    }
+    motion.spots=spots;
+  }
+  // The hand that will lie under a vessel cannot do so while it stands on the table: it holds the vessel's side.
+  function tableGrasp(plan,name,m){
+    const spec=HELD[name],p=plan.at[name].p,stem=spec.grip==='stem';
+    if(stem&&m<0||['pole','fist','chain'].includes(spec.grip))return null;
+    return grasp([m*p[0]+(stem?.1:spec.w),p[1]+(spec.grip==='sides'?Math.max(spec.h,.035):.045),p[2]],BESIDE,true);
+  }
+  // Returns true while the figure is still on its way to the pose.
   function pose(figure,posture='stand',action='',phase=0,walking=false,orans=false,extra={}){
-    if(!figure||figure.disposed)return;
+    if(!figure||figure.disposed)return false;
     const T=three(),root=figure.root,scale=root.scale.y||1,b=figure.bones,rest=figure.rest,app=figure.app;
+    const dt=extra.dt>0?extra.dt:0,motion=movement(figure);
     for(let i=0;i<b.length;i++){b[i].position.fromArray(rest[i]);b[i].quaternion.identity();}
     const sitting=/sit/i.test(action)||posture==='sit',genuflect=/genuflect/i.test(action),kneeling=posture==='kneel'||/kneels/i.test(action);
     if(sitting){
@@ -2098,14 +2205,16 @@ const PeopleModels=(()=>{
       }
       b[B.hips].position.y-=.015*Math.abs(Math.cos(9*phase));
     }
-    const bow=/bow|kisses/i.test(action),slight=/slight|head/i.test(action);
+    const gently=/bows slightly/i.test(action),bow=/bow|kisses/i.test(action)&&!gently,slight=/slight|head/i.test(action);
     if(bow){rot(b[B.hips],.3);rot(b[B.spine],.15);rot(b[B.chest],.1);rot(b[B.neck],.05);}
-    else if(slight){rot(b[B.neck],.1);rot(b[B.head],.12);}
+    else if(slight){rot(b[B.neck],.1);rot(b[B.head],.12);if(gently){rot(b[B.spine],.1);rot(b[B.chest],.08);}}
     if(extra.peace){rot(b[B.spine],0,.15*Math.sign(extra.peace),0,'YXZ');rot(b[B.chest],0,.2*Math.sign(extra.peace),0,'YXZ');}
     if(figure.level.idle){
       const t=phase+(app.phase||0);b[B.chest].rotation.x+=.012*Math.sin(1.6*t);b[B.hips].rotation.z=.008*Math.sin(.6*t);
       if(app.vest==='lay'&&!action)b[B.head].rotation.y=.12*Math.sin(.23*t);
     }
+    moveBody(figure,motion,sitting?'sit':genuflect?'genuflect':kneeling?'kneel':walking?'walk':'stand',
+      (bow?'bow':slight?'slight':'')+(extra.peace?Math.sign(extra.peace):''),dt);
     const table=POSES;
     table.relaxed[0][0]=figure._rig?.sx+.02||.2;
     table.hold[0][1]=sitting?1.08:1.12;
@@ -2118,6 +2227,16 @@ const PeopleModels=(()=>{
     if(extra.handCandle||extra.handPalm)key='hold';
     const held=key==='hold'?null:extra.hold;
     if(held&&!['bless','sign'].includes(key))key='held';
+    leanTo(figure,motion,held&&held.travel,!sitting&&!genuflect&&!kneeling&&!walking&&!bow,dt);
+    const armKey=key+'|'+(held?held.sig:'');
+    if(!dt||motion.arms===null){motion.armAge=9;motion.spotsFrom={};}
+    else if(motion.arms!==armKey){
+      for(const m of [1,-1]){const a=motion.arm[m];copyArm(motion.armFrom[m],a.W,a.D,a.N,a.curl);}
+      motion.armAge=0;motion.armTime=held||motion.held?REACH_TIME:HANDS_TIME;motion.spotsFrom=motion.spots;
+    }
+    motion.arms=armKey;motion.held=!!held;motion.armAge+=dt;
+    const settled=smooth(0,motion.armTime,motion.armAge);
+    if(held)followHeld(figure,motion,held,settled);else motion.spots={};
     const cycle=((phase%3)+3)%3/3;
     for(const m of [1,-1]){
       let p=table[key]||table.prayer;
@@ -2141,7 +2260,17 @@ const PeopleModels=(()=>{
         D=temp.D;for(let i=0;i<3;i++)D[i]=lerp(from[i],to[i],t);
         N=SIGN_NORMAL;curl=.1;
       }
-      aim(figure,m,W,D,N,curl);
+      const arm=copyArm(motion.arm[m],W,D,N,curl);
+      if(grip){
+        const name=held.grips[m],now=held.now[name],trip=held.travel&&held.travel[name];
+        if(trip&&trip.k<1){
+          const lifted=smooth(0,.45,trip.k),table=lifted<1&&tableGrasp(held,name,m);
+          if(table)mixArm(arm,{W:table[0],D:table[1],N:table[2],curl:table[3]},lifted);
+        }
+        if(now&&now.shift){arm.W[0]+=m*now.shift.x;arm.W[1]+=now.shift.y;arm.W[2]+=now.shift.z;}
+      }
+      if(settled<1)mixArm(arm,motion.armFrom[m],settled);
+      aim(figure,m,arm.W,arm.D,arm.N,arm.curl);
     }
     const propActive=!!(extra.handCandle||extra.handPalm);
     figure.handCandle.visible=!!extra.handCandle;figure.handPalm.visible=!!extra.handPalm;
@@ -2150,6 +2279,7 @@ const PeopleModels=(()=>{
       figure.handCandle.quaternion.copy(q);figure.handPalm.quaternion.copy(q);
     }
     root.userData.peopleBox=sitting?BOXES.sit:kneeling||genuflect?BOXES.kneel:BOXES.stand;
+    return settled<1||motion.bodyAge<motion.bodyTime||motion.lean>.002;
   }
   return {levels:PEOPLE_LEVELS,appearance:peopleAppearance,buildParts,createFigure,pose,holdPlan,placeHeld,placeWorn,HELD,POSES,CORPORAL_FOLDED,recolour,setColour:recolour,rebuild,schedule,pump,pending,dispose,setEnvironment,BONES,SIDE,EYE:[0,1.76,.1],SEAT:.535,BOXES};
 })();

@@ -238,7 +238,11 @@ Object.assign(PracticeGames,(()=>{
       const chalice=P.cup(S,true),paten=P.paten(S,false),missal=P.missal(S);
       chalice.position.set(.16,.99,-.3);paten.position.set(-.1,.99,-.28);missal.position.set(-.5,1.0,-.42);missal.rotation.y=Math.PI;missal.scale.setScalar(.75);S.scene.add(chalice,paten,missal);
       const host=new THREE.Group();S.tube(host,.1,.1,.012,S.mat('#fbf3dc'));
-      const inHand={host,chalice:P.cup(S,true),bread:P.paten(S,true)};
+      // The Host lies on the paten. The Priest's hands fetch each thing from its place on the altar and put it back there.
+      const things={host,chalice,bread:paten},places={chalice:chalice.position.clone(),bread:paten.position.clone(),host:paten.position.clone().add(V(0,.03,0))};
+      const taken={host:0,chalice:0,bread:0},flat=new THREE.Quaternion();
+      let wanted=[],kneel=false;
+      paten.add(host);host.position.set(0,.03,0);
       const priest=S.person({...vestFor('Priest'),seed:'bellP',x:0,z:-1.02});
       // Two other servers kneel at the sides; the player has the bell.
       for(const s of [-1,1]){const p=S.person({...vestFor('Server'),seed:'bellS'+s,x:s*1.02,z:.35,turn:Math.PI-s*.45});p.set('kneel');}
@@ -249,12 +253,31 @@ Object.assign(PracticeGames,(()=>{
       const waves=[0,1,2].map(()=>{const m=S.ownMat({color:'#ffd35c',transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false}),o=S.part(S.scene,new THREE.RingGeometry(.92,1,40),m,0,.55,1.4);return {o,m,at:9};});
       S.view({at:[0,1.17,-.1],dir:[0,.17,1],w:2.3,h:2.35,d:.55},1);S.orbit.maxYaw=.3;S.orbit.maxPitch=.12;
       function pose(beat){
-        const p=beat.pose,at=n=>/^(bread|host)/.test(n);
-        priest.set('stand',p==='orans',p==='over'?'hands extended over the gifts':p==='genuflect'?'genuflects':p==='breadBow'||p==='cupBow'?'bows':'');
-        const cup=/^cup|chalice|both/.test(p),bread=at(p),held=[...(bread?['host']:[]),...(p==='both'?['bread']:[]),...(cup?['chalice']:[])];
-        priest.hold(Object.fromEntries(held.map(n=>[n,inHand[n]])));
-        chalice.visible=!cup;paten.visible=p!=='both';
+        const p=beat.pose;
+        // He bows slightly for the words, and genuflects once his hands are empty.
+        kneel=p==='genuflect';
+        if(!kneel)priest.set('stand',p==='orans',p==='over'?'hands extended over the gifts':p==='breadBow'||p==='cupBow'?'bows slightly':'');
+        wanted=[...(/^(bread|host)/.test(p)?['host']:[]),...(p==='both'?['bread']:[]),...(/^cup|chalice|both/.test(p)?['chalice']:[])];
         raised=p==='host'?.78:p==='chalice'?.66:p==='both'?.3:.04;
+      }
+      function handle(dt){
+        // The Host and chalice rise slowly, so that the right moment can be seen coming.
+        rise+=(raised-rise)*Math.min(1,dt*3);
+        const quick=S.calm();
+        for(const n of Object.keys(taken)){
+          if(wanted.includes(n))taken[n]=quick?1:Math.min(1,taken[n]+dt/.6);
+          else if(taken[n]&&(quick||rise<.3))taken[n]=quick?0:Math.max(0,taken[n]-dt/.6);
+        }
+        const held=Object.keys(taken).filter(n=>taken[n]>0);
+        if(held.join()!==Object.keys(priest.holding).join()){
+          priest.hold(Object.fromEntries(held.map(n=>[n,things[n]])));
+          for(const n of Object.keys(taken))if(!taken[n]){
+            const o=things[n];if(n==='host'){paten.add(o);o.position.set(0,.03,0);}else{S.scene.add(o);o.position.copy(places[n]);}
+            o.quaternion.identity();o.scale.setScalar(1);
+          }
+        }
+        if(kneel&&!held.length){kneel=false;priest.set('stand',false,'genuflects');}
+        priest.lift(rise,Object.fromEntries(held.map(n=>[n,{p:places[n],q:flat,scale:1,k:taken[n]}])));
       }
       function ask(){
         const beat=state.beats[state.index];c.progress(state.index,state.beats.length);
@@ -290,8 +313,7 @@ Object.assign(PracticeGames,(()=>{
             c.later(2000,()=>c.finish(practiceAltarBellResult(state)));
           }else if(!over&&state.index!==shown){shown=state.index;pose(state.beats[shown]);if(shown)ask();}
           if(sayAt>0){sayAt-=dt;if(sayAt<=0)c.say('');}
-          // The Host and chalice rise slowly, so that the right moment can be seen coming.
-          rise+=(raised-rise)*Math.min(1,dt*3);priest.lift(rise);
+          handle(dt);
           halo.material.opacity=Math.max(0,Math.min(.5,(rise-.35)*1.4));halo.position.y=1.2+rise;
           ringing=Math.max(0,ringing-dt*1.1);
           hold.rotation.z=Math.sin(S.clock*34)*.32*Math.min(1,ringing*1.6);hold.position.y=.38+(ringing>0?.05:0);

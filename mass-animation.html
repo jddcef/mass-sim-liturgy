@@ -272,7 +272,9 @@ function render(){
   for(const k in PEL){
     if(k.endsWith('_flame'))continue;
     const st=propAt(cur,k,u,pos), q=resolveProp(st,pos,k);
-    PEL[k].setAttribute('transform',`translate(${q[0]},${q[1]})`);
+    // The spread corporal is placed by its corner, and lies under the paten and chalice.
+    const spread=k==='corporal'&&Math.abs(q[0]-500)<60;
+    PEL[k].setAttribute('transform',`translate(${q[0]+(spread?16:0)},${q[1]-(spread?12:0)})`+(spread?' scale(1.4,1)':''));
     PEL[k].setAttribute('opacity',st.h?0:1);
   }
   const fl=1+Math.sin(wall*14)*.25; PEL.cand1_flame.setAttribute('r',2.4*fl); PEL.cand2_flame.setAttribute('r',2.4*fl);

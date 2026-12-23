@@ -853,6 +853,45 @@ vm.runInContext(fs.readFileSync('mass-rite-exposition.js','utf8')+'\n'+fs.readFi
   console.log('Passed '+funCount+' Funeral Mass scenarios and '+funFrames+' sampled frames.');
 `,context);
 
+// Things on the altar are taken and put down by somebody who can reach them, and the vessels shown to the people
+// leave the altar and come back to it smoothly.
+vm.runInContext(`
+{
+  const REACHABLE=60,requests=[],far=new Set();
+  let handled=0,shown=0;
+  for(let mask=0;mask<32;mask++)requests.push({deacon:!!(mask&1),servers:!!(mask&2),lector:!!(mask&4),incense:!!(mask&8),bothKinds:!!(mask&16)});
+  for(const deacon of [false,true])for(const bothKinds of [false,true])requests.push({deacon,bothKinds,emhc:true,lector:true},{deacon,bothKinds,reservedCommunion:true},{deacon,bothKinds,emhc:true,reservedCommunion:true,serverCount:2});
+  requests.push({bishop:true,deacon:true,serverCount:5},{deacon:true,deaconCommunion:true},{holyThursday:true,deacon:true},{serverCount:1},{baptism:true},{funeral:true,deacon:true});
+  for(const request of requests){
+    buildScenario(request);
+    STEPS.forEach((step,i)=>{
+      for(const name of ['bread','chalice','ciborium','corporal','missal'])for(const event of step.props?.[name]||[]){
+        const t=event.by?event.t:event.at&&event.a;
+        if(t===undefined||t===0||t===false)continue;
+        const before=propAt(i,name,Math.max(0,t-1e-4),Object.fromEntries(Object.keys(ACTORS).map(a=>[a,actorAt(i,a,t)])));
+        const place=event.by?!before.by&&before.at:event.at,who=event.by||before.by;
+        if(!place||!who||place[1]<136||place[1]>206||place[0]<400||place[0]>600)continue;
+        // The corporal is placed by its corner, but any point along it will do for the hands.
+        const p=actorAt(i,who,t),x=Math.max(place[0],Math.min(place[0]+(name==='corporal'?40:0),p[0]));handled++;
+        if(Math.hypot(p[0]-x,p[1]-place[1])>REACHABLE)far.add(name+' and '+who+' in '+step.title+' '+JSON.stringify(request));
+      }
+      for(const name of ['host','bread','chalice']){
+        let last=0,top=0;
+        for(let k=0;k<=step.dur*50;k++){
+          const up=elevationAt(step,name,k/(step.dur*50)),height=up?up.k*(1+up.lift):0;
+          assert.ok(Math.abs(height-last)<.06,name+' moves smoothly in '+step.title);
+          last=height;top=Math.max(top,up?up.k:0);
+        }
+        if(top){shown++;assert.equal(top,1,name+' is fully in the hands in '+step.title);assert.ok(last<.06,name+' is back on the altar after '+step.title);}
+      }
+    });
+  }
+  assert.deepEqual([...far].slice(0,5),[],'out of reach on the altar');
+  assert.ok(handled>200&&shown>50);
+  buildScenario({});
+  console.log('Passed '+handled+' things taken from or put on the altar and '+shown+' elevations.');
+}`,context);
+
 // Chancel arch (mass-features.js): no sampled minister walk passes through a chancel wall outside its openings.
 {
   const features=fs.readFileSync('mass-features.js','utf8');

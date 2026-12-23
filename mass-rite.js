@@ -1,5 +1,7 @@
 // ---------- geometry ----------
 const ALT_P=[500,122], ALT_D=[452,122], CHAIR=[500,58], DCHAIR=[450,62], AMBO=[200,222];
+// Where the vessels, linen and book stand on the altar: within reach of the Priest and Deacon behind it.
+const ON_ALTAR={bread:[500,150],chalice:[481,152],ciborium:[463,154],ciborium2:[446,152],corporal:[474,166],missal:[540,156]};
 const HOME={P:CHAIR,D:DCHAIR,X:[640,55],C1:[680,55],C2:[720,55],T:[760,55],S:[805,78],L:[395,368],L2:[365,368],Ps:[335,368],U:[875,745],E:[735,402],G1:[600,745],G2:[640,745],MB:[372,62],CB:[408,62],K:[605,368],SP:[675,368],BP:[605,402],GP:[675,402],FD:[440,830],FM:[605,368]};
 const M=(p,a=0,b=0.6)=>({p,a,b});
 
@@ -145,8 +147,8 @@ const STEPS=[
 {part:'Liturgy of the Eucharist',title:'Preparation of the Altar',dur:10,posture:'sit',
  text:'The Offertory Chant begins. The Deacon and ministers bring the corporal, purificator, chalice, pall and Missal from the credence table and place them on the altar.',
  ref:'Order of Mass 21; GIRM 73–74, 139, 178',
- mv:{D:M([[262,232],[375,215],[375,122],ALT_D],0,.35),S:[M([[850,100]],0,.1),M([[640,152]],.18,.42),M([[850,100]],.62,.78),M([[805,78]],.8,.9)]},
- props:{corporal:[{by:'S',t:.11},{at:[500,168],a:.48,b:.56}],missal:[{by:'S',t:.11},{at:[570,160],a:.5,b:.58}],chalice:[{by:'S',t:.11},{at:[540,170],a:.52,b:.6}]},
+ mv:{D:M([[262,232],[375,215],[375,122],ALT_D],0,.35),S:[M([[850,100]],0,.1),M([[625,112],[518,122]],.14,.42),M([[625,112],[850,100]],.66,.82),M([[805,78]],.84,.94)]},
+ props:{corporal:[{by:'S',t:.11},{at:ON_ALTAR.corporal,a:.45,b:.51}],missal:[{by:'S',t:.11},{at:ON_ALTAR.missal,a:.59,b:.65}],chalice:[{by:'S',t:.11},{at:ON_ALTAR.chalice,a:.52,b:.58}]},
  acts:{D:[['spreads the corporal',.46,.6]]},
  say:[['ppl','♪ Offertory Chant ♪',.03,1]]},
 {part:'Liturgy of the Eucharist',title:'Presentation of the Gifts',dur:12,posture:'sit',
@@ -161,7 +163,7 @@ const STEPS=[
  text:'At the altar the Priest holds the paten with the bread slightly raised and says the prayer of blessing in a low voice. The Deacon pours wine and a little water into the chalice while the Priest prays quietly. The Priest holds the chalice slightly raised, says the second prayer and places it on the corporal. If there is no singing, the people may respond aloud. The Priest then bows profoundly and prays quietly.',
  ref:'Order of Mass 23–27; GIRM 141–143, 178',
  mv:{P:M([[625,250],[625,122],ALT_P],0,.3),D:M([[375,250],[375,122],ALT_D],0,.3),S:[M([[630,150]],.4,.52),M([[850,100]],.6,.8),M([[805,78]],.88,1)]},
- props:{bread:[{at:[500,160],a:.3,b:.35}],wine:[{by:'S',t:.57},{at:[886,142],a:.8,b:.86}]},
+ props:{bread:[{at:ON_ALTAR.bread,a:.3,b:.35}],wine:[{by:'S',t:.57},{at:[886,142],a:.8,b:.86}]},
  raise:[['host-low',.33,.5],['chalice-low',.65,.82]],
  acts:{D:[['pours wine and a little water',.5,.62]],P:[['bows profoundly',.9,1]]},
  say:[['P','(low voice) Blessed are you, Lord God of all creation…',.33,.5],['P','(quietly) By the mystery of this water and wine may we come to share in the divinity of Christ who humbled himself to share in our humanity.',.5,.63],['P','(low voice) Blessed are you… fruit of the vine…',.65,.82],['ppl','Blessed be God for ever.',.83,.95]]},
@@ -206,13 +208,13 @@ const STEPS=[
  text:'The words of the Lord are spoken clearly and distinctly. The Priest takes the bread, holds it slightly raised above the altar and bows slightly as he says the words of Institution. He shows the consecrated host to the people and places it again on the paten. Then he genuflects in adoration. The bell may be rung, and the host incensed, when it is shown to the people.',
  ref:'GIRM 79d, 150, 179',
  acts:{D:[['kneels',0,1]],S:[['rings the bell',.47,.7]],T:[['incenses the Host (3 swings)',.45,.7]],P:[['bows slightly, says the words',.06,.4],['shows the Host to the people',.45,.72],['genuflects',.76,.95]]},
- raise:[['host',.45,.72]],bell:[[.47,.52],[.56,.61],[.65,.7]],smoke:[['T',0,1]],
+ take:[['host',.04,.45]],raise:[['host',.45,.72]],bell:[[.47,.52],[.56,.61],[.65,.7]],smoke:[['T',0,1]],
  say:[['P','…TAKE THIS, ALL OF YOU, AND EAT OF IT, FOR THIS IS MY BODY, WHICH WILL BE GIVEN UP FOR YOU.',.06,.42]]},
 {part:'Liturgy of the Eucharist',title:'Consecration: the Chalice',dur:12,posture:'kneel',
  text:'In the same way the Priest takes the chalice and says the words over it. He shows the chalice to the people, places it on the corporal and genuflects in adoration. The bell may be rung and incense offered as before.',
  ref:'GIRM 79d, 150, 179',
  acts:{D:[['kneels',0,1]],S:[['rings the bell',.47,.7]],T:[['incenses the Chalice (3 swings)',.45,.7]],P:[['says the words',.06,.4],['shows the Chalice to the people',.45,.72],['genuflects',.76,.95]]},
- raise:[['chalice',.45,.72]],bell:[[.47,.52],[.56,.61],[.65,.7]],smoke:[['T',0,1]],
+ take:[['chalice',.04,.45]],raise:[['chalice',.45,.72]],bell:[[.47,.52],[.56,.61],[.65,.7]],smoke:[['T',0,1]],
  say:[['P','…TAKE THIS, ALL OF YOU, AND DRINK FROM IT, FOR THIS IS THE CHALICE OF MY BLOOD…  DO THIS IN MEMORY OF ME.',.06,.42]]},
 {part:'Liturgy of the Eucharist',title:'The Mystery of Faith',dur:9,posture:'kneel',
  text:'The Priest says "The mystery of faith," and the people respond with one of the acclamations. The Deacon rises.',
@@ -262,15 +264,15 @@ const STEPS=[
 {part:'Communion Rite',title:'Holy Communion',dur:24,posture:'kneel',
  text:'Facing the altar, the Priest says a prayer quietly and reverently receives the Body of Christ, then the Blood. He gives Communion to the Deacon and ministers. The faithful then approach in procession. Showing each a host slightly raised, he says "The Body of Christ," and the communicant replies "Amen." Meanwhile the Communion Chant is sung.',
  ref:'Order of Mass 133–137; GIRM 86–87, 158–161, 182',
- mv:{P:[M([[625,122],[625,262],[470,292]],.22,.32),M([[625,262],[625,122],ALT_P],.92,1)],D:[M([[375,122],[375,262],[530,292]],.22,.32),M([[375,262],[375,122],ALT_D],.92,1)]},
- props:{bread:[{by:'P',t:.2},{at:[500,160],a:.985,b:1}],chalice:[{by:'D',t:.2},{at:[540,170],a:.985,b:1}]},
+ mv:{P:[M([[625,122],[625,262],[470,292]],.22,.32),M([[625,262],[625,122],ALT_P],.9,.985)],D:[M([[375,122],[375,262],[530,292]],.22,.32),M([[375,262],[375,122],ALT_D],.9,.985)]},
+ props:{bread:[{by:'P',t:.2},{at:ON_ALTAR.bread,a:.985,b:1}],chalice:[{by:'D',t:.2},{at:ON_ALTAR.chalice,a:.985,b:1}]},
  acts:{P:[['receives Communion',.03,.13],['gives Communion to the Deacon',.13,.2]],D:[['receives Communion',.13,.2]]},
  special:{type:'communion',a:.33,b:.9},
  say:[['P','(quietly) May the Body of Christ keep me safe for eternal life.',.03,.13],['P','The Body of Christ.',.34,.46],['ppl','Amen.',.46,.52],['D','The Blood of Christ.',.52,.62],['ppl','♪ Communion Chant ♪',.62,.92]]},
 {part:'Communion Rite',title:'Purification & Sacred Silence',dur:12,posture:'kneel',
  text:'When Communion is over, the Deacon (or the Priest) consumes any of the Blood that remains, and the hosts that remain are placed in the tabernacle. The sacred vessels are purified at the credence table or the altar. The Priest returns to the chair. A period of sacred silence may follow, or a psalm or hymn of praise may be sung.',
  ref:'Order of Mass 137–138; GIRM 88, 163–164, 183',
- mv:{P:M([[560,90],CHAIR],.15,.35),D:[M([[640,140],[838,140]],.15,.4),M([[700,95],DCHAIR],.82,.98)],S:[M([[620,152]],.18,.32),M([[850,100]],.4,.55),M([[805,78]],.7,.85)]},
+ mv:{P:M([[560,90],CHAIR],.15,.35),D:[M([[640,140],[838,140]],.15,.4),M([[700,95],DCHAIR],.82,.98)],S:[M([[625,112],[518,122]],.16,.32),M([[625,112],[850,100]],.4,.55),M([[805,78]],.7,.85)]},
  props:{chalice:[{by:'D',t:.1},{at:[888,128],a:.75,b:.8}],bread:[{by:'D',t:.1},{hide:true,t:.78}],corporal:[{by:'S',t:.34},{at:[866,120],a:.56,b:.62}]},
  acts:{D:[['purifies the vessels',.42,.75]]},
  say:[['ppl','(sacred silence)',.45,1]]},
@@ -338,7 +340,7 @@ const PROP_DEF={
 const START_PROPS={
   corporal:{at:[866,120]},missal:{at:[845,120]},chalice:{at:[888,128]},ewer:{at:[850,144]},
   bread:{at:[612,770]},wine:{at:[632,770]},gospels:{by:'D'},cross:{by:'X'},cand1:{by:'C1'},cand2:{by:'C2'},thurible:{by:'T'},
-  collection:{at:[875,745],h:true},ciborium:{at:[866,152],h:true},ciborium2:{at:[455,170],h:true},
+  collection:{at:[875,745],h:true},ciborium:{at:[866,152],h:true},ciborium2:{at:ON_ALTAR.ciborium2,h:true},
   monstrance:{at:[500,160],h:true},lunette:{at:[137,85],h:true},
   mitre:{at:[1180,190],h:true},staff:{at:[1180,190],h:true},
   chrism:{at:[878,138],h:true},
@@ -382,10 +384,33 @@ function propAt(i,name,u,pos){
     else if(e.hide!==undefined){ if(u>=e.t) st.h=e.hide; }
     else if(e.at){
       if(u>=e.b) st={at:e.at,h:st.h};
-      else if(u>e.a){ const p0=resolveProp(st,pos,name); st={at:lerp(p0,e.at,ease((u-e.a)/(e.b-e.a))),h:st.h}; break; }
+      else if(u>e.a){ const p0=resolveProp(st,pos,name); st={at:lerp(p0,e.at,ease((u-e.a)/(e.b-e.a))),to:e.at,h:st.h}; break; }
     }
   }
   return st;
+}
+// Vessels held above the altar. raise:[[type,a,b]] shows or lifts them; take:[[type,a,b]] is the moment before, when the
+// Priest holds them only slightly raised while he says the words. Times are part of the step, like everything else.
+const ELEVATION={host:.7,chalice:.56,taken:.24,low:.3,both:.36};
+const ELEVATION_TIMES={reach:.45,up:1.1,down:1.2,change:.9};
+const elevatedVessels=type=>type==='both'?['bread','chalice']:type==='host'?['host']:type==='host-low'?['bread']:['chalice'];
+// Where a vessel is between the altar (k=0) and the hands (k=1), and how high (metres) the hands lift it. Null when
+// nobody is lifting it. k is 0 while the hands reach for it, and again by the time they let go.
+function elevationAt(step,name,u){
+  const height=type=>type==='both'?ELEVATION.both:type.endsWith('-low')?ELEVATION.low:ELEVATION[name];
+  const parts=[...(step.take||[]).map(([type,a,b])=>({type,a,b,lift:ELEVATION.taken})),...(step.raise||[]).map(([type,a,b])=>({type,a,b,lift:height(type)}))]
+    .filter(p=>elevatedVessels(p.type).includes(name)).sort((x,y)=>x.a-y.a);
+  let i=parts.length-1;while(i>=0&&u<parts[i].a)i--;
+  if(i<0||u>parts[i].b)return null;
+  // Taking the vessel and then showing it is one movement.
+  let first=i,last=i;
+  while(first>0&&parts[first].a-parts[first-1].b<1e-6)first--;
+  while(last<parts.length-1&&parts[last+1].a-parts[last].b<1e-6)last++;
+  const T=ELEVATION_TIMES,since=(u-parts[first].a)*step.dur,left=(parts[last].b-u)*step.dur;
+  const pace=Math.min(1,(since+left)/(T.reach+T.up+T.down+.3));
+  const k=Math.max(0,Math.min(1,(since-T.reach*pace)/(T.up*pace),left/(T.down*pace)));
+  const before=parts[Math.max(first,i-1)].lift;
+  return {k,lift:before+(parts[i].lift-before)*ease((u-parts[i].a)*step.dur/T.change)};
 }
 const POST_VAL={stand:1,sit:.62,kneel:.38};
 function postureList(i){const p=STEPS[i].posture;return typeof p==='string'?[[p,0]]:p;}
