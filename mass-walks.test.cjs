@@ -214,6 +214,46 @@ vm.runInContext(`
     });
   }
 
+  // At a funeral the coffin goes with its bearer without a jump, stays inside the walls and comes to rest beside the candle
+  // and the holy-water stand; as long as it stands there everybody goes round it.
+  function checkCoffin(where,seats=null){
+    const F=FUNERAL_PLACES,rest=floorAt(F.rest),bearer=standAt(F.directorRest),water=floorAt(F.stand),drawn=besideCoffin(F.stand);
+    assert.ok(metresApart(rest,besideBearer(bearer,'coffin'))<1e-9,'the coffin is put down where it was brought '+where);
+    assert.ok(metresApart(water,[rest[0]+drawn[0],rest[1]+drawn[1]])<1e-9,'the holy water stands on its stand '+where);
+    let last=null,carried=0,passed=0;
+    STEPS.forEach((step,i)=>{
+      const count=Math.ceil(step.dur*FPS);
+      let walked=0;
+      for(let k=0;k<=count;k++){
+        const u=k/count,positions={FD:actorAt(i,'FD',u)},state=propAt(i,'coffin',u,positions);
+        if(state.h||state.by&&positions.FD[1]>=842){last=null;continue;}
+        const at=state.by?coffinSpot(i,state.by,u):floorAt(state.at),far=walkedBy(i,'FD',u);
+        if(last)assert.ok(metresApart(last,at)<=(k?far-walked:0)*1.5+1e-6,'the coffin jumps '+metresApart(last,at).toFixed(2)+' m in '+step.title+' '+where);
+        assert.ok(insideWalls(at),'the coffin is taken through a wall in '+step.title+' '+where);
+        last=at;walked=far;if(state.by&&k)carried++;
+      }
+      if(!coffinStands(i))return;
+      const follow=(way,who)=>{for(let metres=0;metres<=way.length;metres+=.1){
+        passed++;assert.ok(clearOf(alongRoute(way,metres),coffinBox())>.1,who+' walks into the coffin in '+step.title+' '+where);
+      }};
+      for(const role of Object.keys(ACTORS))if(scenario.visible.has(role))for(const part of walksOf(i,role).parts)follow(part,role);
+      if(step.special?.type!=='communion')return;
+      const people=seats?seats.map(({x,z})=>[RealParishSpace.worldToPlan(x,z,walkSpace()),[x,z]]):crowd.map(home=>[home]);
+      people.forEach(([home,spot],n)=>{
+        if(clearOf(spot||floorAt(home),coffinBox())<WALK_CLEARANCE)return; // a few churches have a bench where it stands
+        const walk=crowdWalk(step,n,people.length,home,spot);
+        if(walk)for(const way of [walk.there,walk.back])follow(way,'person '+n);
+      });
+    });
+    assert.ok(carried>100&&passed>100,'the coffin is brought and passed '+where);
+  }
+  for(const [name,positions] of Object.entries(LAYOUTS)){
+    churchLayout=structuredClone(positions);
+    for(const request of [{...five,funeral:true},{serverCount:0,funeral:true},{rite:'funeral',serverCount:3,deacon:true}]){
+      scenario=buildScenario(request);checkCoffin('in '+name+' '+JSON.stringify(request));
+    }
+  }
+
   // The parish churches have their own shapes and scales: there, too, nobody jumps, runs, stands in the furniture or walks
   // through a wall.
   churchLayout=structuredClone(LAYOUTS.opening);
@@ -237,7 +277,12 @@ vm.runInContext(`
     const [font,table]=[middle('font'),middle('font table')],drawn=besideFont(BAPTISM_PLACES.table);
     assert.ok(metresApart(table,[font[0]+drawn[0],font[1]+drawn[1]])<1e-9&&metresApart(table,floorAt(BAPTISM_PLACES.garment))<1e-9,'the font table in '+parish.name);
     scenario=buildScenario(three);
-    checkWalls(space,RealParishSpace.generatePews(space).seats,'in '+parish.name);
+    const pews=RealParishSpace.generatePews(space).seats;
+    checkWalls(space,pews,'in '+parish.name);
+    scenario=buildScenario({...five,funeral:true});
+    checkCoffin('in '+parish.name,pews);
+    checkWalls(space,pews,'at a funeral in '+parish.name);
+    scenario=buildScenario(three);
     if(n%41)return;
     play('in '+parish.name);
   });

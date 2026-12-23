@@ -348,7 +348,11 @@ const ALTAR_SIZES={small:.8,standard:1,large:1.3};
 function setAltarSize(size){
   const scale=(typeof RealParishShells!=='undefined'&&RealParishShells.space()?.altarScale)||1;
   const factor=(ALTAR_SIZES[size]||1)*scale;
-  altarParts.forEach(part=>{part.scale.x=factor;part.scale.z=scale;});
+  altarParts.forEach(part=>{
+    part.scale.x=factor;part.scale.z=scale;
+    const {front,z}=part.userData; // the cloth hangs down the front of the altar, however deep that is
+    if(front)part.position.z=z+front*(scale-1);
+  });
   altarFootprint=[factor,scale];
   if(walkSpace())refreshFurniture(); // in the parish churches the chairs and the bench keep clear of the altar
 }
@@ -699,8 +703,7 @@ function buildFuneralStands(){
   funeralGroup=new THREE.Group();
   const origin=world(FUNERAL_PLACES.rest);
   funeralGroup.position.set(origin.x,0,origin.z);
-  const local=p=>{const w=world(p);return [w.x-origin.x,w.z-origin.z];};
-  const [cx,cz]=local(FUNERAL_PLACES.paschal);
+  const [cx,cz]=besideCoffin(FUNERAL_PLACES.paschal); // the distances the walks and the objects use (mass-walks.js)
   cylinder(funeralGroup,cx,.06,cz,.16,.18,.12,'#b58d40','gold');
   cylinder(funeralGroup,cx,.6,cz,.035,.035,1,'#b58d40','gold');
   cylinder(funeralGroup,cx,1.1,cz,.07,.05,.04,'#b58d40','gold');
@@ -708,7 +711,7 @@ function buildFuneralStands(){
   box(funeralGroup,cx,1.48,cz+.051,.012,.16,.004,'#c0392b',false);
   box(funeralGroup,cx,1.5,cz+.051,.1,.012,.004,'#c0392b',false);
   markGlow(sphere(funeralGroup,cx,1.77,cz,.04,'#ffbf50',false),'flame');
-  const [sx,sz]=local(FUNERAL_PLACES.stand);
+  const [sx,sz]=besideCoffin(FUNERAL_PLACES.stand);
   cylinder(funeralGroup,sx,.04,sz,.14,.16,.08,'#9a9a9a','silver');
   cylinder(funeralGroup,sx,.45,sz,.025,.025,.8,'#9a9a9a','silver');
   cylinder(funeralGroup,sx,.87,sz,.13,.08,.06,'#9a9a9a','silver');
@@ -767,6 +770,7 @@ function buildChurch(){
     box(scene,altar.x,altar.y+1.26,altar.z,5.1,.16,1.6,'#fffae9'),
     box(scene,altar.x,altar.y+1.03,altar.z+.83,5.1,.4,.035,'#f5f0e4')
   ];
+  Object.assign(altarParts[2].userData,{front:.83,z:altarParts[2].position.z});
   collectFurniture('altar',fixtureStart);
   fixtureStart=scene.children.length;
   const ambo=world([200,245]);
@@ -1329,11 +1333,7 @@ function objectHeight(name,state,p){
 
 // Puts down or carries along an object: with its bearer, sliding between two places, or where it stands.
 function placeObject(name,state,p,positions,spots){
-  const where=({by,at})=>{
-    if(!by)return floorAt(at);
-    const own=floorAt(positions[by]),[x,z]=floorAt(resolveProp({by},positions,name));
-    return [spots[by][0]+x-own[0],spots[by][1]+z-own[1]];
-  };
+  const where=({by,at})=>!by?floorAt(at):name==='coffin'||name==='drape'?coffinSpot(cur3d,by,progress3d):besideBearer(spots[by],name);
   const {slide}=state,object=objects[name];
   object.position.copy(onFloor(slide?lerp(where(slide.from),floorAt(slide.to),slide.k):where(state)));
   if(!slide){object.position.y=objectHeight(name,state,p);return;}

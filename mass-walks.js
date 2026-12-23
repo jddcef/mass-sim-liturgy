@@ -27,7 +27,7 @@ function floorOf(mapped){
   return space?RealParishSpace.planToWorld(mapped,space):[(mapped[0]-500)*SCALE,(mapped[1]-440)*SCALE];
 }
 // Metres on the floor for a point of the reference plan. Only for places: a walk needs walkSpot or walkRoute.
-const floorAt=p=>nearFont(p)||floorOf(layoutPoint(p));
+const floorAt=p=>nearFont(p)||nearCoffin(p)||floorOf(layoutPoint(p));
 // The font, its table, the paschal candle and the places round them keep their real distances from each other, also
 // where a parish church squeezes the plan: they are one group in the scene (buildFont in mass-3d.js).
 const FONT_ZONE=[285,420,740,835];
@@ -37,6 +37,34 @@ function nearFont(p){
   if(p[0]<left||p[0]>right||p[1]<top||p[1]>bottom||!walkOptions().baptism||typeof BAPTISM_PLACES==='undefined')return null;
   const font=floorOf(layoutPoint(BAPTISM_PLACES.font)),[dx,dz]=besideFont(p),at=[font[0]+dx,font[1]+dz];
   return insideWalls(at,BODY[1])?at:null;
+}
+// At a funeral the same holds for the places round the coffin, inside the door and before the altar (FUNERAL_PLACES in
+// mass-scenarios.js), and for the candle and the holy-water stand beside it (buildFuneralStands in mass-3d.js).
+const besideCoffin=(p,centre=FUNERAL_PLACES.rest)=>p.map((n,i)=>(n-centre[i])*SCALE);
+const COFFIN=[.34,1.02]; // half its width and length, under the pall
+function nearCoffin(p){
+  if(!walkOptions().funeral||typeof FUNERAL_PLACES==='undefined'||!Object.values(FUNERAL_PLACES).some(([x,y])=>x===p[0]&&y===p[1]))return null;
+  const {coffin}=floorState(),centre=p[1]>600?'door':'rest';
+  if(!coffin.has(centre))coffin.set(centre,roomForCoffin(FUNERAL_PLACES[centre]));
+  const [x,z]=coffin.get(centre),[dx,dz]=besideCoffin(p,FUNERAL_PLACES[centre]);
+  return [x+dx,z+dz];
+}
+// Where the walls or the front benches leave no room, the coffin and the places round it move together to the nearest
+// spot that does.
+function roomForCoffin(centre){
+  const from=floorOf(layoutPoint(centre)),atDoor=q=>q[1]>600;
+  if(!walkSpace())return from;
+  const round=Object.values(FUNERAL_PLACES).filter(q=>atDoor(q)===atDoor(centre)).map(q=>besideCoffin(q,centre));
+  const foot=floorOf([500,310])[1]+.6;             // one person can stand between the sanctuary step and the coffin
+  const front=[HOME.FM,HOME.L].map(floorOf),[w,l]=COFFIN; // the family and the reader in the benches on either side
+  const fits=([x,z])=>z-l>=foot&&front.every(q=>Math.abs(q[0]-x)>=w+.15||Math.abs(q[1]-z)>=l+.15)&&
+    round.every(([dx,dz])=>insideWalls([x+dx,z+dz],BODY[1]))&&[-w,w].every(dx=>[-l,0,l].every(dz=>insideWalls([x+dx,z+dz])));
+  if(fits(from))return from;
+  for(let far=.1;far<=4;far+=.1)for(let i=0;i<24;i++){
+    const at=[from[0]+far*Math.cos(i*Math.PI/12),from[1]+far*Math.sin(i*Math.PI/12)];
+    if(fits(at))return at;
+  }
+  return from;
 }
 // Where a movable fixture stands. Its position is already part of the chosen layout, so it is not mapped again.
 const fixtureFloor=q=>floorOf(typeof ChurchProfiles==='undefined'?q:ChurchProfiles.mapNave(q));
@@ -48,20 +76,38 @@ function floorHeight(spot){
   return spot[1]<top?.32:spot[1]<foot?.32*(foot-spot[1])/(foot-top):0;
 }
 
+// Where something is that somebody has with them: at its real distance from the bearer, whatever the plan does there.
+const besideBearer=(spot,name)=>PROP_DEF[name].off.map((n,i)=>spot[i]+n*SCALE);
+
 // ---------- the current church ----------
 // What is worked out below is kept: the furniture and the ways round it until the church changes, and the walks and
 // clocks of the steps until the church or the celebration changes.
 let altarFootprint=[1,1]; // width and depth factors, set by setAltarSize in mass-3d.js
 let floorCache=null,stepCache=null;
+// From the entrance until it is taken out the coffin stands before the altar, and everybody goes round it. The ways of
+// those steps are kept apart from the others.
+let coffinInWay=false;
+const newWays=()=>({route:null,corners:null,nodes:new Map(),ways:new Map()});
+const waysNow=()=>(floorCache||floorState())[coffinInWay?'pastCoffin':'open'];
+// Whether it stands there while somebody walks in step i, or is put down before that walk ends at moment `end`.
+function coffinStands(i,end=0){
+  const coffin=starts[i]?.props.coffin;
+  return !!coffin&&!coffin.h&&(!!coffin.at||(STEPS[i].props?.coffin||[]).some(e=>e.at&&e.a<end));
+}
+const coffinBox=()=>{const [x,z]=floorAt(FUNERAL_PLACES.rest),[w,l]=COFFIN;return {name:'coffin',box:[x-w,x+w,z-l,z+l]};};
+function inStep(i,end,work){
+  coffinInWay=coffinStands(i,end);
+  try{return work();}finally{coffinInWay=false;}
+}
 const walkOptions=()=>typeof scenario!=='undefined'&&scenario?scenario.options:{};
 const naveIsFull=()=>typeof naveStyle!=='undefined'&&naveStyle==='full';
 function floorState(){
   const options=walkOptions();
   const key=[walkSpace(),typeof ChurchProfiles==='undefined'?null:ChurchProfiles.active,sanctuaryShape,naveIsFull(),
-    !!options.baptism,!!options.nativity,...altarFootprint];
+    !!options.baptism,!!options.nativity,!!options.funeral,...altarFootprint];
   for(const name in LAYOUT_DEFAULTS)key.push(churchLayout[name][0],churchLayout[name][1]);
   if(!floorCache||key.some((value,i)=>value!==floorCache.key[i])){
-    floorCache={key,obstacles:null,walls:undefined,route:null,places:null,stands:new Map(),fits:new Map(),nodes:new Map(),ways:new Map()};
+    floorCache={key,obstacles:null,walls:undefined,places:null,stands:new Map(),coffin:new Map(),fits:new Map(),open:newWays(),pastCoffin:newWays()};
   }
   return floorCache;
 }
@@ -237,7 +283,7 @@ function walkBarred(a,b,clearance){
   if(leavesChurch(a,b))return true;
   const walls=clearance<0;
   clearance=Math.abs(clearance);
-  for(const o of walls?parishWalls()?.corners||[]:routeObstacles()){
+  for(const o of walls?cornersOnly():routeObstacles()){
     if(!crossesBox(a,b,o.box,clearance-.002))continue;
     const near=Math.min(clearOf(a,o),clearOf(b,o));
     if(o.block&&near<=0)continue;
@@ -251,12 +297,14 @@ function walkCost(a,b,clearance){
   const through=(floorCache.places||walkPlaces()).filter(o=>crossesBox(a,b,o.box,.1)&&clearOf(a,o)&&clearOf(b,o)).length;
   return metresApart(a,b)+PLACE_DETOUR*through;
 }
-const routeObstacles=()=>floorCache?.route||(floorState().route=[...walkObstacles(),...parishWalls()?.corners||[]]);
+const routeObstacles=()=>waysNow().route||(waysNow().route=[...walkObstacles(),...cornersOnly()]);
+// What is gone round even where the furniture is not: the corners of the walls, and the coffin.
+const cornersOnly=()=>waysNow().corners||(waysNow().corners=[...parishWalls()?.corners||[],...(coffinInWay?[coffinBox()]:[])]);
 // Corners a walk may turn at: just outside every footprint, inside the church and not behind the seats at the wall.
 function walkNodes(clearance){
-  const state=floorState();
+  const state=waysNow();
   if(state.nodes.has(clearance))return state.nodes.get(clearance);
-  const walls=clearance<0,obstacles=walls?parishWalls()?.corners||[]:routeObstacles(),space=walkSpace();
+  const walls=clearance<0,obstacles=walls?cornersOnly():routeObstacles(),space=walkSpace();
   const gap=Math.abs(clearance)+.004;
   const corners=(list,gap)=>list.flatMap(({box:[l,r,b,f]})=>[[l-gap,b-gap],[r+gap,b-gap],[l-gap,f+gap],[r+gap,f+gap]]);
   const points=[...corners(obstacles,gap),...(walls?[]:corners(walkPlaces(),.11))];
@@ -275,7 +323,8 @@ function nodeNeighbours(node,nodes,clearance){
 }
 // The shortest way from a to b that keeps clear of the furniture (Dijkstra over the corners); [b] when it is straight.
 function wayRound(a,b){
-  const {ways}=floorState(),key=[...a,...b].join();
+  floorState();
+  const {ways}=waysNow(),key=[...a,...b].join();
   if(!ways.has(key)){
     if(ways.size>5000)ways.clear();
     ways.set(key,findWay(a,b));
@@ -314,7 +363,7 @@ function findWay(a,b,clearances=[WALK_CLEARANCE,.12,...WALLS_ONLY]){
 // The walk through points of the reference plan, in metres: {pts, legs, length}. legs[i] is the distance at which
 // planned point i is reached; seat is the distance at which somebody turns to step back into a seat.
 function walkRoute(planned){
-  const obstacles=walkObstacles(),open=obstacles.filter(o=>!o.block);
+  const obstacles=walkObstacles(),open=[...obstacles.filter(o=>!o.block),...(coffinInWay?[coffinBox()]:[])];
   const stops=planned.map((p,i)=>i===0||i===planned.length-1?standAt(p):freeSpot(placeAt(p),[WALK_CLEARANCE,WALK_CLEARANCE],open));
   const seatOf=q=>obstacles.find(o=>o.seat&&!clearOf(q,o));
   const front=(q,seat)=>[q[0],seat.box[3]+WALK_CLEARANCE+.005];
@@ -360,7 +409,7 @@ function walksOf(i,role){
   if(walks.has(key))return walks.get(key);
   let p=starts[i].pos[role],end=0;
   const parts=segs(STEPS[i].mv&&STEPS[i].mv[role]).map(s=>{
-    const part={a:Math.max(s.a,end),b:s.b,...walkRoute([p,...s.p])};
+    const part={a:Math.max(s.a,end),b:s.b,...inStep(i,s.b,()=>walkRoute([p,...s.p]))};
     p=s.p[s.p.length-1];end=s.b;
     return part;
   });
@@ -387,6 +436,19 @@ function walkHeading(i,role,u){
   return part?routeHeading(part,walkDone(part,u)):0;
 }
 
+// Where the coffin on its bier is while `by` brings it: it goes the same way, ahead of its bearer up the aisle and behind
+// on the way out, so that it follows every turn between the walls.
+function coffinSpot(i,by,u){
+  const beside=spot=>besideBearer(spot,'coffin'),part=walksOf(i,by).parts.find(s=>u>s.a&&u<s.b);
+  if(!part)return beside(walkSpot(i,by,u));
+  const first=part.pts[0],last=part.pts[part.pts.length-1],done=walkDone(part,u);
+  if(last[1]>first[1])return alongRoute({pts:[beside(first),...part.pts]},done);
+  // It sets out from beside its bearer, also where the way turns before it has gone its own length.
+  const way={pts:[...part.pts,beside(last)]},ahead=metresApart(last,beside(last)),spot=alongRoute(way,done+ahead);
+  const start=alongRoute(way,ahead),still=Math.max(0,1-done/ahead);
+  return beside(first).map((n,k)=>spot[k]+(n-start[k])*still);
+}
+
 // ---------- the people coming forward ----------
 // Every third person goes to a minister of Communion (or, on Ash Wednesday, for the ashes) and back.
 // Returns null, or {a,b: when, there, back: routes}; the way there takes CROWD_THERE of the time.
@@ -405,11 +467,12 @@ function crowdWalk(step,index,count,home,spot){
   const aisle=side<0?lanes[0]:lanes[1],outer=side<0?112:888;
   const route=(...points)=>{
     // In a church whose walls step in, the straight way to the next point may lead outside or brush past a corner.
-    const pts=points.map(p=>p===home?spot||floorAt(home):floorAt(p)).flatMap((q,i,all)=>i&&walkBarred(all[i-1],q,WALLS_ONLY[0])?findWay(all[i-1],q,WALLS_ONLY):[q]);
+    const past=coffinInWay?[coffinBox()]:[],clear=q=>freeSpot(q,[WALK_CLEARANCE,WALK_CLEARANCE],past)||q;
+    const pts=points.map(p=>p===home?spot||floorAt(home):clear(floorAt(p))).flatMap((q,i,all)=>i&&walkBarred(all[i-1],q,WALLS_ONLY[0])?findWay(all[i-1],q,WALLS_ONLY):[q]);
     return {pts,length:pts.reduce((sum,q,i)=>i?sum+metresApart(pts[i-1],q):0,0)};
   };
-  const walk={home,a,b:a+duration,there:route(home,[aisle,home[1]],[aisle,340],station),
-    back:naveIsFull()?route(station,[aisle,340],[aisle,home[1]],home):route(station,[outer,330],[outer,home[1]],home)};
+  const walk=inStep(STEPS.indexOf(step),0,()=>({home,a,b:a+duration,there:route(home,[aisle,home[1]],[aisle,340],station),
+    back:naveIsFull()?route(station,[aisle,340],[aisle,home[1]],home):route(station,[outer,330],[outer,home[1]],home)}));
   crowd.set(key,walk);
   return walk;
 }
