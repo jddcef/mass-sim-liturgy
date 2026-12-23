@@ -1940,7 +1940,15 @@ try{
   initialise();
 }catch(error){
   console.error('3D Mass could not start:',error);
-  $('sceneStatus').hidden=false;
-  $('sceneStatus').textContent='Unable to start the 3D scene: '+error.message+' Use the original floor-plan view, or try a browser with WebGL enabled.';
+  // Leave no half-built scene behind, so pages that check `scene` know the 3D view is unavailable.
+  scene=null;
+  renderer=undefined;
+  const status=$('sceneStatus');
+  status.hidden=false;
+  status.textContent='Unable to start the 3D scene: '+error.message+' ';
+  const floorPlan=document.createElement('a');
+  floorPlan.href='mass-animation.html';
+  floorPlan.textContent='Open the original floor-plan view';
+  status.append(floorPlan,document.createTextNode(', or try a browser with WebGL (3D graphics) enabled.'));
   $('play3d').disabled=true;
 }

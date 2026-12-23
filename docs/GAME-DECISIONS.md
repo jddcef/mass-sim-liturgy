@@ -733,13 +733,28 @@ music timing game. Six were proposed and the user asked for all of them.
 | R281 | What does the sound desk practise (MG09)? | Which of three faders (Priest, ambo, music) belongs up at each moment and which slide to show, with everything down in silences, and a microphone that squeals. | Loading real tracks; more channels | GIRM 45, 47-90; developer |
 | R282 | Where do the new games live in the code? | Rules and rounds in `mass-game-logic.js` with tests. Scenes in two new classic scripts, `mass-game-practice-bells.js` (MG09, MG14, MG16) and `mass-game-practice-walks.js` (MG07, MG15, MG17), which add themselves to `PracticeGames`. A game may now offer more than one choice before it starts, and take several fingers at once. The hub gains the filter "Bells and music". | One larger scenes file | Developer |
 
+## Round 56: Liturgical review fixes (Good Friday, offertory, labels) and the no-3D start
+
+An inspection of the game found errors, mostly in Good Friday. The owner asked for them to be fixed
+on a branch and submitted through a pull request. Numbers R276–R282 belong to round 54 (pull request #36).
+
+| # | Question | Choice | Alternatives considered | Source |
+|---|---|---|---|---|
+| R283 | Is a collection taken up on Good Friday? | No. The preset turns it off, and the option is switched off with a note if chosen. Communion follows as soon as the Blessed Sacrament is brought to the altar. | An optional Holy Land collection after the Adoration (local custom, not modelled) | [Roman Missal, Friday of the Passion of the Lord, nn. 22–23](https://www.magisterium.com/docs/3f204803-62dd-4467-9edb-8b46db283e8a/ref/The%20Sacred%20Paschal%20Triduum) |
+| R284 | Who says "By the mystery of this water and wine"? | The minister who pours: the Deacon when present, otherwise the Priest. | Leaving it with the Priest while the Deacon pours | Order of Mass 24; GIRM 142, 178 |
+| R285 | How does the Priest say the Good Friday prayer at the chair? | With hands extended, omitting "Let us pray" (n. 6, not n. 5). | Hands joined (previous) | [Roman Missal, Friday of the Passion of the Lord, n. 6](https://www.magisterium.com/docs/3f204803-62dd-4467-9edb-8b46db283e8a/ref/The%20Sacred%20Paschal%20Triduum) |
+| R286 | When is the altar stripped on Good Friday? | After the celebration, once all have departed in silence; the Cross stays on the altar with two or four candlesticks. Key 36 is now only the reposition of the Blessed Sacrament (n. 29). References for the Prayer after Communion (n. 30), Prayer over the People (n. 31) and departure (nn. 32–33) corrected. | Stripping before the Prayer after Communion (previous) | Roman Missal, Friday of the Passion of the Lord, nn. 29–33 |
+| R287 | What does the Good Friday sacristan set out and put away? | The altar starts completely bare, so no altar cloth, altar candles, standing cross, processional cross or Book of the Gospels; putting a cloth or candles on the altar is a trap. The cloth waits on the credence until Communion; the two candles are ready to accompany the Cross; the Passion is marked; the Missal is not marked for a Preface or Eucharistic Prayer. Afterwards: wash the Communion plate (no chalice was used) and remove the altar linens after the stripping. | Keeping the ordinary Mass list (previous) | Roman Missal, Friday of the Passion of the Lord, nn. 3, 9, 15, 22, 33 |
+| R288 | Smaller labels and texts | Palm Sunday is a Sunday of Lent, not a solemnity. Exposition has no Preface. Baptism uses "renounce … empty show", matching Confirmation and the current English rite. The Good Friday Collect, Prayer after Communion and Prayer over the People are given as incipits with paraphrases, not the full ICEL texts (SPEC C3). | — | Universal Norms on the Liturgical Year, Table of Liturgical Days I.2; SPEC C3 |
+| R289 | What happens when the browser cannot start the 3D scene? | The half-built scene is cleared, the setup menu (whose Start button cannot work) is hidden, and the message links to the original floor-plan view. Previously the menu showed and Start silently did nothing. | Keeping the menu with a disabled Start button | Inspection finding (live page without WebGL) |
+
 ## Round 57: Walks without jumps
 
 The user reported that ministers skip about 4.5 m within two or three frames when
 they walk between the altar and the chair or bench, because the chair stands at the
 side and the whole of its displacement was squeezed into 12 cm of walking. The aim:
 continuous walks in every layout, at a believable speed, and not through furniture.
-Rounds 55 and 56 and decisions R283-R289 belong to branches that were open then.
+Round 55 belongs to a branch that was open then; it also used the numbers R283-R289.
 
 | # | Question | Choice | Alternatives considered | Source |
 |---|---|---|---|---|

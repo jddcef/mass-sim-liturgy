@@ -59,7 +59,7 @@ function buildMassScenario(requested){
   // Good Friday: silent entrance and prostration before bare altar; Passion of St John in parts;
   // Solemn Intercessions; Adoration of the Holy Cross; Communion from reserved Sacrament;
   // strictly no Gloria, no Creed, no bells, no gifts procession, no Eucharistic Prayer, no blessing or dismissal.
-  if(requested.goodFriday&&!requested.nativity&&!requested.candlemas&&!requested.ashWednesday&&!requested.palmSunday&&!requested.holyThursday)requested={...requested,gloria:false,creed:false,introductory:'A',bishop:false,confirmation:false,giftsProcession:false,bothKinds:false};
+  if(requested.goodFriday&&!requested.nativity&&!requested.candlemas&&!requested.ashWednesday&&!requested.palmSunday&&!requested.holyThursday)requested={...requested,gloria:false,creed:false,introductory:'A',bishop:false,confirmation:false,giftsProcession:false,bothKinds:false,collection:false};
   else if(requested.goodFriday)requested={...requested,goodFriday:false};
   // Confirmation is conferred by the Bishop within Mass; the Creed is omitted because the faith has
   // already been professed (Ordo Confirmationis 31a) and its own blessing replaces the usual one (n. 33).
@@ -210,6 +210,7 @@ function buildMassScenario(requested){
     describe(gifts,'The faithful bring the bread and wine forward. The Priest receives both gifts, helped by an altar server if present, and brings them to the altar.','GIRM 140');
     const offering=at('Offering of the Bread and Wine');
     offering.acts.P.unshift(['pours wine and a little water into the chalice',.5,.62]);
+    offering.say=offering.say.map(([who,...rest])=>[who==='D'?'P':who,...rest]);
     describe(offering,'The Priest holds the paten slightly raised and prays the blessing over the bread. He pours wine and a little water into the chalice, saying the prescribed prayer quietly, then holds the chalice slightly raised and prays the blessing over the wine. He places it on the corporal and bows profoundly for the quiet prayer.','GIRM 141-143');
     if(options.incense){
       const incensing=at('Incensing the Gifts, Altar, Priest and People');
@@ -1506,16 +1507,17 @@ function applyGoodFriday(steps,options,initialPos,initialProps){
   const collect=at(8);
   if(collect){
     collect.title='Prayer (Collect)';
-    collect.text='The Priest goes to the chair with the ministers. Facing the people, with hands joined, he says the prayer without "Let us pray", since the silent prayer has already been offered in prostration: "Remember your mercies, O Lord, and with your eternal protection sanctify your servants, for whom Christ your Son, by the shedding of his Blood, established the Paschal Mystery." All respond: "Amen."';
-    collect.ref='Roman Missal, Friday of the Passion of the Lord, n. 5';
+    collect.text='The Priest goes to the chair with the ministers. Facing the people, who are standing, he says the prayer with hands extended, omitting the invitation "Let us pray". Its opening words are "Remember your mercies, O Lord": he asks God to sanctify his servants, for whom Christ established the Paschal Mystery by shedding his Blood. All respond: "Amen."';
+    collect.ref='Roman Missal, Friday of the Passion of the Lord, n. 6';
     collect.mv={P:M([[500,240],[500,120],CHAIR],0,.2)};
-    collect.acts={P:[['prays the Collect with hands joined',.2,.85]]};
+    collect.acts={P:[['prays the Collect with hands extended',.2,.85]]};
+    collect.orans={P:[[.2,.85]]};
     if(options.deacon){
       collect.mv.D=M([[460,240],[450,120],DCHAIR],0,.2);
       collect.acts.D=[['stands beside the Priest at the chair',.2,1]];
     }
     collect.say=[
-      ['P','Remember your mercies, O Lord, and with your eternal protection sanctify your servants, for whom Christ your Son, by the shedding of his Blood, established the Paschal Mystery.',0,.85],
+      ['P','Remember your mercies, O Lord\u2026 (he asks God to sanctify his servants, for whom Christ established the Paschal Mystery)',.2,.85],
       ['ppl','Amen.',.88,1]
     ];
   }
@@ -1765,14 +1767,14 @@ function applyGoodFriday(steps,options,initialPos,initialProps){
     }
   }
 
-  // 17. Reposition & Stripping of the Altar (key 36)
+  // 17. Reposition of the Blessed Sacrament (key 36). The altar is stripped only after the celebration (n. 33).
   const purif=at(36);
   if(purif){
-    purif.title='Reposition & Stripping of the Altar';
+    purif.title='Reposition of the Blessed Sacrament';
     purif.dur=22;
     purif.posture='sit';
-    purif.text='After Communion, the ciborium with remaining consecrated hosts is carried by the Deacon (or Priest) to a place of reposition outside the church (or in a side chapel). The altar is stripped bare once again: the corporal, Missal and altar cloth are removed, leaving the bare altar. A period of sacred silence is kept.';
-    purif.ref='Roman Missal, Friday of the Passion of the Lord, nn. 31, 33';
+    purif.text='When the distribution of Communion is complete, the Deacon (or, without a Deacon, the Priest) carries the ciborium to a place prepared outside the church or, if circumstances require, places it in the tabernacle. A period of sacred silence may be kept. The altar is not stripped yet: that happens after the celebration.';
+    purif.ref='Roman Missal, Friday of the Passion of the Lord, n. 29';
     purif.mv={
       [ordinary]:[
         M([ordinary==='D'?ALT_D:ALT_P],0,.1),
@@ -1783,23 +1785,22 @@ function applyGoodFriday(steps,options,initialPos,initialProps){
     purif.acts={
       [ordinary]:[
         ['carries the ciborium to the place of reposition',.1,.45],
-        ['strips the altar bare: removes corporal and Missal',.5,.85]
+        ['returns to the chair',.5,.85]
       ]
     };
     purif.props={
-      ciborium:[{by:ordinary,t:.1},{at:REPOSE,a:.45,b:.5}],
-      corporal:[{hide:true,t:.75}]
+      ciborium:[{by:ordinary,t:.1},{at:REPOSE,a:.45,b:.5}]
     };
     if(ordinary==='D'){
-      purif.acts.P=[['sits in silence during reposition and stripping of the altar',.1,.85]];
+      purif.acts.P=[['sits in silence during the reposition',.1,.85]];
     }
   }
 
   // 18. Prayer after Communion (key 37)
   const postComm=at(37);
   if(postComm){
-    postComm.text='The Priest says: "Let us pray." All stand, and the Priest says the Prayer after Communion: "Almighty ever-living God, who have restored us to life by the blessed Death and Resurrection of your Christ, preserve in us the work of your mercy, that, by partaking of this mystery, we may have a life unceasingly devoted to you. Through Christ our Lord." All respond: "Amen."';
-    postComm.ref='Roman Missal, Friday of the Passion of the Lord, n. 32';
+    postComm.text='The Priest says "Let us pray" and, after a period of sacred silence if appropriate, says the Prayer after Communion with hands extended. Its opening words are "Almighty ever-living God": he asks God, who restored us to life by Christ\u2019s Death and Resurrection, to preserve the work of his mercy in us, so that our life may be devoted to him. All respond: "Amen."';
+    postComm.ref='Roman Missal, Friday of the Passion of the Lord, n. 30';
   }
 
   // 19. Prayer over the People (key 38)
@@ -1808,11 +1809,11 @@ function applyGoodFriday(steps,options,initialPos,initialProps){
     prayerPeople.title='Prayer over the People';
     prayerPeople.dur=16;
     prayerPeople.posture='stand';
-    prayerPeople.text='For the dismissal, the Deacon (or Priest) says: "Bow down for the blessing." The Priest extends his hands over the people and says the Prayer over the People: "May your abundant blessing, Lord, come down upon your people, who have honoured the Death of your Son in the hope of their resurrection: may pardon come, comfort be given, holy faith increase, and everlasting redemption be made secure. Through Christ our Lord." There is no blessing formula or dismissal.';
-    prayerPeople.ref='Roman Missal, Friday of the Passion of the Lord, n. 33';
+    prayerPeople.text='For the dismissal, the Deacon (or, without a Deacon, the Priest) may say: "Bow down for the blessing." The Priest, facing the people and extending his hands over them, says the Prayer over the People. Its opening words are "May abundant blessing, O Lord": he prays that blessing may come upon the people who have honoured the Death of the Son in hope of the resurrection, bringing pardon, comfort, growth in faith and redemption. There is no blessing formula or dismissal.';
+    prayerPeople.ref='Roman Missal, Friday of the Passion of the Lord, n. 31';
     prayerPeople.say=[
       [options.deacon?'D':'P','Bow down for the blessing.',.05,.2],
-      ['P','May your abundant blessing, Lord, come down upon your people, who have honoured the Death of your Son in the hope of their resurrection: may pardon come, comfort be given, holy faith increase, and everlasting redemption be made secure. Through Christ our Lord.',.25,.88],
+      ['P','May abundant blessing, O Lord\u2026 (he prays for pardon, comfort, holy faith and redemption for the people)',.25,.88],
       ['ppl','Amen.',.9,1]
     ];
     prayerPeople.acts={
@@ -1829,8 +1830,9 @@ function applyGoodFriday(steps,options,initialPos,initialProps){
   if(recession){
     recession.title='Silent Departure';
     recession.dur=24;
-    recession.text='All ministers, after genuflecting to the Holy Cross, depart in complete silence into the sacristy. The altar remains bare, and the Cross remains with candles for prayer and veneration.';
-    recession.ref='Roman Missal, Friday of the Passion of the Lord, n. 33';
+    recession.text='All, after genuflecting to the Cross, depart in silence. After the celebration the altar is stripped: the cloth, corporal and Missal are removed, but the Cross remains on the altar with two or four candlesticks for prayer and veneration.';
+    recession.ref='Roman Missal, Friday of the Passion of the Lord, nn. 32\u201333';
+    recession.props={...(recession.props||{}),corporal:[{hide:true,t:1}]};
     recession.say=[];
     recession.bell=[];
     recession.smoke=[];
@@ -1929,8 +1931,8 @@ function baptismCoreSteps({cel,helper,who,within,sung,key}){
     text:Who+' asks the parents and godparents to renounce sin and to profess their faith in the Father, the Son and the Holy Spirit and in the Church, the faith in which the child is baptized. He and all present give their assent.',
     ref:'Ordo Baptismi Parvulorum 56-59',
     face:{[cel]:[[B.parent,0,1]],...atFont},
-    say:[[cel,'Do you reject sin, so as to live in the freedom of God\u2019s children?',.03,.12],['BP','I do. (parents and godparents)',.12,.16],
-      [cel,'Do you reject Satan, and all his works and empty promises?',.18,.27],['BP','I do.',.27,.31],
+    say:[[cel,'Do you renounce sin, so as to live in the freedom of the children of God?',.03,.12],['BP','I do. (parents and godparents)',.12,.16],
+      [cel,'Do you renounce Satan, and all his works and empty show?',.18,.27],['BP','I do.',.27,.31],
       [cel,'Do you believe in God, the Father almighty, creator of heaven and earth?',.33,.42],['BP','I do.',.42,.46],
       [cel,'(questions on Jesus Christ, and on the Holy Spirit, the Church, the forgiveness of sins and eternal life)',.48,.66],['BP','I do.',.66,.7],
       [cel,'This is our faith, the faith of the Church; we are proud to profess it in Christ Jesus our Lord.',.73,.9],['ppl','Amen.',.9,1]]});
