@@ -1465,10 +1465,10 @@ function applyHolyThursday(steps,options,initialPos,initialProps){
     transfer.props.thurible=[{by:'P',t:.08},{by:thurifer,t:.22},{by:'P',t:.72},{by:thurifer,t:.86}];
     if(thurifer==='S'){
       // The first server put the thurible down after the Doxology: S takes it up on the way to the Priest, stays
-      // beside him until he hands it back, then goes round the altar in time to be ahead where their
-      // ways meet, walks before him, and stands clear of his way at the Altar of Repose.
+      // beside him until he hands it back, then goes round the altar, between it and the washing
+      // stand, in time to be ahead where their ways meet, walks before him, and stands clear of his way at the Altar of Repose.
       transfer.acts.S=[['presents the thurible and boat',.09,.2],['leads with smoking thurible before the Blessed Sacrament',.235,.65]];
-      transfer.mv.S=[M([[760,100],[540,104]],0,.09),M([[600,118],[600,235],[440,262]],.235,.38),M([[350,270],[305,217],[305,185]],.38,.58)];
+      transfer.mv.S=[M([[760,100],[540,104]],0,.09),M([[617,116],[617,222],[440,262]],.235,.38),M([[350,270],[305,217],[305,185]],.38,.58)];
       transfer.props.thurible=[{by:'S',t:.025},{by:'P',t:.1},{by:'S',t:.22},{by:'P',t:.72},{by:'S',t:.86}];
       transfer.smoke=[['S',.025,1]];
     }

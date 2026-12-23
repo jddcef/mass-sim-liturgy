@@ -686,6 +686,10 @@ vm.runInContext(fs.readFileSync('mass-rite-exposition.js','utf8')+'\n'+fs.readFi
         assert.ok(propAt(t,'thurible',0,{}).at&&dist(actorAt(t,'S',.025),propAt(t,'thurible',0,{}).at)<20,team+': the server takes the thurible up where it was put down');
         for(const u of [.1,.15,.22,.72,.86])assert.ok(dist(actorAt(t,'S',u),actorAt(t,'P',u))<60,team+': the server is beside the Priest at '+u);
         for(let k=0;k<=1000;k++)for(const r of ['P','D','X','C1','C2'])if(visible.has(r))assert.ok(dist(actorAt(t,'S',k/1000),actorAt(t,r,k/1000))>=28,team+': the server keeps clear of '+r+' at '+k/1000);
+        for(const [name,x0,y0,x1,y1] of [['altar',398,138,602,202],['washing stand',632,130,668,154]])for(let k=0;k<=1000;k++){
+          const [x,y]=actorAt(t,'S',k/1000);
+          assert.ok(Math.hypot(Math.max(x0-x,0,x-x1),Math.max(y0-y,0,y-y1))>=12,team+': the server walks clear of the '+name+' at '+k/1000);
+        }
         for(const u of [.4,.43,.46,.5,.54])assert.ok(dist(actorAt(t,'S',u),[260,150])<dist(actorAt(t,'P',u),[260,150]),team+': the server walks before the Priest at '+u);
         for(const k of [26,27])assert.ok(/incenses the elevation\\. In accordance with the rubrics of the Triduum/.test(STEPS[idx(k)].text)&&!/simultaneous/.test(STEPS[idx(k)].text),team+': the bell is silent because of the Triduum');
       }
