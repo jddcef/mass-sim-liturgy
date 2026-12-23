@@ -46,6 +46,10 @@
 .practiceSpot.pop.best { background:#c58a12; }
 .practiceSpot.pop.poor { background:#6b6f7c; }
 .practiceSpot.off { visibility:hidden; }
+/* A figure that can be moved: its name shows only while it has the focus or is picked up. */
+#practiceRoom .practiceSpot.grip { pointer-events:none; opacity:0; min-height:32px; padding:4px 11px; border-radius:16px; border:1px solid #123a6c; background:#fffaf0; font-size:.85rem; font-weight:700; }
+#practiceRoom .practiceSpot.grip:focus-visible, #practiceRoom .practiceSpot.grip.picked { opacity:1; }
+#practiceRoom .practiceSpot.grip.picked { background:#ffe58f; }
 
 /* feedback and thumb buttons */
 #practiceDock { position:absolute; left:0; right:0; bottom:0; z-index:2; padding:0 var(--edge) max(12px,env(safe-area-inset-bottom)); display:flex; flex-direction:column; align-items:center; gap:8px; pointer-events:none; }
@@ -132,7 +136,7 @@
   #practiceDetail { font-size:.78rem; }
   #practiceDock { left:auto; width:min(270px,36%); top:62px; justify-content:flex-end; }
   #practiceChoices, #practiceChoices[data-columns] { grid-template-columns:1fr; gap:6px; }
-  #practiceChoices[data-columns="2"]:has(> :nth-child(6)) { grid-template-columns:1fr 1fr; }
+  #practiceChoices[data-columns]:has(> :nth-child(6)) { grid-template-columns:1fr 1fr; }
   #practiceRoom #practiceChoices button { min-height:44px; font-size:.9rem; }
   #practiceFeedback { font-size:.85rem; overflow:auto; }
   #practiceSheet.card { bottom:8px; width:min(620px,calc(100% - 20px)); max-height:calc(100% - 16px); }

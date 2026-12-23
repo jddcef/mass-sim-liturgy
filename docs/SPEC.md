@@ -64,6 +64,7 @@ Classic scripts load in this order and share globals:
 | `mass-game-practice-games.js` | `PracticeGames`: the first eleven mini-game scenes and helpers shared by the rest. Pure rounds, scoring and records remain in `mass-game-logic.js`. |
 | `mass-game-practice-bells.js` | Mini-games with sound: MG14 tower bells, MG16 altar bell, MG09 sound desk. |
 | `mass-game-practice-walks.js` | Mini-games about moving and dressing: MG07 route, MG15 colour of the day, MG17 candle. |
+| `mass-game-practice-christmas.js` | Mini-games for Christmas: MG18 nativity scene and MG19 Christmas tree, with their own small figures, joined into few meshes (`bake`). |
 | `mass-game-ui.js` | Hover tips, search and index card, feedback dialog. |
 | `feedback-config.js` | `FEEDBACK_ENDPOINT` (empty means offline fallback). |
 | `mass-game.js` | Game controller: setup form, phases, questions, the Missal view, scene extras (sacristy, cupboard, doors). |
@@ -182,7 +183,7 @@ or rebuilding the celebration. Playback, answer time and pending game delays
 pause and the music stops; closing restores the prior setup visibility, camera,
 playback state and music.
 
-All seventeen games are played in 3D on the whole screen. On every screen size:
+All nineteen games are played in 3D on the whole screen. On every screen size:
 
 - one instruction line at the top, and the choices as large buttons (54 px high, or
   44 px on a sideways phone) at the bottom or, on a sideways phone, at the right;
@@ -216,6 +217,13 @@ and the chalice, and says that the Missal leaves this to local custom (GIRM 150)
 MG15 follows GIRM 336-337 and 346: rose is optional on its two Sundays, and violet
 is the answer for the Dead with other permitted colours mentioned. MG07 uses one
 training church, not the chosen parish. MG09 is a simplified desk of three faders.
+MG18 follows *Admirabile signum* 2-9: the Child Jesus is kept back until Christmas and
+the Wise Men until the Epiphany, and the card says that the timing is a custom. The
+visitors and the free arrangement at the end are not scored. MG19 asks six of fourteen
+Bible signs in the order of the Bible, or none in **Just decorate**. Three points are for
+decorating all round (three heights, four sides) and one for the gift for the poor
+(Directory on Popular Piety 109). Taste is never judged: things only keep clear of each
+other. Both games can be played by dragging, by tapping, or with buttons and keys alone.
 MG09-MG12, MG14, MG16 and MG17 have Easy (default), Full speed and No timing modes;
 the pace does not cap stars. Games add no animation loops of their own and pause while a card is open.
 Finishing always counts as completion; performance
