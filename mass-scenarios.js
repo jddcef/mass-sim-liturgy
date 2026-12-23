@@ -1460,10 +1460,18 @@ function applyHolyThursday(steps,options,initialPos,initialProps){
     transfer.acts.C2=[['carries lighted candle in procession',.28,.65]];
   }
   if(incense){
-    transfer.mv[thurifer]=M([[500,240],[450,270],[350,270],[260,215],[260,170]],.28,.64);
     transfer.acts[thurifer]=[['presents the thurible and boat',0,.2],['leads with smoking thurible before the Blessed Sacrament',.28,.65]];
-    // The first server put the thurible down after the Doxology, so it is picked up again here.
-    transfer.props.thurible=[{by:thurifer,t:0},{by:'P',t:.08},{by:thurifer,t:.22},{by:'P',t:.72},{by:thurifer,t:.86}];
+    transfer.mv[thurifer]=M([[500,240],[450,270],[350,270],[260,215],[260,170]],.28,.64);
+    transfer.props.thurible=[{by:'P',t:.08},{by:thurifer,t:.22},{by:'P',t:.72},{by:thurifer,t:.86}];
+    if(thurifer==='S'){
+      // The first server put the thurible down after the Doxology: S takes it up on the way to the Priest, stays
+      // beside him until he hands it back, then goes round the altar to walk directly before him, and stands
+      // clear of his way at the Altar of Repose.
+      transfer.acts.S=[['presents the thurible and boat',.09,.2],['leads with smoking thurible before the Blessed Sacrament',.235,.65]];
+      transfer.mv.S=[M([[760,100],[540,104]],0,.09),M([[625,118],[625,240],[450,270],[350,270],[300,215],[300,180]],.235,.58)];
+      transfer.props.thurible=[{by:'S',t:.025},{by:'P',t:.1},{by:'S',t:.22},{by:'P',t:.72},{by:'S',t:.86}];
+      transfer.smoke=[['S',.025,1]];
+    }
   }
   if(options.deacon){
     transfer.mv.D=M([[452,122],[470,270],[350,270],[275,200],[275,150]],.3,.66);

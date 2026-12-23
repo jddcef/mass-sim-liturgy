@@ -675,13 +675,17 @@ vm.runInContext(fs.readFileSync('mass-rite-exposition.js','utf8')+'\n'+fs.readFi
       const team=options.serverCount+' servers'+(options.deacon?' and a Deacon':''),thurifer=options.serverCount<5?'S':'T',t=idx(38.5);
       assert.equal(JSON.stringify(transfer.smoke.map(([role])=>role)),JSON.stringify([thurifer]),team+': smoke follows the thurifer');
       assert.ok(transfer.acts[thurifer].some(([text])=>/presents the thurible/.test(text))&&transfer.acts[thurifer].some(([text])=>/leads with smoking thurible/.test(text)),team+': the thurifer has the incense duties');
-      for(const [u,by] of [[0,thurifer],[.15,'P'],[.5,thurifer],[.8,'P'],[1,thurifer]])assert.equal(propAt(t,'thurible',u,{}).by,by,team+': thurible at '+u);
-      assert.deepEqual(actorAt(t,thurifer,1),[260,170],team+': the thurifer reaches the Altar of Repose');
-      assert.deepEqual(actorAt(idx(39),thurifer,1),[260,170],team+': no recession route during the silent stripping of the altar');
+      for(const [u,by] of [[.05,thurifer],[.15,'P'],[.5,thurifer],[.8,'P'],[1,thurifer]])assert.equal(propAt(t,'thurible',u,{}).by,by,team+': thurible at '+u);
+      const repose=thurifer==='S'?[300,180]:[260,170];
+      assert.deepEqual(actorAt(t,thurifer,1),repose,team+': the thurifer reaches the Altar of Repose');
+      assert.deepEqual(actorAt(idx(39),thurifer,1),repose,team+': no recession route during the silent stripping of the altar');
       assert.ok(!stripping.smoke.length);
       if(thurifer==='S'){
         assert.ok(propAt(idx(14.5),'thurible',.5,{}).at,team+': the thurible is put down while the same server holds the basin');
-        assert.deepEqual(actorAt(t,'S',.2),HOME.S);
+        const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+        assert.ok(propAt(t,'thurible',0,{}).at&&dist(actorAt(t,'S',.025),propAt(t,'thurible',0,{}).at)<20,team+': the server takes the thurible up where it was put down');
+        for(const u of [.1,.15,.22,.72,.86])assert.ok(dist(actorAt(t,'S',u),actorAt(t,'P',u))<60,team+': the server is beside the Priest at '+u);
+        for(const u of [.46,.5,.54])assert.ok(dist(actorAt(t,'S',u),[260,150])<dist(actorAt(t,'P',u),[260,150]),team+': the server walks before the Priest at '+u);
         for(const k of [26,27])assert.ok(/incenses the elevation\\. In accordance with the rubrics of the Triduum/.test(STEPS[idx(k)].text)&&!/simultaneous/.test(STEPS[idx(k)].text),team+': the bell is silent because of the Triduum');
       }
     }else assert.ok(!transfer.props.thurible&&!transfer.smoke.length,'no thurible without incense');

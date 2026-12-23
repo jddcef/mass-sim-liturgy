@@ -96,7 +96,7 @@ server for liturgical or Catholic questions and clarifications.
 | Round | PR | Content |
 |---|---|---|
 | 60 | [#40](https://github.com/jddcef/mass-sim-liturgy/pull/40) (merged) | Candlemas and Palm Sunday with incense and one to four altar servers: the first server puts the holy water down on the gift table, brings the thurible to the Priest and leads the procession, and puts the thurible down afterwards; without a Deacon the smoke at the Gospel follows the Priest; tests for 0–5 servers with and without a Deacon (R302–R304) |
-| 57 | (this PR) | Holy Thursday with incense and one to four altar servers no longer stops with an error: the first server also carries the thurible in the transfer of the Blessed Sacrament, and the elevation text gives the Triduum as the reason for the silent bell; tests for 0–5 servers with and without a Deacon (R290–R291) |
+| 57 | [#41](https://github.com/jddcef/mass-sim-liturgy/pull/41) | Holy Thursday with incense and one to four altar servers no longer stops with an error: the first server also carries the thurible in the transfer of the Blessed Sacrament, and the elevation text gives the Triduum as the reason for the silent bell; tests for 0–5 servers with and without a Deacon (R290–R291) |
 | 56 | [#37](https://github.com/jddcef/mass-sim-liturgy/pull/37) (merged) | Liturgical review fixes: no Good Friday collection, Good Friday Collect with hands extended, altar stripped after the celebration, Good Friday sacristan lists, water-and-wine prayer said by whoever pours, Palm Sunday and Exposition labels, current baptismal renunciation wording, ICEL propers paraphrased; clear message with floor-plan link when 3D cannot start (R283–R289). |
 | 54 | (local) | Six new 3D mini-games, seventeen in all (R276-R282): MG07 Route rehearsal, MG09 Sound desk, MG14 Ring the tower bells, MG15 Colour of the day, MG16 Ring the altar bell, MG17 Carry the candle. Pure rules and tests in `mass-game-logic.js`/`mass-game.test.cjs`; scenes in `mass-game-practice-bells.js` and `mass-game-practice-walks.js`; synthesised bells, organ, draught and squeal in `mass-game-audio.js`; several options per game, multi-touch and a pinned Play button in the shell |
 | 53 | [#34](https://github.com/jddcef/mass-sim-liturgy/pull/34) (merged) | Mini-games rebuilt as full-screen 3D games (R271-R275): new shared stage and prop library `mass-game-practice-3d.js` (`PracticeStage`), eleven scenes in `mass-game-practice-games.js` (`PracticeGames`), new shell, hub and cards in `mass-game-practice.js`/`.css`; MG11 breeze steering and MG12 hold-and-release rules, `practiceScenarioBrief`, `practiceTableau` and `practiceSacristyCards` in `mass-game-logic.js` with tests |
@@ -172,7 +172,11 @@ from the Prayer after Communion to the end. The thurible passed between the
 server and the Priest as intended. The run with three servers, started normally
 through the preparation before Mass, had no console errors; the other two
 skipped that preparation by script, which itself causes one script error.
-`mass-3d.html` and `mass-animation.html` also load without errors.
+`mass-3d.html` and `mass-animation.html` also load without errors. After the
+server's route in the transfer was changed so that both handovers happen beside
+the Priest, the transfer was played again in Guided mode with one and four
+servers and a Deacon: the server is asked to go to the Priest, present the
+thurible, then lead to the Altar of Repose, with no console errors.
 
 Round 42 was exercised in headless Chrome/Edge via CDP through `file://` on
 `mass-game.html` at desktop (`1280x840`) and mobile (`390x844`): default
