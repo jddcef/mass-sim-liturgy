@@ -1746,10 +1746,16 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
     assert.equal(state('game.active.spent'),3000,'no time is lost behind '+cover);
     state(`$('${cover}').hidden=true`);
   }
-  now+=60000;tick(500);
-  assert.equal(state('game.active.spent'),3400,'nor with the tab out of sight, when no pictures are drawn');
-  now+=600;state('restartQuestionFrame()');
-  assert.equal(state('game.active.spent'),3400,'nor during a short glance at another tab');
+  // Another tab: the same call comes when this one goes out of sight and when it is back.
+  for(const away of [60000,600]){state('restartQuestionFrame()');now+=away;state('restartQuestionFrame()');}
+  tick(400);
+  assert.equal(state('game.active.spent'),3400,'nor with the tab out of sight');
+  state('pauseGameTasks()');now+=700;state('resumeGameTasks()');tick(100);
+  assert.equal(state('game.active.spent'),3500,'nor during a short pause without pictures');
+  now+=1000;state('updateDecisionTimer()');
+  assert.equal(state('game.active.spent'),4500,'a slow computer has no more time than others');
+  now+=3600000;state('updateDecisionTimer()');
+  assert.equal(state('game.active.spent'),5500,'and a computer that was asleep does not lose the question');
   assert.equal(state('timedOut'),0);
   tick(7000);
   assert.ok(state('timedOut')>0);

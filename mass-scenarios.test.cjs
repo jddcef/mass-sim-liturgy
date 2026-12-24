@@ -885,6 +885,9 @@ vm.runInContext(fs.readFileSync('mass-rite-exposition.js','utf8')+'\n'+fs.readFi
     assert.deepEqual(actorAt(i(35),ordinary,opened+.01),[137,85],'at the tabernacle when it is opened: '+where);
     assert.ok(propAt(i(35),'ciborium',opened-.02).h&&propAt(i(35),'ciborium',opened+.02).by===ordinary,where);
     for(const list of Object.values(communion.acts))list.forEach(([,a,b],n)=>assert.ok(a<b&&b<=1&&(!n||a>=list[n-1][1]),where));
+    // Nobody sets out before the last walk has ended, which would show as a jump.
+    for(const step of STEPS)for(const [role,walks] of Object.entries(step.mv||{}))
+      segs(walks).forEach((walk,n,all)=>assert.ok(!n||walk.a>=all[n-1].b-1e-9,step.title+': '+role+' walks one way at a time: '+where));
     for(const [,,a,b] of communion.say)assert.ok(a<b&&b<=1,where);
     // The Precious Blood is consumed at the altar, and the vessels are purified at the credence table (GIRM 163, 183).
     const consumes=act(36,ordinary,/^consumes the remaining Precious Blood at the altar$/),purifies=act(36,ordinary,/^purifies the vessels at the credence table$/);

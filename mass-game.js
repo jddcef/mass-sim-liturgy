@@ -318,6 +318,7 @@ function pauseGameTasks(){
 }
 function resumeGameTasks(){
   if(!gameTasksPaused||--gameTasksPaused)return;
+  restartQuestionFrame();
   for(const task of gameTasks)armGameTask(task);
 }
 function pauseGameForPerformance(){
@@ -1175,8 +1176,9 @@ function autoResolve(active){
   active.resolve({correct:true,attempt:1,remaining:0,raw:value,answer:shown,auto:true});
 }
 // The countdown runs only while the question can be seen: not behind the setup sheet, the book, the calendar or the Path,
-// nor with the tab out of sight, when no pictures are drawn.
-const QUESTION_FRAME=1000;
+// nor with the tab out of sight. It does run while the player has folded the question away to look at the church.
+// A single picture never takes more than this, so that nothing is lost when a computer has been asleep.
+const LONGEST_FRAME=1000;
 function questionCovered(active){
   return !!gameTasksPaused||!$('bookModal').hidden&&active.decision.input!=='book'||!$('breviaryModal').hidden||PathView.isOpen();
 }
@@ -1186,7 +1188,7 @@ function updateDecisionTimer(){
   const now=performance.now(),frame=now-active.seen;
   active.seen=now;
   if(questionCovered(active))return;
-  if(frame<QUESTION_FRAME)active.spent+=frame;
+  active.spent+=Math.min(frame,LONGEST_FRAME);
   const left=1-active.spent/(active.decision.timer*1000);
   const bar=$('decisionTimer');
   bar.firstElementChild.style.width=Math.max(0,left*100)+'%';
@@ -1195,7 +1197,7 @@ function updateDecisionTimer(){
   if(seconds<=3&&seconds<active.lastTick&&seconds>0){active.lastTick=seconds;GameAudio.tick();}
   if(left<=0)finish(active,{correct:false,timedOut:true,answer:null});
 }
-// Called when the tab goes out of sight or comes back, so that a glance at another tab, shorter than a slow frame, is not counted.
+// Called when the tab goes out of sight or comes back, and when the game carries on after a pause: the time between is not counted.
 function restartQuestionFrame(){
   if(game.active)game.active.seen=performance.now();
 }
@@ -2126,12 +2128,14 @@ function finishGame(){
   GameAudio.stopTrack(2);
   const board=game.board,grade=gradeBoard(board,game.autoCount);
   const watched=board.decisions===0;
-  $('summaryScore').textContent=board.points+' points of '+board.possible+' ('+grade.percent+'%). '+board.correct+' of '+board.decisions+' right, '+board.firstTry+' first time'+(board.timeouts?', '+board.timeouts+' timed out':'')+(board.lapsesCaught+board.lapsesMissed?'. Lapses caught: '+board.lapsesCaught+' of '+(board.lapsesCaught+board.lapsesMissed):'')+'.';
+  // With questions off for a while, the points are of the questions asked, but the percentage is of the whole celebration.
+  const partly=!watched&&game.autoCount>0;
+  $('summaryScore').textContent=board.points+' points of '+board.possible+(partly?' for the questions asked. ':' ('+grade.percent+'%). ')+board.correct+' of '+board.decisions+' right, '+board.firstTry+' first time'+(board.timeouts?', '+board.timeouts+' timed out':'')+(board.lapsesCaught+board.lapsesMissed?'. Lapses caught: '+board.lapsesCaught+' of '+(board.lapsesCaught+board.lapsesMissed):'')+'.';
   $('summaryVerdict').textContent=grade.verdict;
   if(watched){
     $('summaryScore').textContent='Watched from start to finish: '+game.autoCount+' duties were done for you, so there is no score.';
     $('summaryVerdict').textContent='Choose another involvement (Guided or harder) to be asked questions.';
-  }else if(game.autoCount)$('summaryScore').textContent+=' Questions were off for '+game.autoCount+' duties, which count as not answered.';
+  }else if(partly)$('summaryScore').textContent+=' Questions were off for '+game.autoCount+(game.autoCount===1?' duty, which counts':' duties, which count')+' as not answered: '+grade.percent+'% of the whole celebration.';
   const rows=board.log.map(entry=>el('tr',{className:entry.correct?'right':'wrong'},[
     el('td',{textContent:entry.kind==='penalty'?'−':entry.correct?'✓':'✗'}),
     el('td',{},[iconNode(GameIcons.iconFor(typeof entry.expected==='string'?entry.expected:entry.title||'',entry.kind))]),

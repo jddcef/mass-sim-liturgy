@@ -488,8 +488,8 @@ function buildMassScenario(requested){
 // Hosts from the tabernacle are fetched once the Priest has received Communion (GIRM 158, 163), so the way there and back is
 // put between his Communion and that of the people. What happens at or before `after` stays as it is; the rest follows later.
 function fetchReservedHosts(communion,ordinary){
-  const after=.2,extra=14,dur=communion.dur+extra;
-  const early=t=>t*communion.dur/dur,later=t=>(t*communion.dur+extra)/dur;
+  const after=.2,extra=14,before=communion.dur,dur=before+extra;
+  const early=t=>t*before/dur,later=t=>(t*before+extra)/dur;
   const span=(a,b)=>b<=after?[early(a),early(b)]:[later(a),later(b)];
   const event=t=>t<after-.011?early(t):later(t);
   for(const role of Object.keys(communion.mv))communion.mv[role]=segs(communion.mv[role]).map(s=>{const [a,b]=span(s.a,s.b);return {...s,a,b};});
