@@ -92,6 +92,20 @@ function floorHeight(spot){
 // Where something is that somebody has with them: at its real distance from the bearer, whatever the plan does there.
 const besideBearer=(spot,name)=>PROP_DEF[name].off.map((n,i)=>spot[i]+n*SCALE);
 
+// Where things stand on the altar and the credence: near its edge, within reach of whoever serves there, and at their real
+// distance from its middle in every church. The rite only says that they are on it.
+const ON_ALTAR={bread:[500,149],chalice:[489,149],corporal:[497,153],missal:[526,150],ciborium:[477,151],ciborium2:[463,152],
+  wine:[510,158],gospels:[500,184],monstrance:[500,152],lunette:[500,152]};
+const ON_CREDENCE={missal:[836,119],chalice:[849,119],corporal:[862,119],ciborium:[875,119],ciborium2:[875,132],ewer:[887,120],wine:[898,120]};
+const onAltar=([x,y])=>Math.abs(x-500)<=100&&y>=150&&y<=180;
+const onCredence=([x,y])=>x>=826&&x<=906&&y>=105&&y<=155;
+function propSpot(name,at){
+  const altar=onAltar(at),place=altar?ON_ALTAR[name]:onCredence(at)?ON_CREDENCE[name]:null;
+  if(!place)return floorAt(at);
+  const id=altar?'altar':'credence',base=LAYOUT_DEFAULTS[id],size=altar?altarFootprint:[1,1];
+  return fixtureFloor(layoutAt(id)).map((n,i)=>n+(place[i]-base[i])*SCALE*size[i]);
+}
+
 // ---------- the current church ----------
 // What is worked out below is kept: the furniture and the ways round it until the church changes, and the walks and
 // clocks of the steps until the church or the celebration changes.
@@ -458,9 +472,166 @@ function routeHeading(route,metres){
 }
 
 // ---------- walks of the rite ----------
+// Nothing changes place by itself: whoever takes something up, or puts it down, first goes to where it is. The rite
+// (mass-rite.js) often leaves its bearer a few steps away. These steps are only seen; the rules know nothing of them.
+const ARM_REACH=.95,ERRAND_MOST=8;     // metres from which a hand can reach, and the longest way anybody is sent
+const HAND_TO_HAND=1.3;
+const HANDS_BUSY=1;                    // seconds for taking something up or putting it down (settleObject in mass-3d.js)
+function errandsOf(i,role){
+  const list=[];
+  for(const [name,events] of Object.entries(STEPS[i].props||{})){
+    if(name==='coffin'||name==='drape'||name==='mitre'||name==='thurible')continue;
+    let held=starts[i].props[name];
+    if(!held)continue;
+    for(const e of events){
+      if(e.hide!==undefined){held={...held,h:e.hide};continue;}
+      const from=held;held={by:e.by,at:e.at,h:held.h};
+      if(from.h)continue;
+      if(e.by===role&&from.at)list.push({u:e.t,until:e.t,spot:propSpot(name,from.at),altar:onAltar(from.at)});
+      else if(e.at&&from.by===role)list.push({u:e.a,until:Math.max(e.b,e.a),spot:propSpot(name,e.at),altar:onAltar(e.at)});
+      else if(e.by===role&&from.by&&from.by!==role)list.push({u:e.t,until:e.t,giver:from.by});
+    }
+  }
+  // What is taken up or put down one after the other in the same place needs one errand.
+  const errands=[];
+  for(const next of list.sort((a,b)=>a.u-b.u)){
+    const last=errands[errands.length-1];
+    if(last?.spots&&next.spot&&next.u-last.u<.06&&metresApart(last.spots[0],next.spot)<1.9){
+      last.spots.push(next.spot);last.until=Math.max(last.until,next.until);
+    }else errands.push({...next,spots:next.spot&&[next.spot]});
+  }
+  for(const e of errands)if(e.spots)e.spot=[0,1].map(k=>e.spots.reduce((sum,p)=>sum+p[k],0)/e.spots.length);
+  return errands;
+}
+const partsSpot=(start,parts,u)=>{
+  let spot=start;
+  for(const part of parts){
+    if(u<=part.a)return spot;
+    if(u<part.b)return alongRoute(part,walkDone(part,u));
+    spot=part.pts[part.pts.length-1];
+  }
+  return spot;
+};
+// Places to stand for reaching a spot, the best first: near it, clear of the furniture and of the others.
+function reachFrom(own,{spot,altar},others){
+  const tables=walkObstacles().filter(o=>!o.block),tries=[];
+  // At the altar straight behind it or before it, where the Priest and the Deacon stand anyway.
+  if(altar)for(const dx of [0,-.35,.35,-.65,.65])for(const y of [122,214])tries.push([spot[0]+dx,standAt([500,y])[1]]);
+  else for(let k=0;k<16;k++)for(const r of [.55,.7,.85,1])tries.push([spot[0]+r*Math.cos(k*Math.PI/8),spot[1]+r*Math.sin(k*Math.PI/8)]);
+  const places=[];
+  for(const at of tries){
+    if(!insideWalls(at,BODY[1])||!altar&&freeSpot(at,BODY,tables)!==at)continue;
+    const crowd=Math.min(9,...others.map(q=>metresApart(q,at)));
+    const cost=metresApart(at,spot)*2+metresApart(at,own)*.25+(crowd<.6?3+(.6-crowd)*5:0);
+    places.push({at,cost});
+  }
+  return places.sort((a,b)=>a.cost-b.cost).slice(0,30).map(place=>place.at);
+}
+// How near a walk comes to the others in part of a step. Whoever comes first in ACTORS chooses first.
+const roleOrder=Object.keys(ACTORS);
+function elbowRoom(i,role,start,parts,from,to){
+  const visible=typeof scenario==='undefined'?null:scenario?.visible;
+  const others=roleOrder.filter(other=>other!==role&&(!visible||visible.has(other))).map(other=>
+    roleOrder.indexOf(other)<roleOrder.indexOf(role)?walksOf(i,other):ritualWalks(i,other));
+  let least=Infinity;
+  for(let k=0;k<=60;k++){
+    const u=from+(to-from)*k/60,spot=partsSpot(start,parts,u);
+    for(const other of others)least=Math.min(least,metresApart(spot,partsSpot(other.from,other.parts,u)));
+  }
+  return least;
+}
+// Tries the places one after the other; nobody goes anywhere where they would walk into somebody else.
+function goOnErrand(i,role,parts,start,errand){
+  const own=partsSpot(start,parts,errand.u),from=Math.max(0,errand.u-.1),to=Math.min(1,errand.until+.1);
+  const usual=Math.min(.55,elbowRoom(i,role,start,parts,from,to)-.02);
+  for(const place of errandPlaces(i,role,own,errand)){
+    if(metresApart(own,place)<.15)return;
+    const tried=parts.slice();
+    detour(i,tried,own,place,errand);
+    const first=tried.find((part,k)=>part!==parts[k]),last=tried.findLast((part,k)=>part!==parts[k-tried.length+parts.length]);
+    if(!first)return;
+    if(elbowRoom(i,role,start,tried,first.a,last.b)<usual)continue;
+    parts.splice(0,parts.length,...tried);
+    return;
+  }
+}
+function errandPlaces(i,role,own,errand){
+  const {u,giver}=errand;
+  // Of those who choose later only the walk of the rite is known.
+  const placed=other=>{
+    const {from,parts}=roleOrder.indexOf(other)<roleOrder.indexOf(role)?walksOf(i,other):ritualWalks(i,other);
+    return partsSpot(from,parts,u);
+  };
+  if(giver){
+    const them=placed(giver),far=metresApart(own,them);
+    if(far<=HAND_TO_HAND||far>ERRAND_MOST)return [];
+    // Straight up to them, or round them where somebody else stands in between.
+    const tables=walkObstacles().filter(o=>!o.block),straight=Math.atan2(own[1]-them[1],own[0]-them[0]);
+    return [0,1,-1,2,-2,3,-3,4,-4,5,-5].map(k=>[them[0]+.95*Math.cos(straight+k*.4),them[1]+.95*Math.sin(straight+k*.4)])
+      .filter(at=>insideWalls(at,BODY[1])&&freeSpot(at,BODY,tables)===at);
+  }
+  if(errand.spots.every(spot=>metresApart(own,spot)<=ARM_REACH)||metresApart(own,errand.spot)>ERRAND_MOST)return [];
+  const visible=typeof scenario==='undefined'?null:scenario?.visible;
+  return reachFrom(own,errand,Object.keys(ACTORS).filter(other=>!visible||visible.has(other)).map(placed).filter(q=>metresApart(q,own)>.05));
+}
+// Changes the walks of one step so that they lead past `to` at the moment of the errand.
+function detour(i,parts,own,to,{u,until}){
+  const route=(a,b)=>floorWay(i,until,a,b);
+  const SHORT=.003,during=parts.find(part=>part.a<u&&part.b>u);
+  if(during){
+    // Already on the way: past the place, and then on to where the walk ends.
+    const k=parts.indexOf(during),last=during.pts[during.pts.length-1],limit=k+1<parts.length?parts[k+1].a:1;
+    const end=Math.max(during.b,Math.min(limit,until+.02));
+    if(u-during.a>SHORT&&end-u>SHORT)
+      parts.splice(k,1,{a:during.a,b:u,...route(during.pts[0],to)},{a:Math.min(until,end-SHORT),b:end,...route(to,last)});
+    return;
+  }
+  const at=parts.filter(part=>part.b<=u).length,next=parts[at];
+  // The clock of the rite waits for walkers, so a short time is no hurry.
+  const free=at?parts[at-1].b:0,limit=next?next.a:1,lead=Math.min(.08,(u-free)*.9),back=Math.min(.08,(limit-until)*.9);
+  if(lead<SHORT){
+    // Only just arrived: the last walk leads there straight away.
+    const before=parts[at-1];
+    if(!before||back<SHORT&&!next)return;
+    parts.splice(at-1,1,{a:before.a,b:before.b,...route(before.pts[0],to)});
+  }else{
+    if(back<SHORT&&!next)return; // at the end of a step nobody could come back in time
+    parts.splice(at,0,{a:u-lead,b:u,...route(own,to)});
+  }
+  const after=parts.indexOf(next);
+  if(next&&(back<.02||next.a-until<.06)){
+    // On from there without going back first.
+    parts.splice(after,1,{a:Math.max(next.a,Math.min(until,next.b-SHORT)),b:next.b,...route(to,next.pts[next.pts.length-1])});
+  }else parts.splice(next?after:parts.length,0,{a:until+back*.15,b:until+back,...route(to,own)});
+}
+// The walk between two spots on the floor; a seat is left and taken from its front, as in walkRoute.
+function floorWay(i,end,a,b){
+  const seatOf=q=>walkObstacles().find(o=>o.seat&&!clearOf(q,o)),leaving=seatOf(a),taking=seatOf(b);
+  const front=(q,seat)=>[q[0],seat.box[3]+WALK_CLEARANCE+.005],from=leaving?front(a,leaving):a,to=taking?front(b,taking):b;
+  const pts=[a,...(leaving?[from]:[]),...inStep(i,end,()=>wayRound(from,to))];
+  const length=pts.reduce((sum,q,k)=>k?sum+metresApart(pts[k-1],q):0,0);
+  return taking?{pts:[...pts,b],length:length+metresApart(to,b),seat:length,legs:[]}:{pts,length,seat:Infinity,legs:[]};
+}
 // The walks of one role in one step: like actorAt in mass-rite.js, but on the floor.
 function walksOf(i,role){
   const {walks}=stepState(),key=i+role;
+  if(walks.has(key))return walks.get(key);
+  const {from,parts:ritual,coffin}=ritualWalks(i,role),parts=ritual.slice();
+  if(!coffin)for(const errand of errandsOf(i,role)){
+    goOnErrand(i,role,parts,from,errand);
+    // Nobody walks off before the hands are done.
+    const done=errand.u+(HANDS_BUSY+.4*((errand.spots?.length||1)-1))/STEPS[i].dur,k=parts.findIndex(part=>part.a>=errand.u-1e-9);
+    if(k<0||parts[k].a>=done)continue;
+    const {a,b}=parts[k];
+    parts[k]={...parts[k],a:Math.max(a,Math.min(done,b-Math.max(.02,.4*(b-a))))};
+  }
+  const result={from,parts};
+  walks.set(key,result);
+  return result;
+}
+// The same as the rite gives them, without the errands.
+function ritualWalks(i,role){
+  const {walks}=stepState(),key='rite '+i+role;
   if(walks.has(key))return walks.get(key);
   let p=starts[i].pos[role],end=0;
   const coffin=[starts[i].props.coffin,...STEPS[i].props?.coffin||[]].some(state=>state?.by===role);
@@ -469,7 +640,7 @@ function walksOf(i,role){
     p=s.p[s.p.length-1];end=s.b;
     return part;
   });
-  const result={from:standAt(starts[i].pos[role]),parts};
+  const result={from:standAt(starts[i].pos[role]),parts,coffin};
   walks.set(key,result);
   return result;
 }
@@ -550,9 +721,11 @@ function crowdSpot(walk,u){
 function walkClock(i){
   const {clocks}=stepState();
   if(clocks.has(i))return clocks.get(i);
-  const step=STEPS[i],count=Math.max(1,Math.ceil(step.dur*100)),seconds=new Float64Array(count+1);
   const visible=typeof scenario!=='undefined'&&scenario?.visible;
   const parts=Object.keys(ACTORS).filter(role=>!visible||visible.has(role)).map(role=>walksOf(i,role).parts).filter(p=>p.length);
+  // Fine enough to follow the shortest walk while it speeds up and slows down.
+  const step=STEPS[i],shortest=Math.min(1,...parts.flat().map(s=>s.b-s.a));
+  const count=Math.max(1,Math.ceil(step.dur*100),Math.min(24000,Math.ceil(100/shortest))),seconds=new Float64Array(count+1);
   const crowd=(typeof crowdWalks==='function'?crowdWalks(step):[]).map(w=>{
     const span=w.b-w.a;
     return [[w.a,w.a+span*CROWD_THERE,w.there.length],[w.a+span*CROWD_BACK,w.b,w.back.length]].map(([a,b,length])=>[a,b,length/crowdPace(length)]);

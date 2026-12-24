@@ -112,14 +112,30 @@ function updateCameraTween(){
 // or high behind. Walls pull the camera in, and people in the way are faded.
 const FP_VIEWS={shoulder:{name:'Over the shoulder',back:1.1,up:.7,side:.6},eyes:{name:'Through the eyes',back:0,up:0,side:0},high:{name:'High behind',back:3.2,up:1.9,side:0}};
 gameView.fpView='shoulder';
-gameView.faded=new Set();
+gameView.faded=new Map(); // who stands in the way, and how far they have faded (0 to 1)
 function firstPersonActive(){
   return gameView.firstPerson&&typeof game!=='undefined'&&game.phase!=='setup'&&game.phase!=='summary'&&figures.player?.root.visible;
 }
 function eyeOf(root){
   root.updateMatrixWorld();
   const eye=typeof PeopleModels!=='undefined'?PeopleModels.EYE:[0,1.6,.2];
-  return root.localToWorld(new THREE.Vector3(...eye));
+  const at=new THREE.Vector3(...eye),low=gameView.eyeShift;
+  if(low&&root===figures.player?.root)at.add(low);
+  return root.localToWorld(at);
+}
+// The view goes down with the player who kneels, sits or bows, a little behind the head so that it does not sway.
+const headAt=new THREE.Vector3();
+function followHead(dt){
+  const {root,headBone}=figures.player;
+  if(!headBone)return;
+  root.updateMatrixWorld(true);
+  root.worldToLocal(headBone.getWorldPosition(headAt));
+  if(gameView.eyeRoot!==root){gameView.eyeRoot=root;gameView.eyeShift=null;}
+  // Never so low that somebody who kneels sees nothing but the back of the next bench.
+  const lowest=Math.min(0,1.42/(root.scale.y||1)-PeopleModels.EYE[1]);
+  headAt.set(0,Math.max(lowest,Math.min(0,headAt.y-PeopleModels.HEAD_HEIGHT)),headAt.z);
+  if(!gameView.eyeShift||calmMotion())gameView.eyeShift=headAt.clone();
+  else gameView.eyeShift.lerp(headAt,1-Math.exp(-7*dt));
 }
 function lookTowards(point){
   const root=figures.player.root,eye=eyeOf(root);
@@ -168,7 +184,8 @@ function sceneStaticMeshes(){
   return staticMeshes;
 }
 const fpRay=new THREE.Raycaster();
-function fadeFigure(root,on){
+function fadeFigure(root,share){
+  const on=share>0;
   root.traverse(child=>{
     if(!child.isMesh)return;
     if(on){
@@ -176,6 +193,7 @@ function fadeFigure(root,on){
         child.userData.fadeMaterial=child.material.clone();
         Object.assign(child.userData.fadeMaterial,{transparent:true,opacity:.22,depthWrite:false});
       }
+      child.userData.fadeMaterial.opacity=1-.78*share;
       if(child.material!==child.userData.fadeMaterial){child.userData.solidMaterial=child.material;child.material=child.userData.fadeMaterial;}
     }else if(child.userData.solidMaterial&&child.material===child.userData.fadeMaterial){
       child.material=child.userData.solidMaterial;
@@ -183,7 +201,7 @@ function fadeFigure(root,on){
   });
 }
 // Fades anyone standing between the camera and what the player is looking at or looking for.
-function updateOccluders(points){
+function updateOccluders(points,dt=1/60){
   const self=figures.player?.root;
   const roots=[...Object.values(figures).map(f=>f.root),...congregation.map(p=>p.figure.root)].filter(r=>r.visible&&r!==self);
   const hits=new Set();
@@ -201,15 +219,19 @@ function updateOccluders(points){
       if(roots.includes(node))hits.add(node);
     }
   }
-  for(const root of gameView.faded)if(!hits.has(root))fadeFigure(root,false);
-  for(const root of hits)if(!gameView.faded.has(root))fadeFigure(root,true);
-  gameView.faded=hits;
+  const step=calmMotion()?1:dt/.3;
+  for(const root of new Set([...hits,...gameView.faded.keys()])){
+    const was=gameView.faded.get(root)||0,share=Math.max(0,Math.min(1,was+(hits.has(root)?step:-step)));
+    if(share!==was)fadeFigure(root,share);
+    if(share)gameView.faded.set(root,share);else gameView.faded.delete(root);
+  }
 }
 function clearOccluders(){
-  for(const root of gameView.faded)fadeFigure(root,false);
-  gameView.faded=new Set();
+  for(const root of gameView.faded.keys())fadeFigure(root,0);
+  gameView.faded=new Map();
 }
 function firstPersonCamera(dt=1/60){
+  followHead(dt);
   const root=figures.player.root,eye=eyeOf(root);
   const heading=root.rotation.y+gameView.yaw,pitch=gameView.pitch;
   const dir=new THREE.Vector3(Math.sin(heading)*Math.cos(pitch),Math.sin(pitch),Math.cos(heading)*Math.cos(pitch));
@@ -240,7 +262,7 @@ function firstPersonCamera(dt=1/60){
   controls.target.copy(eye).add(dir.multiplyScalar(4));
   camera3d.lookAt(controls.target);
   updateOwnHead();
-  updateOccluders([controls.target.clone(),eye,hintWorldPoint(),game.highlight?.object&&objects[game.highlight.object]?.getWorldPosition(new THREE.Vector3())]);
+  updateOccluders([controls.target.clone(),eye,hintWorldPoint(),game.highlight?.object&&objects[game.highlight.object]?.getWorldPosition(new THREE.Vector3())],dt);
 }
 function setFirstPerson(on){
   glideCamera();
@@ -390,8 +412,37 @@ function activeThings(){
   for(const role of [...roles])if(!shown(role))roles.delete(role);
   return {roles,props};
 }
-function setLit(object,on){
-  object.traverse(child=>{if(on)child.layers.enable(1);else child.layers.disable(1);});
+// Layer 1 is drawn clear of the veil; layer 2 holds the one person or object that is on the way in or out.
+function setLit(object,on,layer=1){
+  object.traverse(child=>{if(on)child.layers.enable(layer);else child.layers.disable(layer);});
+}
+// Who is highlighted, and how far: they come and go in HIGHLIGHT_FADE seconds, and so does the veil over the church.
+const HIGHLIGHT_FADE=.45,FADING_MOST=6;
+gameView.glow=new Map();gameView.veiled=0;
+function fadeHighlights(wanted,veil){
+  const now=performance.now(),step=calmMotion()?1:Math.min(.1,(now-(gameView.glowAt??now))/1000)/HIGHLIGHT_FADE;
+  gameView.glowAt=now;
+  const towards=(from,to)=>from<to?Math.min(to,from+step):Math.max(to,from-step);
+  gameView.veiled=towards(gameView.veiled,wanted.size?veil:0);
+  // While the veil lifts, whoever was highlighted last stays so.
+  const kept=wanted.size||!gameView.veiled?wanted:new Set(gameView.glow.keys());
+  for(const object of kept)if(!gameView.glow.has(object))gameView.glow.set(object,0);
+  for(const [object,share] of gameView.glow){
+    const next=object.visible||kept.has(object)?towards(share,kept.has(object)?1:0):0;
+    if(next||kept.has(object))gameView.glow.set(object,next);else gameView.glow.delete(object);
+  }
+}
+// Draws one person or object over their veiled self, as clearly as their share.
+function drawFading(object,share){
+  const materials=new Map();
+  setLit(object,true,2);
+  object.traverse(child=>{for(const m of child.material?[child.material].flat():[])if(!materials.has(m))materials.set(m,[m.transparent,m.opacity]);});
+  for(const [m,[,opacity]] of materials){m.transparent=true;m.opacity=opacity*share;}
+  try{camera3d.layers.set(2);renderer.render(scene,camera3d);}
+  finally{
+    for(const [m,[transparent,opacity]] of materials){m.transparent=transparent;m.opacity=opacity;}
+    setLit(object,false,2);
+  }
 }
 // Highlight mode: the rest of the church shows through the grey veil at this share.
 const HIGHLIGHT_SHOWN=.38;
@@ -410,9 +461,9 @@ function ensureHighlightScene(){
   dimScene.add(veil);
   gameView.dim={scene:dimScene,camera:dimCamera,veil};
   // Lights also need layer 1 to light the highlighted pass; the extra light brightens only that pass.
-  scene.traverse(child=>{if(child.isLight)child.layers.enable(1);});
+  scene.traverse(child=>{if(child.isLight){child.layers.enable(1);child.layers.enable(2);}});
   const boost=new THREE.AmbientLight('#fff4d8',.45);
-  boost.layers.set(1);
+  boost.layers.set(1);boost.layers.enable(2);
   scene.add(boost);
   gameView.boost=boost;
 }
@@ -422,18 +473,24 @@ function gameRender(){
   if(typeof MassTrailer!=='undefined'&&MassTrailer.isActive())return false;
   if(!gameView.highlightOn||typeof game==='undefined'||game.phase==='setup')return false;
   const fade=highlightFade(gameView.touchedAt==null?NaN:(performance.now()-gameView.touchedAt)/1000);
-  if(fade<=0)return false;
+  if(fade<=0&&!gameView.veiled)return false;
   ensureHighlightScene();
-  gameView.dim.veil.material.opacity=(1-HIGHLIGHT_SHOWN)*fade;
   const {roles,props}=activeThings();
-  const lit=new Set();
-  for(const role of roles)lit.add(figures[role].root);
-  for(const name of props)lit.add(objects[name]);
-  if(highlightMesh?.visible)lit.add(highlightMesh);
+  const wanted=new Set();
+  for(const role of roles)wanted.add(figures[role].root);
+  for(const name of props)wanted.add(objects[name]);
+  if(highlightMesh?.visible)wanted.add(highlightMesh);
+  fadeHighlights(wanted,fade);
+  if(!gameView.veiled)return false;
+  gameView.dim.veil.material.opacity=(1-HIGHLIGHT_SHOWN)*gameView.veiled;
+  const lit=new Set(),fading=[];
+  for(const [object,share] of gameView.glow){
+    if(share>=1)lit.add(object);
+    else if(share>0&&object.visible){if(fading.length<FADING_MOST)fading.push([object,share]);else if(share>.5)lit.add(object);}
+  }
   for(const object of gameView.lit)if(!lit.has(object))setLit(object,false);
   for(const object of lit)if(!gameView.lit.has(object))setLit(object,true);
   gameView.lit=lit;
-  if(!lit.size)return false;
   const background=scene.background,shadows=renderer.shadowMap.autoUpdate;
   try{
     renderer.autoClear=false;
@@ -447,7 +504,8 @@ function gameRender(){
     // The shadows of this frame are already drawn. Drawing them again would cost as much as the first time, and would
     // leave only those of the highlighted figures.
     renderer.shadowMap.autoUpdate=false;
-    renderer.render(scene,camera3d);
+    if(lit.size)renderer.render(scene,camera3d);
+    for(const [object,share] of fading)drawFading(object,share);
   }finally{
     // Also after an error, so that the next frame can draw normally.
     renderer.shadowMap.autoUpdate=shadows;
@@ -455,11 +513,11 @@ function gameRender(){
     scene.background=background;
     renderer.autoClear=true;
   }
-  return 1-(1-HIGHLIGHT_SHOWN)*fade;
+  return 1-(1-HIGHLIGHT_SHOWN)*gameView.veiled;
 }
 function setHighlightMode(on){
   gameView.highlightOn=!!on;
-  if(!on){for(const object of gameView.lit)setLit(object,false);gameView.lit=new Set();}
+  if(!on){for(const object of gameView.lit)setLit(object,false);gameView.lit=new Set();gameView.glow.clear();gameView.veiled=0;}
   $('highlightMode').checked=gameView.highlightOn;
 }
 

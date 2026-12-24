@@ -104,11 +104,12 @@ The repository is `jddcef/mass-sim-liturgy`, renamed from
 and pull requests; do not commit directly to `main`. Consult the Magisterium MCP
 server for liturgical or Catholic questions and clarifications.
 
-**Next decision number: R330.** (R314 is free. R276-R282 of round 54 are used a second
+**Next decision number: R347.** (R314 is free. R276-R282 of round 54 are used a second
 time by open PR #35.)
 
 | Round | PR | Content |
 |---|---|---|
+| 67 | [#45](https://github.com/jddcef/mass-sim-liturgy/pull/45) | Hands do the moving (R342-R346): `PeopleModels.reach` takes things up and puts them down, `errandsOf` in `mass-walks.js` walks their bearer to them, the player's own view follows kneeling and sitting, and the highlight fades. R330-R341 are used by #44. |
 | 64 | [#45](https://github.com/jddcef/mass-sim-liturgy/pull/45) | Smooth movement (R325-R329): `PeopleModels.settle` and `settleScene` lead over between postures, turns and hands, `glideCamera` between views; walls fade gradually. Speed: figures are rebuilt within a time budget per frame, and highlight mode no longer draws the shadows twice. Leaving Ultra detail in a parish church no longer stops the picture, and an error in one frame cannot end the loop. |
 | 63 | [#43](https://github.com/jddcef/mass-sim-liturgy/pull/43) | The thurible goes from hand to hand (R320–R324): with incense a small server team walks to put it down, everybody is within reach when it is handed over, the thurifer keeps clear of the Priest's way round the altar, the procession to the Altar of Repose no longer walks into itself, and the Altar of Repose with the places round it stands on the free side in every layout (`nearRepose`, `REPOSE_PLACES`); Expert mode accepts a click where somebody really stands (`planAt`); `mass-walks.test.cjs` measures every handover in every layout and celebration |
 | 62 | [#41](https://github.com/jddcef/mass-sim-liturgy/pull/41) (merged) | Holy Thursday with incense and one to four altar servers no longer stops with an error: the first server also carries the thurible in the transfer of the Blessed Sacrament, and the elevation text gives the Triduum as the reason for the silent bell; tests for 0–5 servers with and without a Deacon (R312–R313) |

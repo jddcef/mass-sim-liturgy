@@ -161,5 +161,25 @@ for(const [posture,action,turn,orans] of [['sit','',Math.PI],['stand','',Math.PI
 }
 // After a jump in time the new pose is there at once.
 show('sit','',1);assert.equal(PeopleModels.settle(mover,1/60,true),false);assert.equal(mover.root.rotation.y,1);
+// Hands go to what they take up, gradually, and let go of it again.
+{
+  mover.root.rotation.y=0;
+  const plan=PeopleModels.holdPlan(['chalice']),table=new THREE.Vector3(-.1,1.25,.62);
+  let last=null,nearest=9;
+  for(let i=0;i<240;i++){
+    show('stand','',0);PeopleModels.settle(mover,1/60);
+    const busy=i>=30&&i<150;
+    if(busy)PeopleModels.reach(mover,plan,'chalice',table,Math.min(1,(i-30)/30),1/60);
+    PeopleModels.followArms(mover,1/60,busy);
+    mover.root.updateMatrixWorld(true);
+    const now=[handAt(1),handAt(-1)];
+    if(last)now.forEach((hand,k)=>assert.ok(hand.distanceTo(last[k])<.08,'a reaching hand jumps '+hand.distanceTo(last[k]).toFixed(2)+' m'));
+    if(i===149)nearest=Math.min(...now.map(hand=>hand.distanceTo(table)));
+    last=now;
+  }
+  assert.ok(nearest<.3,'the hand reaches the chalice on the altar: '+nearest.toFixed(2)+' m away');
+  show('stand','',0);mover.root.updateMatrixWorld(true);
+  last.forEach((hand,k)=>assert.ok(hand.distanceTo(handAt(k?-1:1))<.02,'afterwards the hands are back in their pose'));
+}
 PeopleModels.dispose(mover);
 console.log('Procedural people tiers, skinning, outfit layers and poses passed.');

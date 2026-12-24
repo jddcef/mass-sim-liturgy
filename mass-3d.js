@@ -1392,12 +1392,16 @@ function objectHeight(name,state,p){
 
 // Puts down or carries along an object: with its bearer, sliding between two places, or where it stands.
 function placeObject(name,state,p,positions,spots){
-  const where=({by,at})=>!by?floorAt(at):name==='coffin'||name==='drape'?coffinSpot(cur3d,by,progress3d):besideBearer(spots[by],name);
+  const where=({by,at})=>!by?propSpot(name,at):name==='coffin'||name==='drape'?coffinSpot(cur3d,by,progress3d):besideBearer(spots[by],name);
   const {slide}=state,object=objects[name];
-  object.position.copy(onFloor(slide?lerp(where(slide.from),floorAt(slide.to),slide.k):where(state)));
+  // Put down out of the hands: the hands take it all the way (moveObject), so it is meant to be there already.
+  const put=slide&&inHands(name,slide.from.by)&&slide.from.by&&name!=='coffin'&&name!=='drape';
+  object.position.copy(onFloor(!slide?where(state):put?propSpot(name,slide.to):lerp(where(slide.from),propSpot(name,slide.to),slide.k)));
   if(!slide){object.position.y=objectHeight(name,state,p);return;}
+  const high=objectHeight(name,state,slide.to);
+  if(put){object.position.y=high;return;}
   const low=objectHeight(name,state,resolveProp(slide.from,positions,name));
-  object.position.y=low+(objectHeight(name,state,slide.to)-low)*slide.k;
+  object.position.y=low+(high-low)*slide.k;
 }
 // Seconds of movement shown so far, for swinging, breathing and smoke; swayAt is the moment last drawn.
 let swayTime=0,swayAt=0;
@@ -1410,30 +1414,85 @@ let heldTime=0,standingStill=false;
 // they were seen last.
 let snapScene=true;
 const objectMotion=new Map();
-function settleObject(name,holder,dt,snap){
+// How long a hand takes to get there, to lift or lower something, and to let go, in seconds.
+const REACH_TIME=.5,MOVE_TIME=.75,RELEASE_TIME=.5;
+const GONE_TIME=.35;
+const softly=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
+// Objects stand where the rite puts them (their goal); this shows them on the way there. held: the plan of the hands
+// that hold it now, by whom.
+function restObject(name,holder,held){
+  const object=objects[name],m={holder,held:held||null,by:held?.role,position:object.position.clone(),turn:object.quaternion.clone(),scale:object.scale.x,
+    from:new THREE.Vector3(),fromTurn:new THREE.Quaternion(),fromScale:0,left:0,at:0,wait:0,taker:null,giver:null};
+  objectMotion.set(name,m);
+  return m;
+}
+function settleObject(name,holder,held,dt,snap){
   const object=objects[name],m=objectMotion.get(name);
-  if(!object.visible){objectMotion.delete(name);return;}
-  if(!m||snap){
-    objectMotion.set(name,{holder,left:0,position:object.position.clone(),turn:object.quaternion.clone(),scale:object.scale.x,
-      from:new THREE.Vector3(),fromTurn:new THREE.Quaternion(),fromScale:0});
+  if(!object.visible){
+    // Put away or brought out: it shrinks and grows in a moment instead of blinking.
+    if(m&&!snap&&(m.gone=(m.gone??GONE_TIME)-dt)>0){
+      object.visible=true;object.position.copy(m.position);object.quaternion.copy(m.turn);object.scale.setScalar(m.scale*m.gone/GONE_TIME);
+    }else{if(m)object.scale.setScalar(m.scale);objectMotion.delete(name);}
+    return;
+  }
+  if(!m||snap||m.gone!==undefined){
+    const fresh=restObject(name,holder,held);
+    if(!snap){fresh.fromScale=-.98*object.scale.x;fresh.left=1;object.scale.setScalar(.02*object.scale.x);}
     return;
   }
   if(m.holder!==holder){
-    m.holder=holder;m.left=1;
+    m.holder=holder;
+    const changed=m.by!==held?.role;
     m.from.subVectors(m.position,object.position);
     m.fromTurn.copy(object.quaternion).invert().multiply(m.turn);
     m.fromScale=m.scale-object.scale.x;
-    // From further away nobody can have handed it over: rather than fly through the church, it grows at its new place.
-    if(m.from.length()>1.6){m.from.set(0,0,0);m.fromTurn.identity();m.fromScale=-.98*object.scale.x;}
+    m.left=1;m.at=0;
+    if(changed){m.giver=m.held;m.taker=held||null;m.start=m.position.clone();m.lifted=false;}
+    // Straight from the table it is taken up once the hand is there; one thing after another.
+    m.wait=changed&&held&&!m.giver?REACH_TIME+.4*[...objectMotion.values()].filter(o=>o!==m&&o.taker&&o.taker.role===held.role&&o.at<o.wait&&!o.giver).length:0;
+    // From much further away nobody can have handed it over: it grows at its new place rather than fly through the church.
+    if(m.from.length()>1.9){m.from.set(0,0,0);m.fromTurn.identity();m.fromScale=-.98*object.scale.x;m.giver=m.taker=null;m.wait=0;}
   }
-  if(m.left>0){
-    m.left=Math.max(0,m.left-dt/.5);
-    const rest=m.left*m.left*(3-2*m.left);
-    object.position.addScaledVector(m.from,rest);
+  m.by=held?.role;m.held=held||null;
+  if(m.left>0||m.giver||m.taker){
+    m.at+=dt;
+    m.left=1-Math.max(0,Math.min(1,(m.at-m.wait)/MOVE_TIME));
+    const rest=softly(m.left);
+    // On the table until the hand has it, even if whoever takes it is still moving.
+    if(m.wait&&m.at<m.wait&&m.start)object.position.copy(m.start);
+    else{
+      if(m.wait&&m.start&&!m.lifted){m.from.subVectors(m.start,object.position);m.lifted=true;}
+      // Lifted over the edge of the table, never through it: up first when put down, down last when taken up.
+      const [x,y]=m.from.y<-.02?[softly((m.left-.05)/.65),softly((m.left-.4)/.6)]:m.from.y>.02?[softly((m.left-.35)/.65),softly(m.left/.6)]:[rest,rest];
+      object.position.x+=m.from.x*x;object.position.z+=m.from.z*x;
+      object.position.y+=m.from.y*y+(m.giver||m.taker?.05*Math.sin(Math.PI*rest):0);
+    }
     object.quaternion.multiply(new THREE.Quaternion().slerp(m.fromTurn,rest));
     object.scale.setScalar(object.scale.x+m.fromScale*rest);
+    if(m.at>m.wait+MOVE_TIME+RELEASE_TIME)m.giver=m.taker=null;
+    if(!m.left)m.lifted=false;
   }
   m.position.copy(object.position);m.turn.copy(object.quaternion);m.scale=object.scale.x;
+}
+// The hands go with what they take up or put down.
+function reachForObjects(dt){
+  const best=new Map();
+  // onTable: 1 while it stands on something, 0 in the hands.
+  const want=(held,name,weight,onTable)=>{
+    if(!held||weight<=0||!figures[held.role]?.root.visible)return;
+    const known=best.get(held.role);
+    if(!known||weight>known.weight+.001)best.set(held.role,{name,weight,plan:held.plan,onTable});
+  };
+  for(const [name,m] of objectMotion){
+    if(m.taker&&m.left>0)want(m.taker,name,softly(m.at/Math.max(.2,m.wait||MOVE_TIME)),m.giver?0:softly(m.left));
+    if(m.giver)want(m.giver,name,m.taker?softly(m.left):softly((m.wait+MOVE_TIME+RELEASE_TIME-m.at)/RELEASE_TIME),m.taker?0:1-softly(m.left));
+  }
+  for(const [role,figure] of Object.entries(figures)){
+    if(!figure.root.visible)continue;
+    const to=best.get(role);
+    if(to)PeopleModels.reach(figure,to.plan,to.name,objects[to.name].getWorldPosition(new THREE.Vector3()),to.weight,dt,to.onTable);
+    PeopleModels.followArms(figure,dt,!!to);
+  }
 }
 function settleScene(dt,propStates,hostRaised){
   const snap=snapScene||!!performanceCheck||calmMotion(),seconds=dt*Math.max(1,Number($('rate').value)||1);
@@ -1450,16 +1509,21 @@ function settleScene(dt,propStates,hostRaised){
   // The hands may be on their way: what they hold goes with them.
   for(const role of Object.keys(heldPlans))placeHeldObjects(role);
   if(propStates.mitre.by==='P'&&objects.mitre.visible)PeopleModels.placeWorn(figures.P,objects.mitre);
-  if(!hostRaised){
-    objects.host.position.copy(objects.bread.position).add(new THREE.Vector3(0,.055,0));
-    objects.host.scale.setScalar(1);
-  }
   // Led over whenever it comes into other hands, or is held in another way.
   const inHand={};
-  for(const [role,plan] of Object.entries(heldPlans))for(const name of Object.keys(plan.at))inHand[name]=role+figures[role].gesture;
-  const holderOf=name=>{const {by,at,slide}=propStates[name];return inHand[name]||by||(slide?'slide':String(at));};
-  for(const name of Object.keys(PROP_DEF))settleObject(name,holderOf(name),paused&&!moved(propStates[name].by)?0:seconds,snap);
-  settleObject('host',hostRaised?inHand.host:holderOf('bread'),paused&&!moved('P')?0:seconds,snap);
+  for(const [role,plan] of Object.entries(heldPlans))for(const name of Object.keys(plan.at))inHand[name]={role,plan};
+  const holderOf=name=>{const {by,at,slide}=propStates[name],hand=inHand[name];return hand?hand.role+figures[hand.role].gesture:by||String(slide?slide.from.by?slide.to:'slide':at);};
+  for(const name of Object.keys(PROP_DEF))settleObject(name,holderOf(name),inHand[name],paused&&!moved(propStates[name].by)?0:seconds,snap);
+  // The host lies on the paten, unless the Priest holds it up by itself.
+  if(!hostRaised){
+    objects.host.visible=objects.bread.visible;
+    objects.host.position.copy(objects.bread.position).add(new THREE.Vector3(0,.055*objects.bread.scale.x,0));
+    objects.host.scale.copy(objects.bread.scale);
+  }
+  const hostMotion=objectMotion.get('host');
+  if(hostRaised||hostMotion&&(hostMotion.holder!=='paten'||hostMotion.left||hostMotion.giver))settleObject('host',hostRaised?'P'+figures.P.gesture:'paten',hostRaised?inHand.host:null,paused&&!moved('P')?0:seconds,snap);
+  else if(objects.host.visible)restObject('host','paten',null);
+  reachForObjects(paused?0:seconds);
   if(objects.corpusCanopy?.visible)objects.corpusCanopy.rotation.y=figures.P.root.rotation.y;
 }
 function setText(id,text){if($(id).textContent!==text)$(id).textContent=text;}

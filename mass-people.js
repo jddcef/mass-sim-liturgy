@@ -1880,7 +1880,7 @@ const PeopleModels=(()=>{
   const temp={v:new T3.Vector3(),a:new T3.Vector3(),b:new T3.Vector3(),c:new T3.Vector3(),d:new T3.Vector3(),
     e0:new T3.Vector3(),e1:new T3.Vector3(),e2:new T3.Vector3(),e3:new T3.Vector3(),e4:new T3.Vector3(),
     q:new T3.Quaternion(),q2:new T3.Quaternion(),q3:new T3.Quaternion(),q4:new T3.Quaternion(),identity:new T3.Quaternion(),
-    matrix:new T3.Matrix4(),e:new T3.Euler(),W:[0,0,0],D:[0,0,0]};
+    matrix:new T3.Matrix4(),e:new T3.Euler(),W:[0,0,0],D:[0,0,0],D2:new T3.Vector3()};
   const POSES={
     prayer:[[.028,1.2,.2],[-.05,.8,.6],[-1,0,0],.05],
     clasped:[[.05,1,.17],[-.8,-.4,.3],[-.2,.4,-1],.6],
@@ -1981,7 +1981,8 @@ const PeopleModels=(()=>{
     }else if(rest.includes('missal')){
       // The Missal lies flat across both hands and the vessels stand on it.
       take('missal');put('missal',0,1.08,.42);for(const m of [1,-1])hand(m,m*.12,1.08,.36,UNDER,true);
-      rest.forEach((name,i)=>put(name,name==='corporal'?0:(i%2?1:-1)*.05*(rest.length-1),1.16+(name==='corporal'?0:.012),.42));
+      const vessels=rest.filter(name=>name!=='corporal');
+      rest.forEach(name=>put(name,name==='corporal'?0:(vessels.indexOf(name)-(vessels.length-1)/2)*.2,1.16+(name==='corporal'?0:.012),.42));
     }else{
       // One in each hand; a third rests between them.
       const order=rest.slice().sort((a,b)=>(HELD[b].grip==='stem')-(HELD[a].grip==='stem'));
@@ -2161,10 +2162,60 @@ const PeopleModels=(()=>{
   // pose() sets a figure at once. settle(), called once per frame after the last pose(), leads over from what was shown
   // before: when the gesture changes it notes how far the joints are from the new pose and lets that difference fade
   // away. Continuous movement (steps, a blessing) is therefore never delayed. Turns are eased as well.
-  const STANCE_TIME=.9,GESTURE_TIME=.45,TURN_RATE=7,TURN_MOST=5; // seconds, 1/s, radians per second
+  const STANCE_TIME=.9,GESTURE_TIME=.85,STEP_TIME=.4,TURN_RATE=7,TURN_MOST=5; // seconds, 1/s, radians per second
   const settleQ=new T3.Quaternion(),settleO=new T3.Quaternion();
   const turnBetween=(from,to)=>Math.atan2(Math.sin(to-from),Math.cos(to-from));
   function unsettle(figure){if(figure)figure.motion=null;}
+  // Stretches the hands that hold `name` in this plan out to where the object is seen (a point in the world), leaning
+  // forward when the arms are too short. weight: 0 the pose as it is, 1 the hands on the object. Call it after settle().
+  const armBones=[1,-1].flatMap(m=>['clav','swing','arm','fore','hand','fing'].map(part=>SIDE[m][part]));
+  const reachV=new T3.Vector3(),reachQ=new T3.Quaternion(),LEAN_MOST=.5,ARM_FULL=.6,FOLLOW_TIME=.4,ARM_SPEED=5;
+  function reach(figure,plan,name,point,weight,dt,onTable=0){
+    const spot=plan&&plan.at[name],hands=plan&&Object.keys(plan.hands).map(Number);
+    if(!spot||!hands.length||!figure.motion)return;
+    const b=figure.bones,chest=b[B.chest],m=figure.motion;
+    chest.updateWorldMatrix(true,false);
+    const far=chest.worldToLocal(reachV.copy(point)),over=Math.hypot(far.x*.6,far.y+.05,far.z)-ARM_FULL;
+    // What is out of reach is not reached for.
+    weight*=1-clamp((over-.45)/.4,0,1);
+    const lean=weight*clamp(over*1.1,0,LEAN_MOST)*(far.z>0?1:0);
+    m.lean=(m.lean||0)+(lean-(m.lean||0))*(1-Math.exp(-7*dt));
+    b[B.spine].quaternion.multiply(reachQ.setFromAxisAngle(reachV.set(1,0,0),m.lean));
+    chest.updateWorldMatrix(true,false);
+    const at=chest.worldToLocal(temp.D2.copy(point)),before=armBones.map(i=>b[i].quaternion.clone());
+    for(const side of hands){
+      const [W,D,N,curl]=plan.hands[side];
+      // Under a plate that lies on the table there is no room for a hand: it takes hold of the rim.
+      const under=W[1]-spot.p[1],high=under+(Math.max(under,.03)-under)*onTable;
+      aim(figure,side,[side*(at.x+side*W[0]-spot.p[0]),at.y+1.3+high,at.z+W[2]-spot.p[2]],D,N,curl);
+    }
+    armBones.forEach((i,k)=>b[i].quaternion.copy(before[k].slerp(b[i].quaternion,weight)));
+  }
+  // While hands reach for one thing after another they follow a little behind, so that they never jump between them.
+  function followArms(figure,dt,busy){
+    const m=figure.motion;if(!m)return;
+    const b=figure.bones;
+    if(!busy&&m.lean>.001){
+      // Straightens up again.
+      m.lean*=Math.exp(-7*dt);
+      b[B.spine].quaternion.multiply(reachQ.setFromAxisAngle(reachV.set(1,0,0),m.lean));
+    }
+    if(busy||m.arms){
+      m.armsLeft=busy?FOLLOW_TIME:m.armsLeft-dt;
+      // From where the arms were seen last.
+      if(!m.arms)m.arms=(m.armsSeen||armBones.map(i=>b[i].quaternion)).map(q=>q.clone());
+      const rate=1-Math.exp(-11*dt),k=busy?rate:Math.max(rate,Math.min(1,dt/Math.max(dt,m.armsLeft+dt)));
+      let behind=0;
+      armBones.forEach((i,n)=>{
+        const far=m.arms[n].angleTo(b[i].quaternion),step=Math.min(far*k,ARM_SPEED*dt);
+        behind=Math.max(behind,far-step);
+        b[i].quaternion.copy(m.arms[n].rotateTowards(b[i].quaternion,step));
+      });
+      if(!busy&&m.armsLeft<=0&&behind<.02)m.arms=null;
+    }
+    m.armsSeen??=armBones.map(()=>new T3.Quaternion());
+    armBones.forEach((i,n)=>m.armsSeen[n].copy(b[i].quaternion));
+  }
   // For a turn that is already animated: shown as given.
   function turnTo(figure,angle){
     figure.root.rotation.y=angle;
@@ -2182,7 +2233,7 @@ const PeopleModels=(()=>{
       if(m.gesture!==figure.gesture){
         for(let i=0;i<b.length;i++)settleO.fromArray(m.shown,i*4).premultiply(settleQ.copy(b[i].quaternion).invert()).toArray(m.off,i*4);
         m.offHips.subVectors(m.hips,hips);
-        m.time=m.stance!==figure.stance&&!/\|true\|/.test(figure.gesture)?STANCE_TIME:GESTURE_TIME;
+        m.time=/\|true\|/.test(figure.gesture)||/\|true\|/.test(m.gesture)?STEP_TIME:m.stance!==figure.stance?STANCE_TIME:GESTURE_TIME;
         // A congregation does not move like one man.
         m.at=figure.crowd?-.04*(figure.app.seed%9):0;
         m.gesture=figure.gesture;m.stance=figure.stance;
@@ -2207,6 +2258,6 @@ const PeopleModels=(()=>{
     m.hips.copy(hips);m.x=root.position.x;m.z=root.position.z;
     return m.time>0||m.yaw!==m.yawTo;
   }
-  return {levels:PEOPLE_LEVELS,appearance:peopleAppearance,buildParts,createFigure,pose,settle,unsettle,turnTo,holdPlan,placeHeld,placeWorn,HELD,POSES,CORPORAL_FOLDED,recolour,setColour:recolour,rebuild,schedule,pump,pending,dispose,setEnvironment,BONES,SIDE,EYE:[0,1.76,.1],SEAT:.535,BOXES};
+  return {levels:PEOPLE_LEVELS,appearance:peopleAppearance,buildParts,createFigure,pose,settle,unsettle,reach,followArms,turnTo,holdPlan,placeHeld,placeWorn,HELD,POSES,CORPORAL_FOLDED,recolour,setColour:recolour,rebuild,schedule,pump,pending,dispose,setEnvironment,BONES,SIDE,EYE:[0,1.76,.1],HEAD_HEIGHT:1.6,SEAT:.535,BOXES};
 })();
 if(typeof module!=='undefined')module.exports={PeopleModels,PEOPLE_LEVELS,PEOPLE_FOR_DETAIL,choosePeopleLevel,PeopleDetail,peopleAppearance,peopleSeed,peopleRandom};

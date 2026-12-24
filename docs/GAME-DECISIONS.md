@@ -870,3 +870,15 @@ on the left the Priest ended up behind the main altar.
 | R327 | How does the camera change? | It glides to every new view, longer for a longer way, and stops as soon as the viewer takes hold of it. | Cutting, as before | User request |
 | R328 | How do communicants walk? | They look the way they go, also back to the bench, and their steps match the distance. Whoever walks while a line is spoken stands and waits instead of freezing in mid-step. | Facing the altar all the time, as before | User request |
 | R329 | How is the Sign of the Cross traced with the monstrance? | The same strokes in the same order, but the monstrance is raised first, passes from the upright to the crossbeam and is lowered again without a jump. | Two separate strokes, as before | User request |
+
+## Round 67: Hands do the moving
+
+> The arms open and shut with no movement in between, and the bread placed on the altar jumps from the Priest's hand to the table. Why don't things move naturally? Objects should always be carried by someone, the player's own view should follow kneeling and sitting, and people should fade in and out of the highlight.
+
+| # | Question | Choice | Alternatives considered | Source |
+|---|---|---|---|---|
+| R342 | How do things come into a hand or onto the altar? | `PeopleModels.reach`: the hands go to the object first, then lift it over the edge of the table and carry it to the body. Putting down goes the other way round, and the hands let go only once it stands. Gestures of the arms take 0.85 s. Replaces the half-second slide of R326; what is further away than 1.9 m still grows at its new place. | A longer slide without hands | User request |
+| R343 | Who brings an object that the rite leaves out of reach? | Its bearer walks there and back (`errandsOf` and `goOnErrand` in `mass-walks.js`), clear of the furniture and of everybody else. These steps are only seen: questions and answers know nothing of them. Things stand near the edge of the altar and the credence, where hands reach them (`propSpot`). Good Friday is not covered yet. | Writing every step into the rite; letting things travel alone | User request |
+| R344 | Which carrying was missing in the rite itself? | A gift bearer brings the wine as well; the ciborium for the Deacon or the extraordinary minister goes to the altar with the chalice at the preparation; the chalice is fetched on the way from the tabernacle to the credence; without servers the cruets stay on the altar until the washing of hands. The extraordinary minister gives the ciborium back to the Priest. | Vessels that appear when needed | GIRM 73, 118, 139, 140, 162, 163 |
+| R345 | Where is the player's own view while kneeling or sitting? | It follows the head down, but not below 1.42 m above the floor, so that the bench in front does not hide the altar. | Always at standing height, as before | User request |
+| R346 | How do people come into the highlight? | They and the veil over the church fade within 0.45 s; whoever stands in the way of the player's own view fades within 0.3 s. | Switching from one frame to the next, as before | User request |
