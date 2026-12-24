@@ -2850,6 +2850,8 @@ const PRACTICE_WATCH_MESSAGES=[
 ];
 const PRACTICE_WATCH_DISTRACTIONS=['friend','child','bird'];
 const WATCH_WINDOW={slow:4.6,standard:2.7},WATCH_REST=1.1,WATCH_AWAY=2.8,WATCH_CALM=1.6;
+// The longest a sign can last: seen at the second time, or missed.
+const watchSpan=mode=>2*(WATCH_WINDOW[mode]||WATCH_WINDOW.slow)+WATCH_REST;
 function practiceWatch(mode,seed){
   if(!['slow','standard','assisted'].includes(mode))throw new RangeError('Unsupported watching practice');
   const random=seededRandom(seed+'|watch'),count=mode==='standard'?7:6,pick=list=>list[Math.floor(random()*list.length)];
@@ -2872,10 +2874,13 @@ function practiceWatch(mode,seed){
       }
     }
     // The gesture of the Mass and the sign come in either order, clear of each other.
-    const first=lead+random()*1.8,second=first+3.6+random()*2.4,signFirst=!!need&&random()<.4;
-    beat.gestureAt=signFirst?second:first;
-    beat.signAt=need?signFirst?first:second:null;
-    beat.dur=(need?second:first)+3.4+random()*1.2;
+    // The player sees how much of the moment is left, so a moment that could have a sign keeps room for one either
+    // way: its length must not give the sign away.
+    const span=watchSpan(mode),room=b.needs.length>0,first=lead+random()*1.8,signFirst=room&&random()<.4;
+    const signAt=signFirst?first:first+3.6+random()*2.4;
+    beat.gestureAt=signFirst?first+span+.6:first;
+    beat.signAt=need?signAt:null;
+    beat.dur=(!room||signFirst?beat.gestureAt+3.4:signAt+span+.8)+random()*1.2;
     // Something else asks for attention, often just before a sign; never while he prays.
     if(!b.quiet&&b.id!=='greeting'&&(need?random()<.7:true)&&distracted<5)
       beat.distraction={kind:kinds[distracted++%kinds.length],at:need&&random()<.6?Math.max(b.lead||.4,beat.signAt-1.3):lead+random()*2};
@@ -2898,6 +2903,11 @@ function practiceWatchTick(state,seconds){
   const dt=Math.max(0,Math.min(.1,seconds)),s={...state},beat=s.beats[s.index];
   s.away=Math.max(0,s.away-dt);s.calm=Math.max(0,s.calm-dt);
   if(s.distraction){const left=s.distraction.left-dt;s.distraction=left>0?{...s.distraction,left}:null;}
+  // The moment goes on during a sign, so the time left shows nothing about it.
+  const before=s.time;s.time+=dt;
+  const now=at=>at!==null&&before<at&&s.time>=at;
+  if(now(beat.gestureAt))s.gesture=beat.gestureAt;
+  if(beat.distraction&&now(beat.distraction.at))s.distraction={kind:beat.distraction.kind,left:4.5};
   if(s.signal){
     const signal=s.signal={...s.signal,left:s.signal.left-dt};
     if(signal.left<=0){
@@ -2907,10 +2917,6 @@ function practiceWatchTick(state,seconds){
     }
     return s;
   }
-  const before=s.time;s.time+=dt;
-  const now=at=>at!==null&&before<at&&s.time>=at;
-  if(now(beat.gestureAt))s.gesture=beat.gestureAt;
-  if(beat.distraction&&now(beat.distraction.at))s.distraction={kind:beat.distraction.kind,left:4.5};
   if(now(beat.signAt))s.signal={stage:1,left:WATCH_WINDOW[s.mode]};
   else if(s.time>=beat.dur){
     if(s.index+1<s.beats.length)Object.assign(s,{index:s.index+1,time:0,gesture:-9});else s.done=true;
@@ -2961,11 +2967,15 @@ function practiceWatchAct(state,action){
   }
   if(verb==='resume'&&(state.phase==='resolved'||state.phase==='missed')){
     const next={...state,phase:'watch',signal:null,ok:null,message:'',calm:0};
+    // After a sign the moment carries on from where the sign would have ended.
+    if(!untimed)next.time=Math.max(next.time,beat.signAt+watchSpan(state.mode));
     if(untimed){next.turn++;next.done=next.turn>=next.turns.length;if(!next.done)next.index=next.turns[next.turn].beat;}
     return next;
   }
   return state;
 }
+// How much of the current moment is left, from 1 to 0.
+const practiceWatchLeft=state=>state.done?0:Math.max(0,1-state.time/state.beats[state.index].dur);
 function practiceWatchResult(state){
   const signs=state.marks.length*3,quiet=state.turns.filter(t=>!t.sign).length;
   const about=m=>state.beats[m.beat].part+': '+state.beats[m.beat].sign.text.replace(/^H/,'h')+'. ';
@@ -3757,7 +3767,7 @@ if(typeof module!=='undefined')Object.assign(module.exports,{PRACTICE_STORAGE_KE
   PRACTICE_GAMES,PRACTICE_GAME_META,practiceHandsOn,practiceHandsOnTick,practiceHandsOnAim,practiceHandsOnAction,practiceHandsOnResult,
   PRACTICE_ALTAR_MODES,PRACTICE_ALTAR_STEPS,practiceAltarRound,practiceAltarAction,practiceAltarResult,
   practiceOptions,practiceScenarioBrief,practiceTableau,practiceChurchRound,practiceSacristyRound,practiceSacristyCards,practiceInspectionRound,practiceInspectionAnswer,practiceProcessionRound,
-  PRACTICE_WATCH_BEATS,PRACTICE_WATCH_SIGNS,PRACTICE_WATCH_GESTURES,PRACTICE_WATCH_NEEDS,PRACTICE_WATCH_PLACES,practiceWatch,practiceWatchTick,practiceWatchAct,practiceWatchResult,
+  PRACTICE_WATCH_BEATS,PRACTICE_WATCH_SIGNS,PRACTICE_WATCH_GESTURES,PRACTICE_WATCH_NEEDS,PRACTICE_WATCH_PLACES,practiceWatch,practiceWatchTick,practiceWatchAct,practiceWatchLeft,practiceWatchResult,
   practiceSacristyResult,practiceProcessionResult,PRACTICE_SEQUENCE_SCENARIOS,practiceSequenceRound,practiceSequenceAnswer,
   PRACTICE_BOOK_ROLES,PRACTICE_RIBBON_COLOURS,practiceBookRound,practiceBookRibbonResult,practiceBookFindAnswer,
   PRACTICE_PACK_BINS,practicePackAwayRound,practicePackAwayResult,

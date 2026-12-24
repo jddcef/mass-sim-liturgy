@@ -248,8 +248,9 @@ Object.assign(PracticeGames,(()=>{
           hush();state=practiceWatchAct(state,'resume');signId='';you.mark('off');
           if(state.done){end();return;}
           // The next moment begins once the view is back on him.
-          c.dock([]);if(!near)close(1300);if(still)moment();else c.task(b.words,b.part);
-          c.later(1350,()=>{busy=false;if(!turn&&!near)close(1);homeward();if(still)play();watchDock();});
+          c.dock([]);const from=b.place;if(!near)close(1300);if(still)moment();else c.task(b.words,b.part);
+          // On the way to the altar he arrives first.
+          c.later(place()===from?1350:2700,()=>{busy=false;if(!turn&&!near)close(1);homeward();if(still)play();watchDock();});
         };
         const book=!turn&&b.sign.need==='book';
         if(ok)c.later(turn?2100:book?3700:2700,go);else c.later(book?2600:900,()=>c.next(go,'Back to the Priest'));
@@ -309,10 +310,13 @@ Object.assign(PracticeGames,(()=>{
       }
       const spoken=document.createElement('p');spoken.className='practiceSpoken';spoken.setAttribute('aria-live','polite');
       document.getElementById('practiceRoom').append(spoken);
+      // How long this moment lasts, under its words. It stands still while the Mass waits for the player.
+      const clock=document.createElement('div'),sand=document.createElement('i');clock.className='practiceClock';clock.setAttribute('aria-hidden','true');clock.append(sand);
+      let left=1;if(!still)document.getElementById('practiceTask').append(clock);
       moment();watchDock();S.orbit.on=false;
       if(still){busy=true;c.later(700,()=>{busy=false;play();});}
       return {
-        stop(){spoken.remove();for(const a of [priest,...cast])a.dispose();},
+        stop(){spoken.remove();clock.remove();for(const a of [priest,...cast])a.dispose();},
         key(k,down){if(!down||k!==' '||still)return false;notice();return true;},
         update(dt){
           if(!still&&!over&&!busy){
@@ -324,12 +328,15 @@ Object.assign(PracticeGames,(()=>{
               if(state.gesture!==was.gesture&&state.gesture>=0){gesture=b.gesture;since=0;}
               if(state.signal&&!was.signal)begin(b);
               if(state.signal?.stage===2&&was.signal?.stage===1){signAt=S.clock+WATCH_REST;strong=true;}
-              if(state.distraction&&!was.distraction)startCall(state.distraction.kind);
+              if(state.distraction&&call?.kind!==state.distraction.kind)startCall(state.distraction.kind);
               if(!state.distraction&&call)endCall();
               if(was.away>0&&!state.away&&state.phase==='watch')lookBack();
               if(state.phase==='missed'){settle(null);}
             }
           }
+          // It fills up again smoothly for the next moment.
+          left+=(practiceWatchLeft(state)-left)*Math.min(1,dt*9);
+          sand.style.transform='scaleX('+left.toFixed(4)+')';clock.classList.toggle('ending',left<.25);clock.classList.toggle('waiting',over||state.phase!=='watch');
           if(sayFor>0){sayFor-=dt;if(sayFor<=0)c.say('');}
           since+=dt;
           // His goals for this moment: how he stands or sits, then what he is doing.

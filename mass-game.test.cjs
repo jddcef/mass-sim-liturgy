@@ -494,6 +494,21 @@ const G=name=>run(name);
     if(mode==='assisted'){assert.equal(s.turns.filter(t=>t.sign).length,6);assert.ok(s.turns.some(t=>!t.sign&&s.beats[t.beat].id==='eucharistic'));}
   }
   same(create('slow',3),create('slow',3));
+  // The bar counts down evenly through a moment, and keeps the same pace when a sign begins.
+  {
+    const left=G('practiceWatchLeft');let s=create('slow',4),last=1,index=0,rate=0,signs=0;
+    for(let i=0;i<9000&&!s.done;i++){
+      const was=s;s=tick(s,1/30);
+      if(s.phase!=='watch'){s=act(s,'resume');last=left(s);continue;}
+      if(s.index!==index||s.done){index=s.index;last=left(s);rate=0;continue;}
+      const step=last-left(s);assert.ok(step>0);if(rate)assert.ok(Math.abs(step-rate)<1e-9,'even');rate=step;last=left(s);
+      if(s.signal&&!was.signal)signs++;
+    }
+    assert.ok(s.done&&signs===6);
+    // A moment that could have had a sign is as long as one that has.
+    const spread=has=>{const d=[];for(let i=0;i<60;i++)for(const b of create('slow',i).beats)if(b.needs.length&&!b.lead&&!!b.sign===has)d.push(b.dur);return d.reduce((x,y)=>x+y)/d.length;};
+    assert.ok(Math.abs(spread(true)-spread(false))<1);
+  }
   // player(state) returns an action or nothing.
   const play=(mode,player,seed=4)=>{let s=create(mode,seed),guard=0;while(!s.done&&guard++<60000){const a=player(s);if(a)s=act(s,a);s=tick(s,1/30);}assert.ok(s.done,mode+' ends');return s;};
   const reply=s=>s.phase==='answer'?'need:'+s.beats[s.index].sign.need:s.phase==='message'?'errand:'+s.beats[s.index].message.to:s.phase!=='watch'?'resume':'';

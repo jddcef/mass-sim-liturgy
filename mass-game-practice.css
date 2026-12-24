@@ -51,6 +51,12 @@
 #practiceRoom .practiceSpot.grip:focus-visible, #practiceRoom .practiceSpot.grip.picked { opacity:1; }
 #practiceRoom .practiceSpot.grip.picked { background:#ffe58f; }
 
+/* the time left in this moment (Watch the Priest) */
+.practiceClock { height:9px; margin:7px 0 1px; min-width:min(230px,60vw); border-radius:5px; background:#d9cbae; overflow:hidden; transition:opacity .3s; }
+.practiceClock i { display:block; height:100%; border-radius:5px; background:#2f8a50; transform-origin:left; transition:background-color .4s; }
+.practiceClock.ending i { background:#d98a14; }
+.practiceClock.waiting { opacity:.3; }
+
 /* read aloud only */
 .practiceSpoken { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 
