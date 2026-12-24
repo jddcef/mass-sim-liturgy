@@ -35,6 +35,10 @@ const languagePacks=new Map([
   ['la',{version:1,id:'la',name:'Latin (partial responses)',lang:'la',texts:LATIN_TEXTS}]
 ]);
 const SPEECH_ROLES=['P','D','L','L2','Ps','E','ppl'];
+// The candidate, parent and godparent have recordings of their own. With live voices they borrow the voice
+// chosen for somebody who does not answer beside them, so that the list of voices stays short.
+const BORROWED_VOICES={K:'L',BP:'L2',GP:'E'};
+const speaksAloud=role=>SPEECH_ROLES.includes(role)||Object.hasOwn(BORROWED_VOICES,role);
 const QUIET_CUE=/^\((?:quietly|low voice)\)/i;
 let speechBusy=false,speechGeneration=0,speechUtterance=null,speechTimer=null,speechWindowEnd=null;
 let spokenCaption='',localVoices=[];
@@ -76,8 +80,10 @@ function validateLanguagePack(pack){
   return {version:1,id:pack.id,name:pack.name.trim(),lang:pack.lang,texts};
 }
 
+// Captions that only say what is sung ("Entrance Antiphon", "a hymn may be sung") are not words to speak.
+const CHANT_NAMES=/^\s*♪?\s*(?:Entrance (?:Chant|Antiphon)|Offertory Chant|Communion Chant|(?:Opening|Closing) hymn|Hymn at the exposition|Eucharistic hymn\b[^♪]*|Acclamation|an? (?:suitable\s+)?(?:chant|hymn|song|acclamation)\b[^♪]*)\s*♪?\s*$/i;
 function cleanEnglishSpeech(text){
-  if(/^\s*♪\s*(?:Entrance Chant|Offertory Chant|Communion Chant|Closing hymn)\s*♪\s*$/i.test(text))return null;
+  if(CHANT_NAMES.test(text))return null;
   const cleaned=text.replace(/^\((?:quietly|low voice)\)\s*/i,'').replace(/\([^)]*\)/g,'').replace(/[✠…♪]/g,' ').replace(/\s+/g,' ').trim();
   if(text.startsWith('(')&&!/^\((?:quietly|low voice)\)/i.test(text))return null;
   return cleaned||null;
@@ -94,7 +100,7 @@ function selectedPack(){
 
 function voiceKey(voice){return voice.voiceURI+'|'+voice.lang+'|'+voice.name;}
 function selectedVoice(role){
-  const select=$('voice-'+role);
+  const select=$('voice-'+(BORROWED_VOICES[role]||role));
   return select?localVoices.find(v=>voiceKey(v)===select.value):null;
 }
 
@@ -228,7 +234,7 @@ function interceptSpeech(nextElapsed,pace=time=>time){
       spokenCues.add(id);
       const text=speechText(event.source,pack);
       if(!text)continue;
-      if(!SPEECH_ROLES.includes(event.role))continue;
+      if(!speaksAloud(event.role))continue;
       if(speakText(text,event.role,true,QUIET_CUE.test(event.source))){speechWindowEnd=end;return Math.max(now,start);}
     }
   }
@@ -254,7 +260,7 @@ function refreshSpeechStatus(){
   const count=[...sources].filter(text=>speechText(text,pack)).length;
   const voiceCount=localVoices.length;
   if(useStaticAudio()){
-    const translated=words.map(([role,source])=>({role,text:speechText(source,pack)})).filter(c=>c.text);
+    const translated=words.map(([role,source])=>({role,text:speechText(source,pack)})).filter(c=>c.text&&speaksAloud(c.role));
     const unique=new Map(translated.map(c=>[JSON.stringify([c.role,c.text]),c]));
     const included=[...unique.values()].filter(c=>staticClip(c.text,c.role)).length;
     const experimental=pack.id==='la'&&window.MASS_STATIC_AUDIO?.latinExperimental;

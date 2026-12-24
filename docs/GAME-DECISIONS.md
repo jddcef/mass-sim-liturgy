@@ -847,6 +847,19 @@ on the left the Priest ended up behind the main altar.
 | R323 | Where is the Altar of Repose when the credence and the servers' bench stand on its side? | On the other side of the sanctuary, with the places round it and the way there (`nearRepose` in `mass-walks.js`). In every layout the places right round it keep their real distances from it, like those round the font and the coffin (R306, R307), except between the walls of a parish church, where there may be no room. On Good Friday, when the ciborium is fetched from there, it stands on the same side. | Mapping each place by itself, as before: the group was torn apart | Developer |
 | R324 | When is a click on the floor right in Expert mode? | When it is within the usual distance of the place itself, or of where somebody sent there really stands (`planAt` in `mass-walks.js`); where two places are right, as at the homily, the nearest counts. Before, the click was only traced back through the layout, and where moved furniture makes two places of the plan fall together the right spot could be refused, also in the layout the page opens with. | Tracing back only the places at the Altar of Repose separately | Developer |
 
+## Round 64: A recording for every spoken line
+
+The clips covered only the ordinary Mass. In the other celebrations 124 lines were
+silent, and in every Mass with a Deacon so was his quiet prayer at the pouring of
+water and wine. The candidate, the parents and the godparents had no voice at all.
+
+| # | Question | Choice | Alternatives considered | Source |
+|---|---|---|---|---|
+| R325 | Which lines get a recording? | Every line the game can speak, in every celebration, with and without a Deacon or a lector (`prepare-audio.cjs`), made with the same model and voices as before. The Bishop has the Priest's voice. A test fails when a line has no clip. Names stay "N.", spoken as the letter, as in the Gospel announcement. | Only the celebrations of Mass; live browser voices for the rest, which differ from device to device | User request; developer |
+| R326 | Are captions such as "Entrance Antiphon" or "a hymn may be sung" spoken? | No (`CHANT_NAMES` in `mass-speech.js`), as already for "Entrance Chant". They say what is sung and are not words of the rite. This also holds for live voices. The caption stays on screen. | Recording them; leaving them as missing clips with a status message | Developer |
+| R327 | How do the Latin chants in the English script sound (*Ubi caritas*, *Pange lingua*, *Tantum ergo*, *Ecce lignum Crucis*, *Venite, adoremus*, *Crucem tuam*)? | With the Latin sounds already used for the Latin pack, and so just as experimental: they need a listener's review. | English sounds, which make the words unrecognisable | Developer |
+| R328 | Who speaks the answers of the candidate, the parents and the godparents? | Recordings in three voices of their own, so that a dialogue at the font is heard as a dialogue. With live voices they borrow the Lector's, the second reader's and the EMHC's, so the list of voices stays short. | Leaving them silent; the congregation's voices, although the people do not answer here; three more voice menus | Developer |
+
 ## Round 55: Two Christmas mini-games
 
 > Add new mini games - build the nativity scene, and decorate the christmas tree.

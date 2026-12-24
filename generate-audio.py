@@ -16,7 +16,8 @@ import onnxruntime as ort
 from kokoro_onnx import Kokoro
 
 
-VOICES = {"P": "bm_george", "D": "bm_lewis", "L": "bf_emma", "Ps": "bf_isabella"}
+VOICES = {"P": "bm_george", "D": "bm_lewis", "L": "bf_emma", "Ps": "bf_isabella",
+          "K": "bf_lily", "BP": "bf_alice", "GP": "bm_daniel"}
 # Ordered so any prefix stays balanced; --group-size picks the first N.
 GROUP = [
     ("bm_george", 0.985, 0.0, -0.6),
@@ -35,6 +36,11 @@ PHONEMES = {
     # A full stop after a short "Amen" ends in a release burst that sounds like "amet".
     "Amen.": "ˌɑːmˈɛn,",
 }
+# Excerpts whose caption leaves out the pauses (its "…" is dropped); only the spoken input is punctuated.
+SPOKEN = {
+    "Holy Mary, Mother of God, pray for us Saint John the Baptist Saint Joseph":
+        "Holy Mary, Mother of God, pray for us. Saint John the Baptist. Saint Joseph.",
+}
 # Responses whose unvoiced tail (a breath or release burst after the last voiced sound) is cut.
 TRIM_TAIL = {"Amen."}
 
@@ -44,6 +50,10 @@ def spoken_form(text, language):
     if language == "en" and text in PHONEMES:
         return PHONEMES[text], True
     if language == "en":
+        text = SPOKEN.get(text, text)
+        # An omission in an excerpt is a pause, not three dots to read out.
+        text = re.sub(r"^\.{3}\s*", "", text)
+        text = re.sub(r"([.!?])?\s*\.{3}\s*", ". ", text)
         # Capitalised rubric text (the words of consecration) would be spelled out: IT -> I.T.
         text = re.sub(r"\b[A-Z]{2,}\b", lambda match: match.group(0).lower(), text)
     return text, False
@@ -146,7 +156,8 @@ def main():
         destination.parent.mkdir(parents=True, exist_ok=True)
         filename = destination.name
         if not destination.exists():
-            phoneme_language = "la" if language == "la" else "en-gb"
+            # Latin chants inside the English script are marked by prepare-audio.cjs.
+            phoneme_language = "la" if "la" in (language, job.get("phonemes")) else "en-gb"
             spoken, is_phonemes = spoken_form(text, language)
             if role == "ppl":
                 layers = []

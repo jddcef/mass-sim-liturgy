@@ -3,17 +3,19 @@ const vm=require('node:vm');
 const path=require('node:path');
 const {clipFile}=require('./audio-names.cjs');
 const context=vm.createContext({console});
-for(const file of ['mass-rite.js','mass-scenarios.js','mass-speech.js']){
-  vm.runInContext(fs.readFileSync(path.join(__dirname,file),'utf8'),context);
+for(const file of ['mass-rite.js','mass-scenarios.js','mass-rite-exposition.js','mass-rite-baptism.js','mass-rite-funeral.js',
+  'mass-rite-corpus.js','mass-parishes.js','mass-game-logic.js','mass-speech.js']){
+  vm.runInContext(fs.readFileSync(path.join(__dirname,file),'utf8'),context,{filename:file});
 }
 const jobs=vm.runInContext(`
   const unique=new Map();
-  // Optional elements that change what is spoken; each is tried on top of every core combination.
-  const variants=[{},{introductory:'C'},{introductory:'sprinkling'},{solemnBlessing:true},{readerCount:2},{deaconCommunion:false},{emhc:true,reservedCommunion:true}];
-  for(let mask=0;mask<16;mask++)for(const variant of variants){
-    buildScenario({serverCount:5,deacon:!!(mask&1),lector:!!(mask&2),incense:!!(mask&4),bothKinds:!!(mask&8),...variant});
+  // Latin chants keep their Latin words in the English script, so they need Latin sounds.
+  const LATIN_CHANTS=/^(?:Crucem tuam|Ecce lignum|Pange, lingua|Tantum ergo|Ubi caritas|Venite, adoremus)/;
+  // Steps are numbered from 1; steps of rites outside Mass have a name instead (bap:reception).
+  const stepLabel=key=>typeof key==='number'?Math.round((key+1)*10)/10:key;
+  function collect(list){
     for(const step of STEPS)for(const [sayRole,source] of step.say||[]){
-      if(!SPEECH_ROLES.includes(sayRole))continue;
+      if(!speaksAloud(sayRole))continue;
       // Matches staticClip(): a second reader uses the reader's voice and an EMHC the Priest's.
       const role=sayRole==='L2'?'L':sayRole==='E'?'P':sayRole;
       const english=speechText(source,languagePacks.get('en'));
@@ -21,21 +23,40 @@ const jobs=vm.runInContext(`
         const text=speechText(source,languagePacks.get(id));
         if(!text)continue;
         const key=JSON.stringify([id,role,text]);
-        const job=unique.get(key)||{language:id,role,text,english,steps:[],title:step.title};
+        const job=unique.get(key)||{language:id,role,text,english,steps:[],otherSteps:[],titles:{}};
         if(source.startsWith('(quietly)')||source.startsWith('(low voice)'))job.quiet=true;
-        if(!job.steps.includes(step.key+1))job.steps.push(step.key+1);
-        if(Math.min(...job.steps)===step.key+1)job.title=step.title;
+        if(id==='en'&&LATIN_CHANTS.test(text))job.phonemes='la';
+        const label=stepLabel(step.key);
+        if(!job.steps.includes(label)&&!job.otherSteps.includes(label))job[list].push(label);
+        job.titles[label]??=step.title;
         unique.set(key,job);
       }
     }
   }
+  // The ordinary Mass comes first: a clip is named after its first step there, so names stay the same.
+  // Optional elements that change what is spoken; each is tried on top of every core combination.
+  const variants=[{},{introductory:'C'},{introductory:'sprinkling'},{solemnBlessing:true},{readerCount:2},{deaconCommunion:false},{emhc:true,reservedCommunion:true}];
+  for(let mask=0;mask<16;mask++)for(const variant of variants){
+    buildScenario({serverCount:5,deacon:!!(mask&1),lector:!!(mask&2),incense:!!(mask&4),bothKinds:!!(mask&8),...variant});
+    collect('steps');
+  }
+  // Then every celebration in the game, with the options that change its words or who says them.
+  const changes=[{},{music:'said'},{serverCount:'0'},{incense:true},{solemnBlessing:true},{solemnBlessing:false},{bothKinds:true}];
+  for(const preset of Object.values(GAME_PRESETS))for(const deacon of [true,false])for(const lector of [true,false])for(const change of changes){
+    const {options}=normaliseGameOptions('PEW',{...preset.fields,deacon,lector,...change,level:'watch'});
+    buildScenario(options);
+    collect('otherSteps');
+  }
   [...unique.values()];
 `,context);
+const byStep=(a,b)=>typeof a===typeof b?(typeof a==='number'?a-b:a.localeCompare(b)):typeof a==='number'?-1:1;
 for(const job of jobs){
-  job.steps.sort((a,b)=>a-b);
+  job.steps=[...job.steps.sort(byStep),...job.otherSteps.sort(byStep)];
+  job.title=job.titles[job.steps[0]];
+  delete job.otherSteps;delete job.titles;
   job.file=clipFile(job.language,job.role,job.text,job.steps[0]);
 }
-jobs.sort((a,b)=>a.steps[0]-b.steps[0]||a.file.localeCompare(b.file));
+jobs.sort((a,b)=>byStep(a.steps[0],b.steps[0])||a.file.localeCompare(b.file));
 if(new Set(jobs.map(job=>job.file)).size!==jobs.length)throw new Error('Duplicate audio filenames');
 const output=process.argv[2];
 if(!output)throw new Error('Usage: node prepare-audio.cjs <jobs.json>');

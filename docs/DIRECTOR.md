@@ -44,8 +44,11 @@ the rite. Roles are P (Priest), D (Deacon), X (cross), C1/C2 (candles), T
 
 ## Audio pipeline
 
-`prepare-audio.cjs` gathers unique role/text combinations across scenarios,
-cleans the English captions and includes available Latin translations. Each job
+`prepare-audio.cjs` gathers unique role/text combinations from the ordinary Mass
+and from every celebration in the game (`GAME_PRESETS`, with and without a Deacon
+and a lector), cleans the English captions and includes available Latin
+translations. Captions that only name a chant (`CHANT_NAMES` in `mass-speech.js`)
+are left out, and Latin chants in the English script are marked for Latin sounds. Each job
 records its steps, English source and readable filename
 (`audio/<language>/<first step>-<role>-<text slug>-<8-char fingerprint>.mp3`,
 naming in `audio-names.cjs`).

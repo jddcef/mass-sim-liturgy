@@ -455,7 +455,8 @@ Enable **Speak during playback** and choose voices independently for the Priest,
 Deacon, Lector, Psalmist and People. Only voices reported as local by your
 browser are offered; no external text-to-speech service is used. Installed voice
 availability differs between browsers and systems. The People voice is a single
-synthesized speaker, not a choir. Test the Priest's voice before playback.
+synthesized speaker, not a choir. The candidate, parents and godparents borrow the
+voices of the Lector, the second reader and the EMHC. Test the Priest's voice before playback.
 
 The timeline waits for each spoken cue to finish. Pause, seek, scenario changes
 and language changes cancel the current utterance; resuming may restart the
@@ -496,13 +497,16 @@ language validation and speech scheduling with a simulated speech engine.
 
 Choose **Pre-generated AI recordings** as the audio source. These MP3 files play
 offline without installed system voices or API credentials. Individual characters
-have fixed synthetic voices. Congregation responses mix several distinct voices
+have fixed synthetic voices, also the candidate at Confirmation and the parents and
+godparents at a Baptism. Congregation responses mix several distinct voices
 (four by default for new generation; the first published clips used six),
 small timing/speed differences, stereo placement and restrained echoes; they are
 not a recording of a real congregation and do not simulate singing.
 Use **Test congregation** to preview a response.
 
-The static pack covers the abbreviated English script and a partial Latin pack.
+The static pack covers the abbreviated English script of every celebration in the
+game, whoever leads it, and a partial Latin pack. Captions that only name a chant,
+such as "Entrance Antiphon" or "a hymn may be sung", are not spoken.
 Latin uses Latin phonemes with English-trained voices and is explicitly
 **experimental**. Review pronunciation before using it for training.
 The UI reports current audio coverage; missing clips are skipped with a status
@@ -515,7 +519,9 @@ the generation environment are excluded from Git. Playback needs only the
 Clips have readable names, grouped by language and sorted in Mass order:
 `audio/en/05-people-and-with-your-spirit-40b93bf5.mp3` is step 5 (first use),
 spoken by the people. The final 8 characters are a fingerprint of the exact
-wording, so a changed text gets a new file. `audio/index.csv` lists every
+wording, so a changed text gets a new file. Steps that only some celebrations have
+fall in between (`17.5-` is the Showing of the Cross on Good Friday), and the rites
+outside Mass use the name of the step (`bap-promises-`). `audio/index.csv` lists every
 planned clip with its steps, step title, English source text, spoken text and
 whether it has been recorded; it opens in a spreadsheet and is a convenient
 starting point for translation work.
@@ -533,6 +539,7 @@ To generate or complete the pack:
    they should be regenerated at the new size.
 5. Run `node snapshot-audio.cjs` to write the manifest and `audio/index.csv`
    from the clips that exist, including while generation is still running.
+   `node mass-assets.test.cjs` fails while a spoken line has no clip.
    It also renames clips from the earlier hash-only naming scheme.
 
 Use an environment outside this repository for model downloads and Python
