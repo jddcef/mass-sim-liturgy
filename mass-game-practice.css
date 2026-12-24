@@ -71,6 +71,13 @@
 #practiceRoom #practiceChoices button.refuse { background:#ffe3dc; border-color:#b9422c; }
 #practiceRoom #practiceChoices button.wrong { background:#ffdcd3; border-color:#b9422c; text-decoration:line-through; }
 #practiceRoom #practiceChoices button.chosen { background:#ffe58f; border-color:#b07a12; }
+#practiceRoom #practiceChoices button.wide { grid-column:1/-1; }
+/* A slide to pick, as in presentation software: a small picture of it, its name, and a frame when it is on the screen. */
+#practiceRoom #practiceChoices button.slide { flex-direction:column; justify-content:flex-start; gap:0; min-height:0; padding:4px; border:0; border-radius:7px; background:#20242c; color:#e6ebf3; font-size:.78rem; box-shadow:0 3px 9px #0006; }
+#practiceChoices button.slide canvas { display:block; width:100%; height:auto; border-radius:3px; }
+#practiceChoices button.slide span { display:flex; flex:1; align-items:center; padding:5px 1px 2px; }
+#practiceRoom #practiceChoices button.slide.chosen { background:#f28a1c; color:#1d1204; box-shadow:0 0 0 3px #f28a1c,0 4px 14px #0007; }
+#practiceChoices button.slide.chosen span::before { content:'\2713'; margin-right:4px; }
 #practiceChoices button[data-order]:not([data-order=""])::before { content:attr(data-order); flex:none; width:24px; height:24px; border-radius:50%; background:#1e569c; color:#fff; line-height:24px; font-size:.85rem; }
 #practiceRoom #practiceChoices button.hold { min-height:74px; font-size:1.25rem; touch-action:none; }
 #practiceRoom #practiceChoices button.hold.pressed { background:#c04d12; color:#fff; border-color:#8f3608; transform:translateY(2px); box-shadow:0 0 22px #ff8a3c; }
@@ -138,6 +145,8 @@
   #practiceChoices, #practiceChoices[data-columns] { grid-template-columns:1fr; gap:6px; }
   #practiceChoices[data-columns]:has(> :nth-child(6)) { grid-template-columns:1fr 1fr; }
   #practiceRoom #practiceChoices button { min-height:44px; font-size:.9rem; }
+  #practiceChoices[data-columns="3"]:has(.slide) { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  #practiceRoom #practiceChoices button.slide { min-height:0; font-size:.68rem; }
   #practiceFeedback { font-size:.85rem; overflow:auto; }
   #practiceSheet.card { bottom:8px; width:min(620px,calc(100% - 20px)); max-height:calc(100% - 16px); }
   .practiceArt { display:none; }

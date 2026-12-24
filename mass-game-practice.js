@@ -171,6 +171,7 @@ const PracticeRoom=(()=>{
     box.replaceChildren(...list.map(item=>{
       const b=button('',()=>item.act&&item.act(b),item.kind||'');
       if(item.icon)b.innerHTML=icon(item.icon,20);
+      if(item.picture)b.append(item.picture);
       if(item.colour){const dot=node('i','','ribbonDot');dot.style.background=item.colour;b.append(dot);}
       b.append(node('span',item.text));
       if(item.aria)b.setAttribute('aria-label',item.aria);
