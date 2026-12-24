@@ -95,7 +95,9 @@ startup must appear **before** the `<script>` tags in the HTML.
   controls and the other layouts' drawers. The player's own setup is put by under
   `massMenuOwnSetup` during a one-tap game and restored when the menu next opens.
 - A loading screen covers the page until the last script has run, so the unarranged
-  setup form is never seen.
+  setup form is never seen. It is a wheel of the liturgical year that turns to today,
+  drawn by a small inline script (`seasonWheel`) and moved only by CSS transforms, so
+  nothing waits for it.
 - **Presets**: Weekday Mass, Sunday Mass (four servers, no incense), Sunday
   Mass with incense (default), Solemnity, Mass with the Bishop (mitre- and
   crozier-bearers in vimps; also a "Bishop presides" option) and Confirmation Mass

@@ -277,10 +277,10 @@ window.SetupMenus=(()=>{
   // Enhance existing action buttons without overwriting SVG nodes added by MassTrailer.
   function upgradeActionButtons(){
     if(!practiceBtn.querySelector('.hudBtnTitle')){
-      const glyph=make('span','hudPracticeGlyph');glyph.setAttribute('aria-hidden','true');glyph.innerHTML=iconSvg('star',18);
+      const glyph=make('span','hudPracticeGlyph');glyph.setAttribute('aria-hidden','true');glyph.innerHTML=iconSvg('gamepad',20);
       const wrap=make('span','hudBtnMeta');
       const title=make('strong','hudBtnTitle','Mini-games');
-      const sub=make('small','hudCardSub','Practice room');
+      const sub=make('small','hudCardSub',`${PRACTICE_GAMES.length} games to play`);
       wrap.append(title,sub);
       practiceBtn.replaceChildren(glyph,wrap);
       practiceBtn._hudSub=sub;
@@ -1077,7 +1077,7 @@ window.SetupMenus=(()=>{
       const raw=typeof PRACTICE_STORAGE_KEY!=='undefined'?JSON.parse(localStorage.getItem(PRACTICE_STORAGE_KEY)||'null'):null;
       const rec=typeof normalisePracticeRecords==='function'?normalisePracticeRecords(raw):{games:{}};
       const stars=Object.values(rec.games||{}).reduce((s,e)=>s+(e.stars||0),0);
-      if(practiceBtn._hudSub)practiceBtn._hudSub.textContent=stars?`Practice · ★ ${stars}`:'Practice exercises';
+      if(practiceBtn._hudSub)practiceBtn._hudSub.textContent=`${PRACTICE_GAMES.length} games`+(stars?` · ★ ${stars}`:' to play');
     }catch{}
 
     const noteText=notesEl.textContent.trim();

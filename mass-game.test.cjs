@@ -2710,10 +2710,24 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
   assert.equal(total(progress),3,'a second role in the same celebration keeps its best mark');
   progress=record(progress,{preset:'weekday',role:'P',level:'watch',watched:true}).progress;
   assert.equal(total(progress),4);
+  // The loading wheel has its own small calendar, which must agree with the game's for every day of forty years.
+  {
+    const html=fs.readFileSync('mass-game.html','utf8'),code=html.slice(html.indexOf('function seasonWheel('),html.indexOf('\ntry{\n  const now=seasonWheel'));
+    const wheel=vm.runInNewContext(code+';seasonWheel'),agree={violet:'purple'};
+    let last=0;
+    for(let year=2020;year<2060;year++)for(let day=1;day<=365;day++){
+      const date=new Date(year,0,day),mine=wheel(date),game=run('liturgicalDay(new Date('+year+',0,'+day+'))'),where=date.toDateString();
+      assert.ok(mine.angle>=0&&mine.angle<360&&(mine.angle>last||mine.season==='Advent'),'the wheel moves on: '+where);last=mine.angle;
+      const easter=run('easterSunday('+year+')'),before=Math.round((easter-date)/864e5);
+      if(before>0&&before<7){assert.equal(mine.season,'Lent',where);continue;} // liturgicalDay is a Sunday calendar.
+      assert.equal(mine.season,game.season,where);
+      if(date.getDay()===0&&!['All Saints','The Most Holy Trinity','The Most Holy Body and Blood of Christ'].includes(game.name))assert.equal(agree[mine.colour]||mine.colour,game.colour,where);
+    }
+  }
   // The unarranged form must stay behind the loading screen until the last script has run.
   const page=fs.readFileSync('mass-game.html','utf8');
   assert.ok(page.indexOf("classList.add('booting')")<page.indexOf('<body'),'loading screen is set before the page is drawn');
-  assert.ok(page.lastIndexOf("classList.remove('booting')")>page.lastIndexOf('<script src='),'and lifted after the last script');
+  assert.ok(page.lastIndexOf("classList.replace('booting','booted')")>page.lastIndexOf('<script src='),'and lifted after the last script');
   for(const name of ['sliders','layout','star','home']){
     assert.ok(icons[name],'menu layout icon '+name+' exists');
   }

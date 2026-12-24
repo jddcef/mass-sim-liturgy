@@ -11,9 +11,9 @@
 .menuBody:empty { display:none; }
 .menuSteps[hidden], .menuFamilyNav[hidden], .menuRoleGroup[hidden], .menuSelection[hidden], .hudShell[hidden], .hudStaging[hidden], .hudDrawer[hidden] { display:none; }
 
+#setupForm[data-shell="sheet"] #peekChurchSetup .hudBtnTitle { color:inherit; }
 /* Hide extra HUD subtext/glyphs when buttons sit inside sheet modes */
 #setupForm[data-shell="sheet"] .hudCardSub,
-#setupForm[data-shell="sheet"] .hudPracticeGlyph,
 #setupForm[data-shell="sheet"] .hudStartGlyph { display:none; }
 
 #setupForm:not([data-menu="classic"]):not([data-shell="hud"]) { width:min(1080px,100%); background:#f7f4ed; padding:24px 30px; }
@@ -539,19 +539,30 @@
   #setupForm, .hudDrawerPanel, .hudLoadoutChip { scroll-behavior:auto; animation:none; transition:none; }
 }
 
-/* Loading screen: the setup form is only shown once its menu layout has been arranged. */
+/* Loading screen: the setup form is only shown once its menu layout has been arranged. Everything here moves
+   by transform and opacity alone, which the browser animates while the scripts load. */
 #bootScreen { display:none; }
 html.booting body > :not(#bootScreen) { visibility:hidden !important; }
 html.booting, html.booting body { height:100%; overflow:hidden; }
-html.booting #bootScreen {
+:is(html.booting,html.booted) #bootScreen {
   position:fixed; inset:0; z-index:100; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px;
-  padding:24px; text-align:center; background:#1b2622; color:#d9d1bf; font-size:15px;
+  padding:24px; overflow:hidden; text-align:center; background:#1b2622; color:#d9d1bf; font-size:15px;
 }
-#bootScreen strong { font:600 26px Georgia,serif; color:#fff8ea; }
+#bootScreen strong { margin-top:18px; font:600 26px Georgia,serif; color:#fff8ea; }
 #bootScreen small { font-size:13px; opacity:0; animation:bootLate .4s 5s forwards; }
-.bootCross { font-size:46px; line-height:1; color:#e5be67; animation:bootPulse 1.8s ease-in-out infinite; }
-@keyframes bootPulse { 50% { opacity:.4; } }
+#bootSeason:not([hidden]) { display:inline-flex; align-items:center; gap:8px; font:600 18px Georgia,serif; color:#f3dfb2; }
+#bootSeason::before { content:''; width:14px; height:14px; border-radius:50%; border:1.5px solid #fff8ea; background:var(--season); }
+.bootZoom { position:relative; flex:none; width:min(280px,66vw,46vh); aspect-ratio:1; will-change:transform; }
+.bootWheel { width:100%; height:100%; border-radius:50%; box-shadow:0 0 0 3px #c9a64a; will-change:transform; transform:rotate(var(--turn,0deg)); animation:bootSpin 2.2s cubic-bezier(.12,.7,.2,1); }
+.bootHub { position:absolute; inset:21%; display:grid; place-items:center; border-radius:50%; background:#1b2622; box-shadow:0 0 0 3px #c9a64a; color:#e5be67; font-size:58px; line-height:1; }
+.bootPointer { position:absolute; left:50%; top:-15px; width:0; height:0; margin-left:-12px; border:12px solid transparent; border-top:20px solid #fff8ea; border-bottom:0; animation:bootPulse 1.2s ease-in-out infinite; }
+html.booted #bootScreen { pointer-events:none; animation:bootAway .7s ease-in forwards; }
+html.booted .bootZoom { animation:bootZoom .7s ease-in forwards; }
+@keyframes bootSpin { from { transform:rotate(calc(var(--turn,0deg) - 600deg)); } }
+@keyframes bootPulse { 50% { opacity:.45; } }
 @keyframes bootLate { to { opacity:1; } }
+@keyframes bootAway { 35% { opacity:1; } to { opacity:0; } }
+@keyframes bootZoom { to { transform:scale(5); } }
 
 /* =========================================================
    Quick start: a few large choices over the live church
@@ -594,7 +605,7 @@ html.booting #bootScreen {
 .quickArrow { font-size:26px; line-height:1; color:#45614c; }
 .quickFoot { display:flex; justify-content:center; flex-wrap:wrap; gap:4px 18px; margin-top:8px; }
 .quickFoot button { min-height:44px; padding:6px 10px; border:0; background:none; color:#36614c; font:600 14px system-ui,sans-serif; text-decoration:underline; text-underline-offset:3px; }
-.quickFoot button :is(.hudCardSub,.hudPracticeGlyph,.iconWrap) { display:none; }
+.quickFoot button:not(#openPractice) :is(.hudCardSub,.iconWrap) { display:none; }
 .quickFoot .hudBtnMeta, .quickFoot .hudBtnTitle { display:inline; overflow:visible; font:inherit; color:inherit; }
 .quickStartSlot .hudBtnTitle { font-size:18px; }
 
@@ -647,4 +658,75 @@ html.booting #bootScreen {
   .quickPage:first-child { padding-block:12px 6px; }
   .quickCard { padding:10px 12px; }
 }
-@media(prefers-reduced-motion:reduce) { .bootCross { animation:none; } }
+@media(prefers-reduced-motion:reduce) { .bootWheel, .bootPointer, html.booted .bootZoom { animation:none; } }
+
+/* =========================================================
+   Mini-games button: bright, and different in every menu
+   ========================================================= */
+#setupForm #openPractice {
+  --pop:#ffd34d; --pop-ink:#3b2300; --pop-glyph:#fff3c4;
+  position:relative; display:inline-flex; align-items:center; gap:10px; text-align:left; color:var(--pop-ink);
+  background:var(--pop); backdrop-filter:none; transition:transform .15s ease,filter .15s ease;
+}
+#setupForm #openPractice:hover { filter:brightness(1.07) saturate(1.08); transform:translateY(-2px) scale(1.02); }
+#setupForm #openPractice:active { transform:scale(.97); }
+#setupForm #openPractice .hudBtnTitle { overflow:visible; color:inherit; font-weight:700; }
+#setupForm #openPractice .hudCardSub { color:inherit; }
+#setupForm #openPractice .hudPracticeGlyph { background:var(--pop-glyph); color:var(--pop-ink); border:0; animation:popWiggle 6s 2s ease-in-out infinite; }
+#setupForm #openPractice .hudPracticeGlyph svg { width:22px; height:22px; stroke-width:2; }
+@keyframes popWiggle { 0%,88%,100% { transform:none; } 91% { transform:rotate(-14deg) scale(1.12); } 94% { transform:rotate(12deg) scale(1.12); } 97% { transform:rotate(-6deg); } }
+
+/* Lobby: a sunrise card on the rail */
+#setupForm[data-menu="lobby"] #openPractice {
+  --pop:linear-gradient(135deg,#ffd34d,#ff8a3d 62%,#f4577a); --pop-ink:#3a1405;
+  border:2px solid #fff1c2; border-radius:15px; box-shadow:0 8px 22px rgba(0,0,0,.38),0 0 20px rgba(255,150,70,.55);
+}
+/* Hero Stage: a cut ruby in the dock */
+#setupForm[data-menu="showcase"] #openPractice {
+  --pop:linear-gradient(180deg,#e0245e,#9c1048); --pop-ink:#fff; --pop-glyph:#ff7aa2;
+  border:2px solid #ffb3c9; border-radius:999px; box-shadow:0 4px 0 #640a2e,0 10px 20px rgba(0,0,0,.4);
+}
+/* Tabbed Hub: an arcade button */
+#setupForm[data-menu="arcade"] #openPractice {
+  --pop:linear-gradient(135deg,#7a2ff2,#c21fb4); --pop-ink:#fff; --pop-glyph:#34e3e8;
+  border:2px solid #34e3e8; border-radius:12px; box-shadow:0 0 18px rgba(52,227,232,.55),0 8px 18px rgba(0,0,0,.35);
+}
+#setupForm[data-menu="arcade"] #openPractice .hudPracticeGlyph { color:#2c0a5e; }
+/* Card stacks: the top card of a coloured pack */
+#setupForm[data-menu="stacks"] #openPractice {
+  --pop:#0fa3a3; --pop-ink:#032a2c; --pop-glyph:#ffe27a; margin:0 12px 10px 0; padding:9px 16px 9px 10px;
+  border:2px solid #fff; border-radius:11px; box-shadow:5px 5px 0 -1px #ff9f43,10px 10px 0 -2px #f4577a;
+}
+/* Dashboard: a wide blue tile */
+#setupForm[data-menu="dashboard"] #openPractice {
+  --pop:linear-gradient(90deg,#1f5fe0,#1478c8); --pop-ink:#fff; --pop-glyph:#ffd34d; min-width:210px; padding:10px 16px 10px 10px;
+  border:0; border-left:8px solid #ffd34d; border-radius:6px; box-shadow:0 4px 12px rgba(31,95,224,.4);
+}
+#setupForm[data-menu="dashboard"] #openPractice .hudPracticeGlyph { color:#0f2f73; }
+/* Step by step: an arrow pointing the way */
+#setupForm[data-menu="steps"] #openPractice {
+  --pop:linear-gradient(90deg,#9be15d,#35c46a); --pop-ink:#0b3318; --pop-glyph:#f3ffd9; padding:10px 34px 10px 12px;
+  border:0; border-radius:10px 0 0 10px; clip-path:polygon(0 0,calc(100% - 20px) 0,100% 50%,calc(100% - 20px) 100%,0 100%);
+}
+#setupForm[data-menu="steps"] #openPractice:focus-visible { outline-offset:-4px; outline-color:#0b3318; }
+/* Original menu: a stained-glass pane */
+#setupForm[data-menu="classic"] #openPractice {
+  --pop:linear-gradient(115deg,#ffd34d 0 24%,#ff9466 24% 50%,#7fd0f2 50% 76%,#a8e08a 76%); --pop-ink:#22180a; --pop-glyph:#fffdf0; padding:9px 16px 9px 10px;
+  border:3px solid #2b2b2e; border-radius:18px 18px 5px 5px; box-shadow:0 3px 8px rgba(0,0,0,.3);
+}
+/* Quick start: a yellow sticker, across the foot of the page */
+#setupForm[data-menu="quick"] #openPractice {
+  --pop:#ffd034; --pop-ink:#3b2300; --pop-glyph:#fff6d2; flex:1 1 100%; justify-content:center; min-height:54px; margin-bottom:2px; padding:7px 18px;
+  border:2px solid #3b2300; border-radius:16px; box-shadow:0 4px 0 #3b2300; text-decoration:none;
+}
+#setupForm[data-menu="quick"] #openPractice .hudBtnMeta { display:grid; }
+#setupForm[data-menu="quick"] #openPractice .hudBtnTitle { font:700 17px/1.2 Georgia,serif; }
+#setupForm[data-menu="quick"] .quickFoot { margin-top:12px; }
+@media(max-width:760px) {
+  #setupForm:is([data-menu="lobby"],[data-menu="arcade"],[data-menu="showcase"]) #openPractice { justify-content:center; text-align:center; }
+  #setupForm[data-menu="showcase"] #openPractice { border-radius:18px; }
+}
+/* In the header, while a Mass is being played */
+#openMiniGames { background:linear-gradient(135deg,#ffd34d,#ff9a3d); color:#3a1405; border:2px solid #fff1c2; font-weight:700; }
+#openMiniGames:hover { background:linear-gradient(135deg,#ffdd70,#ffab5c); }
+@media(prefers-reduced-motion:reduce) { #setupForm #openPractice, #setupForm #openPractice .hudPracticeGlyph { animation:none; transition:none; } }

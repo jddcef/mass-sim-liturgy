@@ -12,7 +12,43 @@
 <script>/* Show a loading screen, not the unarranged setup form, until every script below has run. */document.documentElement.classList.add('booting');</script>
 </head>
 <body class="game">
-<div id="bootScreen" role="status"><span class="bootCross" aria-hidden="true">✠</span><strong>Holy Mass simulator</strong><span>Preparing the church…</span><small>The first visit can take a little longer.</small></div>
+<div id="bootScreen" role="status">
+  <div class="bootZoom" aria-hidden="true"><div class="bootWheel"></div><span class="bootHub">✠</span><span class="bootPointer"></span></div>
+  <strong>Holy Mass simulator</strong><span id="bootSeason" hidden></span><span>Preparing the church…</span><small>The first visit can take a little longer.</small>
+</div>
+<script id="bootWheel">
+// The liturgical year as a wheel that turns to today. It is drawn before any other script arrives, so it has
+// its own short calendar (a test compares it with liturgicalDay). Only CSS moves it: nothing waits for it.
+function seasonWheel(today){
+  const at=(y,m,d)=>new Date(y,m,d),days=(a,b)=>Math.round((Date.UTC(b.getFullYear(),b.getMonth(),b.getDate())-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/864e5);
+  const add=(date,n)=>at(date.getFullYear(),date.getMonth(),date.getDate()+n),sunday=date=>add(date,(7-date.getDay())%7);
+  const advent=y=>sunday(at(y,10,27));
+  const y=today>=advent(today.getFullYear())?today.getFullYear()+1:today.getFullYear(),start=advent(y-1);
+  const a=y%19,b=Math.floor(y/100),c=y%100,g=Math.floor((8*b+13)/25),h=(19*a+b-Math.floor(b/4)-g+15)%30;
+  const l=(32+2*(b%4)+2*Math.floor(c/4)-h-c%4)%7,m=Math.floor((a+11*h+22*l)/451),n=h+l-7*m+114,easter=at(y,Math.floor(n/31)-1,n%31+1);
+  const hex={violet:'#6a3d8f',white:'#f4f1e6',green:'#2e7d4f',red:'#b3262d',rose:'#d88ea2'};
+  const seasons=[['Advent','violet',start],['Christmas','white',at(y-1,11,25)],['Ordinary Time','green',add(sunday(at(y,0,7)),1)],
+    ['Lent','violet',add(easter,-46)],['Easter','white',easter],['Ordinary Time','green',add(easter,50)]];
+  // Single days of another colour: Gaudete, Laetare, Palm Sunday, Good Friday, Pentecost, Christ the King.
+  const single=[['rose',add(start,14)],['rose',add(easter,-21)],['red',add(easter,-7)],['red',add(easter,-2)],['red',add(easter,49)],['white',add(advent(y),-7)]];
+  const total=days(start,advent(y)),degree=date=>days(start,date)/total*360,stops=[];
+  seasons.forEach(([,colour,from],i)=>{
+    const to=seasons[i+1]?degree(seasons[i+1][2]):360,edges=[[degree(from),hex[colour]]];
+    for(const [other,date] of single)if(degree(date)>=edges[0][0]&&degree(date)<to)edges.push([degree(date),hex[other]],[degree(add(date,2)),hex[colour]]);
+    edges.forEach(([angle,fill],k)=>stops.push(fill+' '+angle.toFixed(2)+'deg '+Math.min(to,edges[k+1]?edges[k+1][0]:to).toFixed(2)+'deg'));
+  });
+  const [season,colour]=seasons.filter(s=>s[2]<=today).pop(),special=single.find(s=>days(s[1],today)===0);
+  return {season,colour:special?special[0]:colour,hex:hex[special?special[0]:colour],angle:(days(start,today)+.5)/total*360,gradient:'conic-gradient('+stops.join(',')+')'};
+}
+try{
+  const now=seasonWheel(new Date()),wheel=document.querySelector('.bootWheel'),label=document.getElementById('bootSeason');
+  wheel.style.background=now.gradient;
+  wheel.style.setProperty('--turn',-now.angle+'deg');
+  label.textContent=now.season;
+  label.style.setProperty('--season',now.hex);
+  label.hidden=false;
+}catch{}
+</script>
 <header>
   <div><h1>Holy Mass simulator</h1><span id="gameBadge">Choose a role to begin</span></div>
   <button id="liturgicalRibbon" type="button" class="liturgicalRibbon" title="Liturgical Breviary: season, colour and rubrics for today" aria-haspopup="dialog" aria-expanded="false">
@@ -470,6 +506,10 @@
 <script src="mass-game.js"></script>
 <script src="mass-menu-concepts.js"></script>
 <script src="mass-trailer.js"></script>
-<script>document.documentElement.classList.remove('booting');</script>
+<script>
+// The menu is ready and usable at once; the wheel flies out over it.
+document.documentElement.classList.replace('booting','booted');
+setTimeout(()=>document.getElementById('bootScreen').remove(),900);
+</script>
 </body>
 </html>
