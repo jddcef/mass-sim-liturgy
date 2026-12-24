@@ -71,12 +71,13 @@ function roomForCoffin(centre){
 // The Altar of Repose stands on the side of the ambo, away from the credence and the servers' bench. Where a layout puts
 // those on that side, it stands on the other one, with the places round it and the way there (REPOSE_PLACES in
 // mass-scenarios.js). Mapped like any other place they would be torn apart, and part of them would end up behind the main
-// altar. For the many who gather there on Holy Thursday the places right round it keep their real distances in every layout.
+// altar. For the many who gather there on Holy Thursday the places right round it keep their real distances in every layout,
+// except between the walls of a parish church, where there may be no room for that.
 function nearRepose(p){
   const {holyThursday,goodFriday}=walkOptions();
   if(!holyThursday&&!goodFriday||typeof REPOSE_PLACES==='undefined'||!REPOSE_PLACES.some(([x,y])=>x===p[0]&&y===p[1]))return null;
   if(layoutAt('credence')[0]<500)return fixtureFloor([1000-p[0],p[1]]);
-  return holyThursday&&p[1]<=200?fixtureFloor(p):null;
+  return holyThursday&&p[1]<=200&&!walkSpace()?fixtureFloor(p):null;
 }
 // Where a movable fixture stands. Its position is already part of the chosen layout, so it is not mapped again.
 const fixtureFloor=q=>floorOf(typeof ChurchProfiles==='undefined'?q:ChurchProfiles.mapNave(q));
@@ -276,6 +277,24 @@ function standAt(p){
       :freeSpot(spot,BODY,obstacles)||freeSpot(spot,[.15,.15],tables)||spot);
   }
   return stands.get(key);
+}
+
+// The point of the reference plan for a spot [x,z] on the floor where the player clicked. Two places of the plan can lie on
+// the same spot when a layout moves the furniture, and some places move as a group. So near a place where the player is
+// sent, or where the plan alone would take the click for it, the click is measured from that place on the floor, or from
+// where one really stands there if that is nearer.
+const CLICK_NEAR=60; // plan units; more than the most a right answer may be away (MOVE_TOLERANCE in mass-game-logic.js)
+function planAt(at,sent=[]){
+  const space=walkSpace();
+  let mapped=space?RealParishSpace.worldToPlan(at[0],at[1],space):[at[0]/SCALE+500,at[1]/SCALE+440];
+  if(typeof ChurchProfiles!=='undefined')mapped=ChurchProfiles.mapNave(mapped,ChurchProfiles.active,true);
+  const plan=furnitureUnpoint(mapped);
+  for(const place of sent){
+    const spots=[floorAt(place),standAt(place)],spot=spots[+(metresApart(at,spots[1])<metresApart(at,spots[0]))];
+    const beside=place.map((n,i)=>n+(at[i]-spot[i])/SCALE);
+    if([beside,plan].some(p=>Math.hypot(p[0]-place[0],p[1]-place[1])<=CLICK_NEAR))return beside;
+  }
+  return plan;
 }
 
 // ---------- the way round ----------

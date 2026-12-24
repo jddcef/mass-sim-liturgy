@@ -718,6 +718,27 @@ vm.runInContext(fs.readFileSync('mass-rite-exposition.js','utf8')+'\n'+fs.readFi
   buildScenario({});
   console.log('Passed '+thursdayCount+' Holy Thursday scenarios and '+thursdayFrames+' sampled frames.');
 
+  // Whoever incenses holds the thurible when the player is asked to do it. Guided mode tells the server of a small team to
+  // put it down, wherever that happens.
+  for(const day of ['','bishop','confirmation','nativity','candlemas','ashWednesday','palmSunday','holyThursday','goodFriday','baptism','funeral'])
+  for(let serverCount=1;serverCount<=5;serverCount++)for(const deacon of [true,false])for(const gloria of [true,false]){
+    buildScenario({serverCount,deacon,gloria,incense:true,...(day&&{[day]:true})});
+    const where=step=>[day||'ordinary Mass',serverCount+' servers',deacon?'Deacon':'no Deacon',gloria?'Gloria':'no Gloria',step.title].join(', ');
+    let holder=null,putDown=0;
+    for(const step of STEPS){
+      const events=step.props?.thurible||[],holderAt=u=>events.filter(e=>(e.t??e.a)<=u+1e-9).reduce((by,e)=>e.by||'rest',holder);
+      for(const [role,acts] of Object.entries(step.acts||{}))for(const [text,a] of acts)
+        if(/^incenses /.test(text||''))assert.equal(holderAt(a),role,text+' without the thurible: '+where(step));
+      const told=(step.acts?.S||[]).filter(([text])=>text==='puts the thurible down').map(([,a])=>a);
+      const done=events.filter(e=>e.at&&e.at.join()==='760,90').map(e=>e.a);
+      assert.equal(told.join(),done.join(),'the server is told to put the thurible down: '+where(step));
+      if(done.length)assert.ok(segs(step.mv.S).every(walk=>walk.b<=done[0]||walk.a>=done[0]+.04),'and stands still for it: '+where(step));
+      putDown+=done.length;holder=holderAt(1);
+    }
+    assert.equal(putDown>0,serverCount<5&&day!=='goodFriday','a small team puts it down: '+[day,serverCount]);
+  }
+  buildScenario({});
+
   // At the Collect the Priest prays from the Missal, so the server has brought it before he extends his hands and reads.
   for(const day of ['','candlemas','palmSunday','ashWednesday','holyThursday','bishop','confirmation','nativity','baptism','funeral'])
   for(let serverCount=1;serverCount<=5;serverCount++)for(const deacon of [true,false])for(const incense of [true,false])for(const gloria of [true,false]){

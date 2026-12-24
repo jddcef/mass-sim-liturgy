@@ -925,12 +925,20 @@ const REPOSE=[260,110];
 const REPOSE_PLACES=[REPOSE,[260,130],[260,135],[260,150],[260,200],[260,230],[260,250],[240,240],[215,150],[232,118],[238,178],
   [285,165],[285,200],[308,184],[345,190],[325,265],[350,270],[365,280],[350,275],[350,285],[350,295],[425,245]];
 // Where the thurible rests by the servers' bench, and the server's place beside it: both move with the bench in every layout.
-const THURIBLE_REST=[760,90],BY_THURIBLE=[784,88];
+const THURIBLE_REST=[760,90],BY_THURIBLE=[784,88],PUTS_THURIBLE_DOWN='puts the thurible down';
 // The server walks there, puts the thurible down and goes on to what comes next. The stops are at least .04 apart so that
 // the player is asked for each of them.
 function putThuribleDown(step,way,a,b,...then){
   (step.mv??={}).S=[M([...way,BY_THURIBLE],a,b),...then];
   (step.props??={}).thurible=[{at:THURIBLE_REST.slice(),a:b,b:b+.025}];
+  step.acts??={};
+  step.acts.S=[[PUTS_THURIBLE_DOWN,b,b+.04],...(step.acts.S||[])];
+}
+// The server has no thurible in this step after all, and stays at the seat.
+function withoutThurible(step){
+  delete step.mv.S;
+  delete step.props.thurible;
+  step.acts.S=step.acts.S.filter(([text])=>text!==PUTS_THURIBLE_DOWN);
 }
 // Where the Collect follows at once after the altar has been incensed, the first server of a small team puts the thurible down
 // before fetching and bringing the Missal, which takes a little longer.
@@ -1284,7 +1292,7 @@ function applyPalmSunday(steps,options,initialPos,initialProps){
       delete homily.mv.T;
     }
     // There was no incense at the Passion, so the thurible is still where it was put down and the server is at the seat.
-    if(oneServer){delete homily.mv.S;delete homily.props.thurible;}
+    if(oneServer)withoutThurible(homily);
     homily.text+=' On Palm Sunday a brief homily may follow.';
     homily.ref+='; Roman Missal, Palm Sunday, n. 22';
   }
@@ -1471,7 +1479,7 @@ function applyHolyThursday(steps,options,initialPos,initialProps){
     },
     acts:{
       P:[
-        ['incenses the Blessed Sacrament kneeling',0,.2],
+        ['incenses the Blessed Sacrament kneeling',incense?.15:0,.2],
         ['receives the humeral veil and takes the ciborium',.21,.28],
         ['carries the Blessed Sacrament in procession',.3,.65],
         ['places the ciborium in the tabernacle of repose and incenses it',.67,.86],
@@ -1563,6 +1571,7 @@ function applyGoodFriday(steps,options,initialPos,initialProps){
   initialProps.cross={at:[1180,190],h:true};
   initialProps.cand1={at:[1180,190],h:true};
   initialProps.cand2={at:[1180,190],h:true};
+  initialProps.thurible={at:[1180,190],h:true}; // no incense today (R195), whatever was chosen
   initialProps.corporal={at:[866,120],h:true};
 
   // 2. Entrance in silence (key 0)
@@ -1599,6 +1608,7 @@ function applyGoodFriday(steps,options,initialPos,initialProps){
       ];
     }
     prostration.props={};
+    prostration.smoke=[];
     delete prostration.acts.X;
     delete prostration.acts.C1;
     delete prostration.acts.C2;
@@ -1676,6 +1686,7 @@ function applyGoodFriday(steps,options,initialPos,initialProps){
   if(homily){
     homily.text='A brief homily is given, drawing the minds of the faithful to the mystery of the Passion and Cross.';
     homily.ref='Roman Missal, Friday of the Passion of the Lord, n. 10';
+    if(homily.props?.thurible)withoutThurible(homily);
   }
 
   // 9. Solemn Intercessions (key 16)
@@ -2106,6 +2117,7 @@ function applyBaptism(steps,options,initialPos,initialProps){
     }
   }
   if(missal)missalAfterThurible(next);
+  else if(sign.acts?.S)(next.acts??={}).S=[...sign.acts.S,...(next.acts.S||[])]; // puts the thurible down
   next.text='The Priest goes straight to the chair: the reception of the children has taken the place of the greeting and the Penitential Act. '+next.text;
   next.ref+='; Ordo Baptismi Parvulorum 29';
 
@@ -2323,6 +2335,7 @@ function applyFuneral(steps,options,initialPos,initialProps,visible){
     }
   }
   if(missal)missalAfterThurible(next);
+  else if(sign.acts?.S)(next.acts??={}).S=[...sign.acts.S,...(next.acts.S||[])]; // puts the thurible down
   next.text='The Priest goes straight to the chair: the reception at the door has taken the place of the greeting and the Penitential Act. '+next.text;
   next.ref+='; Order of Christian Funerals 163-164';
 

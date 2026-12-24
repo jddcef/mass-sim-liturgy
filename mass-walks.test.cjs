@@ -154,6 +154,34 @@ vm.runInContext(`
       if(scenario.visible.has('X'))assert.ok(left('X',u)<left(thurifer,u)+.3,'the cross goes before the thurifer at '+u+', '+where);
     }
   }
+  // In Expert mode the player clicks on the floor. Clicking where somebody stands who was sent there is right in every
+  // layout and church, and clicking well away from it is wrong.
+  const clicked=(at,to)=>checkAnswer({kind:'move',target:to},planAt(at,[to]));
+  function checkClicks(where){
+    for(const day of ['','bishop','palmSunday','holyThursday','goodFriday','baptism','funeral']){
+      scenario=buildScenario({...five,...(day&&{[day]:true})});
+      const places=new Map(Object.keys(ACTORS).flatMap(role=>STEPS.flatMap(step=>segs(step.mv?.[role]).map(walk=>[walk.p.at(-1).join(),walk.p.at(-1)]))));
+      for(const [id,to] of places){
+        const spots=[floorAt(to),standAt(to)];
+        for(const spot of spots)assert.ok(clicked(spot,to),'a click on the right place, '+id+', is refused: '+[day||'ordinary Mass',where]);
+        for(let k=0;k<8;k++){
+          const at=[spots[0][0]+2*Math.cos(k*Math.PI/4),spots[0][1]+2*Math.sin(k*Math.PI/4)];
+          if(metresApart(at,spots[1])>1.5)assert.ok(!clicked(at,to),'a click 2 m from '+id+' is accepted: '+[day||'ordinary Mass',where]);
+        }
+      }
+    }
+  }
+  for(const [name,positions] of Object.entries(LAYOUTS)){churchLayout=structuredClone(positions);checkClicks(name);}
+  {
+    churchLayout=structuredClone(LAYOUTS.opening);
+    const usual=[RealParishShells,altarFootprint];
+    ADCT_PARISHES.filter((parish,i)=>i%12===0).forEach(parish=>{
+      const space=RealParishSpace.create(parish);
+      RealParishShells={space:()=>space,seats:()=>[]};altarFootprint=[space.altarScale,space.altarScale];
+      checkClicks(parish.name);
+    });
+    [RealParishShells,altarFootprint]=usual;
+  }
   // Playing Good Friday after Holy Thursday in the same page gives the same places as playing it by itself.
   {
     churchLayout=structuredClone(LAYOUTS.compact);
