@@ -811,18 +811,10 @@ window.SetupMenus=(()=>{
   }
   showQuickPage('home');
 
-  // A one-tap start only borrows the setup form. The player's own choices are put by, also across a
-  // reload, and come back when the menu next opens; until then "Play again" repeats the one-tap start.
-  const OWN_SETUP_KEY='massMenuOwnSetup';
+  // A one-tap start only borrows the setup form. The player's own choices are put by, and come back when
+  // the menu next opens; until then "Play again" repeats the one-tap start. What is saved for the next
+  // visit stays the player's own setup (readForm).
   let ownSetup=null,cardRunning=null,gameWhenOpened;
-  try{ownSetup=JSON.parse(localStorage.getItem(OWN_SETUP_KEY)||'null');}catch{}
-  const keepOwnSetup=values=>{
-    ownSetup=values;
-    try{
-      if(values)localStorage.setItem(OWN_SETUP_KEY,JSON.stringify(values));
-      else localStorage.removeItem(OWN_SETUP_KEY);
-    }catch{}
-  };
   function writeSetup(values){
     for(const [name,value] of Object.entries(values)){
       const field=form.elements[name];
@@ -836,7 +828,7 @@ window.SetupMenus=(()=>{
   }
   const fillFromCard=start=>writeSetup({...GAME_PRESETS[start.preset].fields,rite:'mass',minister:'priest',...QUICK_START_GAME,role:start.role,level:start.level});
   function startFromCard(start){
-    keepOwnSetup({...formValues(),role:chosenRole(),level:chosenLevel()});
+    ownSetup={...formValues(),role:chosenRole(),level:chosenLevel()};
     fillFromCard(start);
     form.requestSubmit();
     if(setupModal.hidden)cardRunning=start;
@@ -845,7 +837,7 @@ window.SetupMenus=(()=>{
   function restoreOwnSetup(){
     if(!ownSetup)return;
     const values=ownSetup;
-    keepOwnSetup(null);
+    ownSetup=null;
     writeSetup(values);
   }
   function followSetupVisibility(){
@@ -854,7 +846,7 @@ window.SetupMenus=(()=>{
     // Closed by starting the player's own game (every start has a new number) ...
     if(game.gen!==gameWhenOpened){cardRunning=null;return;}
     // ... or to go back to a game begun from a card.
-    keepOwnSetup({...formValues(),role:chosenRole(),level:chosenLevel()});
+    ownSetup={...formValues(),role:chosenRole(),level:chosenLevel()};
     fillFromCard(cardRunning);
   }
 
@@ -1359,11 +1351,11 @@ window.SetupMenus=(()=>{
   window.addEventListener('practiceRecordsChanged',()=>{refreshPracticeHub();refreshHudData();});
 
   const requestedMenu=new URLSearchParams(location.search).get('menu');
-  restoreOwnSetup();
   applyLayout(requestedMenu||loadSavedLayout()||'lobby',false);
 
   return {
     syncHud,
+    ownSetup:()=>ownSetup,
     applyLayout:(id,persist=true)=>applyLayout(id,persist),
     openDrawer,
     closeDrawer,

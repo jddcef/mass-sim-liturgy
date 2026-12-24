@@ -547,7 +547,9 @@ function readForm(){
     if(field.type==='radio'){if(field.checked)saved[field.name]=field.value;}
     else saved[field.name]=field.type==='checkbox'?field.checked:field.value;
   }
-  try{localStorage.setItem(SETUP_KEY,JSON.stringify(saved));}catch{}
+  // A one-tap start borrows the form: the player's own setup is what the next visit should find.
+  const own=window.SetupMenus?.ownSetup?.();
+  try{localStorage.setItem(SETUP_KEY,JSON.stringify(own?{_v:SETUP_VERSION,...own}:saved));}catch{}
   const raw={
     deacon:saved.deacon,lector:saved.lector,serverCount:Number(saved.serverCount),incense:saved.incense,bothKinds:saved.bothKinds,
     gloria:saved.gloria,creed:saved.creed,secondReading:saved.secondReading,giftsProcession:saved.giftsProcession,solemnBlessing:saved.solemnBlessing,

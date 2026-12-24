@@ -92,8 +92,8 @@ startup must appear **before** the `<script>` tags in the HTML.
   retaining controls, values and storage. Version 8 keeps version 7 saves intact.
 - **Quick start** (`?menu=quick`) offers the one-tap starts in `QUICK_STARTS`, then a
   short page for the celebration, role and involvement. It reuses the real form
-  controls and the other layouts' drawers. The player's own setup is put by under
-  `massMenuOwnSetup` during a one-tap game and restored when the menu next opens.
+  controls and the other layouts' drawers. The player's own setup is put by
+  during a one-tap game, stays the saved one, and is restored when the menu next opens.
 - A loading screen covers the page until the last script has run, so the unarranged
   setup form is never seen. It is a wheel of the liturgical year that turns to today,
   drawn by a small inline script (`seasonWheel`) and moved only by CSS transforms, so
