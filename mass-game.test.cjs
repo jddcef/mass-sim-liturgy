@@ -3,7 +3,7 @@ const vm=require('node:vm');
 const assert=require('node:assert/strict');
 
 const context=vm.createContext({assert,console});
-for(const file of ['mass-rite.js','mass-scenarios.js','mass-rite-exposition.js','mass-rite-baptism.js','mass-rite-funeral.js','mass-parishes.js','mass-game-logic.js','mass-game-icons.js']){
+for(const file of ['mass-rite.js','mass-scenarios.js','mass-rite-exposition.js','mass-rite-baptism.js','mass-rite-funeral.js','mass-rite-corpus.js','mass-parishes.js','mass-game-logic.js','mass-game-icons.js']){
   vm.runInContext(fs.readFileSync(file,'utf8'),context,{filename:file});
 }
 const same=(a,b,m)=>assert.equal(JSON.stringify(a),JSON.stringify(b),m);
@@ -996,7 +996,7 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
   const reserve=STEPS.find(s=>s.key===36);
   assert.ok(reserve.acts.D.some(([text])=>/reposes/.test(text)));
   assert.ok(!reserve.acts.E);
-  assert.ok(STEPS.some(s=>s.key===34.5));
+  assert.ok(!STEPS.some(s=>s.key===34.5)&&communion.acts.D.some(([text])=>/opening the tabernacle/.test(text)),'reserved hosts are fetched during Communion');
   for(const key of [38,39,40])assert.equal(STEPS.find(s=>s.key===key).posture,'stand');
   assert.ok(STEPS.find(s=>s.key===32).dur>=20);
   const duties=G('deriveDuties')('P',STEPS,options);
@@ -1588,9 +1588,9 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
 }
 {
   let now=100,pauses=0,resumes=0;
-  const active={started:10},clock={
+  const clock={
     performance:{now:()=>now},gameTasksPaused:false,
-    game:{active,kneel:{P:2}},gameView:{tween:{started:20},speaker:{started:30}}
+    game:{kneel:{P:2}},gameView:{tween:{started:20},speaker:{started:30}}
   };
   clock.pauseGameTasks=()=>{pauses++;clock.gameTasksPaused=true;};
   clock.resumeGameTasks=()=>{resumes++;clock.gameTasksPaused=false;};
@@ -1599,7 +1599,6 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
   assert.equal(pauses,1);
   now=600;resume();
   assert.equal(resumes,1);
-  assert.equal(active.started,510,'performance-check time is excluded from the active answer');
   assert.equal(clock.gameView.tween.started,520);
   assert.equal(clock.gameView.speaker.started,530);
   assert.equal(clock.game.kneel.P,2.5);
@@ -1637,7 +1636,7 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
       dataset:{value:JSON.stringify(o.label)},disabled:false,classList:{add(){}}
     }));
     const active={finished:false,decision:{options,correct:'correct',attempts:2,noScore:true},
-      started:100,attempt:3,resolve:()=>resolved++};
+      spent:0,attempt:3,resolve:()=>resolved++};
     game.active=active;game.level='choice';
     finish(active,{correct:false,answer:'wrong'});
     assert.equal(nodes.decisionOptions.buttons[0].disabled,false);
@@ -1708,6 +1707,166 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
   callback.action();
   assert.equal(vm.runInContext('called',ui),1);
   assert.equal(vm.runInContext('gameTasks.size',ui),0);
+
+  // A mini-game opened from the setup sheet: the game goes on only when both are closed.
+  vm.runInContext('pauseGameTasks();gameTimeout(()=>called++,80);pauseGameTasks();resumeGameTasks()',ui);
+  assert.equal(callbacks.size,1,'still waiting behind the sheet');
+  vm.runInContext('resumeGameTasks()',ui);
+  assert.equal(callbacks.size,2);
+  vm.runInContext('resumeGameTasks()',ui);
+  assert.equal(callbacks.size,2,'one resume too many changes nothing');
+
+  // Opening the setup sheet holds the whole game; Back carries on, also when a question was open.
+  vm.runInContext(`
+    const nodes={};
+    const $=id=>nodes[id]??={hidden:true,firstElementChild:{style:{}},classList:{toggle(){}}};
+    GameAudio={tick(){}};window={};playing3d=true;setPlaying=value=>{playing3d=value;};
+    previewNotes=showHighScores=syncPathStrip=()=>{};
+    PathView={isOpen:()=>false};
+    let timedOut=0;finish=()=>{timedOut++;};
+    Object.assign(game,{phase:'mass',role:'P',active:{seen:performance.now(),spent:0,finished:false,lastTick:99,decision:{timer:10,input:'options'}}});
+  `,ui);
+  const tick=ms=>{for(let t=0;t<ms;t+=100){now+=100;vm.runInContext('updateDecisionTimer()',ui);}};
+  const state=code=>vm.runInContext(code,ui);
+  tick(2000);
+  assert.equal(state('game.active.spent'),2000);
+  state('showSetup()');
+  assert.equal(state('playing3d'),false);
+  assert.ok(state('gameTasksPaused')>0,'those who are walking wait too');
+  state('showSetup()');
+  tick(20000);
+  assert.equal(state('game.active.spent'),2000,'no time is lost behind the sheet');
+  state('cancelSetup()');
+  assert.equal(state('gameTasksPaused'),0);
+  assert.equal(state('playing3d'),true,'the clock runs again after the answer');
+  tick(1000);
+  assert.equal(state('game.active.spent'),3000);
+  for(const cover of ['bookModal','breviaryModal']){
+    state(`$('${cover}').hidden=false`);tick(20000);
+    assert.equal(state('game.active.spent'),3000,'no time is lost behind '+cover);
+    state(`$('${cover}').hidden=true`);
+  }
+  now+=60000;tick(500);
+  assert.equal(state('game.active.spent'),3400,'nor with the tab out of sight, when no pictures are drawn');
+  assert.equal(state('timedOut'),0);
+  tick(7000);
+  assert.ok(state('timedOut')>0);
+  // A paused game stays paused after Back.
+  state('playing3d=false;showSetup();cancelSetup()');
+  assert.equal(state('playing3d'),false);
+}
+// "What comes next?": quick taps judge a question once (a second answer used to fall to the next question).
+{
+  const source=fs.readFileSync('mass-game-practice-games.js','utf8').match(/function judge\(q,answer\)\{[\s\S]*?\n      \}/)[0];
+  const c={cue(){},say(){},task(){},progress(){},next(){},finish(){}};
+  const run=vm.runInNewContext(`const answers=[],questions=[{kind:'next',correctId:'1',correctTitle:''},{kind:'next',correctId:'2',correctTitle:''}];let index=0;
+    const practiceSequenceAnswer=(q,a)=>({correct:a===q.correctId,text:'',ref:''}),moment=()=>{},ask=()=>{};
+    ${source};
+    (n,a)=>{judge(questions[n],a);return [index,answers.length].join();}`,{c});
+  assert.equal(run(0,'1'),'1,1');
+  assert.equal(run(0,'1'),'1,1','the same question again changes nothing');
+  assert.equal(run(1,'2'),'2,2');
+  assert.equal(run(1,'2'),'2,2','nor after the last question');
+}
+// ---- one gesture, one answer; the book; the score ----
+{
+  // Every line that a role has to say can be found in that role's book, in every celebration (Expert).
+  const presets=G('GAME_PRESETS'),roles=G('GAME_ROLES');
+  let spoken=0;
+  for(const [id,preset] of Object.entries(presets))for(const [role,info] of Object.entries(roles)){
+    let made;
+    try{made=setup(role,{...preset.fields,level:'expert'});}catch{continue;}
+    const duties=G('deriveDuties')(role,STEPS,made.options);
+    if(info.sayRole){
+      const book=G('buildBook')(info.sayRole,STEPS);
+      for(const duty of duties.filter(d=>d.type==='say')){
+        spoken++;
+        assert.ok(G('findInBook')(book,duty.text),id+' '+role+': not in the book: '+duty.text);
+      }
+      assert.ok(book.every(page=>page.part&&page.sections.length),id+' '+role);
+      const today=book.flatMap(page=>page.sections).filter(s=>s.today).map(s=>s.key);
+      for(const page of book){
+        const order=page.sections.filter(s=>s.today).map(s=>STEPS.findIndex(step=>step.key===s.key));
+        same(order,[...order].sort((a,b)=>a-b),'in the order of the rite: '+id+' '+page.part);
+      }
+      assert.equal(new Set(today).size,today.length);
+    }
+    // Another name for the right gesture is never a wrong answer (GIRM 274-275).
+    for(const duty of duties.filter(d=>d.type==='act'))for(const level of ['choice','expert']){
+      const decision=G('buildDecision')(duty,level,3,duties);
+      for(const option of decision.options.filter(o=>!o.correct))
+        for(const right of [duty.answer,...(duty.alsoRight||[])])assert.ok(!G('sameGesture')(right,option.label),id+' '+role+': "'+option.label+'" beside "'+right+'"');
+    }
+  }
+  assert.ok(spoken>1000,'lines checked: '+spoken);
+  const same2=G('sameGesture');
+  assert.ok(same2('profound bow','bows to the altar')&&same2('genuflects','genuflects to the tabernacle')&&same2('kneels in silent prayer','kneels'));
+  assert.ok(!same2('genuflects to the tabernacle','profound bow')&&!same2('stands and holds the Cross raised while all kneel','kneels')&&!same2('says: "Bow down for the blessing"','bows'));
+  // The Priest has no line of his own in the Corpus Christi procession, so the game offers no book.
+  setup('P',presets.corpusChristi.fields);
+  same(G('buildBook')('P',STEPS),[]);
+
+  // With incense, only the server goes to the credence table for the Washing of Hands.
+  const incense=setup('MC',{...presets.sundayIncense.fields});
+  const washing=G('deriveCues')(incense.scenario.visible,STEPS,'key').find(c=>c.key===21);
+  same(washing.correctRoles,['S']);
+  for(const detail of ['key','all'])for(const cue of G('deriveCues')(incense.scenario.visible,STEPS,detail).filter(c=>c.type==='move'))
+    for(const role of cue.correctRoles)assert.ok(G('segs')(STEPS[cue.step].mv[role]).some(walk=>G('describeCue')({...cue,role,to:walk.p.at(-1)})===G('describeCue')(cue)),
+      role+' goes to the place that was named: '+cue.title);
+
+  // Questions switched off after one right answer do not give three stars.
+  const grade=G('gradeBoard'),board={points:100,possible:100,decisions:1};
+  assert.equal(grade(board).percent,100);
+  assert.equal(grade(board,39).percent,3);
+  assert.equal(grade({points:0,possible:0,decisions:0},40).percent,0);
+}
+// ---- Good Friday and Holy Thursday: the tasks and questions around the celebration ----
+{
+  const task=(role,options,id,when='preMassTasks')=>{
+    const made=setup(role,options);
+    const list=when==='preMassTasks'?G(when)(role,made.options,made.scenario.team,role==='PEW'?undefined:[500,770]):G(when)(role,made.options);
+    return list.find(t=>t.id===id);
+  };
+  const friday=G('GAME_PRESETS').goodFriday.fields,thursday=G('GAME_PRESETS').holyThursday.fields;
+  for(const role of ['D','X','C1'])assert.match(task(role,friday,'carry').correct,/^Nothing/,role+' carries nothing in on Good Friday');
+  assert.equal(task('D',thursday,'carry').correct,'Book of the Gospels');
+  assert.match(task('MC',friday,'credence').correct,/^Altar cloth/);
+  for(const fields of [friday,thursday]){
+    const reverence=task('PEW',fields,'reverence');
+    assert.equal(reverence.correct,'Bow to the altar');
+    assert.ok(reverence.options.some(o=>/Genuflect/.test(o.label)&&!o.correct),'the tabernacle is empty');
+  }
+  assert.equal(task('PEW',G('GAME_PRESETS').sunday.fields,'reverence').correct,'Genuflect toward the tabernacle');
+  assert.match(task('PEW',friday,'leave','postMassTasks').correct,/genuflected to the Cross/);
+  assert.ok(!/Book of the Gospels/.test(task('D',friday,'sacristy','postMassTasks').correct));
+  for(const [fields,needed] of [[friday,true],[thursday,true],[G('GAME_PRESETS').sunday.fields,false]])
+    assert.equal(G('sacristanSetup')(setup('SAC',fields).options).find(i=>i.id==='humeralVeil').needed,needed);
+  for(const fields of [friday,thursday]){
+    const {options,notes}=G('normaliseGameOptions')('P',{...fields,reservedCommunion:true});
+    assert.equal(options.reservedCommunion,false);
+    assert.ok(notes.some(note=>/tabernacle is empty/.test(note)));
+  }
+  // Kneeling is right too at the prostration, and never offered as wrong.
+  for(const role of ['P','D']){
+    const {options}=setup(role,friday),duties=G('deriveDuties')(role,STEPS,options),duty=duties.find(d=>/^prostrates/.test(d.text));
+    for(let seed=0;seed<40;seed++)assert.ok(G('buildDecision')(duty,'choice',seed,duties).options.every(o=>o.correct||!/^kneels/.test(o.label)));
+  }
+  // At the Solemn Intercessions the people are asked once, and may stand or kneel.
+  const {options}=setup('PEW',friday),duties=G('deriveDuties')('PEW',STEPS,options),asked=duties.filter(d=>d.key===16&&d.type==='posture');
+  assert.equal(asked.length,1);
+  for(const level of ['choice','timed','expert']){
+    const decision=G('buildDecision')(asked[0],level,1,duties);
+    for(const [answer,right] of [['stand',true],['kneel',true],['sit',false]]){
+      assert.equal(G('checkAnswer')(decision,answer),right,answer);
+      assert.equal(decision.options.find(o=>o.label===answer).correct,right);
+    }
+  }
+  // Without incense the congregation sits at the Washing of Hands and stands for "Pray, brethren".
+  const sunday=setup('PEW',G('GAME_PRESETS').sunday.fields);
+  assert.ok(!sunday.options.incense);
+  const postures=G('deriveDuties')('PEW',STEPS,sunday.options).filter(d=>d.type==='posture');
+  assert.ok(!postures.some(d=>d.key===21)&&postures.some(d=>d.key===22&&d.text==='stand'));
+  setup('P',G('GAME_PRESETS').sundayIncense.fields);
 }
 // ---- round 8: nave seating, search index, next use, speech held for answers ----
 {

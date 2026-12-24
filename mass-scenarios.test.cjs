@@ -762,12 +762,12 @@ vm.runInContext(fs.readFileSync('mass-rite-exposition.js','utf8')+'\n'+fs.readFi
   // Prayer over the People, silent departure. Strictly no Gloria, Creed, bells, or Eucharistic Prayer.
   let fridayFrames=0,fridayCount=0;
   for(const requested of [{goodFriday:true,serverCount:5,incense:true,deacon:true,lector:true},
-    {goodFriday:true,serverCount:0,deacon:false,lector:false,gloria:true,creed:true,introductory:'sprinkling',music:'said'},
+    {goodFriday:true,serverCount:0,deacon:false,lector:false,gloria:true,creed:true,introductory:'sprinkling',music:'said',reservedCommunion:true},
     {goodFriday:true,serverCount:2,deacon:false,introductory:'C',bishop:true,confirmation:true},
     {goodFriday:true,serverCount:3,deacon:true,incense:false},
     {goodFriday:true,serverCount:5,deacon:true,collection:true,giftsProcession:true},
     {goodFriday:true,holyThursday:true,serverCount:5},{goodFriday:true,palmSunday:true,serverCount:5},{goodFriday:true,ashWednesday:true,serverCount:5},{goodFriday:true,candlemas:true,serverCount:5},{goodFriday:true,nativity:true,serverCount:5}]){
-    const {options,visible}=buildScenario(requested);
+    const {options,visible,vesture}=buildScenario(requested);
     if(requested.holyThursday||requested.palmSunday||requested.ashWednesday||requested.candlemas||requested.nativity){
       assert.ok(!options.goodFriday,'a preceding day wins over Good Friday');
       assert.ok(STEPS.every(s=>s.title!=='Showing of the Holy Cross (Ecce lignum Crucis)'));
@@ -806,7 +806,21 @@ vm.runInContext(fs.readFileSync('mass-rite-exposition.js','utf8')+'\n'+fs.readFi
     assert.equal(prostration.posture,'kneel');
     assert.deepEqual(actorAt(idx(1),'P',.5),[500,240],'Priest prostrates before the bare altar');
     assert.equal(passion.title,'The Passion of the Lord according to John');
-    assert.ok(passion.kneel&&passion.kneel.length>0,'kneel at death of the Lord');
+    // All kneel at the death of the Lord, the ministers as well as the people, and stand again.
+    assert.deepEqual(postureList(idx(13)).map(([name])=>name),['stand','kneel','stand']);
+    for(const role of ['P',...(options.deacon?['D']:[])])assert.ok(passion.kneel[role].length,'kneels at the death of the Lord: '+role);
+    // The ministers come in with nothing, to a bare altar (nn. 3, 5).
+    for(const name of ['cross','cand1','cand2','gospels','chalice'])for(const t of [0,.5,1])assert.ok(propAt(idx(0),name,t).h,'nothing is carried in: '+name);
+    // The Priest stands with the Cross while all others kneel (n. 15).
+    assert.ok(!showing.kneel?.P&&showing.acts.P.some(([a])=>/^stands and holds the Cross raised/.test(a)));
+    if(options.deacon)assert.ok(showing.acts.D.some(([a])=>/^kneels and adores/.test(a)));
+    // The people may kneel or stand throughout the Solemn Intercessions (n. 11).
+    assert.deepEqual(STEPS[idx(16)].postureAlso,['stand','kneel']);
+    if(keys.includes(11))assert.match(STEPS[idx(11)].say[0][1],/Letter to the Hebrews/);
+    // The tabernacle is empty: hosts only come from the place of repose, under the humeral veil (n. 22).
+    assert.ok(!options.reservedCommunion&&!keys.includes(34.5)&&STEPS.every(s=>!s.tabernacle),'the empty tabernacle stays shut');
+    assert.ok(propAt(idx(17.5),'ciborium',0).h&&transfer.veil[options.deacon?'D':'P'].length);
+    assert.deepEqual([vesture.roles,vesture.colour],[['P','D'],VESTMENT_COLOURS.red.hex],'red vestments (n. 5)');
     assert.equal(showing.title,'Showing of the Holy Cross (Ecce lignum Crucis)');
     assert.ok(showing.say.some(([r,t])=>r==='P'&&/Ecce lignum Crucis/.test(t)));
     assert.ok(showing.say.some(([r,t])=>r==='ppl'&&/Venite, adoremus/.test(t)));
@@ -846,6 +860,63 @@ vm.runInContext(fs.readFileSync('mass-rite-exposition.js','utf8')+'\n'+fs.readFi
   }
   buildScenario({});
   console.log('Passed '+fridayCount+' Good Friday scenarios and '+fridayFrames+' sampled frames.');
+
+  // The ordinary Mass: reverences, postures and the Communion vessels.
+  for(let serverCount=0;serverCount<=5;serverCount++)for(const deacon of [true,false])for(const incense of [true,false])for(const emhc of [true,false]){
+    const {options,visible}=buildScenario({serverCount,deacon,incense,emhc,lector:true,reservedCommunion:true});
+    const where=[serverCount+' servers',deacon?'Deacon':'no Deacon',incense?'incense':'no incense',emhc?'EMHC':'no EMHC'].join(', ');
+    const at=key=>STEPS.find(s=>s.key===key),i=key=>STEPS.indexOf(at(key)),act=(key,role,re)=>(at(key).acts?.[role]||[]).find(([text])=>re.test(text));
+    // With the tabernacle in the sanctuary they genuflect on arriving and leaving (GIRM 274); the Deacon with the Book omits it (GIRM 173).
+    for(const key of [1,40]){
+      const [,a,b]=act(key,'P',/^genuflects to the tabernacle$/);
+      assert.deepEqual(at(key).face.P.find(([, from])=>from===a),[[137,85],a,b],'towards the tabernacle: '+where);
+      assert.ok(!act(key,'P',/bow/),where);
+    }
+    if(deacon){
+      assert.ok(!act(1,'D',/bow|genuflect/)&&act(1,'D',/^lays the Book on the altar$/),'the Deacon omits the reverence: '+where);
+      assert.ok(act(40,'D',/^genuflects to the tabernacle$/),where);
+    }
+    // Seated until "Pray, brethren", unless they have stood to be incensed (GIRM 43).
+    assert.deepEqual([21,22].map(key=>postureList(i(key))[0][0]),[options.incense?'stand':'sit','stand'],where);
+    // Hosts are fetched from the tabernacle only after the Priest has received (GIRM 158, 163).
+    const ordinary=deacon?'D':'P',communion=at(35),opened=communion.tabernacle[0][0];
+    assert.ok(!at(34.5)&&opened>act(35,'P',/^receives Communion$/)[2],'the Priest receives first: '+where);
+    assert.ok(STEPS.every(s=>!s.tabernacle||[35,36].includes(s.key)),where);
+    assert.deepEqual(actorAt(i(35),ordinary,opened+.01),[137,85],'at the tabernacle when it is opened: '+where);
+    assert.ok(propAt(i(35),'ciborium',opened-.02).h&&propAt(i(35),'ciborium',opened+.02).by===ordinary,where);
+    for(const list of Object.values(communion.acts))list.forEach(([,a,b],n)=>assert.ok(a<b&&b<=1&&(!n||a>=list[n-1][1]),where));
+    for(const [,,a,b] of communion.say)assert.ok(a<b&&b<=1,where);
+    // The Precious Blood is consumed at the altar, and the vessels are purified at the credence table (GIRM 163, 183).
+    const consumes=act(36,ordinary,/^consumes the remaining Precious Blood at the altar$/),purifies=act(36,ordinary,/^purifies the vessels at the credence table$/);
+    const place=(t)=>actorAt(i(36),ordinary,t);
+    assert.ok(Math.hypot(place(consumes[1])[0]-500,place(consumes[1])[1]-140)<75&&!propAt(i(36),'chalice',consumes[2]).by,'at the altar: '+where);
+    assert.deepEqual(place(purifies[1]),[838,140],where);
+  }
+  // Without extra hosts nobody goes to the tabernacle at Communion.
+  buildScenario({reservedCommunion:false});
+  assert.ok(!STEPS.find(s=>s.key===35).tabernacle);
+  // Eucharistic Prayer I has its own words before the consecration, and no Sign of the Cross there.
+  for(const eucharisticPrayer of ['I','II','III','IV'])for(const deacon of [true,false]){
+    buildScenario({eucharisticPrayer,deacon,serverCount:4});
+    const step=STEPS.find(s=>s.key===25),canon=eucharisticPrayer==='I';
+    assert.equal(step.acts.P.some(([text])=>/Sign of the Cross/.test(text)),!canon,eucharisticPrayer);
+    assert.equal(step.acts.P.some(([text])=>/joins his hands/.test(text)),canon,eucharisticPrayer);
+    assert.equal(/Be pleased, O God/.test(step.say[0][1]),canon,eucharisticPrayer);
+    assert.equal(/Sign of the Cross/.test(step.text),!canon,eucharisticPrayer);
+  }
+  // Holy Thursday: the tabernacle is empty, so the hosts for two days are consecrated at this Mass and the altar is bowed to (n. 2).
+  for(const deacon of [true,false])for(const emhc of [true,false])for(const serverCount of [0,1,3,5]){
+    const {options}=buildScenario({holyThursday:true,deacon,emhc,serverCount,reservedCommunion:true}),where=[deacon,emhc,serverCount].join();
+    const i=key=>STEPS.findIndex(s=>s.key===key);
+    assert.ok(!options.reservedCommunion&&STEPS.every(s=>!s.tabernacle||s.key===39),'nothing comes from the tabernacle, which is left open and empty at the end: '+where);
+    assert.ok(STEPS[i(1)].acts.P.some(([text])=>text==='profound bow')&&!/genuflect/.test(STEPS[i(1)].text),where);
+    for(let k=i(18);k<i(38.5);k++)for(const t of [.05,.5,1])if(STEPS[k].key!==35){
+      const ciborium=propAt(k,'ciborium',t);
+      assert.ok(!ciborium.h&&!ciborium.by,'the ciborium is on the altar: '+STEPS[k].title+' '+where);
+    }
+    assert.ok(propAt(i(37),'bread',.5).h,'only the ciborium stays: '+where);
+  }
+  buildScenario({});
 
   // Whoever pours the wine and water says "By the mystery of this water and wine" (Order of Mass 24; GIRM 142, 178).
   for(const deacon of [true,false]){

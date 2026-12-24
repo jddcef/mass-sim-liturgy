@@ -291,7 +291,6 @@ const PracticeRoom=(()=>{
     camera3d.position.copy(saved.position);controls.target.copy(saved.target);controls.update();
     byId('gameSetup').hidden=saved.setupHidden;
     const elapsed=performance.now()-saved.started;
-    if(game.active)game.active.started+=elapsed;
     if(gameView.tween)gameView.tween.started+=elapsed;
     if(gameView.speaker)gameView.speaker.started+=elapsed;
     for(const key of Object.keys(game.kneel||{}))game.kneel[key]+=elapsed/1000;

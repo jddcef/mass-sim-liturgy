@@ -575,7 +575,7 @@ function recolour(figure,colour){
 }
 // Vesture for rites outside Mass: the minister in a white cope instead of the Mass vestments, or
 // (recolour) simply in white, as for the alb and white stole of a baptism outside Mass. vesture.roles lets
-// several ministers share the colour, as the Priest and Deacon in violet at a Funeral Mass.
+// several ministers share the colour, as the Priest and Deacon in violet at a Funeral Mass or in red on Good Friday.
 function dressForRite(vesture){
   for(const role of ['P','D']){
     const figure=figures[role];
@@ -1347,7 +1347,7 @@ function renderFrame(dt=1/60){
   PeopleModels.pump(8);
   const step=STEPS[cur3d];
   const corpus=scenario.options.rite==='corpus';
-  if(tabernacleDoor)tabernacleDoor.rotation.y=((step.tabernacle||[]).some(([a,b])=>progress3d>=a&&progress3d<=b)||step.key===34.5&&progress3d>=.43&&progress3d<=.57||step.key===36&&progress3d>=.24&&progress3d<=.33)?-1.2:0;
+  if(tabernacleDoor)tabernacleDoor.rotation.y=(step.tabernacle||[]).some(([a,b])=>progress3d>=a&&progress3d<=b)?-1.2:0;
   const elapsed=stepStart[cur3d]+step.dur*progress3d;
   // The clock of the rite slows down while it waits for somebody walking, and stops while a line is spoken; swinging,
   // breathing and smoke go on. When the viewer pauses they stop too.

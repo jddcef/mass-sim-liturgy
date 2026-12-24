@@ -156,7 +156,6 @@ const MassTrailer=(()=>{
     }
     if(state.hadGame&&typeof game!=='undefined'){
       const elapsed=performance.now()-state.pauseStarted;
-      if(game.active)game.active.started+=elapsed;
       if(typeof gameView!=='undefined'){
         if(gameView.tween)gameView.tween.started+=elapsed;
         if(gameView.speaker)gameView.speaker.started+=elapsed;

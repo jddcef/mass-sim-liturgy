@@ -613,7 +613,8 @@ gesture and the spoken words alongside movements, so walking to the chair
 does not replace the Sign of the Cross before the Greeting.
 
 The **Questions** button in the header turns questions off at any time (and
-back on): the current and later duties are done for you and are not scored.
+back on): the current and later duties are done for you and earn no points. The
+final percentage is of the whole celebration, so they count as not answered.
 With **Symbols** on (game options), each answer, checklist item and log line
 carries a small icon for the object it is about, and hovering over (or tabbing
 to) an answer shows a pulsing ring in the church on the thing, place or
@@ -634,8 +635,10 @@ is placed at a suitable place away from it (GIRM 73, 140). After the
 Priest incenses the gifts, cross and altar, the Deacon (or server) incenses the
 Priest, then the people. Optional EMHC assistance assumes proper deputation
 and genuine need, starts after the Priest's Communion, and does not include
-purification. Reserved hosts are fetched from the tabernacle and reposed by default (an
-option); GIRM 85 prefers hosts consecrated at the same Mass.
+purification. Reserved hosts are fetched from the tabernacle, after the Priest has
+received Communion, and reposed by default (an option); GIRM 85 prefers hosts
+consecrated at the same Mass. On Holy Thursday and Good Friday the tabernacle is
+empty, so the option has no effect.
 
 - **Priest / Deacon**: other ministers occasionally miss a duty or do the wrong
   thing; the celebration stalls until you nudge the right person.
@@ -748,7 +751,9 @@ On a phone, the top menu folds into a ☰ button, and the camera controls fold i
   synthesised chords and slides show placeholders, not real lyrics.
 - **Switch role**: use the menu on the role card between questions to carry
   on as a different minister.
-- **New game** can be cancelled (button or **Esc**) to return to the game.
+- **New game** can be cancelled (button or **Esc**) to return to the game. The
+  game waits behind the setup sheet, and a countdown stands still whenever the
+  question is covered or the tab is out of sight.
   The 🔊 button mutes all sound. **Detail** (Auto, Low, Standard, High,
   Ultra, Realistic, Cinematic) suits
   low-spec devices: Standard has local surface textures, High has sharper

@@ -48,16 +48,20 @@ audio/en/09-priest-let-us-pray-9f074a92.mp3,en,P,9 38 0.5 39.7 exp:prayer fun:co
 audio/en/09-priest-remember-your-mercies-o-lord-5286ecb2.mp3,en,P,9,Prayer (Collect),"Remember your mercies, O Lord","Remember your mercies, O Lord",yes
 audio/la/09-priest-oremus-8d91e027.mp3,la,P,9 38 39.7 exp:prayer fun:collect fun:commendation,Collect,Let us pray.,Oremus.,yes
 audio/en/10-lector-a-reading-from-the-book-of-1c531032.mp3,en,L,10,First Reading,A reading from the Book of,A reading from the Book of,yes
+audio/en/10-lector-a-reading-from-the-book-of-the-prophet-i-9e9b4698.mp3,en,L,10,First Reading,A reading from the Book of the Prophet Isaiah.,A reading from the Book of the Prophet Isaiah.,yes
 audio/en/10-lector-the-word-of-the-lord-43d6a080.mp3,en,L,10 12,First Reading,The word of the Lord.,The word of the Lord.,yes
 audio/en/10-people-thanks-be-to-god-dbf79063.mp3,en,ppl,10 12 40 bap:blessing exp:reading,First Reading,Thanks be to God.,Thanks be to God.,yes
 audio/en/10-priest-a-reading-from-the-book-of-0416b6cf.mp3,en,P,10,First Reading,A reading from the Book of,A reading from the Book of,yes
+audio/en/10-priest-a-reading-from-the-book-of-the-prophet-i-d6a65103.mp3,en,P,10,First Reading,A reading from the Book of the Prophet Isaiah.,A reading from the Book of the Prophet Isaiah.,yes
 audio/en/10-priest-the-word-of-the-lord-513ac59a.mp3,en,P,10 12 exp:reading,First Reading,The word of the Lord.,The word of the Lord.,yes
 audio/la/10-lector-verbum-domini-a1e663fe.mp3,la,L,10 12 14,First Reading,The word of the Lord.,Verbum Domini.,yes
 audio/la/10-people-deo-gratias-fdc07397.mp3,la,ppl,10 12 40 bap:blessing exp:reading,First Reading,Thanks be to God.,Deo gratias.,yes
 audio/la/10-priest-verbum-domini-a8f555e3.mp3,la,P,10 12 14 0.5 bap:word exp:reading fun:word,First Reading,The word of the Lord.,Verbum Domini.,yes
 audio/en/11-people-father-into-your-hands-i-commend-my-spir-e1c9bd60.mp3,en,ppl,11,Responsorial Psalm,"Father, into your hands I commend my spirit.","Father, into your hands I commend my spirit.",yes
 audio/en/12-lector-a-reading-from-the-letter-of-saint-paul-73f7dc41.mp3,en,L,12,Second Reading,A reading from the Letter of Saint Paul,A reading from the Letter of Saint Paul,yes
+audio/en/12-lector-a-reading-from-the-letter-to-the-hebrews-0764e52b.mp3,en,L,12,Second Reading,A reading from the Letter to the Hebrews.,A reading from the Letter to the Hebrews.,yes
 audio/en/12-priest-a-reading-from-the-letter-of-saint-paul-67170a09.mp3,en,P,12,Second Reading,A reading from the Letter of Saint Paul,A reading from the Letter of Saint Paul,yes
+audio/en/12-priest-a-reading-from-the-letter-to-the-hebrews-b764a092.mp3,en,P,12,Second Reading,A reading from the Letter to the Hebrews.,A reading from the Letter to the Hebrews.,yes
 audio/en/13-people-alleluia-2c06ae1f.mp3,en,ppl,13,Gospel Acclamation & Preparation,Alleluia,Alleluia,yes
 audio/en/13-people-christ-became-obedient-for-us-even-unto-9593943b.mp3,en,ppl,13,Verse before the Gospel,"Christ became obedient for us even unto death, dying on the cross. Therefore God raised him on high and gave him the name above all other names.","Christ became obedient for us even unto death, dying on the cross. Therefore God raised him on high and gave him the name above all other names.",yes
 audio/en/13-people-glory-and-praise-to-you-lord-jesus-chris-ddbcf8d2.mp3,en,ppl,13,Gospel Acclamation & Blessing of the Deacon,"Glory and praise to you, Lord Jesus Christ!","Glory and praise to you, Lord Jesus Christ!",yes
@@ -107,6 +111,7 @@ audio/en/16-people-and-by-the-holy-spirit-was-incarnate-of-db9209a6.mp3,en,ppl,1
 audio/en/16-people-and-the-life-of-the-world-to-come-amen-3029c59b.mp3,en,ppl,16,Profession of Faith,and the life of the world to come. Amen.,and the life of the world to come. Amen.,yes
 audio/en/16-people-i-believe-in-one-god-ca59ba43.mp3,en,ppl,16,Profession of Faith,I believe in one God,I believe in one God,yes
 audio/en/17-deacon-let-us-kneel-let-us-stand-c03c31b8.mp3,en,D,17,The Solemn Intercessions (Orationes Solemnes),Let us kneel. ... Let us stand.,Let us kneel. ... Let us stand.,yes
+audio/en/17-lector-let-us-kneel-let-us-stand-c9506409.mp3,en,L,17,The Solemn Intercessions (Orationes Solemnes),Let us kneel. ... Let us stand.,Let us kneel. ... Let us stand.,yes
 audio/en/17-people-holy-mary-mother-of-god-pray-for-us-fc7a9d59.mp3,en,ppl,17,Universal Prayer (Prayer of the Faithful),"Holy Mary, Mother of God, pray for us","Holy Mary, Mother of God, pray for us",yes
 audio/en/17-people-holy-mary-mother-of-god-pray-for-us-sain-5186f47c.mp3,en,ppl,17 bap:intercessions,Universal Prayer (Prayer of the Faithful),"Holy Mary, Mother of God, pray for us Saint John the Baptist Saint Joseph","Holy Mary, Mother of God, pray for us Saint John the Baptist Saint Joseph",yes
 audio/en/17-people-lord-hear-our-prayer-1c04bae1.mp3,en,ppl,17,Universal Prayer (Prayer of the Faithful),"Lord, hear our prayer.","Lord, hear our prayer.",yes
@@ -148,6 +153,7 @@ audio/la/24-priest-gratias-agamus-domino-deo-nostro-e527b6cd.mp3,la,P,24,Euchari
 audio/la/24-priest-sursum-corda-e60b8e15.mp3,la,P,24,Eucharistic Prayer: Preface Dialogue & Preface,Lift up your hearts.,Sursum corda.,yes
 audio/en/25-people-holy-holy-holy-lord-god-of-hosts-hosanna-828a8578.mp3,en,ppl,25,Sanctus,"Holy, Holy, Holy Lord God of hosts Hosanna in the highest.","Holy, Holy, Holy Lord God of hosts Hosanna in the highest.",yes
 audio/la/25-people-sanctus-sanctus-sanctus-dominus-deus-sab-9f7eb272.mp3,la,ppl,25,Sanctus,"Holy, Holy, Holy Lord God of hosts Hosanna in the highest.","Sanctus, Sanctus, Sanctus Dominus Deus Sabaoth. Hosanna in excelsis.",yes
+audio/en/26-priest-be-pleased-o-god-we-pray-to-bless-acknow-5bd03090.mp3,en,P,26,Epiclesis,"Be pleased, O God, we pray, to bless, acknowledge, and approve this offering so that it may become for us the Body and Blood of your most beloved Son, our Lord Jesus Christ.","Be pleased, O God, we pray, to bless, acknowledge, and approve this offering so that it may become for us the Body and Blood of your most beloved Son, our Lord Jesus Christ.",yes
 audio/en/27-priest-take-this-all-of-you-and-eat-of-it-for-t-c3e8ac31.mp3,en,P,27,Consecration: the Host,"TAKE THIS, ALL OF YOU, AND EAT OF IT, FOR THIS IS MY BODY, WHICH WILL BE GIVEN UP FOR YOU.","TAKE THIS, ALL OF YOU, AND EAT OF IT, FOR THIS IS MY BODY, WHICH WILL BE GIVEN UP FOR YOU.",yes
 audio/en/28-priest-take-this-all-of-you-and-drink-from-it-f-40e053b6.mp3,en,P,28,Consecration: the Chalice,"TAKE THIS, ALL OF YOU, AND DRINK FROM IT, FOR THIS IS THE CHALICE OF MY BLOOD DO THIS IN MEMORY OF ME.","TAKE THIS, ALL OF YOU, AND DRINK FROM IT, FOR THIS IS THE CHALICE OF MY BLOOD DO THIS IN MEMORY OF ME.",yes
 audio/en/29-people-we-proclaim-your-death-o-lord-and-profes-5bb957ae.mp3,en,ppl,29,The Mystery of Faith,"We proclaim your Death, O Lord, and profess your Resurrection until you come again.","We proclaim your Death, O Lord, and profess your Resurrection until you come again.",yes

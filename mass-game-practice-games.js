@@ -326,7 +326,7 @@ const PracticeGames=(()=>{
         if(q.kind==='next'){
           moment(+q.current.id,index===0);
           c.task('What comes straight after this?','Now: '+q.current.title);
-          c.dock(q.options.map(o=>({text:o.title,id:o.id,act:()=>judge(o.id)})),{columns:2});
+          c.dock(q.options.map(o=>({text:o.title,id:o.id,act:()=>judge(q,o.id)})),{columns:2});
         }else{
           const chosen=[];
           moment(+q.initialOrder[0],index===0);
@@ -335,13 +335,14 @@ const PracticeGames=(()=>{
           const buttons=c.dock(q.initialOrder.map(id=>({text:q.items.find(i=>i.id===id).title,id,act:()=>{
             const i=chosen.indexOf(id);c.cue('tick');
             if(i>=0)chosen.splice(i,1);else{chosen.push(id);moment(+id);}
-            paint();if(chosen.length===4)c.later(350,()=>{if(chosen.length===4)judge(chosen);});
+            paint();if(chosen.length===4)c.later(350,()=>{if(chosen.length===4)judge(q,chosen);});
           }})),{columns:2});
         }
       }
-      function judge(answer){
-        const q=questions[index],r=practiceSequenceAnswer(q,answer);
-        if(answers.length>index)return;
+      // Quick taps can ask for the same question to be judged more than once: only the first counts.
+      function judge(q,answer){
+        if(q!==questions[index])return;
+        const r=practiceSequenceAnswer(q,answer);
         answers.push(r);c.cue(r.correct?'ok':'bad');
         c.say((r.correct?'Yes. ':'Not quite. ')+r.text.replace(/ -> /g,', then ')+' ('+r.ref+')',r.correct?'ok':'bad');
         moment(+(q.kind==='next'?q.correctId:q.correctOrder[0]));

@@ -293,7 +293,8 @@ function walk(key,from,to,speed){
   return new Promise(resolve=>walkTo(key,from,to,speed,resolve));
 }
 const gameTasks=new Set();
-let gameTasksPaused=false;
+// How many things hold the game back at the moment: the setup sheet, a mini-game opened from it, a performance check.
+let gameTasksPaused=0;
 function gameTimeout(action,ms){
   const task={action,left:ms,started:performance.now(),timer:null};
   gameTasks.add(task);
@@ -309,22 +310,21 @@ function clearGameTimeout(task){
   clearTimeout(task.timer);gameTasks.delete(task);
 }
 function pauseGameTasks(){
-  gameTasksPaused=true;
+  if(gameTasksPaused++)return;
   for(const task of gameTasks){
     clearTimeout(task.timer);
     task.left=Math.max(0,task.left-(performance.now()-task.started));
   }
 }
 function resumeGameTasks(){
-  gameTasksPaused=false;
+  if(!gameTasksPaused||--gameTasksPaused)return;
   for(const task of gameTasks)armGameTask(task);
 }
 function pauseGameForPerformance(){
-  const started=performance.now(),wasPaused=gameTasksPaused,active=game.active;
+  const started=performance.now(),wasPaused=gameTasksPaused;
   if(!wasPaused)pauseGameTasks();
   return()=>{
     const elapsed=performance.now()-started;
-    if(game.active===active&&active)active.started+=elapsed;
     if(gameView.tween)gameView.tween.started+=elapsed;
     if(gameView.speaker)gameView.speaker.started+=elapsed;
     for(const key of Object.keys(game.kneel||{}))game.kneel[key]+=elapsed/1000;
@@ -662,8 +662,7 @@ function startGame(config){
     MassTrailer.stopAttract();
     if(MassTrailer.isFull())MassTrailer.close();
   }
-  $('gameSetup').hidden=true;
-  window.SetupMenus?.syncHud?.();
+  leaveSetup();
   $('summaryModal').hidden=true;
   GameAudio.setEnabled(config.sound);
   game.recordedAudio=config.recordedAudio;
@@ -726,9 +725,11 @@ function applyRoleUI(){
   picker.onchange=()=>{const role=picker.value;picker.value='';if(role)switchRole(role);};
   $('roleCard').replaceChildren(rolePortrait(game.role),el('div',{},[el('small',{textContent:'You are playing'}),el('strong',{textContent:gameRoleName(game.role,game.options)}),el('small',{textContent:'Involvement: '+GAME_LEVELS[game.level].name}),picker]));
   syncSwitchRole();
-  $('gameBookButton').hidden=!info.book;
+  const book=info.sayRole?buildBook(info.sayRole):[];
+  // Without a line of their own in this celebration, such as the Priest in the Corpus Christi procession, there is no book.
+  game.book=book.length?book:null;
+  $('gameBookButton').hidden=!info.book||!game.book;
   $('gameBookButton').textContent='Open the '+(bookName()||'book');
-  game.book=info.sayRole?buildBook(info.sayRole):null;
 }
 function canSwitchRole(){return game.phase==='mass'&&!game.active&&!game.busy&&!game.lapse&&!Object.keys(game.walkers).length;}
 function syncSwitchRole(){
@@ -890,7 +891,7 @@ function ask(decision){
   return new Promise(resolve=>{
     closeDecision();
     if(game.level==='timed'&&decision.timer)decision.timer+=game.timerAllowance;
-    const active={decision,resolve,attempt:1,started:performance.now(),finished:false,gen:game.gen,lastTick:99};
+    const active={decision,resolve,attempt:1,spent:0,seen:performance.now(),finished:false,gen:game.gen,lastTick:99};
     if(!game.questions){
       // Questions off: the duty is done for the player after a short pause, without scoring.
       active.timer=gameTimeout(()=>autoResolve(active),350);
@@ -1100,7 +1101,7 @@ function finish(active,result){
   if(active.finished)return;
   active.finished=true;
   const d=active.decision;
-  const remaining=d.timer?Math.max(0,1-(performance.now()-active.started)/(d.timer*1000)):0;
+  const remaining=d.timer?Math.max(0,1-active.spent/(d.timer*1000)):0;
   const attempt=result.correct?active.attempt:d.attempts;
   const outcome={...result,attempt,remaining,raw:result.answer,answer:displayAnswer(result.answer)};
   if(game.level==='timed'&&result.timedOut)game.timerAllowance=nextTimerAllowance(game.timerAllowance,true);
@@ -1173,10 +1174,20 @@ function autoResolve(active){
   if(game.active===active)closeDecision();
   active.resolve({correct:true,attempt:1,remaining:0,raw:value,answer:shown,auto:true});
 }
+// The countdown runs only while the question can be seen: not behind the setup sheet, the book, the calendar or the Path,
+// nor with the tab out of sight, when no pictures are drawn.
+const QUESTION_FRAME=1000;
+function questionCovered(active){
+  return !!gameTasksPaused||!$('bookModal').hidden&&active.decision.input!=='book'||!$('breviaryModal').hidden||PathView.isOpen();
+}
 function updateDecisionTimer(){
   const active=game.active;
-  if(!active||active.finished||!active.decision.timer||!$('bookModal').hidden&&active.decision.input!=='book')return;
-  const left=1-(performance.now()-active.started)/(active.decision.timer*1000);
+  if(!active||active.finished||!active.decision.timer)return;
+  const now=performance.now(),frame=now-active.seen;
+  active.seen=now;
+  if(questionCovered(active))return;
+  if(frame<QUESTION_FRAME)active.spent+=frame;
+  const left=1-active.spent/(active.decision.timer*1000);
   const bar=$('decisionTimer');
   bar.firstElementChild.style.width=Math.max(0,left*100)+'%';
   bar.classList.toggle('low',left<.3);
@@ -1315,8 +1326,7 @@ function setPhase(title,note){
   if(note!==undefined)$('gameNow').replaceChildren(el('p',{textContent:note}));
 }
 function updateScore(){
-  const board=game.board;
-  const percent=board.possible?Math.max(0,Math.round(board.points/board.possible*100)):0;
+  const board=game.board,{percent}=gradeBoard(board,game.autoCount);
   $('gameScore').textContent='Score '+board.points+(board.possible?' ('+percent+'%)':'');
 }
 function logLine(text,className=''){
@@ -1437,7 +1447,8 @@ async function afterPreTask(task,outcome,gen){
   else if(task.id==='stoup'){await walk('PEW',game.overrides.PEW,[455,862]);toast('You sign yourself with holy water.');await wait(700);}
   else if(task.id==='reverence'){
     await walk('PEW',game.overrides.PEW,[500,735]);
-    game.kneel.PEW=performance.now()/1000+1.3;await wait(1300);
+    if(/^Genuflect/.test(task.correct))game.kneel.PEW=performance.now()/1000+1.3;
+    await wait(1300);
   }else if(task.id==='pew'){
     const point=Array.isArray(raw)&&inPews(raw)?raw:[[395,560],[605,560],[325,600],[675,600]][game.seed%4];
     await takeSeat(point,gen);
@@ -2102,20 +2113,21 @@ async function startPost(){
   }
   if(gen!==game.gen)return;
   await wait(600);
+  if(gen!==game.gen)return;
   finishGame();
 }
 function finishGame(){
   game.phase='summary';
   setPlaying(false);
   GameAudio.stopTrack(2);
-  const board=game.board,grade=gradeBoard(board);
+  const board=game.board,grade=gradeBoard(board,game.autoCount);
   const watched=board.decisions===0;
   $('summaryScore').textContent=board.points+' points of '+board.possible+' ('+grade.percent+'%). '+board.correct+' of '+board.decisions+' right, '+board.firstTry+' first time'+(board.timeouts?', '+board.timeouts+' timed out':'')+(board.lapsesCaught+board.lapsesMissed?'. Lapses caught: '+board.lapsesCaught+' of '+(board.lapsesCaught+board.lapsesMissed):'')+'.';
   $('summaryVerdict').textContent=grade.verdict;
   if(watched){
     $('summaryScore').textContent='Watched from start to finish: '+game.autoCount+' duties were done for you, so there is no score.';
     $('summaryVerdict').textContent='Choose another involvement (Guided or harder) to be asked questions.';
-  }else if(game.autoCount)$('summaryScore').textContent+=' Questions were off for '+game.autoCount+' duties (not scored).';
+  }else if(game.autoCount)$('summaryScore').textContent+=' Questions were off for '+game.autoCount+' duties, which count as not answered.';
   const rows=board.log.map(entry=>el('tr',{className:entry.correct?'right':'wrong'},[
     el('td',{textContent:entry.kind==='penalty'?'−':entry.correct?'✓':'✗'}),
     el('td',{},[iconNode(GameIcons.iconFor(typeof entry.expected==='string'?entry.expected:entry.title||'',entry.kind))]),
@@ -2153,7 +2165,7 @@ function gameBeforeRender(dt,positions,spots){
   if(PracticeRoom.isOpen()){PracticeRoom.frame(dt);return;}
   if(!game||game.phase==='setup')return;
   const now=performance.now()/1000;
-  updateWalkers(dt);
+  if(!gameTasksPaused)updateWalkers(dt);
   if(game.phase==='mass'){
     const key=STEPS[cur3d].key;
     if(game.role==='MC'){
@@ -2280,7 +2292,12 @@ function syncSoundButton(){
 }
 function showSetup(){
   const inGame=game.phase&&game.phase!=='setup'&&game.phase!=='summary'&&!!game.role;
-  game.resumePlaying=inGame&&playing3d;
+  // Everything in the game waits behind the sheet: the clock, those who are walking and the question's countdown.
+  if(inGame&&!game.behindSheet){
+    game.behindSheet=true;
+    game.resumePlaying=playing3d;
+    pauseGameTasks();
+  }
   game.resumeSummary=game.phase==='summary';
   setPlaying(false);
   $('summaryModal').hidden=true;
@@ -2290,13 +2307,19 @@ function showSetup(){
   window.SetupMenus?.syncHud?.();
   if(game.phase==='setup'&&typeof MassTrailer!=='undefined')MassTrailer.startAttract();
 }
+function leaveSetup(){
+  $('gameSetup').hidden=true;
+  window.SetupMenus?.syncHud?.();
+  if(!game.behindSheet)return;
+  game.behindSheet=false;
+  resumeGameTasks();
+}
 // Close the setup sheet without starting a new game: carry on where you were.
 function cancelSetup(){
   if($('gameSetup').hidden||$('cancelSetup').hidden)return;
-  $('gameSetup').hidden=true;
-  window.SetupMenus?.syncHud?.();
+  leaveSetup();
   if(game.resumeSummary&&game.phase==='summary'){$('summaryModal').hidden=false;return;}
-  if(game.resumePlaying&&game.phase==='mass'&&!game.active)setPlaying(true);
+  if(game.resumePlaying&&game.phase==='mass')setPlaying(true);
 }
 function initialiseGame(){
   if(!scene){

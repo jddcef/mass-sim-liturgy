@@ -188,6 +188,7 @@ function normaliseGameOptions(role,raw={}){
     if(o.bishop){o.bishop=false;notes.push('Holy Thursday is modelled with the parish Priest presiding, so the Bishop was switched off.');}
     if(!o.gloria){o.gloria=true;notes.push('The Gloria is sung solemnly with bells on Holy Thursday (Roman Missal, Holy Thursday, n. 7).');}
     if(o.creed){o.creed=false;notes.push('The Creed is not said on Holy Thursday (Roman Missal, Holy Thursday, n. 13).');}
+    if(o.reservedCommunion){o.reservedCommunion=false;notes.push('The tabernacle is empty, so no hosts are fetched from it: all are consecrated at this Mass, for today and for Good Friday (Roman Missal, Holy Thursday, n. 2).');}
     if(o.eucharisticPrayer!=='I'){o.eucharisticPrayer='I';notes.push('Eucharistic Prayer I (the Roman Canon) is used on Holy Thursday with its proper formulas (Roman Missal, Holy Thursday, nn. 33–35).');}
     if(o.bells.epiclesis||o.bells.elevation){
       o.bells={...o.bells,epiclesis:false,elevation:false};
@@ -209,6 +210,7 @@ function normaliseGameOptions(role,raw={}){
     if(o.giftsProcession){o.giftsProcession=false;notes.push('There is no presentation of the gifts on Good Friday.');}
     if(o.collection){o.collection=false;notes.push('No collection is taken up during the Celebration of the Passion: Communion follows at once when the Blessed Sacrament is brought to the altar (Roman Missal, Good Friday, nn. 22\u201323).');}
     if(o.bothKinds){o.bothKinds=false;notes.push('Communion is from the reserved Sacrament consecrated on Holy Thursday.');}
+    if(o.reservedCommunion){o.reservedCommunion=false;notes.push('The tabernacle is empty: the Blessed Sacrament is brought from the place of repose (Roman Missal, Good Friday, n. 22).');}
     if(o.bells.start||o.bells.epiclesis||o.bells.elevation){
       o.bells={start:false,epiclesis:false,elevation:false};
       notes.push('All bells remain strictly silent on Good Friday.');
@@ -866,7 +868,7 @@ function deriveDuties(role,steps=STEPS,options={}){
       }
       for(const [text,a,b] of step.acts?.[actor]||[]){
         if(!text)continue;
-        duties.push({...base,type:'act',t:a,end:b,text,answer:text});
+        duties.push({...base,type:'act',t:a,end:b,text,answer:text,...(step.alsoRight?.[actor]?{alsoRight:step.alsoRight[actor]}:{})});
       }
       if(actor==='S'&&step.key!==0){
         for(const [a,b] of step.bell||[]){
@@ -888,9 +890,13 @@ function deriveDuties(role,steps=STEPS,options={}){
       }
     }
     if(role==='PEW'){
-      let previous=i>0?postureList(i-1).slice(-1)[0][0]:'stand';
+      let previous=i>0?postureList(i-1).slice(-1)[0][0]:'stand',asked=false;
       for(const [name,t] of postureList(i)){
-        if(name!==previous)duties.push({...base,type:'posture',t,end:Math.min(1,t+.08),text:name,answer:name});
+        // Where the people may keep either posture throughout, they are asked once and either is right.
+        if(name!==previous&&!(step.postureAlso&&asked)){
+          duties.push({...base,type:'posture',t,end:Math.min(1,t+.08),text:name,answer:name,...(step.postureAlso?{also:step.postureAlso}:{})});
+          asked=true;
+        }
         previous=name;
       }
     }
@@ -933,6 +939,13 @@ function actPool(actor){
 
 // The EMHC speaks one line at Mass, so its own lines offer nothing else to choose from (GIRM 161).
 const EXTRA_SAY_DISTRACTORS={E:['Receive the Body of Christ.','This is the Body of Christ.','Amen.']};
+// The same gesture has several names, for example "profound bow" and "bows to the altar" (GIRM 274-275), so another name for
+// what is right is never offered as a wrong answer. What others do ("... while all kneel") does not count.
+const SAME_GESTURE=[/\bgenuflects?\b/,/\bbows?\b/,/^kneels\b/,/\bsits\b/,/\brings the bell\b/,/\bincenses the altar\b/,/\bhands extended\b|\bextends (his )?hands\b/];
+function sameGesture(a,b){
+  const own=text=>String(text).split(' while ')[0];
+  return SAME_GESTURE.some(gesture=>gesture.test(own(a))&&gesture.test(own(b)));
+}
 function pickDistractors(correct,pool,count,random,avoid=[]){
   const banned=new Set([correct,...avoid].map(x=>String(x).toLowerCase()));
   const result=[];
@@ -955,7 +968,8 @@ function buildDecision(duty,level,seed=1,allDuties=[]){
   const random=seededRandom(seed+'|'+duty.id);
   const rules=GAME_LEVELS[level]||GAME_LEVELS.choice;
   const prompt={move:'Where do you go now?',act:'What do you do now?',say:duty.role==='PEW'?'What do you say or sing now?':'What do you say now?',posture:'What posture now?'}[duty.type];
-  const simultaneous=allDuties.filter(d=>d.step===duty.step&&d.type===duty.type&&Math.abs(d.t-duty.t)<.12).map(d=>d.answer);
+  // What the same person does at about the same moment, or is still doing, is not a wrong answer either.
+  const simultaneous=allDuties.filter(d=>d.step===duty.step&&d.type===duty.type&&(Math.abs(d.t-duty.t)<.12||d.type==='act'&&d.t<duty.t&&d.end>duty.t)).map(d=>d.answer);
   const decision={id:duty.id,kind:duty.type,duty,prompt,correct:duty.answer,timer:decisionTimer(level,duty.type),ref:duty.ref,title:duty.title,level,attempts:rules.attempts,input:'options',options:[]};
   const want=rules.options?rules.options-1:0;
   let distractors=[];
@@ -985,7 +999,8 @@ function buildDecision(duty,level,seed=1,allDuties=[]){
     if(level==='expert')decision.input='book';
   }else{
     const actor=GAME_ROLES[duty.role]?.actor||duty.role;
-    const pool=actPool(actor);
+    const right=[duty.answer,...simultaneous,...(duty.alsoRight||[])];
+    const pool=actPool(actor).filter(text=>!right.some(name=>sameGesture(name,text)));
     if(level==='expert'){
       decision.input='palette';
       distractors=pickDistractors(duty.answer,pool,11,random,simultaneous).map(label=>({label}));
@@ -993,7 +1008,14 @@ function buildDecision(duty,level,seed=1,allDuties=[]){
   }
   const correctOption={label:duty.answer,correct:true,...(duty.type==='move'?{at:duty.to}:{})};
   decision.options=isGuided(level)?[correctOption]:shuffled([correctOption,...distractors.map(d=>({...d,correct:false}))],random);
-  if(duty.type==='posture'&&!isGuided(level))decision.options=['stand','sit','kneel'].map(label=>({label,correct:label===duty.answer}));
+  if(duty.type==='posture'){
+    const right=duty.also||[duty.answer];
+    if(!isGuided(level))decision.options=['stand','sit','kneel'].map(label=>({label,correct:right.includes(label)}));
+    if(duty.also){
+      decision.correctValues=right;
+      decision.explain='The people may '+right.join(' or ')+' throughout.';
+    }
+  }
   return decision;
 }
 
@@ -1048,8 +1070,10 @@ function penalise(board,points,reason,ref){
   board.points+=points;
   board.log.push({title:reason,kind:'penalty',correct:false,points,ref});
 }
-function gradeBoard(board){
-  const percent=board.possible?Math.max(0,Math.round(board.points/board.possible*100)):0;
+// The percentage is of the whole celebration: a duty done for the player while questions were off counts as not answered.
+function gradeBoard(board,unanswered=0){
+  const possible=board.possible+(board.decisions?board.possible/board.decisions*unanswered:0);
+  const percent=possible?Math.max(0,Math.round(board.points/possible*100)):0;
   const verdict=percent>=90?'Exemplary: ready to serve at a solemn Mass.':percent>=75?'Well done: a few points to revise.':percent>=50?'Good start: practise the marked steps.':'Keep practising with Guided involvement.';
   return {percent,verdict};
 }
@@ -1104,7 +1128,7 @@ function deriveCues(visible,steps=STEPS,detail='key'){
   const all=[];
   for(const role of roles){
     for(const duty of deriveDuties(role,steps)){
-      if(duty.type==='say'||/^kneels/.test(duty.text)||duty.text==='profound bow'||duty.text==='bows')continue;
+      if(duty.type==='say'||/^kneels/.test(duty.text)||duty.text==='profound bow'||duty.text===TABERNACLE_REVERENCE||duty.text==='bows')continue;
       if(duty.key===40)continue;
       all.push({...duty,role});
     }
@@ -1113,7 +1137,8 @@ function deriveCues(visible,steps=STEPS,detail='key'){
   const cues=[];
   for(const duty of all){
     const same=cues.find(c=>c.step===duty.step&&Math.abs(c.t-duty.t)<.04&&c.type===duty.type&&(c.text===duty.text||c.type==='move'));
-    if(same){if(!same.correctRoles.includes(duty.role))same.correctRoles.push(duty.role);continue;}
+    // Several may set out at the same moment, but only those who go to the place that was named are right.
+    if(same){if(describeCue(same)===describeCue(duty)&&!same.correctRoles.includes(duty.role))same.correctRoles.push(duty.role);continue;}
     if(detail==='key'&&cues.some(c=>c.step===duty.step)&&
       !(duty.key===20&&/incenses the Priest/.test(duty.text)))continue;
     cues.push({...duty,correctRoles:[duty.role]});
@@ -1157,7 +1182,7 @@ function sacristanSetup(options,team=serverTeam(options.serverCount)){
     {id:'ashes',name:'Vessel of ashes (from last year\u2019s blessed palms)',place:'credence',needed:!!options.ashWednesday,ref:'Roman Missal, Ash Wednesday',reason:'The Priest blesses them after the Homily and gives them to the faithful.'},
     {id:'pitcherBasin',name:'Pitcher of water, basin and towels for the Washing of Feet (Mandatum)',place:'credence',needed:!!options.holyThursday,ref:'Roman Missal, Holy Thursday, n. 11',reason:'The Priest washes the feet of the chosen faithful after the Homily.'},
     {id:'gremialTowel',name:'Linen gremial or towel for the Priest during the Mandatum',place:'sacristy',needed:!!options.holyThursday,ref:'Roman Missal, Holy Thursday, n. 11; custom',reason:'The Priest puts aside his chasuble and puts on the towel.'},
-    {id:'humeralVeil',name:'White humeral veil for the transfer of the Most Blessed Sacrament',place:'credence',needed:!!options.holyThursday,ref:'Roman Missal, Holy Thursday, n. 37',reason:'The Priest wears it when carrying the ciborium to the Altar of Repose.'},
+    {id:'humeralVeil',name:'White humeral veil for the transfer of the Most Blessed Sacrament',place:'credence',needed:!!options.holyThursday||!!options.goodFriday,ref:options.goodFriday?'Roman Missal, Friday of the Passion of the Lord, n. 22':'Roman Missal, Holy Thursday, n. 37',reason:options.goodFriday?'The Deacon or the Priest wears it when he brings the Blessed Sacrament back to the altar for Communion.':'The Priest wears it when carrying the ciborium to the Altar of Repose.'},
     {id:'veiledCross',name:'Crucifix draped in a violet veil (ready for the Adoration of the Holy Cross)',place:'sacristy',needed:!!options.goodFriday,ref:'Roman Missal, Friday of the Passion of the Lord, n. 15',reason:'The Cross is brought in procession from the sacristy for the Ostensio Crucis.'},
     {id:'commCandles',name:'Two candlesticks for Communion from the Altar of Repose',place:'credence',needed:!!options.goodFriday,ref:'Roman Missal, Friday of the Passion of the Lord, n. 21'},
     {id:'ciboriumRepose',name:'Additional altar breads consecrated for Communion on Good Friday',place:options.giftsProcession?'giftTable':'credence',needed:!!options.holyThursday,ref:'Roman Missal, Holy Thursday, n. 2',reason:'Enough hosts must be consecrated for Communion today and tomorrow; the tabernacle was completely empty.'},
@@ -1305,31 +1330,24 @@ function rewindCues(cues,time){
   for(const cue of cues||[])if(cue.time>=time-1e-6)cue.rung=false;
 }
 
-// The player's book: today's texts plus omitted ones, grouped by part.
+// The player's book: every text of today's rite, those of added rites too, plus omitted ordinary ones, grouped by part.
 function buildBook(sayRole,steps=STEPS){
   const used=new Set(steps.map(s=>s.key));
-  const pages=[];
+  const entries=steps.map(step=>({step,key:step.key,today:true}));
   // Rites other than Mass have string keys: their book holds only their own texts.
-  const source=typeof steps[0]?.key==='string'?steps:ORIGINAL_STEPS;
-  if(source===steps){
-    for(const step of steps){
-      const lines=(step.say||[]).filter(([who])=>who===sayRole).map(([,text])=>text);
-      if(!lines.length)continue;
-      let page=pages.find(p=>p.part===step.part);
-      if(!page){page={part:step.part,sections:[]};pages.push(page);}
-      page.sections.push({key:step.key,title:step.title,ref:step.ref,lines,today:true,note:''});
-    }
-    return pages;
-  }
-  ORIGINAL_STEPS.forEach((step,key)=>{
-    const today=steps.find(s=>s.key===key);
-    const source=today||step;
-    const lines=(source.say||[]).filter(([who])=>who===sayRole).map(([,text])=>text);
-    if(!lines.length)return;
-    let page=pages.find(p=>p.part===source.part);
-    if(!page){page={part:source.part,sections:[]};pages.push(page);}
-    page.sections.push({key,title:source.title,ref:source.ref,lines,today:used.has(key),note:used.has(key)?'':'(when prescribed / not used today)'});
+  if(typeof steps[0]?.key!=='string')ORIGINAL_STEPS.forEach((step,key)=>{
+    if(used.has(key))return;
+    const next=entries.findIndex(entry=>entry.key>key);
+    entries.splice(next<0?entries.length:next,0,{step,key,today:false});
   });
+  const pages=[];
+  for(const {step,key,today} of entries){
+    const lines=(step.say||[]).filter(([who])=>who===sayRole).map(([,text])=>text);
+    if(!lines.length)continue;
+    let page=pages.find(p=>p.part===step.part);
+    if(!page){page={part:step.part,sections:[]};pages.push(page);}
+    page.sections.push({key,title:step.title,ref:step.ref,lines,today,note:today?'':'(when prescribed / not used today)'});
+  }
   return pages;
 }
 function findInBook(book,text){
@@ -1347,7 +1365,9 @@ function preMassTasks(role,options,team=serverTeam(options.serverCount),startPos
   if(['S','X','C1','T'].includes(role))vest('GIRM 339','Alb (or cassock and surplice)',['Dalmatic','Stole over the alb','Chasuble']);
   if(role==='L'||role==='L2')tasks.push({id:'prepare',kind:'task',prompt:'Before Mass, what should you check?',ref:'GIRM 118b; 196',correct:'Find and read through today\'s reading in the Lectionary',options:[
     'Find and read through today\'s reading in the Lectionary','Mark the Preface in the Missal','Light the thurible','Put on a stole'].map(label=>({label,correct:label.startsWith('Find')}))});
-  const carry={MB:['Nothing: the Bishop wears the mitre in the procession','CB 128; Pontificales ritus 18'],CB:['Nothing: the Bishop carries the pastoral staff in the procession','CB 128; Pontificales ritus 19'],D:['Book of the Gospels','GIRM 172'],X:['Processional cross','GIRM 120b'],C1:['A lit processional candle','GIRM 120b'],T:['Thurible with burning incense','GIRM 120a, 276'],L:options.deacon||!options.lectorProcession?null:['Book of the Gospels (slightly elevated)','GIRM 194']}[role];
+  const carry=options.goodFriday&&['D','X','C1','L'].includes(role)&&(role!=='L'||options.lectorProcession)
+    // Good Friday begins in silence at a bare altar: no Book, cross or candles are carried in.
+    ?['Nothing: the ministers go to the altar in silence','Roman Missal, Good Friday, nn. 3, 5']:{MB:['Nothing: the Bishop wears the mitre in the procession','CB 128; Pontificales ritus 18'],CB:['Nothing: the Bishop carries the pastoral staff in the procession','CB 128; Pontificales ritus 19'],D:['Book of the Gospels','GIRM 172'],X:['Processional cross','GIRM 120b'],C1:['A lit processional candle','GIRM 120b'],T:['Thurible with burning incense','GIRM 120a, 276'],L:options.deacon||!options.lectorProcession?null:['Book of the Gospels (slightly elevated)','GIRM 194']}[role];
   if(carry){
     const pool=['Book of the Gospels','Processional cross','A lit processional candle','Thurible with burning incense','The Roman Missal','The chalice','Nothing'];
     const correct=carry[0];
@@ -1361,8 +1381,11 @@ function preMassTasks(role,options,team=serverTeam(options.serverCount),startPos
     const wrong=[[...order].reverse(),['Priest',...order.filter(x=>x!=='Priest')]].map(list=>list.join(' → '));
     const choices=[...new Set([correct,...wrong])];
     if(choices.length>1)tasks.push({id:'order',kind:'task',prompt:'Line up the procession. Which order is correct?',ref:'GIRM 120, 172',correct,options:shuffled(choices,seededRandom('mcorder')).map(label=>({label,correct:label===correct}))});
-    tasks.push({id:'credence',kind:'task',prompt:'Final check of the credence table. What must be there?',ref:'GIRM 118c',correct:'Chalice, corporal, purificator, water, lavabo set',options:[
-      'Chalice, corporal, purificator, water, lavabo set','The Book of the Gospels','The thurible','The Lectionary'].map(label=>({label,correct:label.startsWith('Chalice')}))});
+    tasks.push({id:'credence',kind:'task',prompt:'Final check of the credence table. What must be there?',...(options.goodFriday
+      ?{ref:'Roman Missal, Good Friday, n. 22',correct:'Altar cloth, corporal and Missal, to spread before Communion',options:[
+        'Altar cloth, corporal and Missal, to spread before Communion','Chalice, wine and water','The Book of the Gospels','The thurible'].map(label=>({label,correct:label.startsWith('Altar cloth')}))}
+      :{ref:'GIRM 118c',correct:'Chalice, corporal, purificator, water, lavabo set',options:[
+        'Chalice, corporal, purificator, water, lavabo set','The Book of the Gospels','The thurible','The Lectionary'].map(label=>({label,correct:label.startsWith('Chalice')}))})});
   }
   if(role==='E'||role==='U')tasks.push({id:'prepare',kind:'task',prompt:'Check your ministry before Mass.',ref:role==='E'?'GIRM 162':'GIRM 105c',
     correct:role==='E'?'Confirm authorisation and the Communion station; wait in your pew':'Prepare the collection basket and wait in your pew',
@@ -1387,8 +1410,11 @@ function preMassTasks(role,options,team=serverTeam(options.serverCount),startPos
   if(role==='PEW'){
     tasks.push({id:'stoup',kind:'place',prompt:'You arrive at the church. Where do you go first?',ref:'Custom: signing oneself with holy water on entering',places:['stoup'],correct:'the holy-water stoup by the door',
       options:[{label:'the holy-water stoup by the door',correct:true},{label:"the celebrant's chair",correct:false},{label:'the credence table',correct:false}]});
-    tasks.push({id:'reverence',kind:'task',prompt:'Before entering your pew, what do you do?',ref:'GIRM 274 (by analogy); custom',correct:'Genuflect toward the tabernacle',options:[
-      'Genuflect toward the tabernacle','Ring the altar bell','Bow to the ambo','Light a candle on the altar'].map(label=>({label,correct:label.startsWith('Genuflect')}))});
+    // On Holy Thursday and Good Friday the tabernacle is empty, so the reverence is made to the altar.
+    const empty=options.holyThursday||options.goodFriday,reverence=empty?'Bow to the altar':'Genuflect toward the tabernacle';
+    tasks.push({id:'reverence',kind:'task',prompt:'Before entering your pew, what do you do?',
+      ref:empty?'Roman Missal, '+(options.holyThursday?'Holy Thursday, n. 2':'Good Friday, n. 3')+'; custom':'GIRM 274 (by analogy); custom',correct:reverence,explain:empty?'The tabernacle is empty today.':'',options:[
+      reverence,empty?'Genuflect toward the tabernacle':'Ring the altar bell','Bow to the ambo','Light a candle on the altar'].map(label=>({label,correct:label===reverence}))});
     tasks.push({id:'pew',kind:'pew',prompt:'Find a place in a pew.',ref:'Judgement call',correct:'any pew',options:[]});
   }else if(role!=='SAC'&&startPos&&startPos[1]<300){
     // Ministers who do not walk in the procession wait in the sanctuary.
@@ -1397,7 +1423,8 @@ function preMassTasks(role,options,team=serverTeam(options.serverCount),startPos
       options:shuffled([{label:place.name,correct:true},{label:'the back of the church (procession line)',correct:false},{label:'the ambo',correct:false},{label:"the celebrant's chair",correct:false}],seededRandom(role+'line'))});
   }else if(role!=='SAC'){
     const target=startPos||(role==='MC'?MC_START:[500,770]);
-    tasks.push({id:'line',kind:'place',prompt:'Go to your place in the entrance procession at the back of the church.',ref:'GIRM 120',target,places:['procession'],correct:'the back of the church (procession line)',
+    tasks.push({id:'line',kind:'place',prompt:options.goodFriday?'Go to the back of the church, to walk to the altar in silence with the others.':'Go to your place in the entrance procession at the back of the church.',
+      ref:options.goodFriday?'Roman Missal, Good Friday, n. 5':'GIRM 120',target,places:['procession'],correct:'the back of the church (procession line)',
       options:shuffled([{label:'the back of the church (procession line)',correct:true},{label:"the celebrant's chair",correct:false},{label:'the credence table',correct:false},{label:'the ambo',correct:false}],seededRandom(role+'line'))});
   }
   return tasks;
@@ -1416,16 +1443,17 @@ function postMassTasks(role,options){
       options:shuffled([correct,'Leave the last hymn looping','Switch off mid-verse as the Priest reaches the door','Start the next Mass\'s slides now'],seededRandom('avclose')).map(label=>({label,correct:label===correct}))}];
   }
   if(role==='PEW'){
-    tasks.push({id:'leave',kind:'task',prompt:'Mass has ended. When do you leave?',ref:'GIRM 90, 169 (judgement call on custom)',correct:'After the ministers have gone out (and the hymn has ended)',
-      options:shuffled(['After the ministers have gone out (and the hymn has ended)','Straight after receiving Communion','During the final Blessing','Before the Dismissal, to beat the traffic'],seededRandom('pewleave')).map(label=>({label,correct:label.startsWith('After the ministers')}))});
+    const leave=options.goodFriday?'After the ministers have gone out, in silence, having genuflected to the Cross':'After the ministers have gone out (and the hymn has ended)';
+    tasks.push({id:'leave',kind:'task',prompt:options.goodFriday?'The celebration has ended. When do you leave?':'Mass has ended. When do you leave?',ref:options.goodFriday?'Roman Missal, Good Friday, n. 32 (judgement call on custom)':'GIRM 90, 169 (judgement call on custom)',correct:leave,
+      options:shuffled([leave,'Straight after receiving Communion','During the final Blessing','Before the Dismissal, to beat the traffic'],seededRandom('pewleave')).map(label=>({label,correct:label.startsWith('After the ministers')}))});
     return tasks;
   }
   if(role==='SAC')return tasks;
-  tasks.push({id:'where',kind:'place',prompt:'The procession has left the church. Where do you go?',ref:'GIRM 169, 186',places:['sacristy'],correct:'the sacristy',
+  tasks.push({id:'where',kind:'place',prompt:options.goodFriday?'The ministers have left in silence. Where do you go?':'The procession has left the church. Where do you go?',ref:'GIRM 169, 186',places:['sacristy'],correct:'the sacristy',
     options:shuffled([{label:'the sacristy',correct:true},{label:'the altar',correct:false},{label:'the ambo',correct:false},{label:"the celebrant's chair",correct:false}],seededRandom(role+'where'))});
   const close={
     P:['Bow to the cross with the ministers, then take off the vestments','Count the collection','Pour away what remains in the chalice','Leave the vestments on the altar'],
-    D:['Bow to the cross, then help put the Book of the Gospels away and unvest','Consume the remaining hosts in the sacristy','Extinguish the sanctuary lamp','Leave straight away in the dalmatic'],
+    D:[options.goodFriday?'Take off the vestments in silence; the altar is stripped later':'Bow to the cross, then help put the Book of the Gospels away and unvest','Consume the remaining hosts in the sacristy','Extinguish the sanctuary lamp','Leave straight away in the dalmatic'],
     MC:['Bow to the cross, thank the ministers and check that everything is put away','Ring the altar bell again','Relight the candles for the next Mass','Leave the books open on the ambo'],
     L:['Bow to the cross with the others, then return the Lectionary if it is your job','Take the Lectionary home','Leave the Book of the Gospels on the floor','Ring the sacristy bell']
   }[role]||['Bow to the cross, put your item away safely and hang up your alb'+(options.incense&&role==='T'?' (charcoal into the sand bucket)':''),'Leave the thurible on the altar','Keep the alb on and go home','Blow out the sanctuary lamp'];

@@ -250,7 +250,12 @@ scores or setup. Closing practice returns to the same setup/resume state.
   reminds the right person in an optional, skippable side quest.
 - The role can be switched between questions, and the score is kept.
 - Questions can be turned off at any time; the remaining duties are then done
-  for the player and not scored.
+  for the player without points, and count as not answered in the percentage.
+- The game waits while the setup sheet covers it, and a countdown runs only
+  while the question can be seen.
+- Another name for the right gesture is never offered as a wrong answer, and
+  where the books leave a choice of posture, each permitted one is accepted.
+- The book holds every line the role speaks in the celebration being played.
 
 ### 4.4 Interface
 

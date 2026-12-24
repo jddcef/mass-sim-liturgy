@@ -639,6 +639,17 @@
   {
     "language": "en",
     "role": "L",
+    "text": "A reading from the Book of the Prophet Isaiah.",
+    "english": "A reading from the Book of the Prophet Isaiah.",
+    "steps": [
+      10
+    ],
+    "title": "First Reading",
+    "file": "audio/en/10-lector-a-reading-from-the-book-of-the-prophet-i-9e9b4698.mp3"
+  },
+  {
+    "language": "en",
+    "role": "L",
     "text": "The word of the Lord.",
     "english": "The word of the Lord.",
     "steps": [
@@ -673,6 +684,17 @@
     ],
     "title": "First Reading",
     "file": "audio/en/10-priest-a-reading-from-the-book-of-0416b6cf.mp3"
+  },
+  {
+    "language": "en",
+    "role": "P",
+    "text": "A reading from the Book of the Prophet Isaiah.",
+    "english": "A reading from the Book of the Prophet Isaiah.",
+    "steps": [
+      10
+    ],
+    "title": "First Reading",
+    "file": "audio/en/10-priest-a-reading-from-the-book-of-the-prophet-i-d6a65103.mp3"
   },
   {
     "language": "en",
@@ -756,6 +778,17 @@
   },
   {
     "language": "en",
+    "role": "L",
+    "text": "A reading from the Letter to the Hebrews.",
+    "english": "A reading from the Letter to the Hebrews.",
+    "steps": [
+      12
+    ],
+    "title": "Second Reading",
+    "file": "audio/en/12-lector-a-reading-from-the-letter-to-the-hebrews-0764e52b.mp3"
+  },
+  {
+    "language": "en",
     "role": "P",
     "text": "A reading from the Letter of Saint Paul",
     "english": "A reading from the Letter of Saint Paul",
@@ -764,6 +797,17 @@
     ],
     "title": "Second Reading",
     "file": "audio/en/12-priest-a-reading-from-the-letter-of-saint-paul-67170a09.mp3"
+  },
+  {
+    "language": "en",
+    "role": "P",
+    "text": "A reading from the Letter to the Hebrews.",
+    "english": "A reading from the Letter to the Hebrews.",
+    "steps": [
+      12
+    ],
+    "title": "Second Reading",
+    "file": "audio/en/12-priest-a-reading-from-the-letter-to-the-hebrews-b764a092.mp3"
   },
   {
     "language": "en",
@@ -1330,6 +1374,17 @@
   },
   {
     "language": "en",
+    "role": "L",
+    "text": "Let us kneel. ... Let us stand.",
+    "english": "Let us kneel. ... Let us stand.",
+    "steps": [
+      17
+    ],
+    "title": "The Solemn Intercessions (Orationes Solemnes)",
+    "file": "audio/en/17-lector-let-us-kneel-let-us-stand-c9506409.mp3"
+  },
+  {
+    "language": "en",
     "role": "ppl",
     "text": "Holy Mary, Mother of God, pray for us",
     "english": "Holy Mary, Mother of God, pray for us",
@@ -1800,6 +1855,17 @@
     ],
     "title": "Sanctus",
     "file": "audio/la/25-people-sanctus-sanctus-sanctus-dominus-deus-sab-9f7eb272.mp3"
+  },
+  {
+    "language": "en",
+    "role": "P",
+    "text": "Be pleased, O God, we pray, to bless, acknowledge, and approve this offering so that it may become for us the Body and Blood of your most beloved Son, our Lord Jesus Christ.",
+    "english": "Be pleased, O God, we pray, to bless, acknowledge, and approve this offering so that it may become for us the Body and Blood of your most beloved Son, our Lord Jesus Christ.",
+    "steps": [
+      26
+    ],
+    "title": "Epiclesis",
+    "file": "audio/en/26-priest-be-pleased-o-god-we-pray-to-bless-acknow-5bd03090.mp3"
   },
   {
     "language": "en",

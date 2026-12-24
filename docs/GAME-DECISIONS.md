@@ -860,6 +860,27 @@ water and wine. The candidate, the parents and the godparents had no voice at al
 | R327 | How do the Latin chants in the English script sound (*Ubi caritas*, *Pange lingua*, *Tantum ergo*, *Ecce lignum Crucis*, *Venite, adoremus*, *Crucem tuam*)? | With the Latin sounds already used for the Latin pack, and so just as experimental: they need a listener's review. | English sounds, which make the words unrecognisable | Developer |
 | R328 | Who speaks the answers of the candidate, the parents and the godparents? | Recordings in three voices of their own, so that a dialogue at the font is heard as a dialogue. With live voices they borrow the Lector's, the second reader's and the EMHC's, so the list of voices stays short. | Leaving them silent; the congregation's voices, although the people do not answer here; three more voice menus | Developer |
 
+## Round 65: Corrections from a full review
+
+> yes *(to correcting Good Friday, the ordinary Mass and the faults in play that a
+> full review had found)*
+
+Texts are from the Roman Missal ([The Sacred Paschal Triduum](https://www.magisterium.com/docs/3f204803-62dd-4467-9edb-8b46db283e8a/ref/The%20Sacred%20Paschal%20Triduum),
+[Order of Mass](https://www.magisterium.com/docs/3f204803-62dd-4467-9edb-8b46db283e8a/ref/The%20Order%20of%20Mass)) and the GIRM.
+
+| # | Question | Choice | Alternatives considered | Source |
+|---|---|---|---|---|
+| R330 | How does Good Friday begin? | The ministers go to the bare altar in silence and carry nothing: no Book of the Gospels, cross or candles, and the tasks before the celebration say so. The Priest and Deacon prostrate themselves; kneeling is right too and is never offered as a wrong answer. | Keeping the entrance of the ordinary Mass | Missal, Good Friday, nn. 3, 5 |
+| R331 | Where do the hosts come from on Holy Thursday and Good Friday? | The tabernacle is empty. On Holy Thursday a full ciborium is brought to the altar with the gifts and stays there until the transfer. On Good Friday the Deacon, or else the Priest, brings it from the place of repose under the humeral veil, with two candles. The option "reserved hosts" is switched off on both days, with a note. The ministers and the people bow to the altar. | Leaving the option on, as before | Missal, Holy Thursday, nn. 2, 35–37; Good Friday, nn. 22, 29 |
+| R332 | Who kneels at the Showing of the Cross and during the Passion? | All kneel at the Showing while the Priest stands and holds the Cross raised. At the death of the Lord the ministers kneel too. | The Priest kneeling with the people, as before | Missal, Good Friday, nn. 9, 15 |
+| R333 | What posture is right for the people at the Solemn Intercessions? | They are asked once, and may stand or kneel throughout (`postureAlso`). | Only standing, as before; a question at each change | Missal, Good Friday, n. 11 |
+| R334 | What colour do the ministers wear on Good Friday? | Red, whatever the vestment setting or the colour of the coming Sunday, as the Funeral Mass already has its own violet. The other proper days still follow the setting. | Changing the setting itself | Missal, Good Friday, n. 5 |
+| R335 | What reverence is made on arriving and leaving? | They genuflect towards the tabernacle, which is in the sanctuary in the game's church. Those who carry the cross or candles bow their heads. The Deacon with the Book of the Gospels omits the reverence and goes up to the altar. The text says that elsewhere it is a profound bow. | A profound bow for all, as before; one rule per parish church | GIRM 173, 274 |
+| R336 | When do the people stand during the Preparation of the Gifts? | At "Pray, brethren". Only when they are incensed do they stand before. | Standing at the Washing of Hands in every Mass, as before | GIRM 43 |
+| R337 | When are reserved hosts fetched, and where is the Precious Blood consumed? | After the Priest has received Communion, within the Communion step, which is 14 seconds longer for it. What remains of the Precious Blood is consumed at the altar, and the vessels are then purified at the credence table. With Eucharistic Prayer I, the words before the consecration are its own, without the Sign of the Cross. | A step of its own before "Behold the Lamb of God", as before | GIRM 158, 163, 183; Order of Mass |
+| R338 | What is never a wrong answer? | Another name for the right gesture ("profound bow" and "bows to the altar", `SAME_GESTURE`), or what the same person is still doing. The M.C.'s cue accepts only those who go to the place that was named, also when others set out at the same moment. The book holds every line of today's celebration, in order. | Removing single words from the list of wrong answers | GIRM 274–275; developer |
+| R339 | What happens while the game is covered, and when questions are switched off? | Everything waits behind the setup sheet: the clock, those who are walking and the countdown. Back carries on, also with a question open. Countdowns stand still behind the book or with the tab out of sight. Duties done for the player with questions off count as not answered in the percentage (this narrows R1), so one right answer no longer gives three stars. | Ending the game when the sheet opens; no stars at all once questions were switched off | Developer |
+
 ## Round 55: Two Christmas mini-games
 
 > Add new mini games - build the nativity scene, and decorate the christmas tree.
