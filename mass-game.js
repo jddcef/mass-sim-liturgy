@@ -1176,11 +1176,11 @@ function autoResolve(active){
   active.resolve({correct:true,attempt:1,remaining:0,raw:value,answer:shown,auto:true});
 }
 // The countdown runs only while the question can be seen: not behind the setup sheet, the book, the calendar or the Path,
-// nor with the tab out of sight. It does run while the player has folded the question away to look at the church.
+// not while its panel is folded away, nor with the tab out of sight.
 // A single picture never takes more than this, so that nothing is lost when a computer has been asleep.
 const LONGEST_FRAME=1000;
 function questionCovered(active){
-  return !!gameTasksPaused||!$('bookModal').hidden&&active.decision.input!=='book'||!$('breviaryModal').hidden||PathView.isOpen();
+  return !!gameTasksPaused||$('decision').classList.contains('minimized')||!$('bookModal').hidden&&active.decision.input!=='book'||!$('breviaryModal').hidden||PathView.isOpen();
 }
 function updateDecisionTimer(){
   const active=game.active;

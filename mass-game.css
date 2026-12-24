@@ -37,6 +37,8 @@ body.game #layout { height:calc(100dvh - 64px); grid-template-columns:minmax(0,1
 #decisionTimer:empty, #decisionTimer[hidden] { display:none; }
 #decisionTimer span { display:block; height:100%; width:100%; background:#3f8a5a; transition:width .1s linear; }
 #decisionTimer.low span { background:#c0503f; }
+/* The countdown stands still while the question is folded away. */
+#decision.minimized #decisionTimer { opacity:.45; }
 #decisionPrompt { font:600 18px Georgia,serif; margin:4px 0 2px; }
 #decisionHint { margin:0 0 8px; }
 #decisionHint:empty { display:none; }

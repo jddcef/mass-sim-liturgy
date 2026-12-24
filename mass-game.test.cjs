@@ -1719,7 +1719,7 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
   // Opening the setup sheet holds the whole game; Back carries on, also when a question was open.
   vm.runInContext(`
     const nodes={};
-    const $=id=>nodes[id]??={hidden:true,firstElementChild:{style:{}},classList:{toggle(){}}};
+    const $=id=>nodes[id]??={hidden:true,firstElementChild:{style:{}},classList:{set:new Set(),toggle(name,on){on?this.set.add(name):this.set.delete(name);},contains(name){return this.set.has(name);}}};
     GameAudio={tick(){}};window={};playing3d=true;setPlaying=value=>{playing3d=value;};
     previewNotes=showHighScores=syncPathStrip=()=>{};
     PathView={isOpen:()=>false};
@@ -1746,6 +1746,9 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
     assert.equal(state('game.active.spent'),3000,'no time is lost behind '+cover);
     state(`$('${cover}').hidden=true`);
   }
+  state("$('decision').classList.toggle('minimized',true)");tick(20000);
+  assert.equal(state('game.active.spent'),3000,'no time is lost while the question is folded away');
+  state("$('decision').classList.toggle('minimized',false)");
   // Another tab: the same call comes when this one goes out of sight and when it is back.
   for(const away of [60000,600]){state('restartQuestionFrame()');now+=away;state('restartQuestionFrame()');}
   tick(400);
