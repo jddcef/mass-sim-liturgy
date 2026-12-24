@@ -38,7 +38,7 @@ make a standalone mini-game Done.
 | MG17 | Carry the candle | Done | Hold Walk to stay level with the processional cross, hold Shield when a draught blows. Easy, Full speed and No timing. | Implemented (local); R276-R282 |
 | MG18 | Build the nativity scene | Done | Eleven seeded figures: drag or tap each to its place, or keep it for later. Then Christmas night, the Epiphany with the meaning of the three gifts, and free arranging with extra visitors. With or without clues. | [PR #39](https://github.com/jddcef/mass-sim-liturgy/pull/39) (merged); R315-R319 |
 | MG19 | Decorate the Christmas tree | Done | Turn the tree to wind on the lights, hang six of fourteen seeded Bible signs, decorate freely all round, choose the top and the gift that matters, then light it. Signs of the story or Just decorate. | [PR #39](https://github.com/jddcef/mass-sim-liturgy/pull/39) (merged); R315-R319 |
-| MG20 | Watch the Priest | In progress | See the Priest from the side and notice eleven seeded signs of eyes, head and hand among the ordinary gestures of the Mass and three distractions; then go to him, or see to the book, light or sound. Easy, Full speed and No timing. | R350-R356 |
+| MG20 | Watch the Priest | In progress | See the Priest from the side and notice eleven seeded signs of eyes, head and hand among the ordinary gestures of the Mass and three distractions; then go to him, or see to the book, light or sound. Easy, Full speed and No timing. | R350-R357 |
 
 ## Proposed practice-room design
 

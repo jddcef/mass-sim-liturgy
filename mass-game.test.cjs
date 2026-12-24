@@ -494,6 +494,15 @@ const G=name=>run(name);
     if(mode==='assisted'){assert.equal(s.turns.filter(t=>t.sign).length,6);assert.ok(s.turns.some(t=>!t.sign&&s.beats[t.beat].id==='eucharistic'));}
   }
   same(create('slow',3),create('slow',3));
+  // A new round is unlike the one before: other needs at other moments.
+  for(const mode of ['slow','standard','assisted']){
+    let before=null;
+    for(let i=0;i<30;i++){
+      const {plan}=create(mode,'again'+i,before);
+      if(before)assert.ok(beats.filter(b=>b.needs.length&&plan[b.id]===before[b.id]).length<=1,mode+': at most one moment is as it was');
+      before=plan;
+    }
+  }
   // The bar counts down evenly through a moment, and keeps the same pace when a sign begins.
   {
     const left=G('practiceWatchLeft');let s=create('slow',4),last=1,index=0,rate=0,signs=0;

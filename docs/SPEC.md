@@ -235,7 +235,8 @@ Blessing, and the consecration is not shown. The how-to card says the signs are 
 Except in No timing, a bar counts down through each moment. It runs on during a sign, and a
 moment that could have a sign is as long as one that has, so the bar gives nothing away.
 A failed light darkens the whole church until it is put right, and a faulty microphone hums
-until then; every sound has something to see beside it.
+until then; every sound has something to see beside it. A new round is as unlike the last
+one as can be: other needs at other moments.
 MG09-MG12, MG14, MG16, MG17 and MG20 have Easy (default), Full speed and No timing modes;
 the pace does not cap stars. Games add no animation loops of their own and pause while a card is open.
 Finishing always counts as completion; performance

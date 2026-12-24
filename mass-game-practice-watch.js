@@ -128,13 +128,15 @@ Object.assign(PracticeGames,(()=>{
 
   const sound=(name,...args)=>{if(typeof GameAudio!=='undefined')try{GameAudio[name](...args);}catch{}};
 
+  // What went wrong, and when, in the round just played: the next one is different.
+  let last=null;
   const watch={
     how:['You serve at Mass and see the Priest from the side. Keep your eyes on him.','When he looks at you and makes a small sign, tap \u201CHe needs me\u201D. Opening his hands or bowing is not a sign.','Then do what he asks: go to him, or see to the book, the light or the sound.'],
     note:'Servers go to the Priest whenever he needs them, and stand where they can do it easily (GIRM 189). The signs in this game are not rules: ask your own Priest which ones he uses.',
     option:paceOption(),
     start(c){
       const S=c.S,V=S.V,still=c.option==='assisted';
-      let state=practiceWatch(c.option,c.seed),shown=-1,shownPart='',over=false,busy=false,since=9,gesture='',signAt=-1,signId='',strong=false,told='',humming=false,buzz=null,turning=false,near=true,bird=0,sayFor=0,call=null;
+      let state=practiceWatch(c.option,c.seed,last),shown=-1,shownPart='',over=false,busy=false,since=9,gesture='',signAt=-1,signId='',strong=false,told='',humming=false,buzz=null,turning=false,near=true,bird=0,sayFor=0,call=null;
       // He looks along the church, to the right. The player's place is in front of the screen.
       const SPOTS={chair:-1.75,altar:-.22};
       PracticeStage.church(S,{wall:-3.3,crucifix:false});
@@ -241,7 +243,7 @@ Object.assign(PracticeGames,(()=>{
         me.go([[SPOTS[b.place]-(b.sit?.35:.1),0,1],[SPOTS[b.place]-(b.sit?.32:.04),0,.72]],()=>{
           c.task('\u201C'+b.message.text+'\u201D','He whispers to you.');
           // What he speaks of can be heard or seen.
-          told=b.message.to;if(told==='desk')sound('squeal');if(told==='switch')things[b.place].lightTo=.4;
+          told=b.message.to;if(told==='desk')sound('squeal',3.5);if(told==='switch')things[b.place].lightTo=.4;
           // At full speed the player has to remember what he said.
           c.later(c.option==='standard'?3400:1500,()=>{
             busy=false;if(c.option==='standard')c.task('What do you do now?','');
@@ -290,8 +292,8 @@ Object.assign(PracticeGames,(()=>{
           if(need==='sound')c.later(1100,()=>{t.soundTo=1;});
           const errand=told;told='';
           if(errand==='switch')c.later(1100,()=>{t.lightTo=1;sound('lightSwitch');});
-          if(errand==='door')c.later(1100,()=>sound('gust'));
-          if(errand==='choir')c.later(1100,()=>sound('organ',[60,64,67],1.4,.04));
+          if(errand==='door')c.later(1100,()=>sound('gust',6));
+          if(errand==='choir')c.later(1100,()=>sound('organ',[67,72,76],1.6,.12));
         }
       }
       function play(){
@@ -301,7 +303,7 @@ Object.assign(PracticeGames,(()=>{
         spoken.textContent=turn.sign?b.sign.text+'.':PRACTICE_WATCH_GESTURES[b.gesture].split('. ')[0].replace(/\.$/,'')+'.';
       }
       function begin(b){
-        signId=b.sign.id;signAt=S.clock;strong=false;gesture='';
+        last=state.plan;signId=b.sign.id;signAt=S.clock;strong=false;gesture='';
         const t=things[b.place];if(b.sign.need==='light')t.lightTo=0;if(b.sign.need==='sound')t.soundTo=0;
       }
       function startCall(kind){
@@ -334,12 +336,15 @@ Object.assign(PracticeGames,(()=>{
       // How long this moment lasts, under its words. It stands still while the Mass waits for the player.
       const clock=document.createElement('div'),sand=document.createElement('i');clock.className='practiceClock';clock.setAttribute('aria-hidden','true');clock.append(sand);
       let left=1;if(!still)document.getElementById('practiceTask').append(clock);
+      const wake=()=>{if(typeof GameAudio!=='undefined'&&GameAudio.enabled)sound('ensure');};
       const quiet=()=>{if(document.hidden)hum(false);};document.addEventListener('visibilitychange',quiet);
+      // A browser lets sound begin only with a touch, and the first hum comes without one.
+      document.addEventListener('click',wake,{once:true});
       moment();watchDock();S.orbit.on=false;
       if(still){busy=true;c.later(700,()=>{busy=false;play();});}
       return {
         leave(){hum(false);},
-        stop(){document.removeEventListener('visibilitychange',quiet);hum(false);spoken.remove();clock.remove();for(const a of [priest,...cast])a.dispose();},
+        stop(){document.removeEventListener('visibilitychange',quiet);document.removeEventListener('click',wake);hum(false);spoken.remove();clock.remove();for(const a of [priest,...cast])a.dispose();},
         key(k,down){if(!down||k!==' '||still)return false;notice();return true;},
         update(dt){
           if(!still&&!over&&!busy){

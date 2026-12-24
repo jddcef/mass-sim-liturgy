@@ -2824,16 +2824,16 @@ const PRACTICE_WATCH_GESTURES={
 };
 const PRACTICE_WATCH_BEATS=[
   {id:'greeting',place:'chair',part:'Greeting',words:'\u201CThe Lord be with you.\u201D',gesture:'open',needs:[]},
-  {id:'gloria',place:'chair',part:'Gloria',words:'\u201CGlory to God in the highest\u2026\u201D',gesture:'bowHead',needs:['book','come','sound']},
+  {id:'gloria',place:'chair',part:'Gloria',words:'\u201CGlory to God in the highest\u2026\u201D',gesture:'bowHead',needs:['book','come','sound','light']},
   {id:'collect',place:'chair',part:'Collect',words:'\u201CLet us pray.\u201D',gesture:'open',needs:[],quiet:true,why:'He was praying the Collect with open hands. He does not give signs while he prays.',ref:'GIRM 127'},
   {id:'reading',place:'chair',sit:true,part:'First Reading',words:'\u201CA reading from the Book of the Prophet Isaiah.\u201D',gesture:'ambo',needs:['sound','light','come']},
   {id:'psalm',place:'chair',sit:true,part:'Responsorial Psalm',words:'\u201CThe Lord is my shepherd\u2026\u201D',gesture:'people',needs:['light','come','sound']},
   {id:'creed',place:'chair',part:'Creed',words:'\u201CI believe in one God\u2026\u201D',gesture:'bow',needs:['come','light','sound'],ref:'GIRM 137'},
-  {id:'intercessions',place:'chair',part:'Prayer of the Faithful',words:'\u201CLord, hear our prayer.\u201D',gesture:'people',needs:['come','sound']},
-  {id:'gifts',place:'altar',part:'Preparation of the Gifts',words:'(The collection is taken up.)',gesture:'page',needs:['book','light','come'],lead:3},
+  {id:'intercessions',place:'chair',part:'Prayer of the Faithful',words:'\u201CLord, hear our prayer.\u201D',gesture:'people',needs:['come','sound','light']},
+  {id:'gifts',place:'altar',part:'Preparation of the Gifts',words:'(The collection is taken up.)',gesture:'page',needs:['book','light','come','sound'],lead:3},
   {id:'eucharistic',place:'altar',part:'Eucharistic Prayer',words:'\u201CLift up your hearts.\u201D',gesture:'open',needs:[],quiet:true,why:'This is the Eucharistic Prayer. He gives no signs now: listen with reverence and in silence.',ref:'GIRM 78'},
-  {id:'cleansing',place:'altar',part:'After Communion',words:'(He cleanses the vessels.)',gesture:'cleanse',needs:['come','light']},
-  {id:'notices',place:'altar',part:'Notices',words:'\u201CThere are a few notices.\u201D',gesture:'people',needs:['sound','come']},
+  {id:'cleansing',place:'altar',part:'After Communion',words:'(He cleanses the vessels.)',gesture:'cleanse',needs:['come','light','sound']},
+  {id:'notices',place:'altar',part:'Notices',words:'\u201CThere are a few notices.\u201D',gesture:'people',needs:['sound','come','light']},
   {id:'blessing',place:'altar',part:'Blessing',words:'\u201CMay almighty God bless you\u2026\u201D',gesture:'bless',needs:[],quiet:true,ref:'GIRM 167'}
 ];
 const PRACTICE_WATCH_PLACES={desk:'Go to the sound desk',switch:'Go to the light switches',sacristy:'Go to the sacristy',choir:'Go to the choir',usher:'Speak to an usher',door:'Open a side door'};
@@ -2852,15 +2852,24 @@ const PRACTICE_WATCH_DISTRACTIONS=['friend','child','bird'];
 const WATCH_WINDOW={slow:4.6,standard:2.7},WATCH_REST=1.1,WATCH_AWAY=2.8,WATCH_CALM=1.6;
 // The longest a sign can last: seen at the second time, or missed.
 const watchSpan=mode=>2*(WATCH_WINDOW[mode]||WATCH_WINDOW.slow)+WATCH_REST;
-function practiceWatch(mode,seed){
+// `before`: the plan of the round just played, so that the next one is as unlike it as can be.
+function practiceWatch(mode,seed,before=null){
   if(!['slow','standard','assisted'].includes(mode))throw new RangeError('Unsupported watching practice');
   const random=seededRandom(seed+'|watch'),count=mode==='standard'?7:6,pick=list=>list[Math.floor(random()*list.length)];
   const open=PRACTICE_WATCH_BEATS.filter(b=>b.needs.length).map(b=>b.id);
   // Which moments have a sign, and for what: all four needs come up, and none more than twice (three times at full speed).
-  let plan;
-  do{
-    plan=Object.fromEntries(shuffled(open,random).slice(0,count).map(id=>[id,pick(PRACTICE_WATCH_BEATS.find(b=>b.id===id).needs)]));
-  }while(Object.keys(PRACTICE_WATCH_NEEDS).some(need=>{const n=Object.values(plan).filter(x=>x===need).length;return !n||n>(count>6?3:2);}));
+  const draw=()=>{
+    let p;
+    do{
+      p=Object.fromEntries(shuffled(open,random).slice(0,count).map(id=>[id,pick(PRACTICE_WATCH_BEATS.find(b=>b.id===id).needs)]));
+    }while(Object.keys(PRACTICE_WATCH_NEEDS).some(need=>{const n=Object.values(p).filter(x=>x===need).length;return !n||n>(count>6?3:2);}));
+    return p;
+  };
+  let plan=draw();
+  if(before){
+    const alike=p=>open.filter(id=>p[id]===before[id]).length;
+    for(let i=0;i<40&&alike(plan);i++){const other=draw();if(alike(other)<alike(plan))plan=other;}
+  }
   const signs=shuffled(PRACTICE_WATCH_SIGNS,random),messages=shuffled(PRACTICE_WATCH_MESSAGES,random),kinds=shuffled(PRACTICE_WATCH_DISTRACTIONS,random);
   const take=(list,test)=>{const i=list.findIndex(test);return i<0?null:list.splice(i,1)[0];};
   let distracted=0;
@@ -2895,7 +2904,7 @@ function practiceWatch(mode,seed){
       turns.push(...(b.gestureAt>b.signAt?own.reverse():own));
     }
   }
-  return {id:'MG20',mode,beats,turns,turn:0,index:turns.length?turns[0].beat:0,time:0,phase:'watch',signal:null,distraction:null,away:0,looks:0,
+  return {id:'MG20',mode,plan,beats,turns,turn:0,index:turns.length?turns[0].beat:0,time:0,phase:'watch',signal:null,distraction:null,away:0,looks:0,
     points:0,calm:0,gesture:-9,marks:[],falses:[],message:'',ok:null,done:false};
 }
 function practiceWatchTick(state,seconds){
