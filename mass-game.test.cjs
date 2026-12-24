@@ -1831,10 +1831,21 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
   assert.equal(new Set(both.map(c=>G('describeCue')(c))).size,2);
 
   // Questions switched off after one right answer do not give three stars.
-  const grade=G('gradeBoard'),board={points:100,possible:100,decisions:1};
-  assert.equal(grade(board).percent,100);
-  assert.equal(grade(board,39).percent,3);
-  assert.equal(grade({points:0,possible:0,decisions:0},40).percent,0);
+  const grade=G('gradeBoard'),skip=G('recordSkipped'),board=G('createScoreboard')(),duty={kind:'act',level:'choice',title:'T',correct:'a'};
+  for(let i=0;i<40;i++)skip(board,duty);
+  assert.equal(grade(board).percent,0);
+  G('recordResult')(board,duty,{correct:true,attempt:1});
+  assert.equal(grade(board).percent,2);
+  // Each skipped duty counts at its own worth: a pack-away checklist of ten tasks as 500 points, a missed reminder as 80.
+  const expert=G('createScoreboard')(),items=Array.from({length:12},(_,i)=>({id:'i'+i,needed:i<10}));
+  for(let i=0;i<10;i++)G('recordResult')(expert,{...duty,level:'expert'},{correct:true,attempt:1});
+  assert.equal(grade(expert).percent,100);
+  skip(expert,{kind:'checklist',level:'expert',items,possible:G('checklistScore')(items,[]).possible});
+  assert.equal(grade(expert).percent,75);
+  skip(expert,{kind:'nudge',level:'expert'});
+  assert.equal(expert.skipped,580);
+  skip(expert,{...duty,noScore:true});
+  assert.equal(expert.skipped,580);
 }
 // ---- Good Friday and Holy Thursday: the tasks and questions around the celebration ----
 {

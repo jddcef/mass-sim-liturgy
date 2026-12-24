@@ -1043,7 +1043,7 @@ function checkAnswer(decision,answer){
 
 const SCORE_RULES={first:100,retry:40,expert:150,expertRetry:60,timeBonus:50,nudge:80,lateNudge:0,wrongNudge:-20};
 function createScoreboard(){
-  return {points:0,possible:0,decisions:0,correct:0,firstTry:0,wrong:0,timeouts:0,lapsesCaught:0,lapsesMissed:0,log:[]};
+  return {points:0,possible:0,skipped:0,decisions:0,correct:0,firstTry:0,wrong:0,timeouts:0,lapsesCaught:0,lapsesMissed:0,log:[]};
 }
 // One finished decision. attempt is 1-based; remaining is the timer fraction left (0-1).
 function scoreDecision({level,correct,attempt=1,remaining=0,timedOut=false}){
@@ -1058,12 +1058,17 @@ function maxScore(level){
   const base=level==='expert'?SCORE_RULES.expert:SCORE_RULES.first;
   return isGuided(level)?Math.round(base/4):base+(level==='timed'?SCORE_RULES.timeBonus:0);
 }
+// The most a decision can bring. One with its own scoring, like the pack-away checklist, says so in `possible`.
+function maxPoints(decision){
+  if(decision.noScore)return 0;
+  return decision.possible??(decision.kind==='nudge'?SCORE_RULES.nudge:maxScore(decision.level));
+}
 function recordResult(board,decision,result){
   const points=decision.kind==='nudge'
     ?(result.correct?SCORE_RULES.nudge:0)
     :scoreDecision({level:decision.level,...result});
   board.points+=points;
-  board.possible+=decision.kind==='nudge'?SCORE_RULES.nudge:maxScore(decision.level);
+  board.possible+=maxPoints(decision);
   board.decisions++;
   if(result.correct){board.correct++;if((result.attempt||1)<=1)board.firstTry++;}
   else if(result.timedOut)board.timeouts++;
@@ -1076,9 +1081,11 @@ function penalise(board,points,reason,ref){
   board.points+=points;
   board.log.push({title:reason,kind:'penalty',correct:false,points,ref});
 }
-// The percentage is of the whole celebration: a duty done for the player while questions were off counts as not answered.
-function gradeBoard(board,unanswered=0){
-  const possible=board.possible+(board.decisions?board.possible/board.decisions*unanswered:0);
+// A duty done for the player while questions were off.
+function recordSkipped(board,decision){board.skipped+=maxPoints(decision);}
+// The percentage is of the whole celebration: what was done for the player counts as not answered, at its full worth.
+function gradeBoard(board){
+  const possible=board.possible+board.skipped;
   const percent=possible?Math.max(0,Math.round(board.points/possible*100)):0;
   const verdict=percent>=90?'Exemplary: ready to serve at a solemn Mass.':percent>=75?'Well done: a few points to revise.':percent>=50?'Good start: practise the marked steps.':'Keep practising with Guided involvement.';
   return {percent,verdict};
@@ -3602,7 +3609,7 @@ function normaliseMenuLayout(id){
   return Object.hasOwn(SETUP_MENU_LAYOUTS,id)?id:'lobby';
 }
 
-if(typeof module!=='undefined')module.exports={GAME_LEVELS,defaultGameLevel,normaliseExposition,EXPOSITION_ROLES,normaliseBaptismRite,BAPTISM_ROLES,normaliseFuneralRite,FUNERAL_ROLES,normaliseCorpusRite,CORPUS_ROLES,RITE_ROLES,isDevotionRite,devotionPreTasks,devotionPostTasks,isGuided,setCrossPlaces,autoAnswer,GAME_ROLES,GAME_PLACES,normaliseGameOptions,deriveDuties,buildDecision,checkAnswer,scoreDecision,planLapses,deriveCues,sacristanSetup,sacristanPackAway,sacristanOpening,cupboardOrder,hintDelay,SACRISTAN_ARRIVAL,CUPBOARD,deriveSoundCues,preProcessionBell,rewindCues,buildBook,preMassTasks,postMassTasks,setPewLayout,inPews,routeBetween,buildSearchIndex,searchEntries,nextUseFor,SEARCH_CATEGORIES,SEARCH_OBJECTS,GAME_PRESETS,applyPreset,matchingPreset,presetForOptions,PATH_BRANCHES,CELEBRATIONS,SENIORITY_RANKS,MARK_NAMES,MARK_STARS,TWO_STAR_PERCENT,THREE_STAR_PERCENT,celebrationById,celebrationAvailable,celebrationForPreset,emptyProgress,normaliseProgress,markFor,recordCelebration,celebrationStatus,seniorityFor,nextRank,nextRecommended,liturgicalBreviary,LITURGICAL_COLOUR_HEX,LITURGICAL_LATIN_NAME,GIRM_COLOUR_RATIONALE};
+if(typeof module!=='undefined')module.exports={GAME_LEVELS,defaultGameLevel,normaliseExposition,EXPOSITION_ROLES,normaliseBaptismRite,BAPTISM_ROLES,normaliseFuneralRite,FUNERAL_ROLES,normaliseCorpusRite,CORPUS_ROLES,RITE_ROLES,isDevotionRite,devotionPreTasks,devotionPostTasks,isGuided,setCrossPlaces,autoAnswer,GAME_ROLES,GAME_PLACES,normaliseGameOptions,deriveDuties,buildDecision,checkAnswer,scoreDecision,maxPoints,recordSkipped,planLapses,deriveCues,sacristanSetup,sacristanPackAway,sacristanOpening,cupboardOrder,hintDelay,SACRISTAN_ARRIVAL,CUPBOARD,deriveSoundCues,preProcessionBell,rewindCues,buildBook,preMassTasks,postMassTasks,setPewLayout,inPews,routeBetween,buildSearchIndex,searchEntries,nextUseFor,SEARCH_CATEGORIES,SEARCH_OBJECTS,GAME_PRESETS,applyPreset,matchingPreset,presetForOptions,PATH_BRANCHES,CELEBRATIONS,SENIORITY_RANKS,MARK_NAMES,MARK_STARS,TWO_STAR_PERCENT,THREE_STAR_PERCENT,celebrationById,celebrationAvailable,celebrationForPreset,emptyProgress,normaliseProgress,markFor,recordCelebration,celebrationStatus,seniorityFor,nextRank,nextRecommended,liturgicalBreviary,LITURGICAL_COLOUR_HEX,LITURGICAL_LATIN_NAME,GIRM_COLOUR_RATIONALE};
 if(typeof module!=='undefined')Object.assign(module.exports,{PRACTICE_STORAGE_KEY,PRACTICE_SCENARIOS,
   PRACTICE_GAMES,PRACTICE_GAME_META,practiceHandsOn,practiceHandsOnTick,practiceHandsOnAim,practiceHandsOnAction,practiceHandsOnResult,
   PRACTICE_ALTAR_MODES,PRACTICE_ALTAR_STEPS,practiceAltarRound,practiceAltarAction,practiceAltarResult,

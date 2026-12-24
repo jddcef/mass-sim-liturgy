@@ -1168,6 +1168,8 @@ function autoResolve(active){
   const d=active.decision;
   const value=autoAnswer(d);
   game.autoCount++;
+  recordSkipped(game.board,d);
+  updateScore();
   const shown=d.input==='checklist'?d.items.filter(i=>i.needed).length+' tasks done':displayAnswer(value);
   logLine('▶ '+(d.title?d.title+': ':'')+shown,'auto');
   if(d.input==='checklist')for(const item of d.items)if(item.needed)markChecklist(item.id,'done');
@@ -1332,7 +1334,7 @@ function setPhase(title,note){
   if(note!==undefined)$('gameNow').replaceChildren(el('p',{textContent:note}));
 }
 function updateScore(){
-  const board=game.board,{percent}=gradeBoard(board,game.autoCount);
+  const board=game.board,{percent}=gradeBoard(board);
   $('gameScore').textContent='Score '+board.points+(board.possible?' ('+percent+'%)':'');
 }
 function logLine(text,className=''){
@@ -1824,7 +1826,7 @@ async function runPackAway(gen){
   if(gen!==game.gen)return;
   if(game.level==='expert'){
     const decision={id:'packaway',kind:'checklist',stage:'After Mass: sacristan',title:'Pack-away checklist',prompt:'Which of these should you do now? Tick them all, then press Finished.',
-      level:'expert',attempts:1,timer:0,input:'checklist',items,correct:items.filter(i=>i.needed).map(i=>i.name).join('; '),ref:'GIRM 105, 163, 183, 316',
+      level:'expert',attempts:1,timer:0,input:'checklist',items,possible:checklistScore(items,[]).possible,correct:items.filter(i=>i.needed).map(i=>i.name).join('; '),ref:'GIRM 105, 163, 183, 316',
       check:value=>{const r=checklistScore(items,value);return r.complete&&!r.traps&&!r.extra;},
       score:(result,outcome)=>{
         const r=checklistScore(items,result.answer||[]);
@@ -2126,7 +2128,7 @@ function finishGame(){
   game.phase='summary';
   setPlaying(false);
   GameAudio.stopTrack(2);
-  const board=game.board,grade=gradeBoard(board,game.autoCount);
+  const board=game.board,grade=gradeBoard(board);
   const watched=board.decisions===0;
   // With questions off for a while, the points are of the questions asked, but the percentage is of the whole celebration.
   const partly=!watched&&game.autoCount>0;
