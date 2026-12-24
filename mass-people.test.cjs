@@ -137,4 +137,29 @@ for(const action of ['','profound bow']){
   assert.ok(Math.abs(brow.x)<.02&&brow.y>.15&&brow.y<.25&&Math.abs(brow.z)<.05,'the mitre stays on the head');
 }
 PeopleModels.dispose(bearer);
+
+// From one pose to the next nothing jumps, and the new pose is reached.
+const mover=PeopleModels.createFigure({app:peopleAppearance({seed:'mover',role:'P',vest:'chasuble'}),level:'simple'});
+const handAt=m=>mover.bones[PeopleModels.SIDE[m].hand].getWorldPosition(new THREE.Vector3());
+const show=(posture,action,turn,orans)=>{PeopleModels.pose(mover,posture,action,1,false,orans);mover.root.rotation.y=turn;};
+show('stand','',0);PeopleModels.settle(mover,1/60);mover.root.updateMatrixWorld(true);
+let before=[handAt(1),handAt(-1)],turned=0;
+for(const [posture,action,turn,orans] of [['sit','',Math.PI],['stand','',Math.PI,true],['stand','genuflects',0],['kneel','',0],['stand','raises the host',-3]]){
+  let busy=true;
+  for(let i=0;i<150;i++){
+    show(posture,action,turn,orans);busy=PeopleModels.settle(mover,1/60);mover.root.updateMatrixWorld(true);
+    const now=[handAt(1),handAt(-1)],name=posture+' '+action;
+    now.forEach((hand,k)=>assert.ok(hand.distanceTo(before[k])<.12,name+' jumps '+hand.distanceTo(before[k]).toFixed(2)+' m in one frame'));
+    const swing=mover.root.rotation.y-turned;
+    assert.ok(Math.abs(Math.atan2(Math.sin(swing),Math.cos(swing)))<.1,name+' turns gradually');
+    before=now;turned=mover.root.rotation.y;
+  }
+  assert.equal(busy,false,posture+' '+action+' comes to rest');
+  const shown=before;
+  show(posture,action,turn,orans);mover.root.updateMatrixWorld(true);
+  shown.forEach((hand,k)=>assert.ok(hand.distanceTo(handAt(k?-1:1))<1e-4,posture+' '+action+' ends in the pose asked for'));
+}
+// After a jump in time the new pose is there at once.
+show('sit','',1);assert.equal(PeopleModels.settle(mover,1/60,true),false);assert.equal(mover.root.rotation.y,1);
+PeopleModels.dispose(mover);
 console.log('Procedural people tiers, skinning, outfit layers and poses passed.');

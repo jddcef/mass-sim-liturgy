@@ -1858,9 +1858,12 @@ const PeopleModels=(()=>{
     if(!queue.includes(figure))queue.push(figure);
     queue.sort((a,b)=>(a.crowd?1:0)-(b.crowd?1:0));
   }
-  function pump(budget=8){
+  // At most `budget` figures and, after the first, about `ms` milliseconds of work, so that a change of detail does
+  // not stall the picture.
+  function pump(budget=8,ms=Infinity){
     let used=0;
-    while(queue.length&&(used===0||used<budget)){
+    const clock=()=>typeof performance==='undefined'?0:performance.now(),end=clock()+ms;
+    while(queue.length&&(used===0||used<budget&&clock()<end)){
       const figure=queue.shift();if(!figure||figure.disposed||figure.root.userData.gfxHidden||figure.level===figure.target)continue;
       rebuild(figure,figure.target);used++;
     }
@@ -2143,14 +2146,62 @@ const PeopleModels=(()=>{
       }
       aim(figure,m,W,D,N,curl);
     }
-    const propActive=!!(extra.handCandle||extra.handPalm);
     figure.handCandle.visible=!!extra.handCandle;figure.handPalm.visible=!!extra.handPalm;
-    if(propActive){
-      const right=b[B.handR],q=right.getWorldQuaternion(temp.q).invert();
-      figure.handCandle.quaternion.copy(q);figure.handPalm.quaternion.copy(q);
-    }
+    keepUpright(figure);
     root.userData.peopleBox=sitting?BOXES.sit:kneeling||genuflect?BOXES.kneel:BOXES.stand;
+    figure.stance=sitting?'sit':genuflect?'genuflect':kneeling?'kneel':'stand';
+    figure.gesture=[figure.stance,walking,key,action,extra.peace||0,held?Object.keys(held.at):''].join('|');
   }
-  return {levels:PEOPLE_LEVELS,appearance:peopleAppearance,buildParts,createFigure,pose,holdPlan,placeHeld,placeWorn,HELD,POSES,CORPORAL_FOLDED,recolour,setColour:recolour,rebuild,schedule,pump,pending,dispose,setEnvironment,BONES,SIDE,EYE:[0,1.76,.1],SEAT:.535,BOXES};
+  function keepUpright(figure){
+    if(!figure.handCandle.visible&&!figure.handPalm.visible)return;
+    const q=figure.bones[B.handR].getWorldQuaternion(temp.q).invert();
+    figure.handCandle.quaternion.copy(q);figure.handPalm.quaternion.copy(q);
+  }
+  // ---- From one pose to the next ------------------------------------------------------------------------------------
+  // pose() sets a figure at once. settle(), called once per frame after the last pose(), leads over from what was shown
+  // before: when the gesture changes it notes how far the joints are from the new pose and lets that difference fade
+  // away. Continuous movement (steps, a blessing) is therefore never delayed. Turns are eased as well.
+  const STANCE_TIME=.9,GESTURE_TIME=.45,TURN_RATE=7,TURN_MOST=5; // seconds, 1/s, radians per second
+  const settleQ=new T3.Quaternion(),settleO=new T3.Quaternion();
+  const turnBetween=(from,to)=>Math.atan2(Math.sin(to-from),Math.cos(to-from));
+  function unsettle(figure){if(figure)figure.motion=null;}
+  // Returns true while the figure is still on the way. snap: show the pose at once.
+  function settle(figure,dt,snap=false){
+    if(!figure||figure.disposed)return false;
+    const b=figure.bones,root=figure.root,hips=b[B.hips].position;
+    let m=figure.motion;
+    if(!m||snap||Math.hypot(root.position.x-m.x,root.position.z-m.z)>3){
+      m=figure.motion={shown:new Float32Array(b.length*4),off:new Float32Array(b.length*4),hips:hips.clone(),offHips:new T3.Vector3(),
+        gesture:figure.gesture,stance:figure.stance,at:0,time:0,yaw:root.rotation.y,yawTo:root.rotation.y,x:0,z:0};
+    }else{
+      if(m.gesture!==figure.gesture){
+        for(let i=0;i<b.length;i++)settleO.fromArray(m.shown,i*4).premultiply(settleQ.copy(b[i].quaternion).invert()).toArray(m.off,i*4);
+        m.offHips.subVectors(m.hips,hips);
+        m.time=m.stance!==figure.stance&&!/\|true\|/.test(figure.gesture)?STANCE_TIME:GESTURE_TIME;
+        // A congregation does not move like one man.
+        m.at=figure.crowd?-.04*(figure.app.seed%9):0;
+        m.gesture=figure.gesture;m.stance=figure.stance;
+      }
+      if(m.time){
+        m.at+=dt;
+        const rest=1-smooth(0,m.time,m.at);
+        if(rest<=0)m.time=0;
+        else{
+          for(let i=0;i<b.length;i++)b[i].quaternion.multiply(settleO.identity().slerp(settleQ.fromArray(m.off,i*4),rest));
+          hips.addScaledVector(m.offHips,rest);
+          keepUpright(figure);
+        }
+      }
+      // Whoever sets no new direction keeps turning towards the last one.
+      if(root.rotation.y!==m.yaw)m.yawTo=root.rotation.y;
+      const left=turnBetween(m.yaw,m.yawTo),most=TURN_MOST*dt;
+      m.yaw=Math.abs(left)<.002?m.yawTo:m.yaw+clamp(left*(1-Math.exp(-TURN_RATE*dt)),-most,most);
+      root.rotation.y=m.yaw;
+    }
+    for(let i=0;i<b.length;i++)b[i].quaternion.toArray(m.shown,i*4);
+    m.hips.copy(hips);m.x=root.position.x;m.z=root.position.z;
+    return m.time>0||m.yaw!==m.yawTo;
+  }
+  return {levels:PEOPLE_LEVELS,appearance:peopleAppearance,buildParts,createFigure,pose,settle,unsettle,holdPlan,placeHeld,placeWorn,HELD,POSES,CORPORAL_FOLDED,recolour,setColour:recolour,rebuild,schedule,pump,pending,dispose,setEnvironment,BONES,SIDE,EYE:[0,1.76,.1],SEAT:.535,BOXES};
 })();
 if(typeof module!=='undefined')module.exports={PeopleModels,PEOPLE_LEVELS,PEOPLE_FOR_DETAIL,choosePeopleLevel,PeopleDetail,peopleAppearance,peopleSeed,peopleRandom};

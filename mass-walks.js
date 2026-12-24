@@ -529,13 +529,17 @@ function crowdWalk(step,index,count,home,spot){
   crowd.set(key,walk);
   return walk;
 }
-// Null while this person is in the bench; otherwise where they are and whether they are receiving.
+// Null while this person is in the bench; otherwise where they are, whether they are receiving, which way they look and
+// how many metres they have walked.
 function crowdSpot(walk,u){
   const t=walk?(u-walk.a)/(walk.b-walk.a):0;
   if(t<=0||t>=1)return null;
-  if(t<CROWD_THERE)return {spot:alongRoute(walk.there,walk.there.length*t/CROWD_THERE),receiving:false};
-  if(t<CROWD_BACK)return {spot:walk.back.pts[0],receiving:true};
-  return {spot:alongRoute(walk.back,walk.back.length*(t-CROWD_BACK)/(1-CROWD_BACK)),receiving:false};
+  if(t>=CROWD_THERE&&t<CROWD_BACK)return {spot:walk.back.pts[0],receiving:true,heading:Math.PI,walked:walk.there.length};
+  const there=t<CROWD_THERE,route=there?walk.there:walk.back;
+  const metres=route.length*(there?t/CROWD_THERE:(t-CROWD_BACK)/(1-CROWD_BACK));
+  const spot=alongRoute(route,metres),ahead=alongRoute(route,Math.min(route.length,metres+.3));
+  return {spot,receiving:false,walked:metres+(there?0:walk.there.length),
+    heading:metresApart(spot,ahead)>1e-6?Math.atan2(ahead[0]-spot[0],ahead[1]-spot[1]):Math.PI};
 }
 
 // ---------- the clock ----------

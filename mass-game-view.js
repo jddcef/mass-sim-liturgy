@@ -14,6 +14,7 @@ function setCameraHint(text){
 function cameraNudge(action){
   if(!camera3d||!controls)return;
   noteSceneInteraction();
+  if(action!=='view')glideCamera(.25);
   if(action==='view'){
     if(firstPersonActive()){cycleFirstPersonView();return;}
     // Outside first person, step through the fixed cameras of the camera menu.
@@ -84,8 +85,9 @@ function cameraNudge(action){
 // sacristan question is about. The automatic camera is paused so it stays there.
 function focusCameraOn(point,distance=5.5){
   if(!camera3d||!controls||!point)return;
-  if(firstPersonActive()){lookTowards(point);return;}
+  if(firstPersonActive()){glideCamera(.6);lookTowards(point);return;}
   if(gameView.speaker)endSpeakerView();
+  releaseCamera();cameraGlide=null;
   const offset=camera3d.position.clone().sub(controls.target).setY(0);
   if(offset.lengthSq()<.01)offset.set(0,0,1);
   offset.setLength(distance*.8).setY(distance*.6);
@@ -126,6 +128,7 @@ function lookTowards(point){
   gameView.pitch=Math.max(-1.2,Math.min(.6,Math.atan2(point.y-eye.y,Math.hypot(dx,dz))));
 }
 function setFirstPersonView(view){
+  glideCamera(.6);
   gameView.fpView=FP_VIEWS[view]?view:'shoulder';
   if($('fpView'))$('fpView').value=gameView.fpView;
   updateOwnHead();
@@ -206,7 +209,7 @@ function clearOccluders(){
   for(const root of gameView.faded)fadeFigure(root,false);
   gameView.faded=new Set();
 }
-function firstPersonCamera(){
+function firstPersonCamera(dt=1/60){
   const root=figures.player.root,eye=eyeOf(root);
   const heading=root.rotation.y+gameView.yaw,pitch=gameView.pitch;
   const dir=new THREE.Vector3(Math.sin(heading)*Math.cos(pitch),Math.sin(pitch),Math.cos(heading)*Math.cos(pitch));
@@ -226,6 +229,10 @@ function firstPersonCamera(){
     const hit=fpRay.intersectObjects(sceneStaticMeshes(),false)[0];
     if(hit)distance=Math.max(0,hit.distance-.25);
   }
+  // Drawn in quickly when a wall or bench comes between, and let out gently afterwards.
+  const last=gameView.eyeDistance;
+  if(last!==undefined&&full>.01)distance=last+(distance-last)*(1-Math.exp(-(distance<last?16:4)*dt));
+  gameView.eyeDistance=distance=Math.min(distance,full);
   gameView.closeUp=gameView.fpView!=='eyes'&&distance<.7*scale;
   camera3d.position.copy(eye).add(offset.setLength(distance));
   // Pulled in by a wall: rise to look down over the head instead of into the back of it.
@@ -236,6 +243,8 @@ function firstPersonCamera(){
   updateOccluders([controls.target.clone(),eye,hintWorldPoint(),game.highlight?.object&&objects[game.highlight.object]?.getWorldPosition(new THREE.Vector3())]);
 }
 function setFirstPerson(on){
+  glideCamera();
+  delete gameView.eyeDistance;
   gameView.firstPerson=!!on;
   if($('firstPerson'))$('firstPerson').checked=gameView.firstPerson;
   controls.enabled=!gameView.firstPerson;
@@ -295,6 +304,7 @@ function speakerLine(){
 function endSpeakerView(){
   const saved=gameView.speaker;
   if(!saved)return;
+  glideCamera();
   gameView.speaker=null;
   gameView.spokenDone.add(saved.id);
   camera3d.position.copy(saved.position);
@@ -306,13 +316,13 @@ function endSpeakerView(){
   controls.update();
   setCameraHint(gameView.firstPerson?'Drag to look around':'Drag to orbit / right-drag to pan / scroll to zoom');
 }
-function gameCameraOverride(){
+function gameCameraOverride(dt=1/60){
   if(typeof PracticeRoom!=='undefined'&&PracticeRoom.isOpen())return;
   if(typeof game==='undefined')return;
   if(gameView.tween&&!firstPersonActive()){updateCameraTween();updateDirectionArrow();return;}
   if(firstPersonActive()){
     if(gameView.speaker){gameView.speaker.id='';endSpeakerView();}
-    firstPersonCamera();
+    firstPersonCamera(dt);
     updateDirectionArrow();
     return;
   }
@@ -323,6 +333,7 @@ function gameCameraOverride(){
     return;
   }
   if(!gameView.speaker&&line){
+    glideCamera();
     gameView.speaker={id:line,mode:cameraMode,position:camera3d.position.clone(),target:controls.target.clone(),started:performance.now(),yaw:0,pitch:-.15,fov:camera3d.fov};
     cameraMode='speaker';
     controls.enabled=false;
@@ -432,7 +443,12 @@ function gameRender(){
   const background=scene.background;
   scene.background=null;
   camera3d.layers.set(1);
+  // The shadows of this frame are already drawn. Drawing them again would cost as much as the first time, and would
+  // leave only those of the highlighted figures.
+  const shadows=renderer.shadowMap.autoUpdate;
+  renderer.shadowMap.autoUpdate=false;
   renderer.render(scene,camera3d);
+  renderer.shadowMap.autoUpdate=shadows;
   camera3d.layers.set(0);
   scene.background=background;
   renderer.autoClear=true;

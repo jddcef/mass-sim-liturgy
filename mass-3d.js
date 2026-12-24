@@ -317,7 +317,7 @@ function isObjectVisible(obj){
   for(let cur=obj;cur;cur=cur.parent)if(!cur.visible)return false;
   return true;
 }
-function updateWallFade(){
+function updateWallFade(dt=1/60){
   if(!fadingWalls.length)return;
   const from=camera3d.position,to=controls.target;
   const length=from.distanceTo(to);
@@ -327,9 +327,11 @@ function updateWallFade(){
     if(!isObjectVisible(wall.mesh))continue;
     if(!wall.box)wall.box=new THREE.Box3().setFromObject(wall.mesh);
     const blocking=wall.box.containsPoint(from)||(!!ray.intersectBox(wall.box,hit)&&hit.distanceTo(from)<length-.05);
-    const opacity=blocking?.14:1;
-    const m=wall.mesh.material;
-    if(m.opacity!==opacity){m.opacity=opacity;m.depthWrite=!blocking;m.needsUpdate=true;}
+    const goal=blocking?.14:1,m=wall.mesh.material;
+    if(m.opacity===goal)continue;
+    const opacity=m.opacity+(goal-m.opacity)*(1-Math.exp(-9*dt));
+    m.opacity=Math.abs(goal-opacity)<.01?goal:opacity;
+    m.depthWrite=m.opacity===1;
   }
 }
 const pewGroups=[];
@@ -1129,7 +1131,48 @@ function applyParishCameraAndShadows(){
   }
 }
 
+// ---------- camera moves ----------
+// Where the picture was last taken from, so that a new camera glides there instead of cutting. While it glides, the
+// place it is going to is kept in `to` and put back before anything works out the next frame.
+let cameraShown=null,cameraGlide=null,cameraSpeed=null;
+const calmMotion=()=>typeof window!=='undefined'&&!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const cameraPose=()=>({position:camera3d.position.clone(),target:controls.target.clone()});
+function releaseCamera(){
+  const glide=cameraGlide;
+  if(!glide?.to)return;
+  const moved=camera3d.position.distanceTo(cameraShown.position)+controls.target.distanceTo(cameraShown.target);
+  if(moved<1e-9){camera3d.position.copy(glide.to.position);controls.target.copy(glide.to.target);}
+  else if(moved<1)cameraGlide=null;                              // the viewer took hold of the camera
+  else Object.assign(glide,{from:cameraShown,at:0});             // it was sent somewhere else
+  glide.to=null;
+}
+// Call this before moving the camera: the next frames lead over from the last picture.
+function glideCamera(seconds=.9){
+  if(!cameraShown||calmMotion())return;
+  releaseCamera();
+  cameraGlide={from:cameraShown,at:0,seconds,to:null};
+}
+function showCamera(dt,fixed){
+  if(fixed)cameraGlide=null;
+  const glide=cameraGlide;
+  if(glide){
+    // A long way takes longer.
+    glide.at+=dt/(1+Math.min(1,glide.from.position.distanceTo(camera3d.position)/20));
+    const u=Math.min(1,glide.at/glide.seconds),e=u*u*(3-2*u);
+    if(u>=1)cameraGlide=null;
+    else{
+      glide.to=cameraPose();
+      camera3d.position.lerpVectors(glide.from.position,glide.to.position,e);
+      controls.target.lerpVectors(glide.from.target,glide.to.target,e);
+      camera3d.lookAt(controls.target);
+    }
+  }
+  cameraShown=cameraPose();
+}
+
 function setCamera(mode){
+  glideCamera();
+  cameraSpeed=null;
   cameraMode=mode;
   $('camera').value=mode;
   followPosition=null;
@@ -1217,11 +1260,17 @@ function activityView(){
 function updateFollow(dt){
   if(cameraMode==='action'){
     const view=activityView();
-    const blend=1-Math.exp(-3*dt);
-    camera3d.position.lerp(view.position,blend);
-    controls.target.lerp(view.target,blend);
+    // A critically damped spring: the camera sets off and arrives gently.
+    cameraSpeed=cameraSpeed||{position:new THREE.Vector3(),target:new THREE.Vector3()};
+    const pull=3.6,fade=Math.exp(-pull*dt);
+    for(const [at,goal,speed] of [[camera3d.position,view.position,cameraSpeed.position],[controls.target,view.target,cameraSpeed.target]]){
+      const away=at.clone().sub(goal),push=speed.clone().addScaledVector(away,pull);
+      at.copy(goal).addScaledVector(away.addScaledVector(push,dt),fade);
+      speed.addScaledVector(push,-pull*dt).multiplyScalar(fade);
+    }
     return;
   }
+  cameraSpeed=null;
   if(!figures[cameraMode])return;
   const target=figures[cameraMode].root.position.clone().add(new THREE.Vector3(0,1,0));
   if(followPosition){
@@ -1265,9 +1314,10 @@ function updatePeople(step,phase){
     if(forward)person.figure.root.position.copy(onFloor(forward.spot));
     else if(realSeat)person.figure.root.position.set(realSeat.x,0,realSeat.z);
     else person.figure.root.position.copy(world(person.home));
-    person.figure.root.rotation.y=Math.PI;
+    person.figure.root.rotation.y=forward?forward.heading:Math.PI;
     const peace=step.special?.type==='peace'&&progress3d>=step.special.a&&progress3d<=step.special.b;
-    pose(person.figure,walking||receiving?'stand':posture,receiving||bow?'bows':genuflect&&!walking?'genuflects':'',phase+i,walking,false,
+    pose(person.figure,walking||receiving?'stand':posture,receiving||bow?'bows':genuflect&&!walking?'genuflects':'',
+      walking&&!standingStill?forward.walked/WALK_PACE+i:phase+i,walking&&!standingStill,false,
       {pew:true,handCandle:candles,handPalm:palms,peace:peace?(i%2?1:-1):0});
     if(peace){
       person.figure.root.rotation.y=Math.PI+(i%2?-.7:.7);
@@ -1296,10 +1346,14 @@ function planHeld(step,propStates){
   }
   const blessing=(step.blessWith||[]).find(([a,b])=>progress3d>=a&&progress3d<=b);
   if(blessing){
-    // Benediction: the monstrance traces the Sign of the Cross, up and down then left and right.
+    // Benediction: the monstrance is raised, traces the Sign of the Cross, up and down then left and right, and is
+    // lowered again.
     const k=(progress3d-blessing[0])/(blessing[1]-blessing[0]);
+    const soft=x=>{const t=Math.max(0,Math.min(1,x));return t*t*(3-2*t);},held=soft(k/.12)*soft((1-k)/.12);
+    const height=.12+.2*(k<.48?Math.cos(Math.PI*soft((k-.1)/.38)):soft((k-.48)/.1)-1);
+    const across=k<.58?0:.18*Math.sin(Math.PI*2*soft((k-.58)/.32));
     for(const name of ['monstrance','lunette'])if(propStates[name].by)
-      lifts[propStates[name].by]=k<.5?[0,.12+.2*Math.cos(Math.PI*k*2),0]:[.18*Math.sin(Math.PI*(k-.5)*4),.12,0];
+      lifts[propStates[name].by]=[across*held,height*held,0];
   }
   return {names,lifts};
 }
@@ -1342,16 +1396,75 @@ function placeObject(name,state,p,positions,spots){
 }
 // Seconds of movement shown so far, for swinging, breathing and smoke; swayAt is the moment last drawn.
 let swayTime=0,swayAt=0;
+// While the clock of the rite waits (a line is spoken, a question is open), whoever was walking stands instead of
+// freezing in mid-step.
+let heldTime=0,standingStill=false;
+
+// ---------- from one frame to the next ----------
+// After a jump in time everything is shown at its new place at once; otherwise figures and objects lead over from where
+// they were seen last.
+let snapScene=true;
+const objectMotion=new Map();
+function settleObject(name,holder,dt,snap){
+  const object=objects[name],m=objectMotion.get(name);
+  if(!object.visible){objectMotion.delete(name);return;}
+  if(!m||snap){
+    objectMotion.set(name,{holder,left:0,position:object.position.clone(),turn:object.quaternion.clone(),scale:object.scale.x,
+      from:new THREE.Vector3(),fromTurn:new THREE.Quaternion(),fromScale:0});
+    return;
+  }
+  if(m.holder!==holder){
+    m.holder=holder;m.left=1;
+    m.from.subVectors(m.position,object.position);
+    m.fromTurn.copy(object.quaternion).invert().multiply(m.turn);
+    m.fromScale=m.scale-object.scale.x;
+    // From further away nobody can have handed it over: rather than fly through the church, it grows at its new place.
+    if(m.from.length()>1.6){m.from.set(0,0,0);m.fromTurn.identity();m.fromScale=-.98*object.scale.x;}
+  }
+  if(m.left>0){
+    m.left=Math.max(0,m.left-dt/.5);
+    const rest=m.left*m.left*(3-2*m.left);
+    object.position.addScaledVector(m.from,rest);
+    object.quaternion.multiply(new THREE.Quaternion().slerp(m.fromTurn,rest));
+    object.scale.setScalar(object.scale.x+m.fromScale*rest);
+  }
+  m.position.copy(object.position);m.turn.copy(object.quaternion);m.scale=object.scale.x;
+}
+function settleScene(dt,propStates,hostRaised){
+  const snap=snapScene||!!performanceCheck||calmMotion(),seconds=dt*Math.max(1,Number($('rate').value)||1);
+  snapScene=false;
+  // In the game the player can be one of the congregation, and must not be led over twice.
+  for(const figure of new Set([...Object.values(figures),...congregation.map(person=>person.figure)])){
+    if(figure.root.visible)PeopleModels.settle(figure,seconds,snap);
+    else PeopleModels.unsettle(figure);
+  }
+  // The hands may be on their way: what they hold goes with them.
+  for(const role of Object.keys(heldPlans))placeHeldObjects(role);
+  if(propStates.mitre.by==='P'&&objects.mitre.visible)PeopleModels.placeWorn(figures.P,objects.mitre);
+  if(!hostRaised)objects.host.position.copy(objects.bread.position).add(new THREE.Vector3(0,.055,0));
+  // Led over whenever it comes into other hands, or is held in another way.
+  const inHand={};
+  for(const [role,plan] of Object.entries(heldPlans))for(const name of Object.keys(plan.at))inHand[name]=role+figures[role].gesture;
+  const holderOf=name=>{const {by,at,slide}=propStates[name];return inHand[name]||by||(slide?'slide':String(at));};
+  for(const name of Object.keys(PROP_DEF))settleObject(name,holderOf(name),seconds,snap);
+  settleObject('host',hostRaised?inHand.host:holderOf('bread'),seconds,snap);
+  if(objects.corpusCanopy?.visible)objects.corpusCanopy.rotation.y=figures.P.root.rotation.y;
+}
+function setText(id,text){if($(id).textContent!==text)$(id).textContent=text;}
 function renderFrame(dt=1/60){
   if(!performanceCheck&&typeof PracticeRoom!=='undefined'&&PracticeRoom.takeover(dt))return;
-  PeopleModels.pump(8);
+  releaseCamera();
+  PeopleModels.pump(8,6);
   const step=STEPS[cur3d];
   const corpus=scenario.options.rite==='corpus';
-  if(tabernacleDoor)tabernacleDoor.rotation.y=((step.tabernacle||[]).some(([a,b])=>progress3d>=a&&progress3d<=b)||step.key===34.5&&progress3d>=.43&&progress3d<=.57||step.key===36&&progress3d>=.24&&progress3d<=.33)?-1.2:0;
+  const doorTurn=((step.tabernacle||[]).some(([a,b])=>progress3d>=a&&progress3d<=b)||step.key===34.5&&progress3d>=.43&&progress3d<=.57||step.key===36&&progress3d>=.24&&progress3d<=.33)?-1.2:0;
+  if(tabernacleDoor)tabernacleDoor.rotation.y+=(doorTurn-tabernacleDoor.rotation.y)*(snapScene?1:1-Math.exp(-6*dt));
   const elapsed=stepStart[cur3d]+step.dur*progress3d;
   // The clock of the rite slows down while it waits for somebody walking, and stops while a line is spoken; swinging,
   // breathing and smoke go on. When the viewer pauses they stop too.
   if(elapsed!==swayAt||playing3d&&speechBusy)swayTime+=dt*(playing3d?Number($('rate').value)||1:1);
+  heldTime=elapsed===swayAt?heldTime+dt:0;
+  standingStill=heldTime>.1;
   swayAt=elapsed;
   const positions={},spots={},propStates={};
   const actionTexts=[];
@@ -1392,7 +1505,7 @@ function renderFrame(dt=1/60){
     const hold=held.names[role]&&PeopleModels.holdPlan(held.names[role],
       {action,sitting:seated||layInPew&&posture==='sit',lift:held.lifts[role],pastor:role==='P'});
     if(hold)heldPlans[role]=hold;
-    pose(figure,layInPew?posture:seated?'sit':kneelingServer||kneeling?'kneel':'stand',action,walking?walked/WALK_PACE:swayTime,walking,orans,
+    pose(figure,layInPew?posture:seated?'sit':kneelingServer||kneeling?'kneel':'stand',action,walking&&!standingStill?walked/WALK_PACE:swayTime,walking&&!standingStill,orans,
       {pew:layInPew,handCandle:carryingLight,hold});
     if(figure.veil)figure.veil.visible=(step.veil?.[role]||[]).some(([a,b])=>progress3d>=a&&progress3d<=b);
     if(action)actionTexts.push(ROLE_NAMES[role]+': '+action);
@@ -1410,7 +1523,7 @@ function renderFrame(dt=1/60){
     const state=propStates[name];
     const p=resolveProp(state,positions,name);
     const object=objects[name];
-    object.visible=!state.h&&(!state.by||scenario.visible.has(state.by))&&(p[1]<842||corpus);
+    object.visible=!state.h&&(!state.by||scenario.visible.has(state.by)&&figures[state.by].root.visible)&&(p[1]<842||corpus);
     placeObject(name,state,p,positions,spots);
     object.rotation.set(0,0,0);
     if(name==='missal'){
@@ -1448,16 +1561,19 @@ function renderFrame(dt=1/60){
   const caption=speechCaption(speaking);
   if($('caption').textContent!==caption)$('caption').textContent=caption;
   const posture=postureAt(cur3d,progress3d).name;
-  $('posture3d').textContent={stand:'Standing',sit:'Seated',kneel:'Kneeling'}[posture]+(step.special?.type==='communion'?'; communicants approach standing.':step.special?.type==='ashes'?'; the faithful come forward for the ashes.':'.');
-  $('actions3d').textContent=actionTexts.join(' / ');
-  $('timeline').value=Math.round(elapsed/TOTAL*10000);
+  // The page is only touched where something changed; otherwise the browser would lay it out again for every frame.
+  setText('posture3d',{stand:'Standing',sit:'Seated',kneel:'Kneeling'}[posture]+(step.special?.type==='communion'?'; communicants approach standing.':step.special?.type==='ashes'?'; the faithful come forward for the ashes.':'.'));
+  setText('actions3d',actionTexts.join(' / '));
+  const place=String(Math.round(elapsed/TOTAL*10000));
+  if($('timeline').value!==place)$('timeline').value=place;
   const format=seconds=>`${Math.floor(seconds/60)}:${String(Math.floor(seconds%60)).padStart(2,'0')}`;
-  $('time').textContent=`${format(elapsed)} / ${format(TOTAL)}`;
+  setText('time',`${format(elapsed)} / ${format(TOTAL)}`);
   $('previous').disabled=cur3d===0&&progress3d===0;
   const showLabels=$('labels').checked&&!(typeof MassTrailer!=='undefined'&&MassTrailer.isActive());
   sceneLabels.forEach(l=>{l.visible=showLabels;});
   objects.bell.position.copy(world([660,245]));
   if(typeof gameBeforeRender==='function')gameBeforeRender(dt,positions,spots);
+  settleScene(dt,propStates,hostRaised);
   updateTraining();
   const trailerActive=typeof MassTrailer!=='undefined'&&MassTrailer.isActive();
   if(!performanceCheck&&!trailerActive)updateFollow(dt);
@@ -1469,7 +1585,8 @@ function renderFrame(dt=1/60){
   }else if(trailerActive){
     MassTrailer.overrideCamera(dt);
   }else if(typeof gameCameraOverride==='function')gameCameraOverride(dt);
-  updateWallFade();
+  showCamera(dt,!!performanceCheck||trailerActive||typeof PracticeRoom!=='undefined'&&PracticeRoom.isOpen());
+  updateWallFade(dt);
   updateSanctuaryRipples(performance.now());
   if(typeof updateParishPreview==='function')updateParishPreview(dt);
   // Returns how much of the church the frame left visible (1 unless highlight mode faded it).
@@ -1525,6 +1642,7 @@ function showStep(){
 }
 function jump(index,u=0){
   resetSpeech();
+  snapScene=true;
   cur3d=Math.max(0,Math.min(STEPS.length-1,index));
   progress3d=Math.max(0,Math.min(1,u));
   showStep();
@@ -1913,6 +2031,8 @@ function initialise(){
   function frame(now){
     const frameMs=now-previousTime,dt=Math.min(.1,frameMs/1000);
     previousTime=now;
+    // Asked for first, so that an error in one frame cannot stop the picture for good.
+    requestAnimationFrame(frame);
     if(!performanceCheck&&!(typeof PracticeRoom!=='undefined'&&PracticeRoom.isOpen())&&typeof MassTrailer!=='undefined'&&MassTrailer.isActive()){
       MassTrailer.update(dt);
     }else if(playing3d&&!speechBusy){
@@ -1932,7 +2052,6 @@ function initialise(){
     renderFrame(dt);
     samplePerformanceCheck(now);
     tuneAutoDetail(frameMs);
-    requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
 }
