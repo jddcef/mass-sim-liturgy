@@ -145,6 +145,7 @@ def main():
     jobs = json.loads(Path(args.jobs).read_text(encoding="utf-8"))
     clips = {}
     languages = set()
+    latin_sounds = False
     for index, job in enumerate(jobs):
         language, role, text = job["language"], job["role"], job["text"]
         if language == "la" and not args.experimental_latin:
@@ -190,12 +191,14 @@ def main():
             raise ValueError(f"Incomplete clip: {destination}")
         clips[key] = job["file"]
         languages.add(language)
+        latin_sounds |= "la" in (language, job.get("phonemes"))
         print(f"{index + 1}/{len(jobs)} {language} {role}: {text[:55]}", flush=True)
     manifest = {
         "version": 1, "engine": "Kokoro-82M v1.0 (int8 ONNX)",
         "voices": VOICES, "groupVoices": [voice for voice, *_ in group],
         "languages": sorted(languages),
-        "latinExperimental": args.experimental_latin and "la" in languages,
+        # Also in an English-only pack, whose script has Latin chants.
+        "latinExperimental": latin_sounds,
         "plannedClips": len(jobs),
         "clips": clips,
     }
