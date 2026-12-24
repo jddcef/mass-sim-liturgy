@@ -676,23 +676,24 @@ vm.runInContext(fs.readFileSync('mass-rite-exposition.js','utf8')+'\n'+fs.readFi
       assert.equal(JSON.stringify(transfer.smoke.map(([role])=>role)),JSON.stringify([thurifer]),team+': smoke follows the thurifer');
       assert.ok(transfer.acts[thurifer].some(([text])=>/presents the thurible/.test(text))&&transfer.acts[thurifer].some(([text])=>/leads with smoking thurible/.test(text)),team+': the thurifer has the incense duties');
       for(const [u,by] of [[.05,thurifer],[.18,'P'],[.5,thurifer],[.8,'P'],[1,thurifer]])assert.equal(propAt(t,'thurible',u,{}).by,by,team+': thurible at '+u);
-      const repose=thurifer==='S'?[308,184]:[260,170];
+      const repose=[308,184];
       assert.deepEqual(actorAt(t,thurifer,1),repose,team+': the thurifer reaches the Altar of Repose');
       assert.deepEqual(actorAt(idx(39),thurifer,1),repose,team+': no recession route during the silent stripping of the altar');
       assert.ok(!stripping.smoke.length);
+      const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
       if(thurifer==='S'){
         assert.ok(propAt(idx(14.5),'thurible',.5,{}).at,team+': the thurible is put down while the same server holds the basin');
-        const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
         assert.ok(propAt(t,'thurible',0,{}).at&&dist(actorAt(t,'S',.025),propAt(t,'thurible',0,{}).at)<20,team+': the server takes the thurible up where it was put down');
-        for(const u of [.15,.18,.22,.72,.86])assert.ok(dist(actorAt(t,'S',u),actorAt(t,'P',u))<60,team+': the server is beside the Priest at '+u);
-        for(let k=0;k<=1000;k++)for(const r of ['P','D','X','C1','C2'])if(visible.has(r))assert.ok(dist(actorAt(t,'S',k/1000),actorAt(t,r,k/1000))>=28,team+': the server keeps clear of '+r+' at '+k/1000);
-        for(const [name,x0,y0,x1,y1] of [['altar',398,138,602,202],['washing stand',632,130,668,154]])for(let k=0;k<=1000;k++){
-          const [x,y]=actorAt(t,'S',k/1000);
-          assert.ok(Math.hypot(Math.max(x0-x,0,x-x1),Math.max(y0-y,0,y-y1))>=12,team+': the server walks clear of the '+name+' at '+k/1000);
-        }
-        for(const u of [.4,.43,.46,.5,.54])assert.ok(dist(actorAt(t,'S',u),[260,150])<dist(actorAt(t,'P',u),[260,150]),team+': the server walks before the Priest at '+u);
-        for(const k of [26,27])assert.ok(/incenses the elevation\\. In accordance with the rubrics of the Triduum/.test(STEPS[idx(k)].text)&&!/simultaneous/.test(STEPS[idx(k)].text),team+': the bell is silent because of the Triduum');
+      }else assert.equal(propAt(t,'thurible',0,{}).by,'T',team+': the thurifer has it already');
+      for(const u of [.15,.18,.22,.72,.86])assert.ok(dist(actorAt(t,thurifer,u),actorAt(t,'P',u))<60,team+': the thurifer is beside the Priest at '+u);
+      for(let k=0;k<=1000;k++)for(const r of ['P','D','X','C1','C2'])if(visible.has(r))assert.ok(dist(actorAt(t,thurifer,k/1000),actorAt(t,r,k/1000))>=28,team+': the thurifer keeps clear of '+r+' at '+k/1000);
+      if(visible.has('D'))for(let k=0;k<=1000;k++)assert.ok(dist(actorAt(t,'D',k/1000),actorAt(t,'P',k/1000))>=28,team+': the Deacon follows the Priest without walking into him at '+k/1000);
+      for(const [name,x0,y0,x1,y1] of [['altar',398,138,602,202],['washing stand',632,130,668,154]])for(let k=0;k<=1000;k++){
+        const [x,y]=actorAt(t,thurifer,k/1000);
+        assert.ok(Math.hypot(Math.max(x0-x,0,x-x1),Math.max(y0-y,0,y-y1))>=12,team+': the thurifer walks clear of the '+name+' at '+k/1000);
       }
+      for(const u of [.4,.43,.46,.5,.54])assert.ok(dist(actorAt(t,thurifer,u),[260,150])<dist(actorAt(t,'P',u),[260,150]),team+': the thurifer walks before the Priest at '+u);
+      if(thurifer==='S')for(const k of [26,27])assert.ok(/incenses the elevation\\. In accordance with the rubrics of the Triduum/.test(STEPS[idx(k)].text)&&!/simultaneous/.test(STEPS[idx(k)].text),team+': the bell is silent because of the Triduum');
     }else assert.ok(!transfer.props.thurible&&!transfer.smoke.length,'no thurible without incense');
     for(let i=0;i<STEPS.length;i++){
       const step=STEPS[i];
@@ -716,6 +717,45 @@ vm.runInContext(fs.readFileSync('mass-rite-exposition.js','utf8')+'\n'+fs.readFi
   }
   buildScenario({});
   console.log('Passed '+thursdayCount+' Holy Thursday scenarios and '+thursdayFrames+' sampled frames.');
+
+  // Whoever incenses holds the thurible when the player is asked to do it. Guided mode tells the server of a small team to
+  // put it down, wherever that happens.
+  for(const day of ['','bishop','confirmation','nativity','candlemas','ashWednesday','palmSunday','holyThursday','goodFriday','baptism','funeral','palmSunday baptism'])
+  for(let serverCount=1;serverCount<=5;serverCount++)for(const deacon of [true,false])for(const gloria of [true,false]){
+    buildScenario({serverCount,deacon,gloria,incense:true,...Object.fromEntries(day.split(' ').filter(Boolean).map(id=>[id,true]))});
+    const where=step=>[day||'ordinary Mass',serverCount+' servers',deacon?'Deacon':'no Deacon',gloria?'Gloria':'no Gloria',step.title].join(', ');
+    let holder=null,putDown=0;
+    for(const step of STEPS){
+      const events=step.props?.thurible||[],holderAt=u=>events.filter(e=>(e.t??e.a)<=u+1e-9).reduce((by,e)=>e.by||'rest',holder);
+      for(const [role,acts] of Object.entries(step.acts||{}))for(const [text,a] of acts)
+        if(/^incenses /.test(text||''))assert.equal(holderAt(a),role,text+' without the thurible: '+where(step));
+      const told=(step.acts?.S||[]).filter(([text])=>text==='puts the thurible down').map(([,a])=>a);
+      const done=events.filter(e=>e.at&&e.at.join()==='760,90').map(e=>e.a);
+      assert.equal(told.join(),done.join(),'the server is told to put the thurible down: '+where(step));
+      if(done.length)assert.ok(segs(step.mv.S).every(walk=>walk.b<=done[0]||walk.a>=done[0]+.04),'and stands still for it: '+where(step));
+      putDown+=done.length;holder=holderAt(1);
+    }
+    assert.equal(putDown>0,serverCount<5&&day!=='goodFriday','a small team puts it down: '+[day,serverCount]);
+  }
+  // No incense is used on Good Friday: choosing it changes nothing.
+  for(let serverCount=0;serverCount<=5;serverCount++){
+    const [chosen,not]=[true,false].map(incense=>{const s=buildScenario({goodFriday:true,serverCount,deacon:true,incense});return JSON.stringify([s.options,STEPS,starts]);});
+    assert.equal(chosen,not,'Good Friday with '+serverCount+' servers');
+  }
+  buildScenario({});
+
+  // At the Collect the Priest prays from the Missal, so the server has brought it before he extends his hands and reads.
+  for(const day of ['','candlemas','palmSunday','ashWednesday','holyThursday','bishop','confirmation','nativity','baptism','funeral'])
+  for(let serverCount=1;serverCount<=5;serverCount++)for(const deacon of [true,false])for(const incense of [true,false])for(const gloria of [true,false]){
+    buildScenario({serverCount,deacon,incense,gloria,...(day&&{[day]:true})});
+    const collect=STEPS.find(s=>s.key===8),where=[day||'ordinary Mass',serverCount+' servers',deacon?'Deacon':'no Deacon',incense?'incense':'no incense',gloria?'Gloria':'no Gloria'].join(', ');
+    const brings=segs(collect.mv?.S).find(walk=>walk.p.at(-1).join()==='540,82');
+    if(!brings)continue;
+    const reads=collect.say.find(([who,text])=>who==='P'&&!/^Let us pray/.test(text));
+    assert.ok(brings.b<=reads[2]&&brings.b<=collect.orans.P[0][0],'the Priest prays before the Missal is there: '+where);
+    assert.ok(collect.say.every(([, ,a,b],i)=>a<b&&(!i||a>=collect.say[i-1][3])),'the words of the Collect follow one another: '+where);
+  }
+  buildScenario({});
 
   // Good Friday: silent entrance and prostration before bare altar, Passion of St John in parts,
   // Solemn Intercessions, Showing and Adoration of the Holy Cross, Communion from reserved Sacrament,

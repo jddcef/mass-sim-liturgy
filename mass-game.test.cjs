@@ -2583,6 +2583,14 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
     assert.equal(usher.options.goodFriday,false,'no collection usher on Good Friday');
     assert.equal(usher.options.collection,true);
     assert.ok(usher.notes.some(n=>/collection usher/.test(n)));
+    const thurifer=G('normaliseGameOptions')('T',{goodFriday:true});
+    assert.equal(thurifer.options.goodFriday,false,'no thurifer on Good Friday');
+    assert.equal(thurifer.options.incense,true);
+    assert.ok(thurifer.notes.some(n=>/thurifer/.test(n)&&/Good Friday/.test(n)));
+    const chosen=norm('SAC',{...raw,incense:true});
+    assert.equal(chosen.options.incense,false,'incense is switched off on Good Friday');
+    assert.equal(G('sacristanSetup')(chosen.options).find(i=>i.id==='thurible').needed,false,'no thurible to prepare');
+    assert.equal(G('sacristanPackAway')(chosen.options).find(i=>i.id==='thuribleOut').needed,false,'or to empty');
   }
   assert.ok(STEPS.some(s=>s.key===38&&s.title==='Prayer over the People'));
   assert.ok(STEPS.some(s=>s.key===40&&s.title==='Silent Departure'));

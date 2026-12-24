@@ -102,18 +102,11 @@ function disposeSprite(sprite){
   if(sprite.isSprite){sprite.material.map?.dispose();sprite.material.dispose();}
   else sprite.traverse(o=>o.geometry?.dispose());
 }
-function unlayout(mapped){
-  if(typeof ChurchProfiles!=='undefined')mapped=ChurchProfiles.mapNave(mapped,ChurchProfiles.active,true);
-  return furnitureUnpoint(mapped);
-}
-function rayToPlan(raycaster){
+function rayToPlan(raycaster,sent){
   for(const height of [.32,0]){
     const hit=new THREE.Vector3();
     if(!raycaster.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-height),hit))continue;
-    const raw=(typeof RealParishShells!=='undefined'&&RealParishShells.space())
-      ?RealParishSpace.worldToPlan(hit.x,hit.z,RealParishShells.space())
-      :[hit.x/SCALE+500,hit.z/SCALE+440];
-    const plan=unlayout(raw);
+    const plan=planAt([hit.x,hit.z],sent);
     if(height>0&&!(plan[1]<300||plan[0]>1000))continue;
     return plan;
   }
@@ -2267,7 +2260,7 @@ function gamePick(raycaster){
     return true;
   }
   if(d.input==='floor'||d.kind==='pew'){
-    const plan=rayToPlan(raycaster);
+    const plan=rayToPlan(raycaster,d.kind==='move'?d.targets||[d.target]:[]);
     if(plan){answer(plan);return true;}
   }
   return false;

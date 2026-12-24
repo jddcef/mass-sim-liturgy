@@ -104,12 +104,13 @@ The repository is `jddcef/mass-sim-liturgy`, renamed from
 and pull requests; do not commit directly to `main`. Consult the Magisterium MCP
 server for liturgical or Catholic questions and clarifications.
 
-**Next decision number: R320.** (R314 is free. R276-R282 of round 54 are used a second
+**Next decision number: R325.** (R314 is free. R276-R282 of round 54 are used a second
 time by open PR #35.)
 
 | Round | PR | Content |
 |---|---|---|
-| 62 | [#41](https://github.com/jddcef/mass-sim-liturgy/pull/41) | Holy Thursday with incense and one to four altar servers no longer stops with an error: the first server also carries the thurible in the transfer of the Blessed Sacrament, and the elevation text gives the Triduum as the reason for the silent bell; tests for 0–5 servers with and without a Deacon (R312–R313) |
+| 63 | [#43](https://github.com/jddcef/mass-sim-liturgy/pull/43) | The thurible goes from hand to hand (R320–R324): with incense a small server team walks to put it down, everybody is within reach when it is handed over, the thurifer keeps clear of the Priest's way round the altar, the procession to the Altar of Repose no longer walks into itself, and the Altar of Repose with the places round it stands on the free side in every layout (`nearRepose`, `REPOSE_PLACES`); Expert mode accepts a click where somebody really stands (`planAt`); `mass-walks.test.cjs` measures every handover in every layout and celebration |
+| 62 | [#41](https://github.com/jddcef/mass-sim-liturgy/pull/41) (merged) | Holy Thursday with incense and one to four altar servers no longer stops with an error: the first server also carries the thurible in the transfer of the Blessed Sacrament, and the elevation text gives the Triduum as the reason for the silent bell; tests for 0–5 servers with and without a Deacon (R312–R313) |
 | 61 | [#38](https://github.com/jddcef/mass-sim-liturgy/pull/38) | Review of #38 (R305-R311): walks stay inside the walls of the parish churches (`parishWalls`) and go round the coffin (`coffinBox`), the font group and the coffin group keep their real distances (`nearFont`, `nearCoffin`), the coffin follows its bearer (`coffinSpot`), the altar cloth hangs on the smaller altars, breathing and smoke go on while a line is spoken, and the walk test really plays at three times the speed. |
 | 60 | [#40](https://github.com/jddcef/mass-sim-liturgy/pull/40) (merged) | Candlemas and Palm Sunday with incense and one to four altar servers: the first server puts the holy water down on the gift table, brings the thurible to the Priest and leads the procession, and puts the thurible down afterwards; without a Deacon the smoke at the Gospel follows the Priest; tests for 0–5 servers with and without a Deacon (R302–R304) |
 | 59 | [#38](https://github.com/jddcef/mass-sim-liturgy/pull/38) | Variable walking pace (R300-R301): short moves calm, long walks brisk (`paceFor`), and a Walking choice (Calm, Natural, Brisk) beside the playback speed in both pages; `mass-walks.test.cjs` holds every walk to its own limit. |
@@ -172,6 +173,20 @@ time by open PR #35.)
 | 14 | #10 | Rite registry; lay-led Adoration and Exposition and Benediction with the Priest (R104–R110) |
 | 13 | local, not published | Generic prepared-shell parish profiles and maintainer editor: local library/draft, plan and 3D route preview, full-profile JSON export/import, seating/target integration and simple exterior; future user patch workflow reserved |
 | 15 | local, not published | Parish source intake: agent runbook, `parishes/` manifest and spec formats, Street View screening, draft profiles, offline bulk reviewer (R111–R114) |
+
+Round 63 was exercised in headless Chromium through `file://` on
+`mass-game.html` in Guided mode, with incense and a Deacon: the ordinary Mass as
+the altar server with one server (Sign of the Cross to the Collect) and three
+(incensing of the gifts and washing of hands), and Holy Thursday as the thurifer
+with five servers (transfer of the Blessed Sacrament). Each stop was asked for in
+order, the thurible was with the right person each time, and there were no console
+errors. Handovers and the group at the Altar of Repose were also checked in
+screenshots of `mass-3d.html`, the latter in the standard and mirrored layouts. In
+Expert mode, clicks on every place the thurifer is sent to on Holy Thursday were
+accepted in the mirrored layout. Not
+covered: in the parish churches, where the plan is squeezed, ministers can still
+come too close to one another, and in every church the candle-bearers still do at
+some other moments, for example after the Gospel.
 
 Round 62 was exercised in headless Chromium through `file://` on
 `mass-game.html`: Holy Thursday with incense started from the setup form with

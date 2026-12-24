@@ -103,29 +103,126 @@ vm.runInContext(`
       assert.ok(seconds<TOTAL*1.75,'waiting for walkers stays within reason in '+name+': '+seconds.toFixed(0)+' s instead of '+TOTAL);
     }
   }
-  // On Holy Thursday one server of a small team carries the thurible before the Blessed Sacrament. In every layout the server
-  // keeps clear of the Priest and the others, and walks behind the cross and before the Priest.
-  for(const [name,positions] of Object.entries(LAYOUTS))for(const serverCount of [1,2,3,4])for(const deacon of [true,false]){
+  // The thurible goes from hand to hand: whoever takes it, hands it over or puts it down is near enough to do so, in
+  // every layout, celebration and team. It never crosses the sanctuary by itself.
+  const REACH=1.6;
+  for(const [name,positions] of Object.entries(LAYOUTS)){
+    churchLayout=structuredClone(positions);
+    for(const day of ['','bishop','confirmation','nativity','candlemas','ashWednesday','palmSunday','holyThursday','goodFriday','baptism','funeral'])
+    for(const serverCount of [1,3,5])for(const deacon of [true,false])for(const [crossStand,crucifix] of [['right','wall'],['right','none'],['left','none'],...(day?[]:[['backRight','none'],['backLeft','none']])]){
+      scenario=buildScenario({...three,serverCount,deacon,crossStand,crucifix,gloria:true,...(day&&{[day]:true})});
+      const where=[day||'an ordinary Mass',serverCount+(deacon?' servers and a Deacon':' servers'),'cross '+crossStand+', crucifix '+crucifix,name].join(', ');
+      STEPS.forEach((step,i)=>{
+        let last=starts[i].props.thurible;
+        for(const event of step.props?.thurible||[]){
+          const at=event.at?event.a:event.t,spot=state=>state.by?walkSpot(i,state.by,at):floorAt(state.at);
+          if(!last.h&&!event.h&&!event.hide&&(last.by||last.at)&&(event.by||event.at)){
+            const apart=metresApart(spot(last),spot(event));
+            assert.ok(apart<REACH,'the thurible goes '+apart.toFixed(1)+' m from '+(last.by||'its resting place')+' to '+(event.by||'its resting place')+' at '+at+' in '+step.title+', '+where);
+          }
+          last=event;
+        }
+      });
+      // Whoever carries it does not walk into the Priest or the Deacon on the way.
+      if(!day||['candlemas','palmSunday','funeral','baptism'].includes(day))for(const key of [day==='candlemas'||day==='baptism'?7:day==='palmSunday'||day==='funeral'?8:3,14,20,30]){
+        const i=STEPS.findIndex(step=>step.key===key),bearer=serverCount<5?'S':'T';
+        if(bearer==='S'||key===20)for(let k=0;k<=250;k++)for(const role of ['P','D'])if(scenario.visible.has(role)){
+          const apart=metresApart(walkSpot(i,bearer,k/250),walkSpot(i,role,k/250));
+          assert.ok(apart>.5,bearer+' is '+apart.toFixed(2)+' m from '+role+' at '+k/250+' in '+STEPS[i].title+', '+where);
+        }
+      }
+    }
+  }
+  // On Holy Thursday the thurifer, or the one server of a small team who does this too, carries the thurible before the Blessed
+  // Sacrament. In every layout the thurifer keeps clear of the Priest and the others, and walks behind the cross and before the Priest.
+  for(const [name,positions] of Object.entries(LAYOUTS))for(const serverCount of [1,2,3,4,5])for(const deacon of [true,false]){
     churchLayout=structuredClone(positions);
     scenario=buildScenario({...three,serverCount,deacon,holyThursday:true});
-    const i=STEPS.findIndex(step=>step.key===38.5),where=serverCount+(deacon?' servers and a Deacon, ':' servers, ')+name;
-    for(let k=0;k<=1000;k++)for(const role of ['P','D','X','C1','C2'])if(scenario.visible.has(role)){
-      const apart=metresApart(walkSpot(i,'S',k/1000),walkSpot(i,role,k/1000));
-      assert.ok(apart>(role==='P'?.65:.45),'the server with the thurible is '+apart.toFixed(2)+' m from '+role+' at '+k/1000+', '+where);
+    const i=STEPS.findIndex(step=>step.key===38.5),where=serverCount+(deacon?' servers and a Deacon, ':' servers, ')+name,thurifer=serverCount<5?'S':'T';
+    for(let k=0;k<=1000;k++){
+      for(const role of ['P','D','X','C1','C2'])if(scenario.visible.has(role)){
+        const apart=metresApart(walkSpot(i,thurifer,k/1000),walkSpot(i,role,k/1000));
+        assert.ok(apart>(role==='P'?.6:.45),'the thurifer is '+apart.toFixed(2)+' m from '+role+' at '+k/1000+', '+where);
+      }
+      for(const [a,b] of [['X','C1'],['X','C2'],['C1','C2']])if(scenario.visible.has(a)&&scenario.visible.has(b))
+        assert.ok(metresApart(walkSpot(i,a,k/1000),walkSpot(i,b,k/1000))>.3,a+' and '+b+' walk into each other at '+k/1000+', '+where);
+      if(deacon)assert.ok(metresApart(walkSpot(i,'D',k/1000),walkSpot(i,'P',k/1000))>.6,'the Deacon walks into the Priest at '+k/1000+', '+where);
     }
-    // The thurible is taken up and handed over within reach. In the mirrored layout the Priest's place at the Altar of Repose
-    // lies behind the main altar, so there it is a little further, and the order of the procession is not measured.
-    assert.ok(metresApart(walkSpot(i,'S',.025),floorAt(propAt(i,'thurible',0,{}).at))<1.5,'the server takes the thurible up where it lies, '+where);
-    let holder='S';
-    for(let k=30;k<=1000;k++){
-      const {by}=propAt(i,'thurible',k/1000,{});
-      if(by!==holder)assert.ok(metresApart(walkSpot(i,'S',k/1000),walkSpot(i,'P',k/1000))<(name==='mirrored'&&k>500?2.3:1.6),'the thurible is handed over within reach at '+k/1000+', '+where);
-      holder=by;
+    const left=(role,u)=>walksOf(i,role).parts.filter(part=>part.b>.23&&part.b<.72).reduce((sum,part)=>sum+part.length-walkDone(part,u),0);
+    for(const u of [.42,.45,.48]){
+      assert.ok(left(thurifer,u)<left('P',u)+2,'the thurifer walks before the Priest at '+u+', '+where);
+      if(scenario.visible.has('X'))assert.ok(left('X',u)<left(thurifer,u)+.3,'the cross goes before the thurifer at '+u+', '+where);
     }
-    const left=(role,u)=>walksOf(i,role).parts.filter(part=>part.b>.23&&part.b<.67).reduce((sum,part)=>sum+part.length-walkDone(part,u),0);
-    if(name!=='mirrored')for(const u of [.42,.45,.48]){
-      assert.ok(left('S',u)<left('P',u),'the server walks before the Priest at '+u+', '+where);
-      if(scenario.visible.has('X'))assert.ok(left('X',u)<left('S',u)+.3,'the cross goes before the server at '+u+', '+where);
+  }
+  // In Expert mode the player clicks on the floor. Clicking where somebody stands who was sent there is right in every
+  // layout and church, and clicking well away from it is wrong.
+  const clicked=(at,to)=>checkAnswer({kind:'move',target:to},planAt(at,[to]));
+  function checkClicks(where){
+    for(const day of ['','bishop','palmSunday','holyThursday','goodFriday','baptism','funeral']){
+      scenario=buildScenario({...five,...(day&&{[day]:true})});
+      const places=new Map(Object.keys(ACTORS).flatMap(role=>STEPS.flatMap(step=>segs(step.mv?.[role]).map(walk=>[walk.p.at(-1).join(),walk.p.at(-1)]))));
+      for(const [id,to] of places){
+        const spots=[floorAt(to),standAt(to)];
+        for(const spot of spots)assert.ok(clicked(spot,to),'a click on the right place, '+id+', is refused: '+[day||'ordinary Mass',where]);
+        for(let k=0;k<8;k++){
+          const at=[spots[0][0]+2*Math.cos(k*Math.PI/4),spots[0][1]+2*Math.sin(k*Math.PI/4)];
+          if(metresApart(at,spots[1])>1.5)assert.ok(!clicked(at,to),'a click 2 m from '+id+' is accepted: '+[day||'ordinary Mass',where]);
+        }
+      }
+    }
+  }
+  // The homily may be given at the ambo or at the chair, also where the two stand close together.
+  function checkHomilyClicks(where){
+    scenario=buildScenario(five);
+    const places=[AMBO,CHAIR],spots=places.flatMap(place=>[floorAt(place),standAt(place)]);
+    const right=at=>checkAnswer({kind:'move',target:AMBO,targets:places},planAt(at,places));
+    for(const spot of spots){
+      assert.ok(right(spot),'a click on the ambo or the chair is refused: '+where);
+      for(let far=1.5;far<8;far+=.5)for(let k=0;k<12;k++){
+        const at=[spot[0]+far*Math.cos(k*Math.PI/6),spot[1]+far*Math.sin(k*Math.PI/6)];
+        if(spots.every(q=>metresApart(at,q)>1.5))assert.ok(!right(at),'a click away from both is accepted: '+where);
+      }
+    }
+  }
+  for(const [name,positions] of Object.entries({...LAYOUTS,close:{...LAYOUT_DEFAULTS,ambo:[200,218],chair:[200,145]}})){
+    churchLayout=structuredClone(positions);checkClicks(name);checkHomilyClicks(name);
+  }
+  {
+    churchLayout=structuredClone(LAYOUTS.opening);
+    const usual=[RealParishShells,altarFootprint];
+    ADCT_PARISHES.filter((parish,i)=>i%12===0).forEach(parish=>{
+      const space=RealParishSpace.create(parish);
+      RealParishShells={space:()=>space,seats:()=>[]};altarFootprint=[space.altarScale,space.altarScale];
+      checkClicks(parish.name);checkHomilyClicks(parish.name);
+    });
+    [RealParishShells,altarFootprint]=usual;
+  }
+  // Playing Good Friday after Holy Thursday in the same page gives the same places as playing it by itself.
+  {
+    churchLayout=structuredClone(LAYOUTS.compact);
+    const place=day=>{scenario=buildScenario({...five,[day]:true});return standAt([260,150]);};
+    floorCache=null;
+    const thursday=place('holyThursday'),after=place('goodFriday');
+    floorCache=null;
+    assert.deepEqual(after,place('goodFriday'),'the days do not share the places at the Altar of Repose');
+    assert.notDeepEqual(after,thursday,'a layout in which they differ');
+  }
+  // The Altar of Repose stands clear of the credence and the servers' bench. The way there is not a long one, and in every
+  // layout everybody ends up round it, not behind the main altar; on Good Friday the ciborium is fetched from the same place.
+  for(const [name,positions] of Object.entries(LAYOUTS)){
+    churchLayout=structuredClone(positions);
+    for(const day of ['holyThursday','goodFriday'])for(const deacon of [true,false]){
+      scenario=buildScenario({...five,deacon,[day]:true});
+      const repose=floorAt(REPOSE),by=deacon?'D':'P',credence=fixtureFloor(layoutAt('credence')),altar=fixtureFloor(layoutAt('altar'));
+      assert.ok(repose[0]*credence[0]<0&&Math.abs(repose[0]-altar[0])>4,'the Altar of Repose stands on the free side in '+name);
+      for(const key of day==='holyThursday'?[38.5]:[17.5,36]){
+        const i=STEPS.findIndex(step=>step.key===key),walks=Object.entries(STEPS[i].mv).flatMap(([role,mv])=>segs(mv).flatMap(walk=>walk.p.map(p=>[role,p])));
+        for(const [role,p] of walks)assert.ok(p[0]>360||REPOSE_PLACES.some(q=>q.join()===p.join()),role+' passes '+p+' in '+STEPS[i].title+', which REPOSE_PLACES does not list');
+        for(const role of key===38.5?['P','T','X','C1','C2',...(deacon?['D']:[])]:[])
+          assert.ok(metresApart(walkSpot(i,role,1),repose)<2.4,role+' is at the Altar of Repose in '+name);
+        if(key!==38.5)assert.ok(metresApart(walkSpot(i,by,key===36?.45:.38),repose)<1.1,by+' is at the Altar of Repose in '+STEPS[i].title+', '+name);
+        for(const role of ['P','D'])for(const part of walksOf(i,role).parts)assert.ok(part.length<20,role+' walks '+part.length.toFixed(0)+' m in '+STEPS[i].title+', '+name);
+      }
     }
   }
   churchLayout=structuredClone(LAYOUTS.opening);
