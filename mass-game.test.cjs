@@ -2718,6 +2718,8 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
     for(let year=2020;year<2060;year++)for(let day=1;day<=365;day++){
       const date=new Date(year,0,day),mine=wheel(date),game=run('liturgicalDay(new Date('+year+',0,'+day+'))'),where=date.toDateString();
       assert.ok(mine.angle>=0&&mine.angle<360&&(mine.angle>last||mine.season==='Advent'),'the wheel moves on: '+where);last=mine.angle;
+      const under=[...mine.gradient.matchAll(/(#\w+) ([\d.]+)deg ([\d.]+)deg/g)].find(([,,from,to])=>mine.angle>=+from&&mine.angle<+to);
+      assert.equal(under?.[1],mine.hex,'the pointer rests on the colour of the day: '+where);
       const easter=run('easterSunday('+year+')'),before=Math.round((easter-date)/864e5);
       if(before>0&&before<7){assert.equal(mine.season,'Lent',where);continue;} // liturgicalDay is a Sunday calendar.
       assert.equal(mine.season,game.season,where);

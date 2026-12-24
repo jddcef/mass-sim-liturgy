@@ -34,7 +34,7 @@ function seasonWheel(today){
   const total=days(start,advent(y)),degree=date=>days(start,date)/total*360,stops=[];
   seasons.forEach(([,colour,from],i)=>{
     const to=seasons[i+1]?degree(seasons[i+1][2]):360,edges=[[degree(from),hex[colour]]];
-    for(const [other,date] of single)if(degree(date)>=edges[0][0]&&degree(date)<to)edges.push([degree(date),hex[other]],[degree(add(date,2)),hex[colour]]);
+    for(const [other,date] of single)if(degree(date)>=edges[0][0]&&degree(date)<to)edges.push([degree(date),hex[other]],[degree(add(date,1)),hex[colour]]);
     edges.forEach(([angle,fill],k)=>stops.push(fill+' '+angle.toFixed(2)+'deg '+Math.min(to,edges[k+1]?edges[k+1][0]:to).toFixed(2)+'deg'));
   });
   const [season,colour]=seasons.filter(s=>s[2]<=today).pop(),special=single.find(s=>days(s[1],today)===0);
