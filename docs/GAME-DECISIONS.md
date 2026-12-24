@@ -882,3 +882,13 @@ on the left the Priest ended up behind the main altar.
 | R344 | Which carrying was missing in the rite itself? | A gift bearer brings the wine as well; the ciborium for the Deacon or the extraordinary minister goes to the altar with the chalice at the preparation; the chalice is fetched on the way from the tabernacle to the credence; without servers the cruets stay on the altar until the washing of hands. The extraordinary minister gives the ciborium back to the Priest. | Vessels that appear when needed | GIRM 73, 118, 139, 140, 162, 163 |
 | R345 | Where is the player's own view while kneeling or sitting? | It follows the head down, but not below 1.42 m above the floor, so that the bench in front does not hide the altar. | Always at standing height, as before | User request |
 | R346 | How do people come into the highlight? | They and the veil over the church fade within 0.45 s; whoever stands in the way of the player's own view fades within 0.3 s. | Switching from one frame to the next, as before | User request |
+
+## Round 69: Arms that still snapped, and mouths
+
+> At the greeting the arms still snap closed and open. The characters do not have mouths; perhaps they need them?
+
+| # | Question | Choice | Alternatives considered | Source |
+|---|---|---|---|---|
+| R347 | What does a device's wish for reduced motion change? | Only the camera: it cuts instead of gliding. People, their hands, things and the highlight move as usual, because a movement that is left out is a jump. Phones may also set this wish while saving power. Replaces the last part of R325. | Showing every pose at once, as before | User request |
+| R348 | How long do the Priest's arms take to open and close? | 1.3 s. Other gestures stay at 0.85 s (R342). | 0.85 s for all | User request |
+| R349 | Do people have mouths? | Yes, on every People level; Blocks also get eyes. A mouth moves while its owner speaks or sings: the voice that is heard, otherwise whoever's line it is. The Priest sings with the people but does not answer himself. The mouth belongs to the figure's own mesh, so it costs no extra draw call. | Painted lips only, as before; mouths matched to the sound of each recording | User request |

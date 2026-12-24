@@ -1135,6 +1135,8 @@ function applyParishCameraAndShadows(){
 // Where the picture was last taken from, so that a new camera glides there instead of cutting. While it glides, the
 // place it is going to is kept in `to` and put back before anything works out the next frame.
 let cameraShown=null,cameraGlide=null,cameraSpeed=null;
+// Whoever asked their device for less motion gets no camera flights. People and things still move as they always do:
+// a movement that is left out is a jump, and phones set this wish when they save power.
 const calmMotion=()=>typeof window!=='undefined'&&!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const cameraPose=()=>({position:camera3d.position.clone(),target:controls.target.clone()});
 function releaseCamera(){
@@ -1494,8 +1496,32 @@ function reachForObjects(dt){
     PeopleModels.followArms(figure,dt,!!to);
   }
 }
+// Mouths move while their owners speak or sing: the voice that is heard, otherwise whoever's line it is.
+const mouthOpen=new WeakMap();
+function moveMouths(dt,step,speaking){
+  const lines=speaking.filter(([role,text,,b])=>(spokenBy?role===spokenBy:progress3d<b)&&!/silen/i.test(text));
+  const people=lines.find(([role])=>role==='ppl'),song=line=>/♪/.test(line[1]);
+  const voice=(figure,line)=>{
+    let open=0;
+    if(line&&figure.root.visible){
+      // Syllables of uneven length; sung ones are longer. No two people move alike.
+      const t=swayTime*(song(line)?.45:1),own=figure.app.seed%97;
+      open=Math.max(0,.3+.45*Math.sin(t*12.5+own)+.35*Math.sin(t*7.7+own*2));
+    }
+    const was=mouthOpen.get(figure)||0;
+    if(!open&&!was)return;
+    const now=was+(open-was)*(1-Math.exp(-22*dt));
+    mouthOpen.set(figure,now<.01&&!open?0:now);
+    PeopleModels.talk(figure,now<.01&&!open?0:now);
+  };
+  for(const [role,figure] of Object.entries(figures)){
+    // The Priest sings along, but does not answer himself.
+    voice(figure,lines.find(line=>line[0]===role)||people&&(role!=='P'||song(people))&&people);
+  }
+  for(const person of congregation)voice(person.figure,people);
+}
 function settleScene(dt,propStates,hostRaised){
-  const snap=snapScene||!!performanceCheck||calmMotion(),seconds=dt*Math.max(1,Number($('rate').value)||1);
+  const snap=snapScene||!!performanceCheck,seconds=dt*Math.max(1,Number($('rate').value)||1);
   snapScene=false;
   // In the game the player can be one of the congregation, and must not be led over twice.
   // While the Mass is paused only those go on whom the game itself is moving, such as the player on the way to a place.
@@ -1534,7 +1560,7 @@ function renderFrame(dt=1/60){
   const step=STEPS[cur3d];
   const corpus=scenario.options.rite==='corpus';
   const doorTurn=((step.tabernacle||[]).some(([a,b])=>progress3d>=a&&progress3d<=b)||step.key===34.5&&progress3d>=.43&&progress3d<=.57||step.key===36&&progress3d>=.24&&progress3d<=.33)?-1.2:0;
-  if(tabernacleDoor)tabernacleDoor.rotation.y+=(doorTurn-tabernacleDoor.rotation.y)*(snapScene||calmMotion()?1:1-Math.exp(-6*dt));
+  if(tabernacleDoor)tabernacleDoor.rotation.y+=(doorTurn-tabernacleDoor.rotation.y)*(snapScene?1:1-Math.exp(-6*dt));
   const elapsed=stepStart[cur3d]+step.dur*progress3d;
   // The clock of the rite slows down while it waits for somebody walking, and stops while a line is spoken; swinging,
   // breathing and smoke go on. When the viewer pauses they stop too.
@@ -1625,6 +1651,7 @@ function renderFrame(dt=1/60){
   objects.bell.visible=scenario.options.servers;
   objects.bell.rotation.z=(step.bell||[]).some(([a,b])=>progress3d>=a&&progress3d<=b)?Math.sin(swayTime*50)*.35:0;
   const speaking=(step.say||[]).filter(([, ,a,b])=>progress3d>=a&&progress3d<=b);
+  moveMouths(dt,step,speaking);
   const caption=speechCaption(speaking);
   if($('caption').textContent!==caption)$('caption').textContent=caption;
   const posture=postureAt(cur3d,progress3d).name;
@@ -1664,7 +1691,7 @@ function renderFrame(dt=1/60){
     MassTrailer.overrideCamera(dt);
   }else if(typeof gameCameraOverride==='function')gameCameraOverride(dt);
   showCamera(dt,snapped||!!performanceCheck||trailerActive||typeof PracticeRoom!=='undefined'&&PracticeRoom.isOpen());
-  updateWallFade(dt,atOnce);
+  updateWallFade(dt,snapped);
   updateSanctuaryRipples(performance.now());
   if(typeof updateParishPreview==='function')updateParishPreview(dt);
   // Returns how much of the church the frame left visible (1 unless highlight mode faded it).

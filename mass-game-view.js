@@ -219,7 +219,7 @@ function updateOccluders(points,dt=1/60){
       if(roots.includes(node))hits.add(node);
     }
   }
-  const step=calmMotion()?1:dt/.3;
+  const step=dt/.3;
   for(const root of new Set([...hits,...gameView.faded.keys()])){
     const was=gameView.faded.get(root)||0,share=Math.max(0,Math.min(1,was+(hits.has(root)?step:-step)));
     if(share!==was)fadeFigure(root,share);
@@ -420,7 +420,7 @@ function setLit(object,on,layer=1){
 const HIGHLIGHT_FADE=.45,FADING_MOST=6;
 gameView.glow=new Map();gameView.veiled=0;
 function fadeHighlights(wanted,veil){
-  const now=performance.now(),step=calmMotion()?1:Math.min(.1,(now-(gameView.glowAt??now))/1000)/HIGHLIGHT_FADE;
+  const now=performance.now(),step=Math.min(.1,(now-(gameView.glowAt??now))/1000)/HIGHLIGHT_FADE;
   gameView.glowAt=now;
   const towards=(from,to)=>from<to?Math.min(to,from+step):Math.max(to,from-step);
   gameView.veiled=towards(gameView.veiled,wanted.size?veil:0);

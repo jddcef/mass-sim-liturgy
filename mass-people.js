@@ -186,11 +186,13 @@ const PeopleModels=(()=>{
 
   // Skeleton, in model space (metres, figure facing +z, its left = +x). Bind pose: arms hanging straight.
   const BONES=['hips','spine','chest','neck','head','clavL','armL','foreL','handL','fingL','clavR','armR','foreR','handR','fingR',
-    'thighL','shinL','footL','thighR','shinR','footR','swingL','swingR'];
+    'thighL','shinL','footL','thighR','shinR','footR','swingL','swingR','mouth'];
   // The swing bones follow the upper arms without their twist: cloth hangs from them, and the shoulders blend into them.
-  const PARENT=[-1,0,1,2,3,2,5,6,7,8,2,10,11,12,13,0,15,16,0,18,19,5,10];
+  const PARENT=[-1,0,1,2,3,2,5,6,7,8,2,10,11,12,13,0,15,16,0,18,19,5,10,4];
   const B=Object.fromEntries(BONES.map((name,i)=>[name,i]));
   const SIDE={1:{clav:5,arm:6,fore:7,hand:8,fing:9,thigh:15,shin:16,foot:17,swing:21},[-1]:{clav:10,arm:11,fore:12,hand:13,fing:14,thigh:18,shin:19,foot:20,swing:22}};
+  // The mouth is drawn wide open and pressed together by its bone (talk()).
+  const MOUTH_Y=1.694,MOUTH_SHUT=.17;
   function rig(app){
     const female=app.sex==='female',build=app.build||{};
     const sx=(female?.17:.185)*(build.shoulder||1)*Math.sqrt(build.w||1),hx=female?.095:.09;
@@ -200,6 +202,7 @@ const PeopleModels=(()=>{
       P[s.clav]=[m*.025,1.47,0];P[s.arm]=P[s.swing]=[m*sx,1.465,0];P[s.fore]=[m*sx,1.165,0];P[s.hand]=[m*sx,.915,0];P[s.fing]=[m*sx,.81,0];
       P[s.thigh]=[m*hx,.93,0];P[s.shin]=[m*hx,.51,0];P[s.foot]=[m*hx,.08,0];
     }
+    P[B.mouth]=[0,MOUTH_Y,0];
     return {P,sx,hx,shoulderY:1.465,elbowY:1.165,wristY:.915,knuckleY:.81};
   }
 
@@ -746,7 +749,7 @@ const PeopleModels=(()=>{
       let c=skin;
       if(rank){
         const ax=Math.abs(p.x),front=smooth(.3,.8,Math.cos(theta));
-        c=mixC(c,lips,front*smooth(.027,.015,ax)*gauss(v+.066,.0075));
+        c=mixC(c,lips,.6*front*smooth(.027,.015,ax)*gauss(v+.066,.0075));
         const bu=clamp((ax-.015)/.04,0,1),bv=.0225+.004*Math.sin(Math.PI*bu);
         c=mixC(c,brow,(rank===1?.85:.45)*front*smooth(.012,.017,ax)*smooth(.06,.054,ax)*gauss(v-bv,.0035));
         if(rank>=2){
@@ -820,6 +823,23 @@ const PeopleModels=(()=>{
     }
   }
 
+  // The mouth: dark inside, with lips round it, just in front of the face. It bends with the face from side to side only,
+  // so that it stays clear of the lips' relief however far it is open.
+  function mouth(ctx){
+    const {b,app,level,S}=ctx,rank=level.rank,at=ctx.headAt,small=app.age==='child'?.85:1,w=.027*small,h=.0145*small;
+    const inside=lin('#3a1210'),lip=mixC(S.skin.c,lin('#a8423e'),.42),cols=[8,12,16,20][rank];
+    const front=x=>{
+      let z=-1;const theta=Math.asin(clamp(x/.074,-1,1));
+      for(const v of [-.08,-.073,-.066,-.06,-.054]){const p=at(theta,v);z=Math.max(z,p.z);}
+      return z+.002;
+    };
+    const ROWS=[[0,inside],[.72,inside],[.72,lip],[1,lip]];
+    b.grid(3,cols,(V,_,t,i)=>{
+      const [r,c]=ROWS[i],q=2*Math.PI*t,x=w*r*Math.sin(q);
+      V.at(x,MOUTH_Y+h*r*Math.cos(q),front(x)).colour(c,SKIN);V.hx=0;V.hy=0;V.hz=1;
+      V.bone(B.mouth,1);
+    },{hint:true});
+  }
   // Eyebrows (Detailed+): thin raised strips over the brow ridge, thicker towards the nose.
   function brows(ctx){
     const {level,S}=ctx;if(level.rank<2)return;
@@ -1598,6 +1618,9 @@ const PeopleModels=(()=>{
     block('head','base',[0,1.56,0],[.075,.1,.075],S.skin,B.neck);
     block('head','base',[0,1.735,.015],[.18,.24,.17],S.skin,B.head);
     block('head','base',[0,1.845,.01],[.19,.045,.18],S.hair,B.head);
+    const dark=slot('#241a14',SKIN);
+    for(const m of [1,-1])block('head','base',[m*.042,1.765,.1],[.022,.022,.006],dark,B.head);
+    block('head','base',[0,MOUTH_Y,.1],[.07,.04,.008],slot('#4a1c1a',SKIN),B.mouth);
     for(const m of [1,-1]){
       const s=SIDE[m],sleeve=vested?S.robe:S.main;
       block('limbs','base',[m*ctx.rig.sx,1.315,0],[.095,.3,.11],sleeve,s.arm);
@@ -1630,7 +1653,7 @@ const PeopleModels=(()=>{
     const b=new Build(level),ctx={b,app,rig:rig(app),S:slots(app),shape:bodyShape(app),headAt:headShape(app,level),
       level,style:HAIR_STYLES[app.hair?.style]||HAIR_STYLES.short};
     clothe(ctx);into(ctx,'limbs');hands(ctx);
-    into(ctx,'head');head(ctx);ears(ctx);eyes(ctx);brows(ctx);hair(ctx);beard(ctx);glasses(ctx);
+    into(ctx,'head');head(ctx);ears(ctx);eyes(ctx);mouth(ctx);brows(ctx);hair(ctx);beard(ctx);glasses(ctx);
     accessories(ctx);
     return {parts:finish(b),ctx,triangles:b.triangles};
   }
@@ -1792,6 +1815,7 @@ const PeopleModels=(()=>{
     figure.cincture.setColour=hex=>{figure.cinctureColour=hexOf(hex);paintLayer(figure,'cincture',figure.cinctureColour);};
     figure.handCandle=handProp('candle');figure.handPalm=handProp('palm');
     info.bones[B.handR].add(figure.handCandle,figure.handPalm);
+    talk(figure,0);
     rebuild(figure,level);
     return figure;
   }
@@ -2153,6 +2177,10 @@ const PeopleModels=(()=>{
     figure.stance=sitting?'sit':genuflect?'genuflect':kneeling?'kneel':'stand';
     figure.gesture=[figure.stance,walking,key,action,extra.peace||0,held?Object.keys(held.at):''].join('|');
   }
+  // Opens the mouth: 0 shut, 1 wide open. It keeps this until the next call.
+  function talk(figure,open){
+    if(figure&&!figure.disposed)figure.bones[B.mouth].scale.y=MOUTH_SHUT+(1-MOUTH_SHUT)*clamp(open,0,1);
+  }
   function keepUpright(figure){
     if(!figure.handCandle.visible&&!figure.handPalm.visible)return;
     const q=figure.bones[B.handR].getWorldQuaternion(temp.q).invert();
@@ -2162,7 +2190,7 @@ const PeopleModels=(()=>{
   // pose() sets a figure at once. settle(), called once per frame after the last pose(), leads over from what was shown
   // before: when the gesture changes it notes how far the joints are from the new pose and lets that difference fade
   // away. Continuous movement (steps, a blessing) is therefore never delayed. Turns are eased as well.
-  const STANCE_TIME=.9,GESTURE_TIME=.85,STEP_TIME=.4,TURN_RATE=7,TURN_MOST=5; // seconds, 1/s, radians per second
+  const STANCE_TIME=.9,GESTURE_TIME=.85,ARMS_TIME=1.3,STEP_TIME=.4,TURN_RATE=7,TURN_MOST=5; // seconds, 1/s, radians per second
   const settleQ=new T3.Quaternion(),settleO=new T3.Quaternion();
   const turnBetween=(from,to)=>Math.atan2(Math.sin(to-from),Math.cos(to-from));
   function unsettle(figure){if(figure)figure.motion=null;}
@@ -2233,7 +2261,7 @@ const PeopleModels=(()=>{
       if(m.gesture!==figure.gesture){
         for(let i=0;i<b.length;i++)settleO.fromArray(m.shown,i*4).premultiply(settleQ.copy(b[i].quaternion).invert()).toArray(m.off,i*4);
         m.offHips.subVectors(m.hips,hips);
-        m.time=/\|true\|/.test(figure.gesture)||/\|true\|/.test(m.gesture)?STEP_TIME:m.stance!==figure.stance?STANCE_TIME:GESTURE_TIME;
+        m.time=/\|true\|/.test(figure.gesture)||/\|true\|/.test(m.gesture)?STEP_TIME:m.stance!==figure.stance?STANCE_TIME:/\|orans\|/.test(m.gesture+figure.gesture)?ARMS_TIME:GESTURE_TIME;
         // A congregation does not move like one man.
         m.at=figure.crowd?-.04*(figure.app.seed%9):0;
         m.gesture=figure.gesture;m.stance=figure.stance;
@@ -2258,6 +2286,6 @@ const PeopleModels=(()=>{
     m.hips.copy(hips);m.x=root.position.x;m.z=root.position.z;
     return m.time>0||m.yaw!==m.yawTo;
   }
-  return {levels:PEOPLE_LEVELS,appearance:peopleAppearance,buildParts,createFigure,pose,settle,unsettle,reach,followArms,turnTo,holdPlan,placeHeld,placeWorn,HELD,POSES,CORPORAL_FOLDED,recolour,setColour:recolour,rebuild,schedule,pump,pending,dispose,setEnvironment,BONES,SIDE,EYE:[0,1.76,.1],HEAD_HEIGHT:1.6,SEAT:.535,BOXES};
+  return {levels:PEOPLE_LEVELS,appearance:peopleAppearance,buildParts,createFigure,pose,talk,settle,unsettle,reach,followArms,turnTo,holdPlan,placeHeld,placeWorn,HELD,POSES,CORPORAL_FOLDED,recolour,setColour:recolour,rebuild,schedule,pump,pending,dispose,setEnvironment,BONES,SIDE,EYE:[0,1.76,.1],HEAD_HEIGHT:1.6,SEAT:.535,BOXES};
 })();
 if(typeof module!=='undefined')module.exports={PeopleModels,PEOPLE_LEVELS,PEOPLE_FOR_DETAIL,choosePeopleLevel,PeopleDetail,peopleAppearance,peopleSeed,peopleRandom};

@@ -236,7 +236,7 @@ const PracticeStage=(()=>{
         }
         if(!p.dirty)continue;
         PeopleModels.pose(p.figure,p.posture,p.action,walking?clock:p.striding?p.pace:p.phase||1,walking||p.striding,p.orans,{...p.extra,hold:p.plan});
-        const settling=PeopleModels.settle(p.figure,dt,calm());
+        const settling=PeopleModels.settle(p.figure,dt);
         for(const [name,o] of Object.entries(p.holding))PeopleModels.placeHeld(p.figure,p.plan,name,o);
         p.dirty=settling;
       }

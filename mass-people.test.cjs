@@ -159,6 +159,19 @@ for(const [posture,action,turn,orans] of [['sit','',Math.PI],['stand','',Math.PI
   show(posture,action,turn,orans);mover.root.updateMatrixWorld(true);
   shown.forEach((hand,k)=>assert.ok(hand.distanceTo(handAt(k?-1:1))<1e-4,posture+' '+action+' ends in the pose asked for'));
 }
+// The Priest's arms open in plain sight: for more than a second.
+show('stand','',0);PeopleModels.settle(mover,1/60,true);
+{let t=0;do{show('stand','',0,true);t+=1/60;}while(PeopleModels.settle(mover,1/60)&&t<5);assert.ok(t>1.1&&t<1.6,'the arms open in '+t.toFixed(2)+' s');}
+// Everybody has a mouth, on every level, which opens to speak and shuts again.
+for(const level of Object.keys(PEOPLE_LEVELS)){
+  const person=PeopleModels.createFigure({app:peopleAppearance({seed:'speaker',role:'P',vest:'chasuble'}),level});
+  const bone=person.bones.findIndex(b=>b.name==='mouth'),size=()=>person.bones[bone].scale.y;
+  const used=person.meshes.some(mesh=>{const s=mesh.geometry.attributes.skinIndex;for(let i=0;i<s.count;i++)if(s.getX(i)===bone)return true;return false;});
+  assert.ok(used,level+' has a mouth');
+  const shut=size();PeopleModels.talk(person,1);PeopleModels.pose(person,'stand','',1);
+  assert.ok(size()>4*shut,level+': the mouth opens');PeopleModels.talk(person,0);assert.equal(size(),shut);
+  PeopleModels.dispose(person);
+}
 // After a jump in time the new pose is there at once.
 show('sit','',1);assert.equal(PeopleModels.settle(mover,1/60,true),false);assert.equal(mover.root.rotation.y,1);
 // Hands go to what they take up, gradually, and let go of it again.
