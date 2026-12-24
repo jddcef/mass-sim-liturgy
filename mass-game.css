@@ -456,7 +456,6 @@ body.game #stepHeading #part3d { flex:none; font-size:10.5px; }
   body.game #viewport { height:calc(100dvh - var(--header,96px) - 78px); min-height:200px; }
 }
 @media(max-width:900px) and (max-height:500px) {
-  body.game #viewport { height:calc(100dvh - var(--header,56px) - 46px); }
   #decision { max-height:70%; }
 }
 
