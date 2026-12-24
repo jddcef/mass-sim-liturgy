@@ -235,6 +235,28 @@ const GameAudio=(()=>{
   function thud(){if(enabled&&ensure()){const now=ctx.currentTime;soft(120,now,.14,.22,.7,420,'triangle');noiseBurst(now,.05,420,.16,1);}}
   function gust(){if(enabled&&ensure()){const now=ctx.currentTime;for(let i=0;i<5;i++)noiseBurst(now+i*.17,.32,520+i*60,.09+.03*Math.sin(i),.8);}}
   function squeal(){if(enabled&&ensure()){const now=ctx.currentTime;soft(1870,now,.9,.05,1.06,6000);soft(2810,now+.1,.8,.025,1.04,6000);}}
+  // A light switch, and the pages of a book that is laid open.
+  function lightSwitch(){if(enabled&&ensure()){const now=ctx.currentTime+.01;noiseBurst(now,.022,2300,.5,1.2);soft(210,now,.07,.12,.8,900,'triangle');noiseBurst(now+.045,.016,3300,.25,1.2);}}
+  function pages(){if(enabled&&ensure()){const now=ctx.currentTime+.01;soft(130,now,.12,.14,.75,420,'triangle');for(const [at,long,gain] of [[.12,.16,.09],[.24,.2,.13],[.42,.12,.07]])noiseBurst(now+at,long,3000+at*2200,gain,.7);}}
+  // A microphone with a bad contact: it hums and crackles until someone sees to it.
+  let hum=null,humBuffer=null;
+  function micHum(on){
+    if(!on){
+      if(!hum)return;
+      const {src,g}=hum,now=ctx.currentTime;hum=null;
+      g.gain.cancelScheduledValues(now);g.gain.setTargetAtTime(0,now,.04);src.stop(now+.3);return;
+    }
+    if(hum||!enabled||!ensure())return;
+    if(!humBuffer){
+      // Two seconds of 100 Hz and its overtones, so that the loop has no seam and a small speaker can carry it.
+      const rate=22050,length=rate*2,data=(humBuffer=ctx.createBuffer(1,length,rate)).getChannelData(0);
+      for(let i=0;i<length;i++)for(const [n,amp] of [[1,.3],[2,.3],[3,.2],[5,.14],[7,.08],[9,.05]])data[i]+=amp*Math.sin(2*Math.PI*100*n*i/rate);
+      for(const at of [.21,.26,.34,.9,1.32,1.37,1.41,1.78])for(let i=0,from=Math.round(at*rate);i<260;i++)data[from+i]+=(Math.random()*2-1)*.9*Math.exp(-i/60);
+    }
+    const src=ctx.createBufferSource(),g=ctx.createGain(),now=ctx.currentTime;
+    src.buffer=humBuffer;src.loop=true;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(.11,now+.12);
+    src.connect(g).connect(master);src.start(now);hum={src,g};
+  }
   let track=null;
   const PROGRESSIONS=[[0,5,7,0],[0,9,5,7],[0,7,9,5],[0,4,5,7],[0,5,9,7]];
   function startTrack(name='hymn'){
@@ -276,7 +298,7 @@ const GameAudio=(()=>{
       setTimeout(()=>state.bus.disconnect(),(fade+3)*1000);
     }
   }
-  return {ensure,towerBell,chime,prepareBells,organ,thud,gust,squeal,altarBell,sacristyBell,thurible,silence,unlock,correct,wrong,tick,startTrack,stopTrack,
+  return {ensure,towerBell,chime,prepareBells,organ,thud,gust,squeal,lightSwitch,pages,micHum,altarBell,sacristyBell,thurible,silence,unlock,correct,wrong,tick,startTrack,stopTrack,
     get trackPlaying(){return track?.name||null;},
-    setEnabled(v){enabled=!!v;if(!enabled)stopTrack(.2);},get enabled(){return enabled;}};
+    setEnabled(v){enabled=!!v;if(!enabled){stopTrack(.2);micHum(false);}},get enabled(){return enabled;}};
 })();
