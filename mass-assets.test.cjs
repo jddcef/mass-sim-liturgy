@@ -101,6 +101,8 @@ for(const [key,relative] of Object.entries(audio.clips)){
   assert.equal(relative,jobsByKey.get(key)?.file,'manifest path must match its job: '+key);
   assert.ok(fs.statSync(relative).size>500);
 }
+// Optional words too, such as the sprinkling: they are planned as jobs but belong to no preset.
+for(const job of jobs)assert.equal(audio.clips[clipKey(job.language,job.role,job.text)],job.file,'planned clip without a recording: '+job.file);
 const index=read('audio/index.csv').replace(/^\ufeff/,'').trim().split(/\r?\n/);
 assert.equal(index.length,jobs.length+1);
 for(const job of jobs)assert.ok(index.some(line=>line.startsWith(job.file+',')),'index lists '+job.file);

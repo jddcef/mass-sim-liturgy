@@ -9,8 +9,6 @@ for(const file of ['mass-rite.js','mass-scenarios.js','mass-rite-exposition.js',
 }
 const jobs=vm.runInContext(`
   const unique=new Map();
-  // Latin chants keep their Latin words in the English script, so they need Latin sounds.
-  const LATIN_CHANTS=/^(?:Crucem tuam|Ecce lignum|Pange, lingua|Tantum ergo|Ubi caritas|Venite, adoremus)/;
   // Steps are numbered from 1; steps of rites outside Mass have a name instead (bap:reception).
   const stepLabel=key=>typeof key==='number'?Math.round((key+1)*10)/10:key;
   function collect(list){
