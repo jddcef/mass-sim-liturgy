@@ -13,7 +13,7 @@ const PracticeGames=(()=>{
   const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
   // A name in the middle of a sentence: small letters, except in the names of books and of the Easter candle.
   const inline=s=>/^The /.test(s)?inline(s.slice(4)):/^(Roman|Book|Easter|Lectionary|Missal)/.test(s)?s:s.charAt(0).toLowerCase()+s.slice(1);
-  const cite=ref=>ref?' ('+ref.replace(/^Judgement call \((.*)\)$/,'judgement call: $1')+')':'';
+  const cite=ref=>ref&&Sources.shown()?' ('+ref.replace(/^Judgement call \((.*)\)$/,'judgement call: $1')+')':'';
   const quote=title=>/^"/.test(title)?title.replace(/"([^"]*)"/,'\u201C$1\u201D'):'\u201C'+title+'\u201D';
   const vestFor=name=>name==='Priest'?{role:'P',vest:'chasuble',colour:GREEN}:name==='Deacon'?{role:'D',vest:'dalmatic',colour:GREEN}
     :name==='Lector'?{role:'L',vest:'lay'}:{role:'S',vest:'alb'};
@@ -90,7 +90,7 @@ const PracticeGames=(()=>{
           misses++;missed=true;c.cue('bad');c.say('Not this one. This is the '+inline(entry.name)+'.','bad');
           overview();return;
         }
-        c.cue('ok');c.say('Yes! '+t.name+'. '+t.clue+' ('+t.ref+')','ok');
+        c.cue('ok');c.say('Yes! '+t.name+'. '+t.clue+cite(t.ref),'ok');
         S.burst(at(entry).add(S.V(0,.5,0)));
         details.push({correct:!missed,text:t.name+': '+t.clue,ref:t.ref});
         const s=spots.find(x=>x.entry===entry);if(s)s.mark('done');
@@ -155,7 +155,7 @@ const PracticeGames=(()=>{
           S.fly(item,{...places[goal].slot(card.id),scale:1},750,()=>{if(ok)S.burst(item.position.clone().add(S.V(0,.2,0)),undefined,12);});
         }
         const why=card.reason||(!card.needed?'It is not used at this Mass.':'');
-        c.say((ok?'Yes, ':'No, it belongs ')+where+'. '+why+' ('+card.ref+')',ok?'ok':'bad');
+        c.say((ok?'Yes, ':'No, it belongs ')+where+'. '+why+cite(card.ref),ok?'ok':'bad');
         index++;c.progress(index,items.length);
         const go=()=>{c.say('');if(index===items.length)c.finish(result());else deal();};
         if(ok)c.later(why?2100:1150,go);else c.next(go);
@@ -229,7 +229,7 @@ const PracticeGames=(()=>{
           if(kit!==rank.kit){first=false;b.disabled=true;b.classList.add('wrong');c.cue('bad');c.say('Not that.','bad');return;}
           stage='walk';c.cue('ok');if(first)score++;
           details.push({correct:whoFirst&&first,text:(index+1)+'. '+rank.name+': '+(KITS[kit]||kit),ref:rank.ref});
-          c.say('Yes. ('+rank.ref+')','ok');
+          c.say('Yes.'+cite(rank.ref),'ok');
           const parts=kitItems(rank.kit);
           g.people.forEach((p,k)=>{
             const items={};for(const name of parts[k])items[name]=held[name](S);
@@ -343,7 +343,7 @@ const PracticeGames=(()=>{
         const q=questions[index],r=practiceSequenceAnswer(q,answer);
         if(answers.length>index)return;
         answers.push(r);c.cue(r.correct?'ok':'bad');
-        c.say((r.correct?'Yes. ':'Not quite. ')+r.text.replace(/ -> /g,', then ')+' ('+r.ref+')',r.correct?'ok':'bad');
+        c.say((r.correct?'Yes. ':'Not quite. ')+r.text.replace(/ -> /g,', then ')+cite(r.ref),r.correct?'ok':'bad');
         moment(+(q.kind==='next'?q.correctId:q.correctOrder[0]));
         c.task(q.kind==='next'?q.correctTitle:'The four moments in order','');
         index++;c.progress(index,questions.length);
@@ -536,7 +536,7 @@ const PracticeGames=(()=>{
         open=false;
         const q=scenes[index],ok=right[q.fault].includes(place),r=practiceInspectionAnswer(q,ok?practiceInspectionAnswer(q,'').target:'');
         answers.push({correct:ok,text:r.text,ref:r.ref});c.cue(ok?'ok':'bad');
-        c.say((ok?'Yes. ':q.fault==='ready'?'Nothing was wrong. ':'Look: ')+(q.fault==='ready'?'Books, chalice and altar cloth were all in place.':r.text)+' ('+r.ref+')',ok?'ok':'bad');
+        c.say((ok?'Yes. ':q.fault==='ready'?'Nothing was wrong. ':'Look: ')+(q.fault==='ready'?'Books, chalice and altar cloth were all in place.':r.text)+cite(r.ref),ok?'ok':'bad');
         c.task(ok?'Well spotted!':'Here it is.','');
         for(const s of Object.values(spots))s.mark('off');
         if(q.fault!=='ready'){
@@ -973,7 +973,7 @@ const PracticeGames=(()=>{
           c.cue('tick');c.say('');const g=things[step.object];S.tween(260,k=>{g.position.y=.9+k*.1;});reach(g.position.clone().add(V(0,.1,0)),.12);paint();return;
         }
         if(state.index===prev.index){c.cue('bad');c.say(state.message,'bad');return;}
-        busy=true;c.cue('ok');c.say(step.phase==='prep'?'Yes. ('+step.cite+')':step.prayer+' ('+step.cite+')','ok');
+        busy=true;c.cue('ok');c.say(step.phase==='prep'?'Yes.'+cite(step.cite):step.prayer+cite(step.cite),'ok');
         for(const z of Object.values(zones)){z.g.visible=false;z.spot.mark('off');}
         if(step.phase==='prep')settle(step.object);
         else if(step.id==='breakHost'){

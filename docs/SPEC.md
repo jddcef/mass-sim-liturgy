@@ -94,6 +94,8 @@ startup must appear **before** the `<script>` tags in the HTML.
   short page for the celebration, role and involvement. It reuses the real form
   controls and the other layouts' drawers. The player's own setup is put by
   during a one-tap game, stays the saved one, and is restored when the menu next opens.
+- GIRM and other paragraph numbers are hidden unless **Show sources** is on (option `sources`, off by
+  default). `Sources` in `mass-game-ui.js` takes them out of the text shown; the data keeps every `ref`.
 - A loading screen covers the page until the last script has run, so the unarranged
   setup form is never seen. It is a wheel of the liturgical year that turns to today,
   drawn by a small inline script (`seasonWheel`) and moved only by CSS transforms, so

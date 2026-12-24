@@ -175,7 +175,7 @@ window.SetupMenus=(()=>{
   const advancedGrid=make('div','optionGrid');
   advanced.append(advancedGrid);
   const preferences=make('details','menuAdvanced');
-  preferences.append(make('summary','','Sound & camera preferences'));
+  preferences.append(make('summary','','Sound, camera & sources'));
   const preferenceGrid=make('div','optionGrid');
   preferences.append(make('p','small','Presentation preferences, separate from the challenge settings.'),preferenceGrid);
   const contextual=make('section','menuContext');

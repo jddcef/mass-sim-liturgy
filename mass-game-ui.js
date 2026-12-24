@@ -333,6 +333,41 @@ function initialisePaceControls(){
   const header=document.querySelector('header');
   if(typeof ResizeObserver==='function')new ResizeObserver(()=>document.body.style.setProperty('--header',header.offsetHeight+'px')).observe(header);
 }
+// ---------- sources (GIRM and other paragraph numbers) ----------
+// Off unless the player asks for them. Elements with only a source are hidden in the stylesheet; this takes
+// the bracketed ones out of every sentence the game shows, and puts them back when they are switched on.
+const Sources=(()=>{
+  const full=new WeakMap();
+  const shown=()=>document.body.classList.contains('showSources');
+  function tidy(node){
+    const known=full.get(node);
+    if(shown()){if(known&&known.clean===node.data)node.data=known.text;full.delete(node);return;}
+    if(known&&known.clean===node.data)return;
+    const clean=withoutSources(node.data);
+    if(clean===node.data){full.delete(node);return;}
+    full.set(node,{text:node.data,clean});node.data=clean;
+  }
+  function tidyAll(root){
+    if(root.nodeType===Node.TEXT_NODE){tidy(root);return;}
+    if(root.nodeType!==Node.ELEMENT_NODE||root.tagName==='SCRIPT')return;
+    const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+    while(walk.nextNode())if(walk.currentNode.parentNode.tagName!=='SCRIPT')tidy(walk.currentNode);
+  }
+  function initialise(){
+    const box=$('setupForm').elements.sources;
+    const apply=()=>{document.body.classList.toggle('showSources',box.checked);tidyAll(document.body);};
+    box.addEventListener('change',apply);
+    apply();
+    new MutationObserver(changes=>{
+      if(shown())return;
+      for(const change of changes){
+        if(change.type==='characterData')tidy(change.target);
+        else change.addedNodes.forEach(tidyAll);
+      }
+    }).observe(document.body,{subtree:true,childList:true,characterData:true});
+  }
+  return {initialise,shown};
+})();
 function initialiseGameUi(){
   initialisePaceControls();
   initialiseHoverTips();

@@ -3556,6 +3556,18 @@ function fitTrailerFrame(fov,aspect){
 
 // One-tap starts for the Quick start menu. Each is an ordinary Sunday Mass, so a newcomer decides
 // only what to do in it. "game" holds the setup fields that no celebration preset controls.
+// ---------- sources ----------
+// The paragraph numbers behind the rules are for those who look them up: they show only with "Show sources" on.
+// Takes the bracketed ones out of a sentence and leaves the rest of the bracket, so "(Lent; GIRM 53)" is "(Lent)".
+const SOURCE_NOTE=/[\s:,]*\b(?:(?:GIRM|HCWEOM|GILM|CIC|CCC|CB|OCF|OBP|OE|OM|RS)\s+\d|can\.\s*\d|(?:Roman )?Missal(?:,| nn?\.| App)|Book of Blessings \d|Directory on Popular Piety \d|Order of (?:Mass|Christian Funerals) \d|Ordo [A-Z]\w+(?: \w+)? \d|Paschale Solemnitatis|Pontificales ritus|Admirabile signum).*$/;
+function withoutSources(text){
+  return text.replace(/\s*\(([^()]*)\)/g,(all,inside)=>{
+    const parts=inside.split(';');
+    if(!parts.some(part=>SOURCE_NOTE.test(part)))return all;
+    const rest=parts.map(part=>part.replace(SOURCE_NOTE,'').trim()).filter(Boolean).join('; ');
+    return rest?' ('+rest+')':'';
+  });
+}
 const QUICK_START_GAME={detail:'key',lapses:false,symbols:true};
 const QUICK_STARTS=[
   {id:'watch',icon:'eye',role:'PEW',level:'watch',preset:'sunday',name:'Watch a Mass',blurb:'Sit with the congregation and see it all happen. No questions.'},
@@ -3593,7 +3605,7 @@ if(typeof module!=='undefined')Object.assign(module.exports,{PRACTICE_STORAGE_KE
   PRACTICE_BELL_PRAYERS,practiceAltarBell,practiceAltarBellTick,practiceAltarBellAct,practiceAltarBellResult,
   practiceCandleWalk,practiceCandleTick,practiceCandleTurn,practiceCandleResult,
   PRACTICE_FLOOR,PRACTICE_FLOOR_EXTRAS,PRACTICE_ERRANDS,practiceRouteRound,practiceRouteCheck,practiceRouteBest,practiceRouteResult,
-  PRACTICE_DESK_CHANNELS,PRACTICE_DESK_MOMENTS,practiceDeskRound,practiceDeskAnswer,
+  withoutSources,PRACTICE_DESK_CHANNELS,PRACTICE_DESK_MOMENTS,practiceDeskRound,practiceDeskAnswer,
   PRACTICE_CRIB_PLACES,PRACTICE_CRIB_FIGURES,PRACTICE_CRIB_GIFTS,PRACTICE_CRIB_VISITORS,practiceCribRound,practiceCribAnswer,practiceCribGifts,
   PRACTICE_TREE,PRACTICE_TREE_SIGNS,PRACTICE_TREE_GIFTS,PRACTICE_TREE_GIFT,practiceTreeRound,practiceTreeParts,practiceTreeHang,practiceTreeFree,practiceTreeResult,
   practiceStars,normalisePracticeRecords,recordPractice});

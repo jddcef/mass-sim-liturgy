@@ -369,6 +369,7 @@ function buildSetupForm(){
       form.elements.minister.value=preset.minister||'priest';
     }
   }catch{}
+  Sources.initialise();
   if(typeof applyAppearance==='function'&&figures.P)applyAppearance(readAppearance());
   form.addEventListener('change',previewNotes);
   form.addEventListener('change',event=>{
@@ -1309,7 +1310,7 @@ function renderBookPage(index){
   const body=$('bookBody');
   body.replaceChildren();
   for(const section of pages[index].sections){
-    body.append(el('h3',{className:section.today?'':'unused'},[section.title+' ',el('small',{textContent:section.ref+(section.note?' '+section.note:'')})]));
+    body.append(el('h3',{className:section.today?'':'unused'},[section.title+' ',el('small',{},[el('span',{className:'ref',textContent:section.ref+' '}),section.note||''])]));
     for(const text of section.lines){
       const button=el('button',{type:'button',className:'line'+(section.today?'':' unused'),textContent:text,disabled:!active});
       button.onclick=()=>answer(text,button);
@@ -2131,7 +2132,7 @@ function finishGame(){
     el('td',{},[iconNode(GameIcons.iconFor(typeof entry.expected==='string'?entry.expected:entry.title||'',entry.kind))]),
     el('td',{textContent:entry.title||''}),
     el('td',{textContent:entry.kind==='penalty'?'':entry.correct?displayAnswer(entry.expected):'Expected: '+displayAnswer(entry.expected)+(entry.timedOut?' (time ran out)':'. You: '+(entry.answer??''))}),
-    el('td',{className:'small',textContent:entry.ref||''}),
+    el('td',{className:'small ref',textContent:entry.ref||''}),
     el('td',{textContent:String(entry.points??0)})]));
   $('summaryLog').replaceChildren(el('table',{},[el('tbody',{},rows)]));
   const scores=loadScores();

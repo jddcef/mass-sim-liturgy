@@ -387,6 +387,16 @@ const G=name=>run(name);
   const list=G('practiceRouteRound')(1);
   same([G('practiceRouteResult')(list,[1,1,1,1,1,1]).correct,G('practiceRouteResult')(list,[1,2,0,1,1,1]).correct],[12,9]);
 }
+// Sources stay out of the game's sentences unless they are switched on
+{
+  const plain=G('withoutSources');
+  for(const [text,want] of [
+    ['Omitted (Lent; GIRM 53).','Omitted (Lent).'],['Put everything away (GIRM 105).','Put everything away.'],
+    ['No Creed (Roman Missal, Holy Thursday, n. 13).','No Creed.'],['Omitted (already commemorated in the entrance rites; Missal n. 17)','Omitted (already commemorated in the entrance rites)'],
+    ['Violet (black or, where permitted, white are also allowed: OCF 39)','Violet (black or, where permitted, white are also allowed)'],
+    ['A star (Matthew 2:9)','A star (Matthew 2:9)'],['Place the Roman Missal (on the left)','Place the Roman Missal (on the left)'],
+    ['Alb (or cassock and surplice)','Alb (or cassock and surplice)']])assert.equal(plain(text),want);
+}
 // MG09: the sound desk
 {
   const round=G('practiceDeskRound'),answer=G('practiceDeskAnswer'),moments=G('PRACTICE_DESK_MOMENTS');

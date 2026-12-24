@@ -459,3 +459,6 @@ body.game #stepHeading #part3d { flex:none; font-size:10.5px; }
   body.game #viewport { height:calc(100dvh - var(--header,56px) - 46px); }
   #decision { max-height:70%; }
 }
+
+/* Sources (GIRM and other paragraph numbers) show only when switched on in the menu. */
+body:not(.showSources) :is(.ref,#reference3d,#trailerRef) { display:none; }
