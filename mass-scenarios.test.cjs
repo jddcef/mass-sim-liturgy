@@ -718,6 +718,19 @@ vm.runInContext(fs.readFileSync('mass-rite-exposition.js','utf8')+'\n'+fs.readFi
   buildScenario({});
   console.log('Passed '+thursdayCount+' Holy Thursday scenarios and '+thursdayFrames+' sampled frames.');
 
+  // At the Collect the Priest prays from the Missal, so the server has brought it before he extends his hands and reads.
+  for(const day of ['','candlemas','palmSunday','ashWednesday','holyThursday','bishop','confirmation','nativity','baptism','funeral'])
+  for(let serverCount=1;serverCount<=5;serverCount++)for(const deacon of [true,false])for(const incense of [true,false])for(const gloria of [true,false]){
+    buildScenario({serverCount,deacon,incense,gloria,...(day&&{[day]:true})});
+    const collect=STEPS.find(s=>s.key===8),where=[day||'ordinary Mass',serverCount+' servers',deacon?'Deacon':'no Deacon',incense?'incense':'no incense',gloria?'Gloria':'no Gloria'].join(', ');
+    const brings=segs(collect.mv?.S).find(walk=>walk.p.at(-1).join()==='540,82');
+    if(!brings)continue;
+    const reads=collect.say.find(([who,text])=>who==='P'&&!/^Let us pray/.test(text));
+    assert.ok(brings.b<=reads[2]&&brings.b<=collect.orans.P[0][0],'the Priest prays before the Missal is there: '+where);
+    assert.ok(collect.say.every(([, ,a,b],i)=>a<b&&(!i||a>=collect.say[i-1][3])),'the words of the Collect follow one another: '+where);
+  }
+  buildScenario({});
+
   // Good Friday: silent entrance and prostration before bare altar, Passion of St John in parts,
   // Solemn Intercessions, Showing and Adoration of the Holy Cross, Communion from reserved Sacrament,
   // Prayer over the People, silent departure. Strictly no Gloria, Creed, bells, or Eucharistic Prayer.

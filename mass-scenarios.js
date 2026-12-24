@@ -939,6 +939,9 @@ function missalAfterThurible(collect){
   for(const role of ['P','D'])if(collect.mv[role])segs(collect.mv[role])[0].b=.24;
   putThuribleDown(collect,[],.2,.29,M([[850,100]],.33,.38),M([[540,82]],.42,.55),M([[850,100]],.88,.96),M([HOME.S],.96,1));
   collect.props.missal[0]={by:'S',t:.39};
+  // The silent prayer lasts until the book is there; only then does the Priest extend his hands and read.
+  for(const entry of collect.say)if(entry[0]==='P'&&entry[2]===.4)entry[2]=.57;else if(entry[0]==='ppl'&&entry[3]===.38)entry[3]=.55;
+  collect.orans={...collect.orans,P:[[.57,.82]]};
 }
 
 // The blessing at the back of the church (Candlemas, Palm Sunday) with incense and one to four altar servers:
