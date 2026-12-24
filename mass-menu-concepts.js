@@ -848,10 +848,10 @@ window.SetupMenus=(()=>{
     keepOwnSetup(null);
     writeSetup(values);
   }
-  form.addEventListener('submit',()=>{cardRunning=cardStarting;});
+  // Captured, so it is known before the game starts and the observer below sees the menu close.
+  form.addEventListener('submit',()=>{cardRunning=cardStarting;},true);
   function followSetupVisibility(){
-    if(!setupModal.hidden)restoreOwnSetup();
-    else if(cardRunning&&!ownSetup){
+    if(setupModal.hidden&&cardRunning&&!ownSetup){
       // Back to a game begun from a card, without starting another.
       keepOwnSetup({...formValues(),role:chosenRole(),level:chosenLevel()});
       fillFromCard(cardRunning);
@@ -1141,6 +1141,8 @@ window.SetupMenus=(()=>{
   }
 
   function syncHud(){
+    // At once, not from the observer below: The Path and the trailer choose a celebration right after opening the menu.
+    if(!setupModal.hidden)restoreOwnSetup();
     const hudMode=isHud(layout);
     const active=hudMode&&!setupModal.hidden;
     setupModal.classList.toggle('hudMode',hudMode);
