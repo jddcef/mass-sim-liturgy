@@ -317,7 +317,7 @@ function isObjectVisible(obj){
   for(let cur=obj;cur;cur=cur.parent)if(!cur.visible)return false;
   return true;
 }
-function updateWallFade(dt=1/60){
+function updateWallFade(dt=1/60,snap=false){
   if(!fadingWalls.length)return;
   const from=camera3d.position,to=controls.target;
   const length=from.distanceTo(to);
@@ -329,7 +329,7 @@ function updateWallFade(dt=1/60){
     const blocking=wall.box.containsPoint(from)||(!!ray.intersectBox(wall.box,hit)&&hit.distanceTo(from)<length-.05);
     const goal=blocking?.14:1,m=wall.mesh.material;
     if(m.opacity===goal)continue;
-    const opacity=m.opacity+(goal-m.opacity)*(1-Math.exp(-9*dt));
+    const opacity=m.opacity+(goal-m.opacity)*(snap?1:1-Math.exp(-9*dt));
     m.opacity=Math.abs(goal-opacity)<.01?goal:opacity;
     m.depthWrite=m.opacity===1;
   }
@@ -1258,10 +1258,10 @@ function activityView(){
   };
 }
 
-function updateFollow(dt){
+function updateFollow(dt,snap){
   if(cameraMode==='action'){
     const view=activityView();
-    if(calmMotion()){
+    if(snap){
       camera3d.position.copy(view.position);controls.target.copy(view.target);cameraSpeed=null;
       return;
     }
@@ -1534,7 +1534,7 @@ function renderFrame(dt=1/60){
   const step=STEPS[cur3d];
   const corpus=scenario.options.rite==='corpus';
   const doorTurn=((step.tabernacle||[]).some(([a,b])=>progress3d>=a&&progress3d<=b)||step.key===34.5&&progress3d>=.43&&progress3d<=.57||step.key===36&&progress3d>=.24&&progress3d<=.33)?-1.2:0;
-  if(tabernacleDoor)tabernacleDoor.rotation.y+=(doorTurn-tabernacleDoor.rotation.y)*(snapScene?1:1-Math.exp(-6*dt));
+  if(tabernacleDoor)tabernacleDoor.rotation.y+=(doorTurn-tabernacleDoor.rotation.y)*(snapScene||calmMotion()?1:1-Math.exp(-6*dt));
   const elapsed=stepStart[cur3d]+step.dur*progress3d;
   // The clock of the rite slows down while it waits for somebody walking, and stops while a line is spoken; swinging,
   // breathing and smoke go on. When the viewer pauses they stop too.
@@ -1640,7 +1640,7 @@ function renderFrame(dt=1/60){
   sceneLabels.forEach(l=>{l.visible=showLabels;});
   objects.bell.position.copy(world([660,245]));
   if(typeof gameBeforeRender==='function')gameBeforeRender(dt,positions,spots);
-  const snapped=snapScene;
+  const snapped=snapScene,atOnce=snapped||calmMotion();
   settleScene(dt,propStates,hostRaised);
   // The smoke rises from where the thurible is seen.
   smokeParticles.forEach((particle,i)=>{
@@ -1654,7 +1654,7 @@ function renderFrame(dt=1/60){
   });
   updateTraining();
   const trailerActive=typeof MassTrailer!=='undefined'&&MassTrailer.isActive();
-  if(!performanceCheck&&!trailerActive)updateFollow(dt);
+  if(!performanceCheck&&!trailerActive)updateFollow(dt,atOnce);
   if(!trailerActive)controls.update();
   if(performanceCheck){
     camera3d.position.set(18,17,23);controls.target.set(0,1,-1);camera3d.fov=45;
@@ -1664,7 +1664,7 @@ function renderFrame(dt=1/60){
     MassTrailer.overrideCamera(dt);
   }else if(typeof gameCameraOverride==='function')gameCameraOverride(dt);
   showCamera(dt,snapped||!!performanceCheck||trailerActive||typeof PracticeRoom!=='undefined'&&PracticeRoom.isOpen());
-  updateWallFade(dt);
+  updateWallFade(dt,atOnce);
   updateSanctuaryRipples(performance.now());
   if(typeof updateParishPreview==='function')updateParishPreview(dt);
   // Returns how much of the church the frame left visible (1 unless highlight mode faded it).
