@@ -499,7 +499,7 @@ const G=name=>run(name);
   const reply=s=>s.phase==='answer'?'need:'+s.beats[s.index].sign.need:s.phase==='message'?'errand:'+s.beats[s.index].message.to:s.phase!=='watch'?'resume':'';
   const good=s=>reply(s)||(s.mode==='assisted'?s.turns[s.turn].sign?'notice':'part':s.signal?'notice':'');
   for(const mode of ['slow','standard','assisted'])for(let seed=0;seed<4;seed++){
-    const r=result(play(mode,good,seed));assert.equal(r.correct,r.total);assert.ok(r.details.every(d=>d.correct));
+    const r=result(play(mode,good,seed));assert.equal(r.correct,r.total);assert.ok(r.details.every(d=>d.correct&&/first time/.test(d.text)));
   }
   const late=play('slow',s=>reply(s)||(s.signal?.stage===2?'notice':'')),rl=result(late);
   assert.equal(rl.correct,12,'seen at the second sign: two points of three');assert.match(rl.details[0].text,/second time/);
@@ -513,6 +513,12 @@ const G=name=>run(name);
   s=act(s,'notice');assert.equal(s.phase,'answer');assert.equal(act(s,'notice'),s);assert.equal(act(s,'resume'),s);assert.equal(tick(s,1),s,'the Mass waits for the answer');
   // Looking away: he may give a sign meanwhile, and it cannot be answered before looking back.
   s=create('slow',4);while(!s.done&&!s.distraction){s=tick(s,1/30);if(s.phase!=='watch')s=act(s,'resume');}
+  // A prayer begins: the distraction ends and the player looks back.
+  for(const extra of [{away:2},{distraction:{kind:'bird',left:4}}]){
+    const c=create('slow',4),i=c.beats.findIndex(b=>b.id==='collect')-1;
+    const next=tick({...c,index:i,time:c.beats[i].dur-.01,...extra},1/30);
+    same([next.index,next.away,next.distraction],[i+1,0,null]);
+  }
   s=act(s,'look');assert.ok(s.away>0&&s.looks===1&&!s.distraction);assert.equal(act(s,'notice'),s);assert.equal(act(s,'back').away,0);
 }
 

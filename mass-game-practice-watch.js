@@ -73,7 +73,8 @@ Object.assign(PracticeGames,(()=>{
         if(part.region!=='head')continue;
         for(let i=0;i<p.count;i++){
           if(Math.abs(p.getY(i)-1.76)>.004||p.getX(i)*m<.02||p.getX(i)*m>.045||p.getZ(i)<.03)continue;
-          if(c.getX(i)+c.getY(i)+c.getZ(i)>.02)continue;
+          // This version of three.js gives the stored whole numbers of a normalised attribute.
+          if((c.getX(i)+c.getY(i)+c.getZ(i))/(c.normalized?65535:1)>.02)continue;
           if(!best||p.getZ(i)>best.z)best=S.V(p.getX(i),p.getY(i),p.getZ(i));
         }
       }
@@ -113,7 +114,7 @@ Object.assign(PracticeGames,(()=>{
     bookEyes(g,k){meet(g);if(k>1&&k<2.3){g.headYaw=-.3;g.headPitch=.1;g.eyeYaw=-.25;g.eyePitch=.62;}},
     bookHead(g,k){meet(g,true);if(k>1&&k<2.3){g.headYaw=-.5;g.headPitch=.5;g.eyeYaw=0;g.eyePitch=.2;}},
     bookHands(g,k){meet(g,true);if(k>.35&&k<2.8)both(g,k<.85||k>1.7&&k<2.1?'bookShut':'bookOpen');},
-    lightEyes(g,k){meet(g);if(k>1&&k<2.3){g.headYaw=-.34;g.headPitch=-.1;g.eyeYaw=-.3;g.eyePitch=-.6;}},
+    lightEyes(g,k){meet(g);if(k>1&&k<2.3){g.headYaw=-.36;g.headPitch=-.2;g.eyeYaw=-.3;g.eyePitch=-.3;}},
     lightHead(g,k){meet(g,true);if(k>1&&k<2.3){g.headYaw=-.45;g.headPitch=-.5;g.eyeYaw=0;g.eyePitch=-.25;}},
     lightHand(g,k){meet(g,true);if(k>.5&&k<2.6)g.right=ARMS.upward;if(k>1.1&&k<1.9){g.headPitch=-.3;g.headYaw=-.6;}},
     ear(g,k){meet(g,true);g.headYaw=-.62;g.eyeYaw=-.42;if(k>.4&&k<2.7)g.right=ARMS.ear;},
@@ -131,7 +132,7 @@ Object.assign(PracticeGames,(()=>{
     option:paceOption(),
     start(c){
       const S=c.S,V=S.V,still=c.option==='assisted';
-      let state=practiceWatch(c.option,c.seed),shown=-1,shownPart='',over=false,busy=false,since=9,gesture='',signAt=-1,signId='',strong=false,near=true,bird=0,sayFor=0,call=null;
+      let state=practiceWatch(c.option,c.seed),shown=-1,shownPart='',over=false,busy=false,since=9,gesture='',signAt=-1,signId='',strong=false,turning=false,near=true,bird=0,sayFor=0,call=null;
       // He looks along the church, to the right. The player's place is in front of the screen.
       const SPOTS={chair:-1.75,altar:-.22};
       PracticeStage.church(S,{wall:-3.3,crucifix:false});
@@ -203,7 +204,7 @@ Object.assign(PracticeGames,(()=>{
       const tell=(text,kind,time)=>{c.say(text,kind);sayFor=time;};
       // Nothing can be tapped while the view turns, so that a quick second tap never answers the next question.
       function notice(){
-        if(over||busy||state.phase!=='watch'||state.away>0)return;
+        if(over||busy||turning||state.phase!=='watch'||state.away>0)return;
         const before=state;state=practiceWatchAct(state,'notice');
         if(state===before)return;
         if(state.phase==='watch'){c.cue('bad');tell(state.message,'bad',3.4);return;}
@@ -274,6 +275,8 @@ Object.assign(PracticeGames,(()=>{
       function play(){
         const turn=state.turns[state.turn],b=state.beats[turn.beat];since=0;gesture='';signId='';
         if(turn.sign)begin(b);else gesture=b.gesture;
+        // For those who listen: what he does, but not whether it is a sign.
+        spoken.textContent=turn.sign?b.sign.text+'.':PRACTICE_WATCH_GESTURES[b.gesture].split('. ')[0].replace(/\.$/,'')+'.';
       }
       function begin(b){
         signId=b.sign.id;signAt=S.clock;strong=false;gesture='';
@@ -294,16 +297,22 @@ Object.assign(PracticeGames,(()=>{
         c.task('You are not watching the Priest!','');tell(DISTRACTIONS[kind].told,'hint',3);
         c.dock([{text:'Look back at the Priest',kind:'primary',icon:'eye',act:()=>{if(!busy&&state.away>0){state=practiceWatchAct(state,'back');lookBack();}}}],{columns:1});
       }
-      function lookBack(){const b=state.beats[state.index];hush();close(700);c.task(b.words,b.part);watchDock();}
+      function lookBack(){
+        const b=state.beats[state.index];hush();c.dock([]);close(700);c.task(b.words,b.part);turning=true;
+        // The button returns when he is in view again.
+        c.later(750,()=>{turning=false;if(!over&&!busy&&state.phase==='watch'&&!state.away)watchDock();});
+      }
       function end(){
         over=true;c.dock([]);endCall();c.progress(1,1);c.task('\u201CGo in peace.\u201D \u201CThanks be to God.\u201D','');close(900);
         const r=practiceWatchResult(state),seen=state.marks.filter(m=>!m.missed).length;
         c.later(1500,()=>c.finish({...r,note:'You saw '+seen+' of his '+state.marks.length+' signs'+(state.looks?', and looked away '+(state.looks===1?'once':state.looks+' times'):'')+'.'}));
       }
+      const spoken=document.createElement('p');spoken.className='practiceSpoken';spoken.setAttribute('aria-live','polite');
+      document.getElementById('practiceRoom').append(spoken);
       moment();watchDock();S.orbit.on=false;
       if(still){busy=true;c.later(700,()=>{busy=false;play();});}
       return {
-        stop(){for(const a of [priest,...cast])a.dispose();},
+        stop(){spoken.remove();for(const a of [priest,...cast])a.dispose();},
         key(k,down){if(!down||k!==' '||still)return false;notice();return true;},
         update(dt){
           if(!still&&!over&&!busy){
@@ -344,7 +353,7 @@ Object.assign(PracticeGames,(()=>{
             p.update(dt);
           }
           if(bird>0){
-            bird+=dt/6;if(bird>=1){bird=0;dove.visible=false;}
+            bird+=dt/(b.quiet?1.8:4.8);if(bird>=1){bird=0;dove.visible=false;}
             else{dove.position.set(-3.6+bird*7,1.95+Math.sin(bird*9)*.16,-1.7);for(const {w,s} of wings)w.rotation.x=s*Math.sin(S.clock*17)*.75;}
           }
           for(const f of flames)f.userData.flicker(S.clock);

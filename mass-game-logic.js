@@ -2914,6 +2914,8 @@ function practiceWatchTick(state,seconds){
   if(now(beat.signAt))s.signal={stage:1,left:WATCH_WINDOW[s.mode]};
   else if(s.time>=beat.dur){
     if(s.index+1<s.beats.length)Object.assign(s,{index:s.index+1,time:0,gesture:-9});else s.done=true;
+    // Nothing keeps the player from a prayer.
+    if(s.beats[s.index].quiet)Object.assign(s,{distraction:null,away:0});
   }
   return s;
 }
@@ -2967,7 +2969,7 @@ function practiceWatchAct(state,action){
 function practiceWatchResult(state){
   const signs=state.marks.length*3,quiet=state.turns.filter(t=>!t.sign).length;
   const about=m=>state.beats[m.beat].part+': '+state.beats[m.beat].sign.text.replace(/^H/,'h')+'. ';
-  const details=state.marks.map(m=>({correct:m.points===3,text:about(m)+(m.missed?'You did not see it.':!m.right?'That meant: '+PRACTICE_WATCH_NEEDS[state.beats[m.beat].sign.need].name.toLowerCase()+(state.beats[m.beat].message?', and do what he asks.':'.'):'You saw it the second time.')}));
+  const details=state.marks.map(m=>({correct:m.points===3,text:about(m)+(m.missed?'You did not see it.':!m.right?'That meant: '+PRACTICE_WATCH_NEEDS[state.beats[m.beat].sign.need].name.toLowerCase()+(state.beats[m.beat].message?', and do what he asks.':'.'):m.points===3?'You saw it the first time.':'You saw it the second time.')}));
   for(const f of state.falses)details.push({correct:false,text:state.beats[f.beat].part+': no sign. '+f.text,ref:state.beats[f.beat].ref});
   return {correct:state.points,total:signs+(state.mode==='assisted'?quiet:state.falses.length),details};
 }
