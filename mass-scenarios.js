@@ -478,9 +478,10 @@ function buildMassScenario(requested){
     return 'Altar server '+(team.indexOf(role)+1)+': processional candle.';
   });
   // A Funeral Mass is celebrated in violet here (black or, where permitted, white are also allowed: OCF 39),
-  // and Good Friday in red (Roman Missal, Good Friday, n. 5), whatever the colour of the coming Sunday.
-  const ownColour=options.funeral?FUNERAL_VIOLET:options.goodFriday?VESTMENT_COLOURS.red.hex:'';
-  const vesture=ownColour?{role:'P',roles:['P','D'],cope:false,recolour:true,colour:ownColour}:undefined;
+  // and Good Friday in red (Roman Missal, Good Friday, n. 5), whatever the vestment setting. The other days with
+  // a colour of their own (properColour) give way to a colour that the player chose in the settings.
+  const fixedColour=options.funeral?FUNERAL_VIOLET:options.goodFriday?VESTMENT_COLOURS.red.hex:'';
+  const vesture=fixedColour?{role:'P',roles:['P','D'],cope:false,recolour:true,colour:fixedColour}:undefined;
   return {options,visible,assignments,team,vesture};
 }
 
@@ -2743,8 +2744,23 @@ function nextSunday(date=new Date()){
   return day;
 }
 const DAY_MS=864e5;
+const PASCHAL_TRIDUUM='The Sacred Paschal Triduum';
 const daysBetween=(a,b)=>Math.round((Date.UTC(b.getFullYear(),b.getMonth(),b.getDate())-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/DAY_MS);
-// Season and colour of a Sunday, with the commonly used colour for the day.
+// Celebrations with a colour of their own, whatever the season (GIRM 346-347; Roman Missal, proper of each day).
+const PROPER_COLOURS={goodFriday:'red',palmSunday:'red',ashWednesday:'purple',holyThursday:'white',nativity:'white',candlemas:'white',confirmation:'red',funeral:'purple'};
+const properColour=options=>PROPER_COLOURS[Object.keys(PROPER_COLOURS).find(day=>options?.[day])]||'';
+// A Mass with neither Gloria, Creed nor second reading is a weekday Mass (GIRM 53, 68, 357).
+const isWeekdayMass=options=>(options?.rite||'mass')==='mass'&&!properColour(options)&&!options?.baptism&&!options?.bishop&&
+  options?.gloria===false&&options.creed===false&&options.secondReading===false;
+// The day whose season the vestments follow: today for a weekday Mass, otherwise the coming Sunday.
+// Rose belongs to the Sunday only, so its weekdays are violet.
+function vestmentDay(options,today=new Date()){
+  const weekday=isWeekdayMass(options),day=liturgicalDay(weekday?today:nextSunday(today));
+  const colour=properColour(options)||(weekday&&day.colour==='rose'?'purple':day.colour);
+  return {...day,colour,hex:VESTMENT_COLOURS[colour].hex,colourName:VESTMENT_COLOURS[colour].name,proper:!!properColour(options)};
+}
+// Season and colour of a day, with the commonly used colour. Weekdays have the colour of their season;
+// feasts and memorials during the week are not known here.
 function liturgicalDay(date){
   const y=date.getFullYear();
   const easter=easterSunday(y);
@@ -2763,10 +2779,14 @@ function liturgicalDay(date){
   if(daysBetween(date,baptism)>=0)return info('Christmas','Christmas season (to the Baptism of the Lord)','white');
   if(since<-7&&since>=-46)return since===-21?info('Lent','Fourth Sunday of Lent (Laetare)','rose'):info('Lent','Lent','purple');
   if(since===-7)return info('Lent','Palm Sunday of the Passion of the Lord','red');
+  // Lent runs up to the evening Mass of Holy Thursday, where the Paschal Triduum begins.
+  if(since>-7&&since<=-3)return info('Lent','Holy Week','purple');
+  if(since===-2)return info(PASCHAL_TRIDUUM,'Friday of the Passion of the Lord (Good Friday)','red');
+  if(since===-1)return info(PASCHAL_TRIDUUM,'Holy Saturday','purple');
   if(since>=0&&since<49)return info('Easter','Easter season','white');
   if(since===49)return info('Easter','Pentecost','red');
   if(since===56)return info('Ordinary Time','The Most Holy Trinity','white');
   if(since===63)return info('Ordinary Time','The Most Holy Body and Blood of Christ','white');
   return info('Ordinary Time','Ordinary Time','green');
 }
-if(typeof module!=='undefined')module.exports={...(module.exports||{}),CRUCIFIX_PLACES,CROSS_STANDS,incensedCross,altarCircuit,easterSunday,nextSunday,liturgicalDay,VESTMENT_COLOURS};
+if(typeof module!=='undefined')module.exports={...(module.exports||{}),CRUCIFIX_PLACES,CROSS_STANDS,incensedCross,altarCircuit,easterSunday,nextSunday,liturgicalDay,vestmentDay,properColour,isWeekdayMass,VESTMENT_COLOURS};

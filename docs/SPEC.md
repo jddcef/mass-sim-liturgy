@@ -154,8 +154,8 @@ startup must appear **before** the `<script>` tags in the HTML.
     lantern style, with Auto choosing one per game. It follows the tabernacle
     unless placed with the layout editor. It is unlit when the tabernacle is
     empty (the Evening Mass of the Lord's Supper and Good Friday).
-  - Windows, floor, vestment colour (defaults to the season of the coming
-    Sunday) and server robes.
+  - Windows, floor, vestment colour (defaults to the celebration's own
+    colour, else the season of the coming Sunday, or of today at a weekday Mass) and server robes.
   - Parish preparation: a named profile separates church layout from the
     celebration. The initial template has a fixed rectangular shell, one
     sanctuary level and a right-hand sacristy. It supports six furniture

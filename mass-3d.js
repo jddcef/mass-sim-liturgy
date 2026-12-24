@@ -601,7 +601,7 @@ function applyAppearance(a){
     refreshFurniture();
     if(featuresReady)refreshLayoutFields();
   }
-  const day=liturgicalDay(nextSunday(new Date()));
+  const day=vestmentDay(scenario?.options);
   const colour=a.vestment==='season'?day.hex:(VESTMENT_COLOURS[a.vestment]||VESTMENT_COLOURS.green).hex;
   recolour(figures.P,colour);
   recolour(figures.D,colour);
@@ -612,8 +612,9 @@ function applyAppearance(a){
   if(funeralGroup)funeralGroup.visible=!!scenario?.options?.funeral;
   const note=$('vestmentNote');
   if(note){
-    const date=nextSunday(new Date()).toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
-    note.textContent='Next Sunday ('+date+'): '+day.name+', '+day.colourName.toLowerCase()+'. Simplified Sunday calendar; override for local feasts. Rose is optional.';
+    const date=nextSunday(new Date()).toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}),sunday=liturgicalDay(nextSunday(new Date()));
+    note.textContent='Next Sunday ('+date+'): '+sunday.name+', '+sunday.colourName.toLowerCase()+'. A weekday Mass follows today\u2019s season, and days such as Palm Sunday or Christmas have their own colour. '+
+      'Simplified calendar; override for local feasts. Rose is optional.';
   }
   for(const role of ALB_ROLES){
     const figure=figures[role];

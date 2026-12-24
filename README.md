@@ -54,8 +54,8 @@ Browse celebrations through lightly tinted **liturgical-year groups**, with
 feasts, sacraments, funerals and Eucharistic worship alongside them. The native
 celebration selector is grouped too. Advent and Easter-specific celebrations
 are not yet available; general Mass presets do not supply seasonal propers.
-Ordinary Time returns after Pentecost. Colours are navigation cues, not
-automatic changes to vestments.
+Ordinary Time returns after Pentecost. The colours of the groups are navigation
+cues; the vestments follow the celebration itself.
 
 Under **Fine-tune celebration & church**, special features appear only for
 the selected celebration or an existing custom setup that uses them. Christmas,
@@ -589,10 +589,12 @@ Both the game and the 3D explorer have **appearance options**: servers' robe
 and cincture colours (white by default), no cincture if preferred, and an
 optional pectoral cross on the senior/general server. This cross is a local
 custom option, not a universal prescription. Priest and Deacon vestments
-default to the coming Sunday's season (today when it is Sunday), with a manual
-colour override. The simplified calendar includes Gaudete/Laetare rose,
-which is optional, and some major Sunday feasts; override it for local
-calendars. The main crucifix has a corpus by default. Sanctuary windows can
+default to the colour of the celebration: its own on days such as Palm Sunday, Ash
+Wednesday, Holy Thursday, Christmas, Candlemas and Confirmation, today's season at a
+weekday Mass, and otherwise the coming Sunday's (today when it is Sunday). You can
+choose another colour by hand, except on Good Friday and at a Funeral Mass. The
+simplified calendar includes Gaudete/Laetare rose, which is optional, and some
+major Sunday feasts; override it for local calendars. The main crucifix has a corpus by default. Sanctuary windows can
 be stained glass (default), fine leaded grids or plain glass; the floor defaults
 to warm sandstone, with terracotta, slate and pale marble alternatives. The
 gold tabernacle defaults to a separate plinth behind the altar; choose left,

@@ -3152,6 +3152,7 @@ function liturgicalBreviary(options={},date=new Date()){
   }else{
     const preset=matchingPreset(o);
     const day=typeof liturgicalDay==='function'?liturgicalDay(date):{season:'Ordinary Time',name:'Ordinary Time',colour:'green'};
+    const alleluia=!['Lent','The Sacred Paschal Triduum'].includes(day.season);
     if(preset==='solemnity'){
       title='Solemnity of the Lord';
       season='Solemnity';
@@ -3163,7 +3164,7 @@ function liturgicalBreviary(options={},date=new Date()){
       acclamation='Alleluia';
       creed='Niceno-Constantinopolitan Creed';
       blessing='Solemn Blessing';
-    }else if(preset==='weekday'){
+    }else if(preset==='weekday'||(typeof isWeekdayMass==='function'&&isWeekdayMass(o))){
       title='Weekday Mass';
       season=day.season||'Ordinary Time';
       rank='Weekday (Ferial)';
@@ -3171,7 +3172,7 @@ function liturgicalBreviary(options={},date=new Date()){
       preface='Common Preface (or seasonal)';
       penitentialAct={A:'Confiteor (Form A)',C:'Invocations (Form C)',sprinkling:'Sprinkling rite'}[o.introductory]||'Confiteor';
       gloria='Omitted (Weekday; GIRM 53)';
-      acclamation=day.season==='Lent'?'Lenten verse without Alleluia':'Alleluia';
+      acclamation=alleluia?'Alleluia':'Lenten verse without Alleluia';
       creed='Omitted (Weekday; GIRM 68)';
       blessing='Simple Blessing';
     }else{
@@ -3182,12 +3183,14 @@ function liturgicalBreviary(options={},date=new Date()){
       preface='Preface of Sundays in Ordinary Time (or seasonal)';
       penitentialAct={A:'Confiteor (Form A)',C:'Invocations (Form C)',sprinkling:'Blessing and Sprinkling of Holy Water'}[o.introductory]||'Confiteor (Form A)';
       gloria=o.gloria?'Sung':'Omitted';
-      acclamation=season==='Lent'?'Lenten verse without Alleluia':'Alleluia';
+      acclamation=alleluia?'Alleluia':'Lenten verse without Alleluia';
       creed=o.creed?'Niceno-Constantinopolitan Creed':'Omitted';
       blessing=o.solemnBlessing?'Solemn Blessing':'Simple Blessing';
     }
   }
 
+  // The sheet and the ministers' vestments share one list of the days with a colour of their own.
+  if(typeof properColour==='function')colour=properColour(o)||colour;
   if(o.vestment&&o.vestment!=='season'){
     colour=o.vestment;
   }

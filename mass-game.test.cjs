@@ -2616,6 +2616,33 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
   assert.equal(weekdayLent.latinColour,'Violaceus');
   assert.ok(/without Alleluia/.test(weekdayLent.acclamation));
 
+  // Holy Week: Lent and violet up to Thursday, then the Triduum; no Alleluia before the Easter Vigil.
+  for(const day of ['2026-03-30','2026-03-31','2026-04-01','2026-04-02'])for(const preset of ['weekday','sunday']){
+    const sheet=breviary(presets[preset].fields,on(day));
+    same([sheet.season,sheet.colour],['Lent','purple'],day);
+    assert.ok(/without Alleluia/.test(sheet.acclamation),day);
+  }
+  for(const [day,colour] of [['2026-04-03','red'],['2026-04-04','purple']]){
+    const sheet=breviary(presets.weekday.fields,on(day));
+    same([sheet.season,sheet.colour],['The Sacred Paschal Triduum',colour],day);
+    assert.ok(/without Alleluia/.test(sheet.acclamation),day);
+  }
+  same([breviary(presets.weekday.fields,on('2026-04-06')).season,breviary(presets.weekday.fields,on('2026-04-06')).acclamation],['Easter','Alleluia']);
+
+  // The ministers wear the colour of the celebration, as the sheet says, whatever the coming Sunday.
+  const vestments=G('vestmentDay'),own={palmSunday:'red',goodFriday:'red',confirmation:'red',ashWednesday:'purple',funeralMass:'purple',
+    holyThursday:'white',nativity:'white',candlemas:'white'};
+  for(const [id,colour] of Object.entries(own))for(const day of ['2026-08-02','2026-04-05','2026-12-13']){
+    const {options}=setup('P',presets[id].fields),worn=vestments(options,on(day));
+    same([worn.colour,worn.proper],[colour,true],id+' on '+day);
+    assert.equal(breviary(presets[id].fields,on(day)).colour,colour,id+' on the sheet');
+  }
+  const worn=(id,day)=>vestments(setup('P',presets[id].fields).options,on(day)).colour;
+  // A weekday Mass follows its own day; a Sunday Mass the coming Sunday.
+  same(['2026-03-24','2026-03-31','2026-12-10','2026-04-04'].map(day=>worn('weekday',day)),['purple','purple','purple','purple']);
+  same(['2026-03-24','2026-03-31','2026-12-10','2026-08-03'].map(day=>worn('sunday',day)),['red','white','rose','green']);
+  assert.equal(worn('weekday','2026-12-13'),'purple','rose is for the Sunday only');
+
   const exp=breviary(presets.benediction.fields,ordinarySunday);
   assert.equal(exp.colour,'white');
   assert.equal(exp.season,'Eucharistic Worship');

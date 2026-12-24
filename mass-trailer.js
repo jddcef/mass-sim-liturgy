@@ -97,7 +97,7 @@ const MassTrailer=(()=>{
         hex=VESTMENT_COLOURS[vestmentOverride].hex;
       }else{
         const a=typeof readAppearance==='function'?readAppearance():{vestment:'season'};
-        const day=typeof liturgicalDay==='function'&&typeof nextSunday==='function'?liturgicalDay(nextSunday(new Date())):{hex:'#2e7d4f'};
+        const day=typeof vestmentDay==='function'?vestmentDay(scen?.options):{hex:'#2e7d4f'};
         hex=a.vestment==='season'?day.hex:(typeof VESTMENT_COLOURS!=='undefined'&&VESTMENT_COLOURS[a.vestment]?.hex)||day.hex;
       }
       recolour(figures.P,hex);
