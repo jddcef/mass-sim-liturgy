@@ -395,3 +395,9 @@ references. An apple for the fruit in Eden, a lily for Mary and a shell for Bapt
 are customs of Christian art, and are described as such. Where a crib stands in the
 church and when it is blessed could not be checked there, so the game does not say.
 The figures, medals and banners were made for this project.
+MG20 follows the General Instruction of the Roman Missal
+[189](https://www.magisterium.com/docs/db52efa7-5906-412d-b27c-ca92e0ce6c86/ref/189)
+(the acolyte goes to the Priest whenever necessary, and has a place from which this is easy) and
+[78](https://www.magisterium.com/docs/db52efa7-5906-412d-b27c-ca92e0ce6c86/ref/78)
+(all listen to the Eucharistic Prayer with reverence and in silence). No source prescribes
+the signs themselves; the game says so.

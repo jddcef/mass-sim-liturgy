@@ -469,10 +469,57 @@ const G=name=>run(name);
   assert.match(result({hung:all.slice(0,5)}).details[0].text,/5 of its 12 parts/);
 }
 
+// MG20: Watch the Priest
+{
+  const create=G('practiceWatch'),tick=G('practiceWatchTick'),act=G('practiceWatchAct'),result=G('practiceWatchResult'),stars=G('practiceStars');
+  const signs=G('PRACTICE_WATCH_SIGNS'),needs=G('PRACTICE_WATCH_NEEDS'),beats=G('PRACTICE_WATCH_BEATS'),gestures=G('PRACTICE_WATCH_GESTURES'),places=G('PRACTICE_WATCH_PLACES');
+  assert.throws(()=>create('fast',1),/Unsupported/);
+  for(const s of signs)assert.ok(needs[s.need]&&/look|eyes went to you/.test(s.text),s.id+' starts with a look at the player');
+  for(const b of beats)assert.ok(gestures[b.gesture],b.id);
+  // No sign is possible while he prays, above all in the Eucharistic Prayer.
+  for(const id of ['collect','eucharistic','blessing'])same(beats.find(b=>b.id===id).needs,[],id);
+  for(let seed=0;seed<60;seed++)for(const mode of ['slow','standard','assisted']){
+    const s=create(mode,seed),own=s.beats.filter(b=>b.sign);
+    assert.equal(own.length,mode==='standard'?7:6);same([...new Set(own.map(b=>b.sign.need))].sort(),['book','come','light','sound']);
+    for(const b of s.beats){
+      if(b.quiet)assert.ok(!b.sign&&!b.distraction,b.id+' stays free of signs and distractions');
+      assert.ok(b.dur>b.gestureAt+3);
+      if(!b.sign)continue;
+      assert.ok(beats.find(x=>x.id===b.id).needs.includes(b.sign.need));
+      assert.ok(Math.abs(b.signAt-b.gestureAt)>=3.6,'a sign is clear of the gesture beside it');
+      assert.equal(!!b.message,b.sign.need==='come');
+      if(b.message){assert.equal(new Set(b.message.options).size,3);assert.ok(b.message.options.includes(b.message.to)&&b.message.options.every(o=>places[o]));}
+      assert.ok(!(b.sign.need==='book'&&b.gesture==='page'),'he cannot turn the page of a missing book');
+    }
+    if(mode==='assisted'){assert.equal(s.turns.filter(t=>t.sign).length,6);assert.ok(s.turns.some(t=>!t.sign&&s.beats[t.beat].id==='eucharistic'));}
+  }
+  same(create('slow',3),create('slow',3));
+  // player(state) returns an action or nothing.
+  const play=(mode,player,seed=4)=>{let s=create(mode,seed),guard=0;while(!s.done&&guard++<60000){const a=player(s);if(a)s=act(s,a);s=tick(s,1/30);}assert.ok(s.done,mode+' ends');return s;};
+  const reply=s=>s.phase==='answer'?'need:'+s.beats[s.index].sign.need:s.phase==='message'?'errand:'+s.beats[s.index].message.to:s.phase!=='watch'?'resume':'';
+  const good=s=>reply(s)||(s.mode==='assisted'?s.turns[s.turn].sign?'notice':'part':s.signal?'notice':'');
+  for(const mode of ['slow','standard','assisted'])for(let seed=0;seed<4;seed++){
+    const r=result(play(mode,good,seed));assert.equal(r.correct,r.total);assert.ok(r.details.every(d=>d.correct));
+  }
+  const late=play('slow',s=>reply(s)||(s.signal?.stage===2?'notice':'')),rl=result(late);
+  assert.equal(rl.correct,12,'seen at the second sign: two points of three');assert.match(rl.details[0].text,/second time/);
+  const asleep=play('slow',reply);
+  same([result(asleep).correct,asleep.marks.every(m=>m.missed),stars(result(asleep).correct,result(asleep).total)],[0,true,1]);
+  // Tapping all the time is not a way to three stars.
+  const mash=play('standard',s=>reply(s)||'notice');assert.ok(mash.falses.length>5&&stars(result(mash).correct,result(mash).total)<3);
+  // A quick second tap costs nothing, and does not answer the next question.
+  let s=create('slow',4);s=act(s,'notice');assert.equal(s.falses.length,1);assert.equal(act(s,'notice'),s);
+  while(!s.signal)s=tick(s,1/30);
+  s=act(s,'notice');assert.equal(s.phase,'answer');assert.equal(act(s,'notice'),s);assert.equal(act(s,'resume'),s);assert.equal(tick(s,1),s,'the Mass waits for the answer');
+  // Looking away: he may give a sign meanwhile, and it cannot be answered before looking back.
+  s=create('slow',4);while(!s.done&&!s.distraction){s=tick(s,1/30);if(s.phase!=='watch')s=act(s,'resume');}
+  s=act(s,'look');assert.ok(s.away>0&&s.looks===1&&!s.distraction);assert.equal(act(s,'notice'),s);assert.equal(act(s,'back').away,0);
+}
+
 // MG04, MG05, MG08, MG13 and expanded practice metadata
 {
   const games=G('PRACTICE_GAMES'),meta=G('PRACTICE_GAME_META'),icons=G('GameIcons').PATHS;
-  same(games.map(g=>g[0]),['MG01','MG02','MG03','MG04','MG05','MG06','MG07','MG08','MG09','MG10','MG11','MG12','MG13','MG14','MG15','MG16','MG17','MG18','MG19']);
+  same(games.map(g=>g[0]),['MG01','MG02','MG03','MG04','MG05','MG06','MG07','MG08','MG09','MG10','MG11','MG12','MG13','MG14','MG15','MG16','MG17','MG18','MG19','MG20']);
   for(const [id] of games){
     assert.ok(meta[id]&&meta[id].tagline&&meta[id].modeLabel&&!meta[id].duration&&icons[meta[id].icon],id+' metadata and icon exist');
   }

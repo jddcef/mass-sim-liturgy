@@ -1649,7 +1649,8 @@ const PRACTICE_GAMES=[
   ['MG10','Swing the thurible'],['MG11','Light the candle'],['MG12','Light the charcoal for the thurible'],
   ['MG13','At the altar'],['MG14','Ring the tower bells'],['MG15','Colour of the day'],
   ['MG16','Ring the altar bell'],['MG17','Carry the candle'],
-  ['MG18','Build the nativity scene'],['MG19','Decorate the Christmas tree']
+  ['MG18','Build the nativity scene'],['MG19','Decorate the Christmas tree'],
+  ['MG20','Watch the Priest']
 ];
 const PRACTICE_GAME_META={
   MG01:{id:'MG01',category:'orientation',categoryLabel:'Church & Order',icon:'church',modeLabel:'Explore',tagline:'Fly around the church and find what you are asked for.'},
@@ -1670,7 +1671,8 @@ const PRACTICE_GAME_META={
   MG16:{id:'MG16',category:'sound',categoryLabel:'Bells & Music',icon:'bell',modeLabel:'Right moment',tagline:'Watch the Priest and ring at just the right moment.'},
   MG17:{id:'MG17',category:'handson',categoryLabel:'Virtual Coordination',icon:'candle',modeLabel:'Keep pace',tagline:'Walk beside the cross and keep your flame alight.'},
   MG18:{id:'MG18',category:'christmas',categoryLabel:'Christmas',icon:'star',modeLabel:'Build it',tagline:'Set out the crib from Advent to the Epiphany.'},
-  MG19:{id:'MG19',category:'christmas',categoryLabel:'Christmas',icon:'tree',modeLabel:'Create',tagline:'Hang the signs of the Bible story, then light the tree.'}
+  MG19:{id:'MG19',category:'christmas',categoryLabel:'Christmas',icon:'tree',modeLabel:'Create',tagline:'Hang the signs of the Bible story, then light the tree.'},
+  MG20:{id:'MG20',category:'handson',categoryLabel:'Virtual Coordination',icon:'eye',modeLabel:'Stay alert',tagline:'He needs you, and says so with a look, a nod or a hand. Did you see it?'}
 };
 function practiceHandsOn(id,mode,seed){
   if(!['MG10','MG11','MG12'].includes(id)||!['standard','slow','assisted'].includes(mode))
@@ -2787,6 +2789,189 @@ function practiceTreeResult({signs=[],hung=[],gift=null}){
   if(gift)details.push({correct:gift.correct,text:PRACTICE_TREE_GIFT.why,ref:PRACTICE_TREE_GIFT.ref});
   return {correct:signs.filter(s=>s.correct).length+spread+Number(!!gift?.correct),total:signs.length+3+(gift?1:0),details};
 }
+// ---------- MG20: Watch the Priest ----------
+// What he may need. `missed` is what happens when nobody comes.
+const PRACTICE_WATCH_NEEDS={
+  come:{name:'Go to him',done:'You go to him quietly.',missed:'He had to stop and wait for a server.'},
+  book:{name:'Bring the book',done:'You bring the Missal and put it in front of him.',missed:'He had no book for the prayer, and everyone waited.'},
+  light:{name:'See to the light',done:'You go to the switch, and the lamp is on again.',missed:'He had to read in the dark.'},
+  sound:{name:'See to the sound',done:'You tell the sound desk, and the microphone works again.',missed:'The people at the back heard nothing.'}
+};
+// Every sign begins with a look at the player: that is what sets it apart from the gestures of the Mass.
+const PRACTICE_WATCH_SIGNS=[
+  {id:'nod',need:'come',how:'nod',text:'He looked at you and nodded'},
+  {id:'beckon',need:'come',how:'hand',text:'He looked at you and called you with his fingers'},
+  {id:'tilt',need:'come',how:'head',text:'He looked at you and tilted his head: come here'},
+  {id:'bookEyes',need:'book',how:'eyes',text:'His eyes went to you, then down to the empty book stand'},
+  {id:'bookHead',need:'book',how:'head',text:'He looked at you, then down to where the book should be'},
+  {id:'bookHands',need:'book',how:'hand',text:'He looked at you and opened his hands like a book'},
+  {id:'lightEyes',need:'light',how:'eyes',text:'His eyes went to you, then up to the dark lamp'},
+  {id:'lightHead',need:'light',how:'head',text:'He looked at you, then up to the dark lamp'},
+  {id:'lightHand',need:'light',how:'hand',text:'He looked at you and pointed up to the lamp with an open hand'},
+  {id:'ear',need:'sound',how:'hand',text:'He looked at you and put his hand to his ear'},
+  {id:'mic',need:'sound',how:'head',text:'He looked at you, then at the microphone, and shook his head'}
+];
+// The gestures that belong to the Mass, and are not signs to a server.
+const PRACTICE_WATCH_GESTURES={
+  open:'He opened his hands to pray. That belongs to the Mass.',
+  bowHead:'He bowed his head at the name of Jesus. That belongs to the Mass.',
+  bow:'He bowed during the Creed, as everyone does. That belongs to the Mass.',
+  ambo:'He looked at the reader, not at you.',
+  people:'He looked at the people, not at you.',
+  page:'He turned a page of the Missal.',
+  cleanse:'He was cleansing the chalice.',
+  bless:'He was blessing the people.'
+};
+const PRACTICE_WATCH_BEATS=[
+  {id:'greeting',place:'chair',part:'Greeting',words:'\u201CThe Lord be with you.\u201D',gesture:'open',needs:[]},
+  {id:'gloria',place:'chair',part:'Gloria',words:'\u201CGlory to God in the highest\u2026\u201D',gesture:'bowHead',needs:['book','come','sound']},
+  {id:'collect',place:'chair',part:'Collect',words:'\u201CLet us pray.\u201D',gesture:'open',needs:[],quiet:true,why:'He was praying the Collect with open hands. He does not give signs while he prays.',ref:'GIRM 127'},
+  {id:'reading',place:'chair',sit:true,part:'First Reading',words:'\u201CA reading from the Book of the Prophet Isaiah.\u201D',gesture:'ambo',needs:['sound','light','come']},
+  {id:'psalm',place:'chair',sit:true,part:'Responsorial Psalm',words:'\u201CThe Lord is my shepherd\u2026\u201D',gesture:'people',needs:['light','come','sound']},
+  {id:'creed',place:'chair',part:'Creed',words:'\u201CI believe in one God\u2026\u201D',gesture:'bow',needs:['come','light','sound'],ref:'GIRM 137'},
+  {id:'intercessions',place:'chair',part:'Prayer of the Faithful',words:'\u201CLord, hear our prayer.\u201D',gesture:'people',needs:['come','sound']},
+  {id:'gifts',place:'altar',part:'Preparation of the Gifts',words:'(The collection is taken up.)',gesture:'page',needs:['book','light','come'],lead:3},
+  {id:'eucharistic',place:'altar',part:'Eucharistic Prayer',words:'\u201CLift up your hearts.\u201D',gesture:'open',needs:[],quiet:true,why:'This is the Eucharistic Prayer. He gives no signs now: listen with reverence and in silence.',ref:'GIRM 78'},
+  {id:'cleansing',place:'altar',part:'After Communion',words:'(He cleanses the vessels.)',gesture:'cleanse',needs:['come','light']},
+  {id:'notices',place:'altar',part:'Notices',words:'\u201CThere are a few notices.\u201D',gesture:'people',needs:['sound','come']},
+  {id:'blessing',place:'altar',part:'Blessing',words:'\u201CMay almighty God bless you\u2026\u201D',gesture:'bless',needs:[],quiet:true,ref:'GIRM 167'}
+];
+const PRACTICE_WATCH_PLACES={desk:'Go to the sound desk',switch:'Go to the light switches',sacristy:'Go to the sacristy',choir:'Go to the choir',usher:'Speak to an usher',door:'Open a side door'};
+// What he whispers. `beats`: only at these moments.
+const PRACTICE_WATCH_MESSAGES=[
+  {to:'desk',text:'My microphone whistles. Ask them to turn it down a little.'},
+  {to:'switch',text:'The people cannot see their books. More light, please.'},
+  {to:'choir',text:'Only two verses of the next hymn, please.'},
+  {to:'usher',text:'A lady in the second bench is not well. Someone must help her.'},
+  {to:'door',text:'It is very hot in here. Let in some air, please.'},
+  {to:'sacristy',text:'The intercessions are still on the vesting table. Please fetch them.',beats:['gloria','reading','psalm']},
+  {to:'sacristy',text:'We need one more ciborium. It is in the cupboard.',beats:['gifts']},
+  {to:'sacristy',text:'I left my notices on the vesting table. Please fetch them.',beats:['cleansing']}
+];
+const PRACTICE_WATCH_DISTRACTIONS=['friend','child','bird'];
+const WATCH_WINDOW={slow:4.6,standard:2.7},WATCH_REST=1.1,WATCH_AWAY=2.8,WATCH_CALM=1.6;
+function practiceWatch(mode,seed){
+  if(!['slow','standard','assisted'].includes(mode))throw new RangeError('Unsupported watching practice');
+  const random=seededRandom(seed+'|watch'),count=mode==='standard'?7:6,pick=list=>list[Math.floor(random()*list.length)];
+  const open=PRACTICE_WATCH_BEATS.filter(b=>b.needs.length).map(b=>b.id);
+  // Which moments have a sign, and for what: all four needs come up, and none more than twice (three times at full speed).
+  let plan;
+  do{
+    plan=Object.fromEntries(shuffled(open,random).slice(0,count).map(id=>[id,pick(PRACTICE_WATCH_BEATS.find(b=>b.id===id).needs)]));
+  }while(Object.keys(PRACTICE_WATCH_NEEDS).some(need=>{const n=Object.values(plan).filter(x=>x===need).length;return !n||n>(count>6?3:2);}));
+  const signs=shuffled(PRACTICE_WATCH_SIGNS,random),messages=shuffled(PRACTICE_WATCH_MESSAGES,random),kinds=shuffled(PRACTICE_WATCH_DISTRACTIONS,random);
+  const take=(list,test)=>{const i=list.findIndex(test);return i<0?null:list.splice(i,1)[0];};
+  let distracted=0;
+  const beats=PRACTICE_WATCH_BEATS.map(b=>{
+    const need=plan[b.id],beat={...b,gesture:need==='book'&&b.gesture==='page'?'people':b.gesture,sign:null,distraction:null},lead=(b.lead||0)+1.3;
+    if(need){
+      beat.sign=take(signs,s=>s.need===need)||pick(PRACTICE_WATCH_SIGNS.filter(s=>s.need===need));
+      if(need==='come'){
+        const m=take(messages,x=>!x.beats||x.beats.includes(b.id));
+        beat.message={to:m.to,text:m.text,options:shuffled([m.to,...shuffled(Object.keys(PRACTICE_WATCH_PLACES).filter(k=>k!==m.to),random).slice(0,2)],random)};
+      }
+    }
+    // The gesture of the Mass and the sign come in either order, clear of each other.
+    const first=lead+random()*1.8,second=first+3.6+random()*2.4,signFirst=!!need&&random()<.4;
+    beat.gestureAt=signFirst?second:first;
+    beat.signAt=need?signFirst?first:second:null;
+    beat.dur=(need?second:first)+3.4+random()*1.2;
+    // Something else asks for attention, often just before a sign; never while he prays.
+    if(!b.quiet&&b.id!=='greeting'&&(need?random()<.7:true)&&distracted<5)
+      beat.distraction={kind:kinds[distracted++%kinds.length],at:need&&random()<.6?Math.max(b.lead||.4,beat.signAt-1.3):lead+random()*2};
+    return beat;
+  });
+  // Without timing: one movement after the other, the player says which are signs.
+  const turns=[];
+  if(mode==='assisted'){
+    const keep=new Set([...shuffled(['greeting','collect','blessing',...open],random).slice(0,4),'eucharistic']);
+    for(const [i,b] of beats.entries()){
+      const own=[...(keep.has(b.id)?[{beat:i,sign:false}]:[]),...(b.sign?[{beat:i,sign:true}]:[])];
+      turns.push(...(b.gestureAt>b.signAt?own.reverse():own));
+    }
+  }
+  return {id:'MG20',mode,beats,turns,turn:0,index:turns.length?turns[0].beat:0,time:0,phase:'watch',signal:null,distraction:null,away:0,looks:0,
+    points:0,calm:0,gesture:-9,marks:[],falses:[],message:'',ok:null,done:false};
+}
+function practiceWatchTick(state,seconds){
+  if(state.done||state.mode==='assisted'||state.phase!=='watch')return state;
+  const dt=Math.max(0,Math.min(.1,seconds)),s={...state},beat=s.beats[s.index];
+  s.away=Math.max(0,s.away-dt);s.calm=Math.max(0,s.calm-dt);
+  if(s.distraction){const left=s.distraction.left-dt;s.distraction=left>0?{...s.distraction,left}:null;}
+  if(s.signal){
+    const signal=s.signal={...s.signal,left:s.signal.left-dt};
+    if(signal.left<=0){
+      // Not seen: he waits a moment and gives a clearer sign. After that it is missed.
+      if(signal.stage===1)s.signal={stage:2,left:WATCH_WINDOW[s.mode]+WATCH_REST};
+      else return practiceWatchMiss(s);
+    }
+    return s;
+  }
+  const before=s.time;s.time+=dt;
+  const now=at=>at!==null&&before<at&&s.time>=at;
+  if(now(beat.gestureAt))s.gesture=beat.gestureAt;
+  if(beat.distraction&&now(beat.distraction.at))s.distraction={kind:beat.distraction.kind,left:4.5};
+  if(now(beat.signAt))s.signal={stage:1,left:WATCH_WINDOW[s.mode]};
+  else if(s.time>=beat.dur){
+    if(s.index+1<s.beats.length)Object.assign(s,{index:s.index+1,time:0,gesture:-9});else s.done=true;
+  }
+  return s;
+}
+function practiceWatchMiss(state){
+  const beat=state.beats[state.index],need=PRACTICE_WATCH_NEEDS[beat.sign.need];
+  return {...state,phase:'missed',signal:null,distraction:null,away:0,ok:false,message:beat.sign.text+'. '+need.missed,
+    marks:[...state.marks,{beat:state.index,points:0,missed:true}]};
+}
+// action: 'notice', 'part' (without timing: no sign), 'look' (at the distraction), 'back', 'need:…', 'errand:…' or 'resume'.
+function practiceWatchAct(state,action){
+  if(state.done)return state;
+  const beat=state.beats[state.index],untimed=state.mode==='assisted',turn=state.turns[state.turn];
+  const [verb,value]=action.split(':');
+  const settle=(right,message)=>{
+    const points=state.earned+(right?1:0);
+    return {...state,phase:'resolved',signal:null,points:state.points+points,ok:right,message,marks:[...state.marks,{beat:state.index,points,missed:false,right}]};
+  };
+  if(state.phase==='watch'){
+    if(verb==='look'&&state.distraction)return {...state,away:WATCH_AWAY,looks:state.looks+1,distraction:null};
+    if(verb==='back')return {...state,away:0};
+    if(verb==='part'&&untimed){
+      if(turn.sign)return practiceWatchMiss(state);
+      return {...state,phase:'resolved',points:state.points+1,ok:true,message:beat.why||PRACTICE_WATCH_GESTURES[beat.gesture]};
+    }
+    if(verb!=='notice'||state.away>0)return state;
+    if(untimed?turn.sign:state.signal)
+      return {...state,phase:'answer',distraction:null,earned:untimed||state.signal.stage===1?2:1,ok:null,message:''};
+    // Tapping on and on is one mistake, not many.
+    if(state.calm>0)return state;
+    const seen=untimed||state.time-state.gesture<3.6;
+    const text=beat.quiet&&beat.why?beat.why:seen?PRACTICE_WATCH_GESTURES[beat.gesture]:'He gave no sign. Wait until he looks your way.';
+    return {...state,phase:untimed?'resolved':'watch',calm:WATCH_CALM,falses:[...state.falses,{beat:state.index,text}],ok:false,message:text};
+  }
+  if(state.phase==='answer'&&verb==='need'&&PRACTICE_WATCH_NEEDS[value]){
+    const need=beat.sign.need;
+    if(value!==need)return settle(false,beat.sign.text+'. '+({come:'He wanted you to come to him.',book:'He wanted the book.',light:'He meant the light.',sound:'He meant the sound.'})[need]);
+    if(need==='come')return {...state,phase:'message',ok:null,message:''};
+    return settle(true,PRACTICE_WATCH_NEEDS[need].done);
+  }
+  if(state.phase==='message'&&verb==='errand'&&beat.message.options.includes(value)){
+    const right=value===beat.message.to;
+    return settle(right,right?'Quick and quiet. Well done.':'He asked: \u201C'+beat.message.text+'\u201D');
+  }
+  if(verb==='resume'&&(state.phase==='resolved'||state.phase==='missed')){
+    const next={...state,phase:'watch',signal:null,ok:null,message:'',calm:0};
+    if(untimed){next.turn++;next.done=next.turn>=next.turns.length;if(!next.done)next.index=next.turns[next.turn].beat;}
+    return next;
+  }
+  return state;
+}
+function practiceWatchResult(state){
+  const signs=state.marks.length*3,quiet=state.turns.filter(t=>!t.sign).length;
+  const about=m=>state.beats[m.beat].part+': '+state.beats[m.beat].sign.text.replace(/^H/,'h')+'. ';
+  const details=state.marks.map(m=>({correct:m.points===3,text:about(m)+(m.missed?'You did not see it.':!m.right?'That meant: '+PRACTICE_WATCH_NEEDS[state.beats[m.beat].sign.need].name.toLowerCase()+(state.beats[m.beat].message?', and do what he asks.':'.'):'You saw it the second time.')}));
+  for(const f of state.falses)details.push({correct:false,text:state.beats[f.beat].part+': no sign. '+f.text,ref:state.beats[f.beat].ref});
+  return {correct:state.points,total:signs+(state.mode==='assisted'?quiet:state.falses.length),details};
+}
+
 function practiceStars(correct,total){
   const percent=total>0?correct/total*100:0;
   return percent>=THREE_STAR_PERCENT?3:percent>=TWO_STAR_PERCENT?2:1;
@@ -3570,6 +3755,7 @@ if(typeof module!=='undefined')Object.assign(module.exports,{PRACTICE_STORAGE_KE
   PRACTICE_GAMES,PRACTICE_GAME_META,practiceHandsOn,practiceHandsOnTick,practiceHandsOnAim,practiceHandsOnAction,practiceHandsOnResult,
   PRACTICE_ALTAR_MODES,PRACTICE_ALTAR_STEPS,practiceAltarRound,practiceAltarAction,practiceAltarResult,
   practiceOptions,practiceScenarioBrief,practiceTableau,practiceChurchRound,practiceSacristyRound,practiceSacristyCards,practiceInspectionRound,practiceInspectionAnswer,practiceProcessionRound,
+  PRACTICE_WATCH_BEATS,PRACTICE_WATCH_SIGNS,PRACTICE_WATCH_GESTURES,PRACTICE_WATCH_NEEDS,PRACTICE_WATCH_PLACES,practiceWatch,practiceWatchTick,practiceWatchAct,practiceWatchResult,
   practiceSacristyResult,practiceProcessionResult,PRACTICE_SEQUENCE_SCENARIOS,practiceSequenceRound,practiceSequenceAnswer,
   PRACTICE_BOOK_ROLES,PRACTICE_RIBBON_COLOURS,practiceBookRound,practiceBookRibbonResult,practiceBookFindAnswer,
   PRACTICE_PACK_BINS,practicePackAwayRound,practicePackAwayResult,
