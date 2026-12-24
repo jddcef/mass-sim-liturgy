@@ -172,6 +172,15 @@ for(const level of Object.keys(PEOPLE_LEVELS)){
   assert.ok(size()>4*shut,level+': the mouth opens');PeopleModels.talk(person,0);assert.equal(size(),shut);
   PeopleModels.dispose(person);
 }
+// Pausing while the arms are still on their way back leaves them where they are.
+{
+  // The time is up, but the arms still have some way to go.
+  show('stand','',0);PeopleModels.settle(mover,1/60,true);
+  Object.assign(mover.motion,{arms:mover.bones.slice(0,12).map(()=>new THREE.Quaternion(0,0,.6,.8)),armsLeft:0});
+  for(let i=0;i<3;i++){show('stand','',0);PeopleModels.settle(mover,0);PeopleModels.followArms(mover,0,false);}
+  for(const bone of mover.bones)assert.ok(bone.quaternion.toArray().every(Number.isFinite),bone.name+' stays a real turn while paused');
+  assert.ok(mover.motion.arms.every(q=>Math.abs(q.z-.6)<1e-9),'the arms wait while paused');
+}
 // After a jump in time the new pose is there at once.
 show('sit','',1);assert.equal(PeopleModels.settle(mover,1/60,true),false);assert.equal(mover.root.rotation.y,1);
 // Hands go to what they take up, gradually, and let go of it again.

@@ -2232,7 +2232,7 @@ const PeopleModels=(()=>{
       m.armsLeft=busy?FOLLOW_TIME:m.armsLeft-dt;
       // From where the arms were seen last.
       if(!m.arms)m.arms=(m.armsSeen||armBones.map(i=>b[i].quaternion)).map(q=>q.clone());
-      const rate=1-Math.exp(-11*dt),k=busy?rate:Math.max(rate,Math.min(1,dt/Math.max(dt,m.armsLeft+dt)));
+      const rate=1-Math.exp(-11*dt),k=busy?rate:Math.max(rate,Math.min(1,dt/Math.max(1e-6,dt,m.armsLeft+dt)));
       let behind=0;
       armBones.forEach((i,n)=>{
         const far=m.arms[n].angleTo(b[i].quaternion),step=Math.min(far*k,ARM_SPEED*dt);
