@@ -133,7 +133,15 @@ console.log('Validated director export, local assets and '+Object.keys(audio.cli
     return JSON.stringify([...lines]);
   })()`,speech));
   assert.ok(spoken.length>200);
-  for(const [key,where] of spoken)assert.ok(audio.clips[key],'no recording for '+key+' ('+where+')');
+  const sung=JSON.parse(vm.runInContext('JSON.stringify(SUNG_CHANTS)',speech)),credits=read('docs/SOURCES.md');
+  for(const [key,where] of spoken)assert.ok(audio.clips[key]||sung[JSON.parse(key)[2]],'no recording for '+key+' ('+where+')');
+  // Each sung recording exists, is used and is credited.
+  assert.deepEqual(fs.readdirSync('audio/sung').map(file=>'audio/sung/'+file).sort(),Object.values(sung).sort());
+  for(const [text,file] of Object.entries(sung)){
+    assert.ok(fs.statSync(file).size>100000,file);
+    assert.ok(credits.includes('`'+file+'`'),file+' is credited in docs/SOURCES.md');
+    for(const pack of ['en','la'])assert.ok(spoken.some(([key])=>JSON.parse(key)[0]===pack&&JSON.parse(key)[2]===text),text+' is sung in '+pack);
+  }
   const words=text=>vm.runInContext('cleanEnglishSpeech('+JSON.stringify(text)+')',speech);
   for(const name of ['♪ Entrance Antiphon ♪','Entrance Antiphon','♪ Eucharistic hymn (for example Tantum ergo) ♪','♪ a hymn may be sung ♪',
     '♪ a suitable song, for example Psalm 23: The Lord is my shepherd ♪','♪ an acclamation, for example: Blessed be God, who chose you in Christ ♪']){
@@ -142,9 +150,9 @@ console.log('Validated director export, local assets and '+Object.keys(audio.cli
   assert.equal(words('♪ A light for revelation to the Gentiles, and the glory of your people Israel (Canticle of Simeon) ♪'),
     'A light for revelation to the Gentiles, and the glory of your people Israel');
   assert.equal(words('A reading from the Book of…'),'A reading from the Book of');
-  // A speech voice makes nonsense of a Latin chant: it stays silent, with its words in the caption.
+  // A speech voice makes nonsense of a Latin chant: without a sung recording it stays silent, with its words in the caption.
   for(const chant of ['Ubi caritas et amor','Pange, lingua, gloriosi','Tantum ergo Sacramentum','Ecce lignum Crucis','Venite, adoremus.','Crucem tuam adoramus']){
-    assert.equal(words('♪ '+chant+' ♪'),null,chant+' is not spoken');
+    assert.equal(words('♪ '+chant+' ♪'),sung[chant]?chant:null,chant+' is not spoken');
     assert.ok(!Object.keys(audio.clips).some(key=>JSON.parse(key)[0]==='en'&&JSON.parse(key)[2].startsWith(chant)),chant+' has no synthetic recording');
   }
   console.log('Every one of '+spoken.length+' spoken lines has a recording.');

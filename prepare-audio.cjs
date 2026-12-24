@@ -19,7 +19,7 @@ const jobs=vm.runInContext(`
       const english=speechText(source,languagePacks.get('en'));
       for(const id of ['en','la']){
         const text=speechText(source,languagePacks.get(id));
-        if(!text)continue;
+        if(!text||isSung(text))continue;
         const key=JSON.stringify([id,role,text]);
         const job=unique.get(key)||{language:id,role,text,english,steps:[],otherSteps:[],titles:{}};
         if(source.startsWith('(quietly)')||source.startsWith('(low voice)'))job.quiet=true;

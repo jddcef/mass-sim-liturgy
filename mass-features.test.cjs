@@ -187,6 +187,23 @@ vm.runInContext(`
   window.MASS_STATIC_AUDIO.clips[JSON.stringify(['la','P','Corpus Christi.'])]='audio/test-communion.mp3';
   assert.equal(staticClip('Verbum Domini.','L2'),'audio/test-reader.mp3');
   assert.equal(staticClip('Corpus Christi.','E'),'audio/test-communion.mp3');
+  // A chant is sung at its own pace, in the Latin script and with live voices too, and has time to finish.
+  $('speechRate').value='1.5';
+  for(const [language,source] of [['la','static'],['en','static'],['en','live']]){
+    resetSpeech();
+    $('speechLanguage').value=language;$('audioSource').value=source;
+    const line=speechText('♪ Ecce lignum Crucis, in quo salus mundi pependit. ♪',selectedPack()),live=utterances.length;
+    assert.equal(line,'Ecce lignum Crucis, in quo salus mundi pependit.');
+    assert.equal(speakText(line,'P',true),true);
+    const sung=recordings[recordings.length-1];
+    assert.equal(sung.src,'audio/sung/ecce-lignum-crucis.mp3');
+    assert.equal(sung.playbackRate,1);
+    assert.equal(utterances.length,live,'not spoken by a live voice');
+    assert.equal(speechText('♪ Ubi caritas et amor, Deus ibi est… ♪',selectedPack()),null);
+    sung.onended();
+    assert.equal(speechBusy,false);
+  }
+  $('speechRate').value='1';$('speechLanguage').value='la';$('audioSource').value='static';
   // Quiet (secret) prayers play softer; skipping ends the line in progress.
   assert.ok(QUIET_CUE.test('(quietly) Wash me, O Lord.'));
   assert.ok(!QUIET_CUE.test('The Lord be with you.'));

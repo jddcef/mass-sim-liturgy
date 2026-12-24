@@ -136,6 +136,18 @@ relevance only, not trust or safety; neither was installed:
 | Speech (OpenAI) | AI skill | https://github.com/openai/skills/blob/main/skills/.curated/speech/SKILL.md | 80 |
 | Text To Speech (ElevenLabs) | AI skill | https://github.com/elevenlabs/skills/blob/main/text-to-speech/SKILL.md | 60 |
 
+### Sung recordings
+
+Real singing in `audio/sung/`, listed in `SUNG_CHANTS` in `mass-speech.js`. Each file
+needs an entry here with its author, source and terms.
+
+- `audio/sung/ecce-lignum-crucis.mp3` and `audio/sung/venite-adoremus.mp3`:
+  [File:Ecce.lignum.Crucis.ogg](https://commons.wikimedia.org/wiki/File:Ecce.lignum.Crucis.ogg)
+  on Wikimedia Commons, Gregorian chant in mode VI, by the user Membeth
+  ("Own work", 14 August 2010), who released it into the **public domain**.
+  Changes: cut in two at the pause before the people's part, with short fades, and
+  saved as MP3.
+
 ## Decisions and export
 
 `DECISIONS.md` distinguishes user requirements from implementation choices.
@@ -240,7 +252,7 @@ Round seven choices: the reserved-hosts default is a user request, noting
 [GIRM 85](https://www.magisterium.com/docs/db52efa7-5906-412d-b27c-ca92e0ce6c86/ref/85)'s preference for hosts consecrated at the same Mass. The
 weekday preset omits the Gloria and Creed per [GIRM 53](https://www.magisterium.com/docs/db52efa7-5906-412d-b27c-ca92e0ce6c86/ref/53) and
 [GIRM 68](https://www.magisterium.com/docs/db52efa7-5906-412d-b27c-ca92e0ce6c86/ref/68). The screen operator's tracks are synthesised in the browser
-and the slides show placeholders only; no hymn texts or recordings are included.
+and the slides show placeholders only; no hymn texts are included.
 The monstrance, projector screen and operator desk are project-made simple geometry.
 
 Round 22 (Baptism of children) choices were checked through Magisterium AI

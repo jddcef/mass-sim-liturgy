@@ -48,6 +48,7 @@ let speechInitialised=false;
 let recording=null;
 
 function staticClip(text,role){
+  if(isSung(text))return SUNG_CHANTS[text];
   const manifest=window.MASS_STATIC_AUDIO;
   if(!manifest||manifest.version!==1)return null;
   const voiceRole=role==='L2'?'L':role==='E'?'P':role;
@@ -83,19 +84,28 @@ function validateLanguagePack(pack){
 // Latin chants in the English script. A speech voice cannot sing them, and no pre-generated or live voice says them
 // well, so they stay silent (the caption shows the words) until there is a sung recording.
 const LATIN_CHANTS=/^(?:Crucem tuam|Ecce lignum|Pange, lingua|Tantum ergo|Ubi caritas|Venite, adoremus)/;
+// Real singing, for every script and voice setting. Whose recording it is and under what terms: docs/SOURCES.md, "Sung recordings".
+const SUNG_CHANTS={
+  'Ecce lignum Crucis, in quo salus mundi pependit.':'audio/sung/ecce-lignum-crucis.mp3',
+  'Venite, adoremus.':'audio/sung/venite-adoremus.mp3'
+};
+const isSung=text=>Object.hasOwn(SUNG_CHANTS,text);
 // Captions that only say what is sung ("Entrance Antiphon", "a hymn may be sung") are not words to speak.
 const CHANT_NAMES=/^\s*♪?\s*(?:Entrance (?:Chant|Antiphon)|Offertory Chant|Communion Chant|(?:Opening|Closing) hymn|Hymn at the exposition|Eucharistic hymn\b[^♪]*|Acclamation|an? (?:suitable\s+)?(?:chant|hymn|song|acclamation)\b[^♪]*)\s*♪?\s*$/i;
 function cleanEnglishSpeech(text){
   if(CHANT_NAMES.test(text))return null;
   const cleaned=text.replace(/^\((?:quietly|low voice)\)\s*/i,'').replace(/\([^)]*\)/g,'').replace(/[✠…♪]/g,' ').replace(/\s+/g,' ').trim();
   if(text.startsWith('(')&&!/^\((?:quietly|low voice)\)/i.test(text))return null;
-  if(LATIN_CHANTS.test(cleaned))return null;
+  if(LATIN_CHANTS.test(cleaned)&&!isSung(cleaned))return null;
   return cleaned||null;
 }
 
 function speechText(source,pack){
   if(pack.id==='en')return cleanEnglishSpeech(source);
-  return Object.hasOwn(pack.texts,source)?pack.texts[source]:null;
+  if(Object.hasOwn(pack.texts,source))return pack.texts[source];
+  // The Latin script has these chants in Latin already.
+  const chant=pack.id==='la'?cleanEnglishSpeech(source):null;
+  return chant&&isSung(chant)?chant:null;
 }
 
 function selectedPack(){
@@ -154,7 +164,9 @@ function playRecording(text,role,holdTimeline,quiet){
   const generation=speechGeneration;
   const audio=new Audio(path);
   recording=audio;
-  audio.playbackRate=Number($('speechRate').value);
+  // Singing keeps its own pace, and may take longer than its few words suggest.
+  const sung=isSung(text);
+  audio.playbackRate=sung?1:Number($('speechRate').value);
   if(quiet)audio.volume=.55;
   speechBusy=holdTimeline;
   spokenCaption=ROLE_NAMES[role]+': '+text;
@@ -167,13 +179,13 @@ function playRecording(text,role,holdTimeline,quiet){
   };
   audio.onended=()=>finishSpeech(generation);
   audio.onerror=()=>failed('Recording could not be loaded: '+path+'. Keep the audio folder beside the page. The cue was skipped.');
-  speechTimer=setTimeout(()=>failed('Recording timed out: '+path+'. The cue was skipped.'),Math.max(20000,text.length*180/audio.playbackRate));
+  speechTimer=setTimeout(()=>failed('Recording timed out: '+path+'. The cue was skipped.'),Math.max(sung?90000:20000,text.length*180/audio.playbackRate));
   audio.play().catch(error=>failed('Recording playback failed: '+error.message+'. Use Play or the voice-test button to allow audio.'));
   return true;
 }
 
 function speakText(text,role,holdTimeline,quiet){
-  if(useStaticAudio())return playRecording(text,role,holdTimeline,quiet);
+  if(useStaticAudio()||isSung(text))return playRecording(text,role,holdTimeline,quiet);
   const voice=selectedVoice(role);
   if(!voice){
     $('speechStatus').textContent='No local voice selected for '+ROLE_NAMES[role]+'. Choose a voice for this language; the cue is not spoken.';
