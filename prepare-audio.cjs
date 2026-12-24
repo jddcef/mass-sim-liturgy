@@ -23,7 +23,6 @@ const jobs=vm.runInContext(`
         const key=JSON.stringify([id,role,text]);
         const job=unique.get(key)||{language:id,role,text,english,steps:[],otherSteps:[],titles:{}};
         if(source.startsWith('(quietly)')||source.startsWith('(low voice)'))job.quiet=true;
-        if(id==='en'&&LATIN_CHANTS.test(text))job.phonemes='la';
         const label=stepLabel(step.key);
         if(!job.steps.includes(label)&&!job.otherSteps.includes(label))job[list].push(label);
         job.titles[label]??=step.title;

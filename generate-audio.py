@@ -145,7 +145,6 @@ def main():
     jobs = json.loads(Path(args.jobs).read_text(encoding="utf-8"))
     clips = {}
     languages = set()
-    latin_sounds = False
     for index, job in enumerate(jobs):
         language, role, text = job["language"], job["role"], job["text"]
         if language == "la" and not args.experimental_latin:
@@ -157,8 +156,7 @@ def main():
         destination.parent.mkdir(parents=True, exist_ok=True)
         filename = destination.name
         if not destination.exists():
-            # Latin chants inside the English script are marked by prepare-audio.cjs.
-            phoneme_language = "la" if "la" in (language, job.get("phonemes")) else "en-gb"
+            phoneme_language = "la" if language == "la" else "en-gb"
             spoken, is_phonemes = spoken_form(text, language)
             if role == "ppl":
                 layers = []
@@ -191,14 +189,12 @@ def main():
             raise ValueError(f"Incomplete clip: {destination}")
         clips[key] = job["file"]
         languages.add(language)
-        latin_sounds |= "la" in (language, job.get("phonemes"))
         print(f"{index + 1}/{len(jobs)} {language} {role}: {text[:55]}", flush=True)
     manifest = {
         "version": 1, "engine": "Kokoro-82M v1.0 (int8 ONNX)",
         "voices": VOICES, "groupVoices": [voice for voice, *_ in group],
         "languages": sorted(languages),
-        # Also in an English-only pack, whose script has Latin chants.
-        "latinExperimental": latin_sounds,
+        "latinExperimental": args.experimental_latin and "la" in languages,
         "plannedClips": len(jobs),
         "clips": clips,
     }

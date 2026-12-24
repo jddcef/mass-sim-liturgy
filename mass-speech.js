@@ -80,7 +80,8 @@ function validateLanguagePack(pack){
   return {version:1,id:pack.id,name:pack.name.trim(),lang:pack.lang,texts};
 }
 
-// Latin chants keep their Latin words in the English script, so they need Latin sounds.
+// Latin chants in the English script. A speech voice cannot sing them, and no pre-generated or live voice says them
+// well, so they stay silent (the caption shows the words) until there is a sung recording.
 const LATIN_CHANTS=/^(?:Crucem tuam|Ecce lignum|Pange, lingua|Tantum ergo|Ubi caritas|Venite, adoremus)/;
 // Captions that only say what is sung ("Entrance Antiphon", "a hymn may be sung") are not words to speak.
 const CHANT_NAMES=/^\s*♪?\s*(?:Entrance (?:Chant|Antiphon)|Offertory Chant|Communion Chant|(?:Opening|Closing) hymn|Hymn at the exposition|Eucharistic hymn\b[^♪]*|Acclamation|an? (?:suitable\s+)?(?:chant|hymn|song|acclamation)\b[^♪]*)\s*♪?\s*$/i;
@@ -88,6 +89,7 @@ function cleanEnglishSpeech(text){
   if(CHANT_NAMES.test(text))return null;
   const cleaned=text.replace(/^\((?:quietly|low voice)\)\s*/i,'').replace(/\([^)]*\)/g,'').replace(/[✠…♪]/g,' ').replace(/\s+/g,' ').trim();
   if(text.startsWith('(')&&!/^\((?:quietly|low voice)\)/i.test(text))return null;
+  if(LATIN_CHANTS.test(cleaned))return null;
   return cleaned||null;
 }
 
@@ -265,11 +267,11 @@ function refreshSpeechStatus(){
     const translated=words.map(([role,source])=>({role,text:speechText(source,pack)})).filter(c=>c.text&&speaksAloud(c.role));
     const unique=new Map(translated.map(c=>[JSON.stringify([c.role,c.text]),c]));
     const included=[...unique.values()].filter(c=>staticClip(c.text,c.role)).length;
-    const experimental=window.MASS_STATIC_AUDIO?.latinExperimental&&(pack.id==='la'||translated.some(c=>LATIN_CHANTS.test(c.text)));
+    const experimental=pack.id==='la'&&window.MASS_STATIC_AUDIO?.latinExperimental;
     const groupSize=window.MASS_STATIC_AUDIO?.groupVoices?.length;
     $('speechStatus').textContent=included+' of '+unique.size+' spoken role/text combinations have static recordings. '+
       (groupSize?'Congregation clips mix '+groupSize+' distinct synthetic voices. ':'')+
-      (experimental?(pack.id==='la'?'Latin pronunciation is':'The pronunciation of the Latin chants is')+' experimental: Latin phonemes with English-trained voices. Review before training use.':'')+
+      (experimental?'Latin pronunciation is experimental: Latin phonemes with English-trained voices. Review before training use.':'')+
       (!window.MASS_STATIC_AUDIO?' Audio manifest unavailable; generate the static pack first.':'');
     return;
   }

@@ -1241,18 +1241,6 @@
   },
   {
     "language": "en",
-    "role": "ppl",
-    "text": "Ubi caritas et amor, Deus ibi est. Congregavit nos in unum Christi amor",
-    "english": "Ubi caritas et amor, Deus ibi est. Congregavit nos in unum Christi amor",
-    "steps": [
-      15.5
-    ],
-    "phonemes": "la",
-    "title": "Washing of the Feet (Mandatum)",
-    "file": "audio/en/15.5-people-ubi-caritas-et-amor-deus-ibi-est-congreg-1061988d.mp3"
-  },
-  {
-    "language": "en",
     "role": "P",
     "text": "Remember that you are dust, and to dust you shall return.",
     "english": "Remember that you are dust, and to dust you shall return.",
@@ -1476,18 +1464,6 @@
   },
   {
     "language": "en",
-    "role": "ppl",
-    "text": "Venite, adoremus.",
-    "english": "Venite, adoremus.",
-    "steps": [
-      17.5
-    ],
-    "phonemes": "la",
-    "title": "Showing of the Holy Cross (Ecce lignum Crucis)",
-    "file": "audio/en/17.5-people-venite-adoremus-e5ca5949.mp3"
-  },
-  {
-    "language": "en",
     "role": "P",
     "text": "Do you believe in God, the Father almighty, creator of heaven and earth?",
     "english": "Do you believe in God, the Father almighty, creator of heaven and earth?",
@@ -1509,18 +1485,6 @@
     ],
     "title": "Renunciation of Sin and Profession of Faith",
     "file": "audio/en/17.5-priest-do-you-renounce-sin-so-as-to-live-in-the-0a4d3163.mp3"
-  },
-  {
-    "language": "en",
-    "role": "P",
-    "text": "Ecce lignum Crucis, in quo salus mundi pependit.",
-    "english": "Ecce lignum Crucis, in quo salus mundi pependit.",
-    "steps": [
-      17.5
-    ],
-    "phonemes": "la",
-    "title": "Showing of the Holy Cross (Ecce lignum Crucis)",
-    "file": "audio/en/17.5-priest-ecce-lignum-crucis-in-quo-salus-mundi-pe-0ee73b1f.mp3"
   },
   {
     "language": "en",
@@ -1593,18 +1557,6 @@
     ],
     "title": "The Baptism",
     "file": "audio/en/17.6-priest-n-i-baptize-you-in-the-name-of-the-fathe-56db3a7e.mp3"
-  },
-  {
-    "language": "en",
-    "role": "ppl",
-    "text": "Crucem tuam adoramus, Domine, et sanctam resurrectionem tuam laudamus et glorificamus: ecce enim propter lignum venit gaudium in universo mundo.",
-    "english": "Crucem tuam adoramus, Domine, et sanctam resurrectionem tuam laudamus et glorificamus: ecce enim propter lignum venit gaudium in universo mundo.",
-    "steps": [
-      17.7
-    ],
-    "phonemes": "la",
-    "title": "Adoration of the Holy Cross (Adoratio Sanctae Crucis)",
-    "file": "audio/en/17.7-people-crucem-tuam-adoramus-domine-et-sanctam-r-aeda9a67.mp3"
   },
   {
     "language": "en",
@@ -2301,18 +2253,6 @@
   {
     "language": "en",
     "role": "ppl",
-    "text": "Pange, lingua, gloriosi Corporis mysterium, Sanguinisque pretiosi, quem in mundi pretium fructus ventris generosi Rex effudit gentium",
-    "english": "Pange, lingua, gloriosi Corporis mysterium, Sanguinisque pretiosi, quem in mundi pretium fructus ventris generosi Rex effudit gentium",
-    "steps": [
-      39.5
-    ],
-    "phonemes": "la",
-    "title": "Transfer of the Blessed Sacrament to the Altar of Repose",
-    "file": "audio/en/39.5-people-pange-lingua-gloriosi-corporis-mysterium-e2d0380a.mp3"
-  },
-  {
-    "language": "en",
-    "role": "ppl",
     "text": "Saints of God, come to his aid! Hasten to meet him, angels of the Lord! Receive his soul and present him to God the Most High.",
     "english": "Saints of God, come to his aid! Hasten to meet him, angels of the Lord! Receive his soul and present him to God the Most High.",
     "steps": [
@@ -2321,18 +2261,6 @@
     ],
     "title": "Song of Farewell",
     "file": "audio/en/39.5-people-saints-of-god-come-to-his-aid-hasten-to-ad1d9d75.mp3"
-  },
-  {
-    "language": "en",
-    "role": "ppl",
-    "text": "Tantum ergo Sacramentum veneremur cernui: et antiquum documentum novo cedat ritui Amen.",
-    "english": "Tantum ergo Sacramentum veneremur cernui: et antiquum documentum novo cedat ritui Amen.",
-    "steps": [
-      39.5
-    ],
-    "phonemes": "la",
-    "title": "Transfer of the Blessed Sacrament to the Altar of Repose",
-    "file": "audio/en/39.5-people-tantum-ergo-sacramentum-veneremur-cernui-4c26f318.mp3"
   },
   {
     "language": "en",

@@ -506,7 +506,9 @@ Use **Test congregation** to preview a response.
 
 The static pack covers the abbreviated English script of every celebration in the
 game, whoever leads it, and a partial Latin pack. Captions that only name a chant,
-such as "Entrance Antiphon" or "a hymn may be sung", are not spoken.
+such as "Entrance Antiphon" or "a hymn may be sung", are not spoken. Nor are the
+Latin chants of Holy Week (*Ubi caritas*, *Pange lingua*, *Ecce lignum Crucis* and
+others): a speech voice cannot sing them, so only their caption is shown.
 Latin uses Latin phonemes with English-trained voices and is explicitly
 **experimental**. Review pronunciation before using it for training.
 The UI reports current audio coverage; missing clips are skipped with a status

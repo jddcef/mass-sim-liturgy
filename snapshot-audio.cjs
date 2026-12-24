@@ -8,7 +8,6 @@ const manifestPath=path.join(root,'audio','audio-manifest.json');
 const previous=fs.existsSync(manifestPath)?JSON.parse(fs.readFileSync(manifestPath,'utf8')):{};
 const clips={};
 const languages=new Set();
-let latinSounds=false;
 const csv=value=>/[",\n]/.test(value)?'"'+value.replace(/"/g,'""')+'"':value;
 const index=[['file','language','role','steps','step_title','english','text','recorded'].join(',')];
 for(const job of jobs){
@@ -25,7 +24,6 @@ for(const job of jobs){
     if(fs.statSync(target).size<500)throw new Error('Incomplete clip: '+job.file);
     clips[clipKey(language,role,text)]=job.file;
     languages.add(language);
-    latinSounds||=language==='la'||job.phonemes==='la';
   }
   index.push([job.file,language,role,job.steps.join(' '),job.title,job.english,text,recorded?'yes':'no'].map(String).map(csv).join(','));
 }
@@ -33,7 +31,7 @@ const manifest={
   version:1,engine:'Kokoro-82M v1.0 (int8 ONNX)',
   voices:{P:'bm_george',D:'bm_lewis',L:'bf_emma',Ps:'bf_isabella',K:'bf_lily',BP:'bf_alice',GP:'bm_daniel'},
   groupVoices:previous.groupVoices||['bm_george','bf_emma','am_michael','af_sarah'],
-  languages:[...languages].sort(),latinExperimental:latinSounds,
+  languages:[...languages].sort(),latinExperimental:languages.has('la'),
   plannedClips:jobs.length,clips
 };
 const encoded=JSON.stringify(manifest,null,2);

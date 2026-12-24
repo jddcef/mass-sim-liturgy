@@ -142,6 +142,11 @@ console.log('Validated director export, local assets and '+Object.keys(audio.cli
   assert.equal(words('♪ A light for revelation to the Gentiles, and the glory of your people Israel (Canticle of Simeon) ♪'),
     'A light for revelation to the Gentiles, and the glory of your people Israel');
   assert.equal(words('A reading from the Book of…'),'A reading from the Book of');
+  // A speech voice makes nonsense of a Latin chant: it stays silent, with its words in the caption.
+  for(const chant of ['Ubi caritas et amor','Pange, lingua, gloriosi','Tantum ergo Sacramentum','Ecce lignum Crucis','Venite, adoremus.','Crucem tuam adoramus']){
+    assert.equal(words('♪ '+chant+' ♪'),null,chant+' is not spoken');
+    assert.ok(!Object.keys(audio.clips).some(key=>JSON.parse(key)[0]==='en'&&JSON.parse(key)[2].startsWith(chant)),chant+' has no synthetic recording');
+  }
   console.log('Every one of '+spoken.length+' spoken lines has a recording.');
 }
 
