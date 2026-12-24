@@ -114,9 +114,9 @@ Object.assign(PracticeGames,(()=>{
     bookEyes(g,k){meet(g);if(k>1&&k<2.3){g.headYaw=-.3;g.headPitch=.1;g.eyeYaw=-.25;g.eyePitch=.62;}},
     bookHead(g,k){meet(g,true);if(k>1&&k<2.3){g.headYaw=-.5;g.headPitch=.5;g.eyeYaw=0;g.eyePitch=.2;}},
     bookHands(g,k){meet(g,true);if(k>.35&&k<2.8)both(g,k<.85||k>1.7&&k<2.1?'bookShut':'bookOpen');},
-    lightEyes(g,k){meet(g);if(k>1&&k<2.3){g.headYaw=-.36;g.headPitch=-.2;g.eyeYaw=-.3;g.eyePitch=-.3;}},
-    lightHead(g,k){meet(g,true);if(k>1&&k<2.3){g.headYaw=-.45;g.headPitch=-.5;g.eyeYaw=0;g.eyePitch=-.25;}},
-    lightHand(g,k){meet(g,true);if(k>.5&&k<2.6)g.right=ARMS.upward;if(k>1.1&&k<1.9){g.headPitch=-.3;g.headYaw=-.6;}},
+    lightEyes(g,k){meet(g);if(k>1&&k<2.3){g.headYaw=.14;g.headPitch=-.2;g.eyeYaw=.3;g.eyePitch=-.4;}},
+    lightHead(g,k){meet(g,true);if(k>1&&k<2.3){g.headYaw=.4;g.headPitch=-.5;g.eyeYaw=.1;g.eyePitch=-.3;}},
+    lightHand(g,k){meet(g,true);if(k>.5&&k<2.6)g.right=ARMS.upward;if(k>1.1&&k<1.9){g.headYaw=.35;g.headPitch=-.4;g.eyeYaw=.1;g.eyePitch=-.3;}},
     ear(g,k){meet(g,true);g.headYaw=-.62;g.eyeYaw=-.42;if(k>.4&&k<2.7)g.right=ARMS.ear;},
     mic(g,k){meet(g,true);if(k>.9&&k<1.6){g.headYaw=.3;g.headPitch=.22;g.eyeYaw=.2;}else if(k>=1.6)g.headYaw=k%.5<.25?-.98:-.68;}
   };
@@ -141,7 +141,7 @@ Object.assign(PracticeGames,(()=>{
       const altar=F.altar(S);altar.position.set(SPOTS.altar+.86,0,-.1);altar.rotation.y=Math.PI/2;
       for(const dx of [.72,1.12]){const k=P.candle(S,.24);k.position.set(SPOTS.altar+dx,.99,-.82);S.scene.add(k);flames.push(k.userData.flame);}
       const chalice=P.cup(S);chalice.position.set(SPOTS.altar+.62,.99,-.32);S.scene.add(chalice);
-      // Beside each place: a book, a microphone and a lamp.
+      // Beside each place: a book, a microphone and a lamp. His looks and hands in SIGNS point to where they stand.
       const things={};
       for(const [place,x] of Object.entries(SPOTS)){
         const t=things[place]={bookAt:V(x+.56,place==='altar'?1.05:1.02,.36),light:1,sound:1,lightTo:1,soundTo:1,dark:'#5a5348'};
@@ -154,8 +154,8 @@ Object.assign(PracticeGames,(()=>{
         S.tube(S.scene,low?.07:.13,low?.08:.15,.03,S.mat('#23262b'),x+.37,low+.015,mz);S.tube(S.scene,.009,.011,1.32-low,S.mat('#3a3f47'),x+.37,low+(1.32-low)/2,mz);
         S.tube(S.scene,.024,.02,.13,S.mat('#23262b'),x+.33,1.36,mz,0,0,.7);
         t.led=S.ownMat({color:GO});S.ball(S.scene,.017,t.led,x+.37,1.28,mz+.015);t.micAt=V(x+.35,1.38,mz);
-        const lamp=S.group(S.scene,x+.02,2.02,-.72);S.tube(lamp,.008,.008,3,S.mat('#4a3a26'),0,1.6,0);S.lathe(lamp,[[.02,.14],[.06,.12],[.15,0],[.14,0],[.05,.11],[0,.12]],S.mat(GOLD,'gold'));
-        t.bulb=S.ownMat({color:'#ffffff'});S.ball(lamp,.062,t.bulb,0,.01,0);t.halo=S.ownMat({color:'#ffd98a',transparent:true,opacity:.3,depthWrite:false});S.ball(lamp,.17,t.halo,0,.01,0);t.lampAt=V(x+.02,2.02,-.72);
+        const lamp=S.group(S.scene,x+.34,2.02,-.16);S.tube(lamp,.008,.008,3,S.mat('#4a3a26'),0,1.6,0);S.lathe(lamp,[[.02,.14],[.06,.12],[.15,0],[.14,0],[.05,.11],[0,.12]],S.mat(GOLD,'gold'));
+        t.bulb=S.ownMat({color:'#ffffff'});S.ball(lamp,.062,t.bulb,0,.01,0);t.halo=S.ownMat({color:'#ffd98a',transparent:true,opacity:.3,depthWrite:false});S.ball(lamp,.17,t.halo,0,.01,0);
       }
       for(const b of state.beats)if(b.sign?.need==='book')things[b.place].book.visible=false;
       // On the far side: benches that look this way, with a child and another server.
@@ -348,7 +348,7 @@ Object.assign(PracticeGames,(()=>{
           if(signId&&S.clock>=signAt&&state.phase!=='resolved'){
             const k=(S.clock-signAt)%3;
             if(state.phase==='missed')meet(g,true);
-            else{SIGNS[signId](g,k);if(strong||state.phase==='answer'){g.turn=-.4;g.headYaw*=.85;}}
+            else{SIGNS[signId](g,k);if(strong||state.phase==='answer'){g.turn=-.4;g.headYaw=g.headYaw>0?g.headYaw+.4:g.headYaw*.85;}}
           }
           if(state.phase==='message'){g.headYaw=-.85;g.turn=-.4;g.headPitch=.18;g.bend=.12;}
           priest.update(dt);body.position.set(priest.root.position.x,b.sit?.8:.95,0);
