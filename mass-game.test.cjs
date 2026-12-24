@@ -2682,7 +2682,7 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
 // ---- menu layouts registry & runtime switcher helpers ----
 {
   const layouts=G('SETUP_MENU_LAYOUTS'),normalise=G('normaliseMenuLayout'),icons=G('GameIcons').PATHS;
-  same(Object.keys(layouts).sort(),['arcade','classic','dashboard','lobby','showcase','stacks','steps']);
+  same(Object.keys(layouts).sort(),['arcade','classic','dashboard','lobby','quick','showcase','stacks','steps']);
   for(const [id,def] of Object.entries(layouts)){
     assert.equal(def.id,id);
     assert.ok(def.name&&def.short&&def.description);
@@ -2691,6 +2691,29 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
   }
   assert.equal(normalise('unknown'),'lobby');
   assert.equal(normalise(''),'lobby');
+  // Quick start: every one-tap start is a Mass its role can take part in, with nothing to correct.
+  const presets=G('GAME_PRESETS'),roles=G('GAME_ROLES'),levels=G('GAME_LEVELS');
+  for(const start of G('QUICK_STARTS')){
+    assert.ok(presets[start.preset]&&roles[start.role]&&levels[start.level]&&icons[start.icon],'quick start '+start.id);
+    const {options,notes}=G('normaliseGameOptions')(start.role,{...G('applyPreset')(start.preset,{}),...G('QUICK_START_GAME'),serverCount:Number(presets[start.preset].fields.serverCount)});
+    same(notes,[]);
+    assert.equal(options.lapses,false);
+  }
+  for(const id of G('QUICK_PRESETS'))assert.ok(presets[id],'quick celebration '+id);
+  for(const id of G('QUICK_ROLES'))assert.ok(roles[id],'quick role '+id);
+  // The star total shown in the menu counts the best mark of each celebration on the Path.
+  const total=G('pathStars'),record=G('recordCelebration');
+  assert.equal(total(G('emptyProgress')()),0);
+  let progress=record(null,{preset:'sunday',role:'P',level:'choice',percent:100}).progress;
+  assert.equal(total(progress),3);
+  progress=record(progress,{preset:'sunday',role:'D',level:'guided',percent:0}).progress;
+  assert.equal(total(progress),3,'a second role in the same celebration keeps its best mark');
+  progress=record(progress,{preset:'weekday',role:'P',level:'watch',watched:true}).progress;
+  assert.equal(total(progress),4);
+  // The unarranged form must stay behind the loading screen until the last script has run.
+  const page=fs.readFileSync('mass-game.html','utf8');
+  assert.ok(page.indexOf("classList.add('booting')")<page.indexOf('<body'),'loading screen is set before the page is drawn');
+  assert.ok(page.lastIndexOf("classList.remove('booting')")>page.lastIndexOf('<script src='),'and lifted after the last script');
   for(const name of ['sliders','layout','star','home']){
     assert.ok(icons[name],'menu layout icon '+name+' exists');
   }

@@ -9,8 +9,10 @@
 <link rel="stylesheet" href="mass-menu-concepts.css">
 <link rel="stylesheet" href="mass-game-practice.css">
 <link rel="stylesheet" href="mass-parish-editor.css">
+<script>/* Show a loading screen, not the unarranged setup form, until every script below has run. */document.documentElement.classList.add('booting');</script>
 </head>
 <body class="game">
+<div id="bootScreen" role="status"><span class="bootCross" aria-hidden="true">✠</span><strong>Holy Mass simulator</strong><span>Preparing the church…</span><small>The first visit can take a little longer.</small></div>
 <header>
   <div><h1>Holy Mass simulator</h1><span id="gameBadge">Choose a role to begin</span></div>
   <button id="liturgicalRibbon" type="button" class="liturgicalRibbon" title="Liturgical Breviary: season, colour and rubrics for today" aria-haspopup="dialog" aria-expanded="false">
@@ -468,5 +470,6 @@
 <script src="mass-game.js"></script>
 <script src="mass-menu-concepts.js"></script>
 <script src="mass-trailer.js"></script>
+<script>document.documentElement.classList.remove('booting');</script>
 </body>
 </html>

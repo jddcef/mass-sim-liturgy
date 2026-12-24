@@ -632,6 +632,8 @@ function celebrationStatus(progress,id){
   }
   return {id,available:celebrationAvailable(celebration),mark,stars:MARK_STARS[mark],best,completedRoles:roles,triedRoles:Object.keys(entry?.roles||{})};
 }
+// Every star on the Path: the best mark of each celebration, added up.
+const pathStars=progress=>CELEBRATIONS.reduce((sum,c)=>sum+celebrationStatus(progress,c.id).stars,0);
 const isCompleted=(progress,id)=>celebrationStatus(progress,id).stars>0;
 function seniorityFor(progress){
   let rank=SENIORITY_RANKS[0];
@@ -3552,7 +3554,20 @@ function fitTrailerFrame(fov,aspect){
   return {fov:widened,distance:Math.min(2.2,Math.max(1,shortfall/seen))};
 }
 
+// One-tap starts for the Quick start menu. Each is an ordinary Sunday Mass, so a newcomer decides
+// only what to do in it. "game" holds the setup fields that no celebration preset controls.
+const QUICK_START_GAME={detail:'key',lapses:false,symbols:true};
+const QUICK_STARTS=[
+  {id:'watch',icon:'eye',role:'PEW',level:'watch',preset:'sunday',name:'Watch a Mass',blurb:'Sit with the congregation and see it all happen. No questions.'},
+  {id:'serve',icon:'bell',role:'S',level:'guided',preset:'sunday',name:'Serve at the altar',blurb:'Be an altar server. The game shows you each thing to do.'},
+  {id:'priest',icon:'vestment',role:'P',level:'guided',preset:'sunday',name:'Be the Priest',blurb:'Lead a Sunday Mass, with every step shown to you.'}
+];
+// The few choices shown first on its "Choose for yourself" page; the rest are one tap further.
+const QUICK_PRESETS=['sunday','sundayIncense','weekday','nativity'];
+const QUICK_ROLES=['P','D','S','L','PEW'];
+
 const SETUP_MENU_LAYOUTS={
+  quick:{id:'quick',name:'Quick start',short:'Quick',shell:'hud',description:'Three ready-made starts, or choose for yourself. Smaller options stay out of the way.'},
   lobby:{id:'lobby',name:'Mobile Lobby',short:'Lobby',shell:'hud',description:'Live 3D church centrepiece, side event cards, bottom screen dock and a big Start button.'},
   showcase:{id:'showcase',name:'Hero Stage',short:'Stage',shell:'hud',description:'Full-bleed 3D church with floating Role and Celebration spotlight cards and a slim dock.'},
   arcade:{id:'arcade',name:'Tabbed Hub',short:'Tabs',shell:'hud',description:'App-style 5-tab bottom bar (Home, Roles, Year, Practice, Settings) over the live church.'},
@@ -3583,4 +3598,5 @@ if(typeof module!=='undefined')Object.assign(module.exports,{PRACTICE_STORAGE_KE
   PRACTICE_TREE,PRACTICE_TREE_SIGNS,PRACTICE_TREE_GIFTS,PRACTICE_TREE_GIFT,practiceTreeRound,practiceTreeParts,practiceTreeHang,practiceTreeFree,practiceTreeResult,
   practiceStars,normalisePracticeRecords,recordPractice});
 if(typeof module!=='undefined')Object.assign(module.exports,{SETUP_CELEBRATION_GROUPS,SETUP_CELEBRATION_FLAGS,SETUP_CORPUS_FLAGS,setupCelebrationFlags,
-  TRAILER_REELS,TRAILER_SHOTS,trailerShotsForReel,interpolateTrailerShot,fitTrailerFrame,SETUP_MENU_LAYOUTS,normaliseMenuLayout});
+  TRAILER_REELS,TRAILER_SHOTS,trailerShotsForReel,interpolateTrailerShot,fitTrailerFrame,SETUP_MENU_LAYOUTS,normaliseMenuLayout,
+  pathStars,QUICK_STARTS,QUICK_START_GAME,QUICK_PRESETS,QUICK_ROLES});

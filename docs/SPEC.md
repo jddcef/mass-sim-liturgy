@@ -90,6 +90,12 @@ startup must appear **before** the `<script>` tags in the HTML.
   calendar restrictions or changes to vestment settings. Dashboard, step-by-step
   and original layouts remain available through Menu layout and `?menu=...`,
   retaining controls, values and storage. Version 8 keeps version 7 saves intact.
+- **Quick start** (`?menu=quick`) offers the one-tap starts in `QUICK_STARTS`, then a
+  short page for the celebration, role and involvement. It reuses the real form
+  controls and the other layouts' drawers. The player's own setup is put by under
+  `massMenuOwnSetup` during a one-tap game and restored when the menu next opens.
+- A loading screen covers the page until the last script has run, so the unarranged
+  setup form is never seen.
 - **Presets**: Weekday Mass, Sunday Mass (four servers, no incense), Sunday
   Mass with incense (default), Solemnity, Mass with the Bishop (mitre- and
   crozier-bearers in vimps; also a "Bishop presides" option) and Confirmation Mass

@@ -64,6 +64,12 @@ ordinary Sunday Mass. Pick a different celebration to change its type.
 Corpus Christi is listed under Eucharistic worship; its canopy, lights and
 prayer-station choices appear only for that rite.
 
+**Quick start** is a newer, plainer menu to try beside the others: choose it under
+**Layout**, or open `mass-game.html?menu=quick`. One tap starts a Sunday Mass that
+you watch, serve at or lead as the Priest. **Choose for yourself** asks three
+things (which Mass, who you are, how much help); everything else is behind **More
+options**. A one-tap start does not change the choices you made for yourself.
+
 The collapsed **Menu layout** control retains Dashboard, Step by step and the
 Original menu for comparison; switching keeps the same controls and choices.
 Direct links `mass-game.html?menu=stacks`, `?menu=dashboard`, `?menu=steps`
