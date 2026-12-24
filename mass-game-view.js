@@ -87,7 +87,7 @@ function focusCameraOn(point,distance=5.5){
   if(!camera3d||!controls||!point)return;
   if(firstPersonActive()){glideCamera(.6);lookTowards(point);return;}
   if(gameView.speaker)endSpeakerView();
-  releaseCamera();cameraGlide=null;
+  holdCamera(); // from where the camera is seen, also in the middle of a glide
   const offset=camera3d.position.clone().sub(controls.target).setY(0);
   if(offset.lengthSq()<.01)offset.set(0,0,1);
   offset.setLength(distance*.8).setY(distance*.6);
@@ -229,9 +229,9 @@ function firstPersonCamera(dt=1/60){
     const hit=fpRay.intersectObjects(sceneStaticMeshes(),false)[0];
     if(hit)distance=Math.max(0,hit.distance-.25);
   }
-  // Drawn in quickly when a wall or bench comes between, and let out gently afterwards.
+  // Drawn in at once when a wall or bench comes between, so that it never hides the view, and let out gently afterwards.
   const last=gameView.eyeDistance;
-  if(last!==undefined&&full>.01)distance=last+(distance-last)*(1-Math.exp(-(distance<last?16:4)*dt));
+  if(last!==undefined&&distance>last&&!calmMotion())distance=last+(distance-last)*(1-Math.exp(-4*dt));
   gameView.eyeDistance=distance=Math.min(distance,full);
   gameView.closeUp=gameView.fpView!=='eyes'&&distance<.7*scale;
   camera3d.position.copy(eye).add(offset.setLength(distance));
@@ -434,24 +434,27 @@ function gameRender(){
   for(const object of lit)if(!gameView.lit.has(object))setLit(object,true);
   gameView.lit=lit;
   if(!lit.size)return false;
-  renderer.autoClear=false;
-  renderer.clear();
-  camera3d.layers.set(0);
-  renderer.render(scene,camera3d);
-  renderer.render(gameView.dim.scene,gameView.dim.camera);
-  // A colour background makes three.js clear on every render, so drop it for the overlay pass.
-  const background=scene.background;
-  scene.background=null;
-  camera3d.layers.set(1);
-  // The shadows of this frame are already drawn. Drawing them again would cost as much as the first time, and would
-  // leave only those of the highlighted figures.
-  const shadows=renderer.shadowMap.autoUpdate;
-  renderer.shadowMap.autoUpdate=false;
-  renderer.render(scene,camera3d);
-  renderer.shadowMap.autoUpdate=shadows;
-  camera3d.layers.set(0);
-  scene.background=background;
-  renderer.autoClear=true;
+  const background=scene.background,shadows=renderer.shadowMap.autoUpdate;
+  try{
+    renderer.autoClear=false;
+    renderer.clear();
+    camera3d.layers.set(0);
+    renderer.render(scene,camera3d);
+    renderer.render(gameView.dim.scene,gameView.dim.camera);
+    // A colour background makes three.js clear on every render, so drop it for the overlay pass.
+    scene.background=null;
+    camera3d.layers.set(1);
+    // The shadows of this frame are already drawn. Drawing them again would cost as much as the first time, and would
+    // leave only those of the highlighted figures.
+    renderer.shadowMap.autoUpdate=false;
+    renderer.render(scene,camera3d);
+  }finally{
+    // Also after an error, so that the next frame can draw normally.
+    renderer.shadowMap.autoUpdate=shadows;
+    camera3d.layers.set(0);
+    scene.background=background;
+    renderer.autoClear=true;
+  }
   return 1-(1-HIGHLIGHT_SHOWN)*fade;
 }
 function setHighlightMode(on){
@@ -505,6 +508,8 @@ function initialiseGameView(){
   canvas.addEventListener('pointerdown',event=>{
     noteSceneInteraction();
     if(PracticeRoom.isOpen())return;
+    // Looking around starts at once from the view the camera was gliding to.
+    if(firstPersonActive()||gameView.speaker)holdCamera();
     if(firstPersonActive()||gameView.speaker)gameView.drag={x:event.clientX,y:event.clientY};
   });
   canvas.addEventListener('wheel',noteSceneInteraction,{passive:true});

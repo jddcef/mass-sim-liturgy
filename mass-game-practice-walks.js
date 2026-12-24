@@ -233,7 +233,7 @@ Object.assign(PracticeGames,(()=>{
       // He turns round once, and comes back wearing it.
       function spin(change){
         let done=false;const base=0;
-        S.tween(760,k=>{const a=base+k*Math.PI*2;for(const p of Object.values(looks)){p.root.rotation.y=a;p.dirty=true;}stole.rotation.y=a;if(k>.5&&!done){done=true;change();S.burst(V(0,1.2,1.1),undefined,14);}});
+        S.tween(760,k=>{const a=base+k*Math.PI*2;for(const p of Object.values(looks)){PeopleModels.turnTo(p.figure,a);p.dirty=true;}stole.rotation.y=a;if(k>.5&&!done){done=true;change();S.burst(V(0,1.2,1.1),undefined,14);}});
       }
       function next(){
         index++;first=true;busy=false;

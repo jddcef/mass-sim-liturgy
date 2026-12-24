@@ -1142,10 +1142,11 @@ function releaseCamera(){
   if(!glide?.to)return;
   const moved=camera3d.position.distanceTo(cameraShown.position)+controls.target.distanceTo(cameraShown.target);
   if(moved<1e-9){camera3d.position.copy(glide.to.position);controls.target.copy(glide.to.target);}
-  else if(moved<1)cameraGlide=null;                              // the viewer took hold of the camera
-  else Object.assign(glide,{from:cameraShown,at:0});             // it was sent somewhere else
+  else Object.assign(glide,{from:cameraShown,at:0}); // it was sent somewhere else
   glide.to=null;
 }
+// The viewer took hold of the camera: it stays where it is seen.
+function holdCamera(){cameraGlide=null;cameraSpeed=null;}
 // Call this before moving the camera: the next frames lead over from the last picture.
 function glideCamera(seconds=.9){
   if(!cameraShown||calmMotion())return;
@@ -1260,6 +1261,10 @@ function activityView(){
 function updateFollow(dt){
   if(cameraMode==='action'){
     const view=activityView();
+    if(calmMotion()){
+      camera3d.position.copy(view.position);controls.target.copy(view.target);cameraSpeed=null;
+      return;
+    }
     // A critically damped spring: the camera sets off and arrives gently.
     cameraSpeed=cameraSpeed||{position:new THREE.Vector3(),target:new THREE.Vector3()};
     const pull=3.6,fade=Math.exp(-pull*dt);
@@ -1396,8 +1401,8 @@ function placeObject(name,state,p,positions,spots){
 }
 // Seconds of movement shown so far, for swinging, breathing and smoke; swayAt is the moment last drawn.
 let swayTime=0,swayAt=0;
-// While the clock of the rite waits (a line is spoken, a question is open), whoever was walking stands instead of
-// freezing in mid-step.
+// While the clock of the rite waits for a spoken line, whoever was walking stands instead of freezing in mid-step.
+// When the viewer pauses or a question is open, the picture stays as it is (R310).
 let heldTime=0,standingStill=false;
 
 // ---------- from one frame to the next ----------
@@ -1434,20 +1439,27 @@ function settleScene(dt,propStates,hostRaised){
   const snap=snapScene||!!performanceCheck||calmMotion(),seconds=dt*Math.max(1,Number($('rate').value)||1);
   snapScene=false;
   // In the game the player can be one of the congregation, and must not be led over twice.
+  // While the Mass is paused only those go on whom the game itself is moving, such as the player on the way to a place.
+  const inGame=typeof game!=='undefined'&&game,paused=!playing3d&&(!inGame||game.phase==='mass');
+  const moved=role=>!!inGame&&!!game.overrides?.[role];
+  const live=new Set(Object.keys(figures).filter(moved).map(role=>figures[role]));
   for(const figure of new Set([...Object.values(figures),...congregation.map(person=>person.figure)])){
-    if(figure.root.visible)PeopleModels.settle(figure,seconds,snap);
+    if(figure.root.visible)PeopleModels.settle(figure,paused&&!live.has(figure)?0:seconds,snap);
     else PeopleModels.unsettle(figure);
   }
   // The hands may be on their way: what they hold goes with them.
   for(const role of Object.keys(heldPlans))placeHeldObjects(role);
   if(propStates.mitre.by==='P'&&objects.mitre.visible)PeopleModels.placeWorn(figures.P,objects.mitre);
-  if(!hostRaised)objects.host.position.copy(objects.bread.position).add(new THREE.Vector3(0,.055,0));
+  if(!hostRaised){
+    objects.host.position.copy(objects.bread.position).add(new THREE.Vector3(0,.055,0));
+    objects.host.scale.setScalar(1);
+  }
   // Led over whenever it comes into other hands, or is held in another way.
   const inHand={};
   for(const [role,plan] of Object.entries(heldPlans))for(const name of Object.keys(plan.at))inHand[name]=role+figures[role].gesture;
   const holderOf=name=>{const {by,at,slide}=propStates[name];return inHand[name]||by||(slide?'slide':String(at));};
-  for(const name of Object.keys(PROP_DEF))settleObject(name,holderOf(name),seconds,snap);
-  settleObject('host',hostRaised?inHand.host:holderOf('bread'),seconds,snap);
+  for(const name of Object.keys(PROP_DEF))settleObject(name,holderOf(name),paused&&!moved(propStates[name].by)?0:seconds,snap);
+  settleObject('host',hostRaised?inHand.host:holderOf('bread'),paused&&!moved('P')?0:seconds,snap);
   if(objects.corpusCanopy?.visible)objects.corpusCanopy.rotation.y=figures.P.root.rotation.y;
 }
 function setText(id,text){if($(id).textContent!==text)$(id).textContent=text;}
@@ -1463,7 +1475,7 @@ function renderFrame(dt=1/60){
   // The clock of the rite slows down while it waits for somebody walking, and stops while a line is spoken; swinging,
   // breathing and smoke go on. When the viewer pauses they stop too.
   if(elapsed!==swayAt||playing3d&&speechBusy)swayTime+=dt*(playing3d?Number($('rate').value)||1:1);
-  heldTime=elapsed===swayAt?heldTime+dt:0;
+  heldTime=elapsed!==swayAt?0:playing3d?heldTime+dt:heldTime;
   standingStill=heldTime>.1;
   swayAt=elapsed;
   const positions={},spots={},propStates={};
@@ -1546,15 +1558,6 @@ function renderFrame(dt=1/60){
     objects.host.rotation.set(0,0,0);
   }
   const smoking=scenario.options.incense&&(step.smoke||[]).some(([,a,b])=>progress3d>=a&&progress3d<=b);
-  smokeParticles.forEach((particle,i)=>{
-    particle.visible=smoking;
-    if(!smoking)return;
-    const t=(swayTime*.65+i/smokeParticles.length)%1;
-    particle.position.copy(objects.thurible.position);
-    particle.position.add(new THREE.Vector3(Math.sin(i+swayTime)*t*.22,t*1.2-.4,Math.cos(i)*t*.2));
-    particle.scale.setScalar(1+t*2.5);
-    particle.material.opacity=(1-t)*.22;
-  });
   objects.bell.visible=scenario.options.servers;
   objects.bell.rotation.z=(step.bell||[]).some(([a,b])=>progress3d>=a&&progress3d<=b)?Math.sin(swayTime*50)*.35:0;
   const speaking=(step.say||[]).filter(([, ,a,b])=>progress3d>=a&&progress3d<=b);
@@ -1573,7 +1576,18 @@ function renderFrame(dt=1/60){
   sceneLabels.forEach(l=>{l.visible=showLabels;});
   objects.bell.position.copy(world([660,245]));
   if(typeof gameBeforeRender==='function')gameBeforeRender(dt,positions,spots);
+  const snapped=snapScene;
   settleScene(dt,propStates,hostRaised);
+  // The smoke rises from where the thurible is seen.
+  smokeParticles.forEach((particle,i)=>{
+    particle.visible=smoking;
+    if(!smoking)return;
+    const t=(swayTime*.65+i/smokeParticles.length)%1;
+    particle.position.copy(objects.thurible.position);
+    particle.position.add(new THREE.Vector3(Math.sin(i+swayTime)*t*.22,t*1.2-.4,Math.cos(i)*t*.2));
+    particle.scale.setScalar(1+t*2.5);
+    particle.material.opacity=(1-t)*.22;
+  });
   updateTraining();
   const trailerActive=typeof MassTrailer!=='undefined'&&MassTrailer.isActive();
   if(!performanceCheck&&!trailerActive)updateFollow(dt);
@@ -1585,7 +1599,7 @@ function renderFrame(dt=1/60){
   }else if(trailerActive){
     MassTrailer.overrideCamera(dt);
   }else if(typeof gameCameraOverride==='function')gameCameraOverride(dt);
-  showCamera(dt,!!performanceCheck||trailerActive||typeof PracticeRoom!=='undefined'&&PracticeRoom.isOpen());
+  showCamera(dt,snapped||!!performanceCheck||trailerActive||typeof PracticeRoom!=='undefined'&&PracticeRoom.isOpen());
   updateWallFade(dt);
   updateSanctuaryRipples(performance.now());
   if(typeof updateParishPreview==='function')updateParishPreview(dt);
@@ -1898,6 +1912,7 @@ function initialise(){
   });
   camera3d=new THREE.PerspectiveCamera(45,1,.1,120);
   controls=new THREE.OrbitControls(camera3d,renderer.domElement);
+  controls.addEventListener('start',holdCamera);
   controls.enableDamping=true;
   controls.dampingFactor=.08;
   controls.minDistance=1.2;controls.maxDistance=55;

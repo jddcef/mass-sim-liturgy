@@ -2165,6 +2165,11 @@ const PeopleModels=(()=>{
   const settleQ=new T3.Quaternion(),settleO=new T3.Quaternion();
   const turnBetween=(from,to)=>Math.atan2(Math.sin(to-from),Math.cos(to-from));
   function unsettle(figure){if(figure)figure.motion=null;}
+  // For a turn that is already animated: shown as given.
+  function turnTo(figure,angle){
+    figure.root.rotation.y=angle;
+    if(figure.motion)figure.motion.yaw=figure.motion.yawTo=angle;
+  }
   // Returns true while the figure is still on the way. snap: show the pose at once.
   function settle(figure,dt,snap=false){
     if(!figure||figure.disposed)return false;
@@ -2202,6 +2207,6 @@ const PeopleModels=(()=>{
     m.hips.copy(hips);m.x=root.position.x;m.z=root.position.z;
     return m.time>0||m.yaw!==m.yawTo;
   }
-  return {levels:PEOPLE_LEVELS,appearance:peopleAppearance,buildParts,createFigure,pose,settle,unsettle,holdPlan,placeHeld,placeWorn,HELD,POSES,CORPORAL_FOLDED,recolour,setColour:recolour,rebuild,schedule,pump,pending,dispose,setEnvironment,BONES,SIDE,EYE:[0,1.76,.1],SEAT:.535,BOXES};
+  return {levels:PEOPLE_LEVELS,appearance:peopleAppearance,buildParts,createFigure,pose,settle,unsettle,turnTo,holdPlan,placeHeld,placeWorn,HELD,POSES,CORPORAL_FOLDED,recolour,setColour:recolour,rebuild,schedule,pump,pending,dispose,setEnvironment,BONES,SIDE,EYE:[0,1.76,.1],SEAT:.535,BOXES};
 })();
 if(typeof module!=='undefined')module.exports={PeopleModels,PEOPLE_LEVELS,PEOPLE_FOR_DETAIL,choosePeopleLevel,PeopleDetail,peopleAppearance,peopleSeed,peopleRandom};
