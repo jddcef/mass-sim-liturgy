@@ -814,7 +814,7 @@ window.SetupMenus=(()=>{
   // A one-tap start only borrows the setup form. The player's own choices are put by, also across a
   // reload, and come back when the menu next opens; until then "Play again" repeats the one-tap start.
   const OWN_SETUP_KEY='massMenuOwnSetup';
-  let ownSetup=null,cardRunning=null,cardStarting=null;
+  let ownSetup=null,cardRunning=null,gameWhenOpened;
   try{ownSetup=JSON.parse(localStorage.getItem(OWN_SETUP_KEY)||'null');}catch{}
   const keepOwnSetup=values=>{
     ownSetup=values;
@@ -838,9 +838,9 @@ window.SetupMenus=(()=>{
   function startFromCard(start){
     keepOwnSetup({...formValues(),role:chosenRole(),level:chosenLevel()});
     fillFromCard(start);
-    cardStarting=start;
     form.requestSubmit();
-    cardStarting=null;
+    if(setupModal.hidden)cardRunning=start;
+    else restoreOwnSetup();
   }
   function restoreOwnSetup(){
     if(!ownSetup)return;
@@ -848,14 +848,14 @@ window.SetupMenus=(()=>{
     keepOwnSetup(null);
     writeSetup(values);
   }
-  // Captured, so it is known before the game starts and the observer below sees the menu close.
-  form.addEventListener('submit',()=>{cardRunning=cardStarting;},true);
   function followSetupVisibility(){
-    if(setupModal.hidden&&cardRunning&&!ownSetup){
-      // Back to a game begun from a card, without starting another.
-      keepOwnSetup({...formValues(),role:chosenRole(),level:chosenLevel()});
-      fillFromCard(cardRunning);
-    }
+    if(!setupModal.hidden){gameWhenOpened=game.gen;return;}
+    if(ownSetup||!cardRunning)return;
+    // Closed by starting the player's own game (every start has a new number) ...
+    if(game.gen!==gameWhenOpened){cardRunning=null;return;}
+    // ... or to go back to a game begun from a card.
+    keepOwnSetup({...formValues(),role:chosenRole(),level:chosenLevel()});
+    fillFromCard(cardRunning);
   }
 
   let layout='lobby',step=0,activeFamily=0,activeDrawer=null,arcadeTab='home',drawerOpener=null;
