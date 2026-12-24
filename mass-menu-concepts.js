@@ -775,6 +775,7 @@ window.SetupMenus=(()=>{
   function fillQuickList(list,ids,current,label,choose){
     const shown=ids.includes(current)?ids:[current,...ids];
     if(list.dataset.ids!==shown.join()){
+      const focused=list.contains(document.activeElement);
       list.dataset.ids=shown.join();
       list.replaceChildren(...shown.map(id=>{
         const button=make('button','quickChip');
@@ -784,6 +785,7 @@ window.SetupMenus=(()=>{
         button.addEventListener('click',()=>choose(id));
         return button;
       }));
+      if(focused)Array.from(list.children).find(button=>button.dataset.value===current)?.focus({preventScroll:true});
     }
     Array.from(list.children).forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.value===current)));
   }
@@ -1315,8 +1317,11 @@ window.SetupMenus=(()=>{
   });
 
   // Escape closes HUD popover/drawer before leaving setup, and handles arcade tabs cleanly.
-  document.addEventListener('keydown',event=>{
+  // On window, to run before the game's own Escape, which closes the setup and resumes the game.
+  window.addEventListener('keydown',event=>{
     if(setupModal.hidden||!isHud(layout)||event.key!=='Escape')return;
+    // Anything open above the setup takes Escape first.
+    if(document.body.classList.contains('setupPeek')||document.querySelector('.modal:not(#gameSetup):not([hidden]),dialog[open]'))return;
     if(!hudLayoutPopover.hidden){
       event.preventDefault();event.stopImmediatePropagation();
       setLayoutPopover(false);
@@ -1352,8 +1357,8 @@ window.SetupMenus=(()=>{
   window.addEventListener('practiceRecordsChanged',()=>{refreshPracticeHub();refreshHudData();});
 
   const requestedMenu=new URLSearchParams(location.search).get('menu');
-  applyLayout(requestedMenu||loadSavedLayout()||'lobby',false);
   restoreOwnSetup();
+  applyLayout(requestedMenu||loadSavedLayout()||'lobby',false);
 
   return {
     syncHud,
