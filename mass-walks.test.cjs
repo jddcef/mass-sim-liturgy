@@ -171,14 +171,29 @@ vm.runInContext(`
       }
     }
   }
-  for(const [name,positions] of Object.entries(LAYOUTS)){churchLayout=structuredClone(positions);checkClicks(name);}
+  // The homily may be given at the ambo or at the chair, also where the two stand close together.
+  function checkHomilyClicks(where){
+    scenario=buildScenario(five);
+    const places=[AMBO,CHAIR],spots=places.flatMap(place=>[floorAt(place),standAt(place)]);
+    const right=at=>checkAnswer({kind:'move',target:AMBO,targets:places},planAt(at,places));
+    for(const spot of spots){
+      assert.ok(right(spot),'a click on the ambo or the chair is refused: '+where);
+      for(let far=1.5;far<8;far+=.5)for(let k=0;k<12;k++){
+        const at=[spot[0]+far*Math.cos(k*Math.PI/6),spot[1]+far*Math.sin(k*Math.PI/6)];
+        if(spots.every(q=>metresApart(at,q)>1.5))assert.ok(!right(at),'a click away from both is accepted: '+where);
+      }
+    }
+  }
+  for(const [name,positions] of Object.entries({...LAYOUTS,close:{...LAYOUT_DEFAULTS,ambo:[200,218],chair:[200,145]}})){
+    churchLayout=structuredClone(positions);checkClicks(name);checkHomilyClicks(name);
+  }
   {
     churchLayout=structuredClone(LAYOUTS.opening);
     const usual=[RealParishShells,altarFootprint];
     ADCT_PARISHES.filter((parish,i)=>i%12===0).forEach(parish=>{
       const space=RealParishSpace.create(parish);
       RealParishShells={space:()=>space,seats:()=>[]};altarFootprint=[space.altarScale,space.altarScale];
-      checkClicks(parish.name);
+      checkClicks(parish.name);checkHomilyClicks(parish.name);
     });
     [RealParishShells,altarFootprint]=usual;
   }

@@ -280,21 +280,19 @@ function standAt(p){
 }
 
 // The point of the reference plan for a spot [x,z] on the floor where the player clicked. Two places of the plan can lie on
-// the same spot when a layout moves the furniture, and some places move as a group. So near a place where the player is
-// sent, or where the plan alone would take the click for it, the click is measured from that place on the floor, or from
-// where one really stands there if that is nearer.
+// the same spot when a layout moves the furniture, and some places move as a group. So near a place where the player may
+// go (`sent`) the click is measured from that place on the floor, or from where one really stands there: the nearest counts.
 const CLICK_NEAR=60; // plan units; more than the most a right answer may be away (MOVE_TOLERANCE in mass-game-logic.js)
 function planAt(at,sent=[]){
-  const space=walkSpace();
+  const space=walkSpace(),apart=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
   let mapped=space?RealParishSpace.worldToPlan(at[0],at[1],space):[at[0]/SCALE+500,at[1]/SCALE+440];
   if(typeof ChurchProfiles!=='undefined')mapped=ChurchProfiles.mapNave(mapped,ChurchProfiles.active,true);
   const plan=furnitureUnpoint(mapped);
-  for(const place of sent){
-    const spots=[floorAt(place),standAt(place)],spot=spots[+(metresApart(at,spots[1])<metresApart(at,spots[0]))];
-    const beside=place.map((n,i)=>n+(at[i]-spot[i])/SCALE);
-    if([beside,plan].some(p=>Math.hypot(p[0]-place[0],p[1]-place[1])<=CLICK_NEAR))return beside;
-  }
-  return plan;
+  const beside=sent.flatMap(place=>[floorAt(place),standAt(place)].map(spot=>
+    ({far:apart(at,spot)/SCALE,point:place.map((n,i)=>n+(at[i]-spot[i])/SCALE)}))).sort((a,b)=>a.far-b.far);
+  if(beside[0]?.far<=CLICK_NEAR)return beside[0].point;
+  // A click away from all of them must not be taken for one of them.
+  return [plan,...beside.map(b=>b.point)].find(p=>sent.every(place=>apart(p,place)>CLICK_NEAR))||plan;
 }
 
 // ---------- the way round ----------

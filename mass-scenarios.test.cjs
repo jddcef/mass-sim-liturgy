@@ -720,9 +720,9 @@ vm.runInContext(fs.readFileSync('mass-rite-exposition.js','utf8')+'\n'+fs.readFi
 
   // Whoever incenses holds the thurible when the player is asked to do it. Guided mode tells the server of a small team to
   // put it down, wherever that happens.
-  for(const day of ['','bishop','confirmation','nativity','candlemas','ashWednesday','palmSunday','holyThursday','goodFriday','baptism','funeral'])
+  for(const day of ['','bishop','confirmation','nativity','candlemas','ashWednesday','palmSunday','holyThursday','goodFriday','baptism','funeral','palmSunday baptism'])
   for(let serverCount=1;serverCount<=5;serverCount++)for(const deacon of [true,false])for(const gloria of [true,false]){
-    buildScenario({serverCount,deacon,gloria,incense:true,...(day&&{[day]:true})});
+    buildScenario({serverCount,deacon,gloria,incense:true,...Object.fromEntries(day.split(' ').filter(Boolean).map(id=>[id,true]))});
     const where=step=>[day||'ordinary Mass',serverCount+' servers',deacon?'Deacon':'no Deacon',gloria?'Gloria':'no Gloria',step.title].join(', ');
     let holder=null,putDown=0;
     for(const step of STEPS){
@@ -736,6 +736,11 @@ vm.runInContext(fs.readFileSync('mass-rite-exposition.js','utf8')+'\n'+fs.readFi
       putDown+=done.length;holder=holderAt(1);
     }
     assert.equal(putDown>0,serverCount<5&&day!=='goodFriday','a small team puts it down: '+[day,serverCount]);
+  }
+  // No incense is used on Good Friday: choosing it changes nothing.
+  for(let serverCount=0;serverCount<=5;serverCount++){
+    const [chosen,not]=[true,false].map(incense=>{const s=buildScenario({goodFriday:true,serverCount,deacon:true,incense});return JSON.stringify([s.options,STEPS,starts]);});
+    assert.equal(chosen,not,'Good Friday with '+serverCount+' servers');
   }
   buildScenario({});
 

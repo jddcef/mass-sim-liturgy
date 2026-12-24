@@ -58,8 +58,8 @@ function buildMassScenario(requested){
   else if(requested.holyThursday)requested={...requested,holyThursday:false};
   // Good Friday: silent entrance and prostration before bare altar; Passion of St John in parts;
   // Solemn Intercessions; Adoration of the Holy Cross; Communion from reserved Sacrament;
-  // strictly no Gloria, no Creed, no bells, no gifts procession, no Eucharistic Prayer, no blessing or dismissal.
-  if(requested.goodFriday&&!requested.nativity&&!requested.candlemas&&!requested.ashWednesday&&!requested.palmSunday&&!requested.holyThursday)requested={...requested,gloria:false,creed:false,introductory:'A',bishop:false,confirmation:false,giftsProcession:false,bothKinds:false,collection:false};
+  // strictly no Gloria, no Creed, no bells, no incense, no gifts procession, no Eucharistic Prayer, no blessing or dismissal.
+  if(requested.goodFriday&&!requested.nativity&&!requested.candlemas&&!requested.ashWednesday&&!requested.palmSunday&&!requested.holyThursday)requested={...requested,gloria:false,creed:false,introductory:'A',bishop:false,confirmation:false,giftsProcession:false,bothKinds:false,collection:false,incense:false};
   else if(requested.goodFriday)requested={...requested,goodFriday:false};
   // Confirmation is conferred by the Bishop within Mass; the Creed is omitted because the faith has
   // already been professed (Ordo Confirmationis 31a) and its own blessing replaces the usual one (n. 33).
@@ -932,13 +932,7 @@ function putThuribleDown(step,way,a,b,...then){
   (step.mv??={}).S=[M([...way,BY_THURIBLE],a,b),...then];
   (step.props??={}).thurible=[{at:THURIBLE_REST.slice(),a:b,b:b+.025}];
   step.acts??={};
-  step.acts.S=[[PUTS_THURIBLE_DOWN,b,b+.04],...(step.acts.S||[])];
-}
-// The server has no thurible in this step after all, and stays at the seat.
-function withoutThurible(step){
-  delete step.mv.S;
-  delete step.props.thurible;
-  step.acts.S=step.acts.S.filter(([text])=>text!==PUTS_THURIBLE_DOWN);
+  step.acts.S=[[PUTS_THURIBLE_DOWN,b,b+.04],...(step.acts.S||[]).filter(([text])=>text!==PUTS_THURIBLE_DOWN)];
 }
 // Where the Collect follows at once after the altar has been incensed, the first server of a small team puts the thurible down
 // before fetching and bringing the Missal, which takes a little longer.
@@ -1292,7 +1286,10 @@ function applyPalmSunday(steps,options,initialPos,initialProps){
       delete homily.mv.T;
     }
     // There was no incense at the Passion, so the thurible is still where it was put down and the server is at the seat.
-    if(oneServer)withoutThurible(homily);
+    if(oneServer){
+      delete homily.mv.S;delete homily.props.thurible;
+      homily.acts.S=homily.acts.S.filter(([text])=>text!==PUTS_THURIBLE_DOWN);
+    }
     homily.text+=' On Palm Sunday a brief homily may follow.';
     homily.ref+='; Roman Missal, Palm Sunday, n. 22';
   }
@@ -1571,7 +1568,6 @@ function applyGoodFriday(steps,options,initialPos,initialProps){
   initialProps.cross={at:[1180,190],h:true};
   initialProps.cand1={at:[1180,190],h:true};
   initialProps.cand2={at:[1180,190],h:true};
-  initialProps.thurible={at:[1180,190],h:true}; // no incense today (R195), whatever was chosen
   initialProps.corporal={at:[866,120],h:true};
 
   // 2. Entrance in silence (key 0)
@@ -1608,7 +1604,6 @@ function applyGoodFriday(steps,options,initialPos,initialProps){
       ];
     }
     prostration.props={};
-    prostration.smoke=[];
     delete prostration.acts.X;
     delete prostration.acts.C1;
     delete prostration.acts.C2;
@@ -1686,7 +1681,6 @@ function applyGoodFriday(steps,options,initialPos,initialProps){
   if(homily){
     homily.text='A brief homily is given, drawing the minds of the faithful to the mystery of the Passion and Cross.';
     homily.ref='Roman Missal, Friday of the Passion of the Lord, n. 10';
-    if(homily.props?.thurible)withoutThurible(homily);
   }
 
   // 9. Solemn Intercessions (key 16)
