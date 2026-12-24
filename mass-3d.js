@@ -1139,6 +1139,8 @@ let cameraShown=null,cameraGlide=null,cameraSpeed=null;
 // a movement that is left out is a jump, and phones set this wish when they save power.
 const calmMotion=()=>typeof window!=='undefined'&&!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const cameraPose=()=>({position:camera3d.position.clone(),target:controls.target.clone()});
+// Where the camera is going, or where it is: this is the view to come back to later.
+const cameraGoal=()=>cameraGlide?.to?{position:cameraGlide.to.position.clone(),target:cameraGlide.to.target.clone()}:cameraPose();
 function releaseCamera(){
   const glide=cameraGlide;
   if(!glide?.to)return;
@@ -1476,6 +1478,8 @@ function settleObject(name,holder,held,dt,snap){
   }
   m.position.copy(object.position);m.turn.copy(object.quaternion);m.scale=object.scale.x;
 }
+// In the game `figures.player` is a second name for a figure that is already there under its own role or in the pews.
+const sameAsRole=role=>role==='player';
 // The hands go with what they take up or put down.
 function reachForObjects(dt){
   const best=new Map();
@@ -1490,7 +1494,7 @@ function reachForObjects(dt){
     if(m.giver)want(m.giver,name,m.taker?softly(m.left):softly((m.wait+MOVE_TIME+RELEASE_TIME-m.at)/RELEASE_TIME),m.taker?0:1-softly(m.left));
   }
   for(const [role,figure] of Object.entries(figures)){
-    if(!figure.root.visible)continue;
+    if(!figure.root.visible||sameAsRole(role))continue;
     const to=best.get(role);
     if(to)PeopleModels.reach(figure,to.plan,to.name,objects[to.name].getWorldPosition(new THREE.Vector3()),to.weight,dt,to.onTable);
     PeopleModels.followArms(figure,dt,!!to);
@@ -1515,6 +1519,7 @@ function moveMouths(dt,step,speaking){
     PeopleModels.talk(figure,now<.01&&!open?0:now);
   };
   for(const [role,figure] of Object.entries(figures)){
+    if(sameAsRole(role))continue;
     // The Priest sings along, but does not answer himself.
     voice(figure,lines.find(line=>line[0]===role)||people&&(role!=='P'||song(people))&&people);
   }
@@ -1867,7 +1872,7 @@ function startPerformanceCheck(){
   const post=renderer.capabilities.isWebGL2&&renderer.extensions.has('EXT_color_buffer_float');
   const candidates=GRAPHICS_CHECK_CANDIDATES.filter(candidate=>post||!GRAPHICS_PROFILES[candidate.detail].post);
   const saved={profile:graphicsProfile,people:peopleLevel.id,playing:playing3d,wasAttract,
-    position:camera3d.position.clone(),target:controls.target.clone(),fov:camera3d.fov,
+    ...cameraGoal(),fov:camera3d.fov,
     enabled:controls.enabled,damping:controls.enableDamping,inert:[]};
   if(typeof pauseGameForPerformance==='function')saved.resumeGame=pauseGameForPerformance();
   setPlaying(false);controls.enabled=false;controls.enableDamping=false;
