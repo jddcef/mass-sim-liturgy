@@ -1659,8 +1659,8 @@ function applyGoodFriday(steps,options,initialPos,initialProps){
         ['rises with the Priest',.85,1]
       ];
     }
-    // The Missal allows kneeling instead, so it is never offered as a wrong answer.
-    prostration.alsoRight={P:['kneels'],D:['kneels']};
+    // The Missal allows kneeling instead, so that is a right answer too.
+    prostration.alsoRight=Object.fromEntries(['P','D'].filter(role=>prostration.acts[role]).map(role=>[prostration.acts[role][0][0],['kneels']]));
     prostration.props={};
     prostration.face={};
     // The others kneel where they are and go to their places with the Priest, who goes to the chair for the Collect.

@@ -1748,6 +1748,8 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
   }
   now+=60000;tick(500);
   assert.equal(state('game.active.spent'),3400,'nor with the tab out of sight, when no pictures are drawn');
+  now+=600;state('restartQuestionFrame()');
+  assert.equal(state('game.active.spent'),3400,'nor during a short glance at another tab');
   assert.equal(state('timedOut'),0);
   tick(7000);
   assert.ok(state('timedOut')>0);
@@ -1814,6 +1816,11 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
     for(const role of cue.correctRoles)assert.ok(G('segs')(STEPS[cue.step].mv[role]).some(walk=>G('describeCue')({...cue,role,to:walk.p.at(-1)})===G('describeCue')(cue)),
       role+' goes to the place that was named: '+cue.title);
 
+  // Asked about every duty, the M.C. cues each place that somebody goes to at the same moment.
+  const both=G('deriveCues')(incense.scenario.visible,STEPS,'all').filter(c=>c.key===21&&c.type==='move'&&c.t===0);
+  same(both.map(c=>c.correctRoles),[['S'],['T']]);
+  assert.equal(new Set(both.map(c=>G('describeCue')(c))).size,2);
+
   // Questions switched off after one right answer do not give three stars.
   const grade=G('gradeBoard'),board={points:100,possible:100,decisions:1};
   assert.equal(grade(board).percent,100);
@@ -1846,10 +1853,17 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
     assert.equal(options.reservedCommunion,false);
     assert.ok(notes.some(note=>/tabernacle is empty/.test(note)));
   }
-  // Kneeling is right too at the prostration, and never offered as wrong.
+  // Kneeling is right too at the prostration, and is offered beside it.
   for(const role of ['P','D']){
     const {options}=setup(role,friday),duties=G('deriveDuties')(role,STEPS,options),duty=duties.find(d=>/^prostrates/.test(d.text));
-    for(let seed=0;seed<40;seed++)assert.ok(G('buildDecision')(duty,'choice',seed,duties).options.every(o=>o.correct||!/^kneels/.test(o.label)));
+    for(const level of ['choice','timed','expert'])for(let seed=0;seed<40;seed++){
+      const decision=G('buildDecision')(duty,level,seed,duties),plain=G('buildDecision')({...duty,alsoRight:undefined},level,seed,duties);
+      same(decision.options.filter(o=>o.correct).map(o=>o.label).sort(),['kneels',duty.answer]);
+      assert.equal(decision.options.length,plain.options.length,'as many answers as elsewhere');
+      for(const o of decision.options)assert.equal(G('checkAnswer')(decision,o.label),o.correct,o.label);
+    }
+    same(G('buildDecision')(duty,'guided',1,duties).options.map(o=>o.label),[duty.answer]);
+    assert.ok(!duties.some(d=>/^rises/.test(d.text)&&d.alsoRight),'only while they pray, not when they rise');
   }
   // At the Solemn Intercessions the people are asked once, and may stand or kneel.
   const {options}=setup('PEW',friday),duties=G('deriveDuties')('PEW',STEPS,options),asked=duties.filter(d=>d.key===16&&d.type==='posture');

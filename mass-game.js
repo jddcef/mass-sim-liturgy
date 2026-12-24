@@ -1195,6 +1195,10 @@ function updateDecisionTimer(){
   if(seconds<=3&&seconds<active.lastTick&&seconds>0){active.lastTick=seconds;GameAudio.tick();}
   if(left<=0)finish(active,{correct:false,timedOut:true,answer:null});
 }
+// Called when the tab goes out of sight or comes back, so that a glance at another tab, shorter than a slow frame, is not counted.
+function restartQuestionFrame(){
+  if(game.active)game.active.seen=performance.now();
+}
 
 // ---------- symbols and hover highlights ----------
 function iconNode(name){
@@ -2384,6 +2388,7 @@ function initialiseGame(){
   $('play3d').addEventListener('click',event=>{
     if(game.phase!=='mass'){event.stopImmediatePropagation();toast(game.phase==='setup'?'Choose a role first.':'The clock starts when Mass begins.');}
   },true);
+  document.addEventListener('visibilitychange',restartQuestionFrame);
   document.addEventListener('keydown',event=>{
     if(event.key==='Escape'&&PathView.isOpen()){PathView.close();event.preventDefault();return;}
     if(event.key==='Escape'&&!$('breviaryModal').hidden){closeBreviary();event.preventDefault();return;}

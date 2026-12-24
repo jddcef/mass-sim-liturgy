@@ -868,7 +868,7 @@ function deriveDuties(role,steps=STEPS,options={}){
       }
       for(const [text,a,b] of step.acts?.[actor]||[]){
         if(!text)continue;
-        duties.push({...base,type:'act',t:a,end:b,text,answer:text,...(step.alsoRight?.[actor]?{alsoRight:step.alsoRight[actor]}:{})});
+        duties.push({...base,type:'act',t:a,end:b,text,answer:text,...(step.alsoRight?.[text]?{alsoRight:step.alsoRight[text]}:{})});
       }
       if(actor==='S'&&step.key!==0){
         for(const [a,b] of step.bell||[]){
@@ -1005,9 +1005,15 @@ function buildDecision(duty,level,seed=1,allDuties=[]){
       decision.input='palette';
       distractors=pickDistractors(duty.answer,pool,11,random,simultaneous).map(label=>({label}));
     }else distractors=pickDistractors(duty.answer,pool,want,random,simultaneous).map(label=>({label}));
+    if(duty.alsoRight&&!isGuided(level)){
+      // Another right answer takes the place of a wrong one.
+      distractors=[...duty.alsoRight.map(label=>({label,correct:true})),...distractors.slice(duty.alsoRight.length)];
+      decision.correctValues=[duty.answer,...duty.alsoRight];
+      decision.explain='Right here: '+decision.correctValues.join(', or ')+'.';
+    }
   }
   const correctOption={label:duty.answer,correct:true,...(duty.type==='move'?{at:duty.to}:{})};
-  decision.options=isGuided(level)?[correctOption]:shuffled([correctOption,...distractors.map(d=>({...d,correct:false}))],random);
+  decision.options=isGuided(level)?[correctOption]:shuffled([correctOption,...distractors.map(d=>({correct:false,...d}))],random);
   if(duty.type==='posture'){
     const right=duty.also||[duty.answer];
     if(!isGuided(level))decision.options=['stand','sit','kneel'].map(label=>({label,correct:right.includes(label)}));
@@ -1136,9 +1142,9 @@ function deriveCues(visible,steps=STEPS,detail='key'){
   all.sort((a,b)=>a.step-b.step||a.t-b.t);
   const cues=[];
   for(const duty of all){
-    const same=cues.find(c=>c.step===duty.step&&Math.abs(c.t-duty.t)<.04&&c.type===duty.type&&(c.text===duty.text||c.type==='move'));
+    const same=cues.find(c=>c.step===duty.step&&Math.abs(c.t-duty.t)<.04&&c.type===duty.type&&describeCue(c)===describeCue(duty));
     // Several may set out at the same moment, but only those who go to the place that was named are right.
-    if(same){if(describeCue(same)===describeCue(duty)&&!same.correctRoles.includes(duty.role))same.correctRoles.push(duty.role);continue;}
+    if(same){if(!same.correctRoles.includes(duty.role))same.correctRoles.push(duty.role);continue;}
     if(detail==='key'&&cues.some(c=>c.step===duty.step)&&
       !(duty.key===20&&/incenses the Priest/.test(duty.text)))continue;
     cues.push({...duty,correctRoles:[duty.role]});
