@@ -317,7 +317,24 @@ function initialiseCompactUi(){
     });
   },true);
 }
+// ---------- folded bar under the church ----------
+// Speed and walking pace open above the bar; it stays one slim row, and the church takes the space.
+function initialisePaceControls(){
+  const toggle=$('paceToggle'),panel=$('paceControls');
+  const set=open=>{panel.hidden=!open;toggle.setAttribute('aria-expanded',String(open));};
+  toggle.onclick=()=>set(panel.hidden);
+  document.addEventListener('pointerdown',event=>{
+    if(!panel.hidden&&!panel.contains(event.target)&&!toggle.contains(event.target))set(false);
+  },true);
+  $('transport').addEventListener('keydown',event=>{
+    if(event.key!=='Escape'||panel.hidden)return;
+    event.stopPropagation();set(false);toggle.focus();
+  });
+  const header=document.querySelector('header');
+  if(typeof ResizeObserver==='function')new ResizeObserver(()=>document.body.style.setProperty('--header',header.offsetHeight+'px')).observe(header);
+}
 function initialiseGameUi(){
+  initialisePaceControls();
   initialiseHoverTips();
   initialiseSearch();
   initialiseFeedback();

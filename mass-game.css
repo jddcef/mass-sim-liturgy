@@ -426,3 +426,36 @@ body.setupHud:not(.trailerActive) #viewport { position:fixed !important; inset:0
 body.setupHud #cameraBar, body.setupHud #cameraPad, body.setupHud #cameraBarToggle, body.setupHud #cameraPadToggle,
 body.setupHud #hint, body.setupHud #caption, body.setupHud #hoverTip, body.setupHud #trainingOverlay,
 body.setupHud #decision, body.setupHud #dirArrow, body.setupHud #gameToast, body.setupHud #mediaWarning, body.setupHud #chimeOverlay { display:none !important; }
+
+/* The next step: one strong colour that nothing else in the question panel has. */
+#decisionOptions button.next:not(.correct,.incorrect), #decisionContinue, #decisionFinish {
+  display:flex; align-items:center; min-height:46px; padding:9px 14px; border:2px solid #0d4a2b; border-radius:9px;
+  background:#177245; color:#fff; font-size:15.5px; font-weight:700; box-shadow:0 3px 0 #0d4a2b;
+}
+#decisionContinue[hidden], #decisionFinish[hidden] { display:none; }
+#decisionOptions button.next:not(.correct,.incorrect):hover, #decisionContinue:hover, #decisionFinish:hover { background:#1d8a54; }
+#decisionOptions button.next:not(.correct,.incorrect) :is(.key,.iconWrap) { color:#ffe08a; }
+#decisionOptions button.next:not(.correct,.incorrect)::after, #decisionContinue::after { content:'Next ›'; margin-left:auto; padding-left:12px; color:#ffe08a; white-space:nowrap; }
+#decisionContinue::after { content:'›'; padding-left:8px; }
+
+/* The bar under the church is one slim row. */
+body.game #transport { position:relative; flex-wrap:nowrap; gap:8px; padding:4px 10px; }
+body.game #transport > button { min-height:36px; padding:4px 11px; font-size:13px; white-space:nowrap; }
+body.game #time { white-space:nowrap; }
+#paceToggle output { font-weight:700; }
+#paceToggle[aria-expanded="true"] { background:#e7d3a6; }
+#paceControls { position:absolute; right:8px; bottom:calc(100% + 6px); z-index:12; display:grid; gap:10px; width:min(290px,calc(100vw - 16px)); padding:14px; border:1px solid #c8baa2; border-radius:12px; background:#fffaf1; box-shadow:0 8px 24px #0005; }
+#paceControls[hidden] { display:none; }
+#paceControls label { justify-content:space-between; min-height:36px; font-size:14px; }
+#paceControls input { flex:1; min-width:0; }
+body.game #stepHeading { display:flex; align-items:baseline; gap:10px; min-width:0; padding:4px 14px 6px; }
+body.game #stepHeading #title3d { min-width:0; margin:0; overflow:hidden; font-size:16px; text-overflow:ellipsis; white-space:nowrap; }
+body.game #stepHeading #part3d { flex:none; font-size:10.5px; }
+@media(max-width:900px) {
+  /* The church fills the screen between the header and these two rows (46 and 32 px). */
+  body.game #viewport { height:calc(100dvh - var(--header,96px) - 78px); min-height:200px; }
+}
+@media(max-width:900px) and (max-height:500px) {
+  body.game #viewport { height:calc(100dvh - var(--header,56px) - 46px); }
+  #decision { max-height:70%; }
+}

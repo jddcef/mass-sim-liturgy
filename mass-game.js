@@ -621,6 +621,12 @@ function prepareCelebration(celebration){
 
 // ---------- starting a game ----------
 function gameScenarioOptions(){return game.options?scenarioRequest(game.options):{};}
+// The folded bar shows the speed; the slider and the list inside it always agree.
+function syncSpeed(){
+  const rate=$('rate').value;
+  $('speedSlider').value=rate;
+  $('speedValue').textContent=$('paceNow').textContent=Number(rate)+'x';
+}
 function resetGameState(){
   game.gen=(game.gen||0)+1;
   closeDecision();
@@ -651,6 +657,7 @@ function resetGameState(){
   $('gameChecklist').hidden=true;
   $('bookModal').hidden=true;
   $('rate').value='1';
+  syncSpeed();
   updateScore();
 }
 function startGame(config){
@@ -1016,6 +1023,7 @@ function renderDecision(active){
   const buttons=d.input==='options'||d.input==='palette'?d.options:(d.extraOptions||[]);
   buttons.forEach((option,i)=>{
     const button=el('button',{type:'button'},[el('span',{className:'key',textContent:i<9?String(i+1):''}),iconNode(GameIcons.iconFor(option.label,iconKind(d,option))),(isGuided(game.level)&&option.correct?'▶ ':'')+option.label]);
+    button.classList.toggle('next',isGuided(game.level)&&!!option.correct);
     button.dataset.value=JSON.stringify(optionValue(option));
     linkHighlight(button,()=>highlightTarget(option,option.label));
     button.onclick=()=>answer(optionValue(option),button);
@@ -2355,9 +2363,9 @@ function initialiseGame(){
     const rate=$('rate');
     if(![...rate.options].some(option=>option.value===slider.value))rate.add(el('option',{value:slider.value,textContent:slider.value+'x'}));
     rate.value=slider.value;
-    $('speedValue').textContent=slider.value+'x';
+    syncSpeed();
   };
-  $('rate').addEventListener('change',()=>{slider.value=$('rate').value;$('speedValue').textContent=$('rate').value+'x';});
+  $('rate').addEventListener('change',syncSpeed);
   $('play3d').addEventListener('click',event=>{
     if(game.phase!=='mass'){event.stopImmediatePropagation();toast(game.phase==='setup'?'Choose a role first.':'The clock starts when Mass begins.');}
   },true);
