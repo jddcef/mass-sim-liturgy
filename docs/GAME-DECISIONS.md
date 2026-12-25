@@ -864,3 +864,6 @@ on the left the Priest ended up behind the main altar.
 | # | Question | Choice | Alternatives considered | Source |
 |---|---|---|---|---|
 | R375 | How do the place labels in the nativity scene (MG18) leave the places in sight on a phone? | Smaller labels that stand clear of the rings, with "Roof" beside its ring. The area for the finger stays 44 px high. | Smaller labels in every mini-game | User report |
+| R376 | When does a mini-game open with a cover card? | Only when it has a question that must be settled before play: which Mass, book, tune or part, or how fast. The others (MG01, MG06, MG07, MG15, MG18) start at once, with how to play behind the ? button. The timed games keep the card, because they start against the clock. | A card before every game | User request |
+| R377 | How are hints switched? | A round light bulb button beside ?, with a small "Hints" and a dot that is green while they are on. On at first, free to use, and remembered for the next round (`hints:true`, `c.hints`, `hints(on)`). In MG01 it replaces the Hint button that cost a point. | A choice on the cover card | User request |
+| R378 | How is the way of steering in Route rehearsal (MG07) chosen? | During play, with "Use arrows" and "Draw instead". The errand starts again from the blue ring. | A choice on the cover card | Developer |

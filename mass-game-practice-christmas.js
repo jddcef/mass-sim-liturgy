@@ -306,7 +306,7 @@ Object.assign(PracticeGames,(()=>{
   const crib={
     how:['A figure appears. Drag it to its place in the crib, or tap the place.','Too early for it? Tap \u201CKeep for later\u201D. The scene grows from Advent to Christmas and the Epiphany.','At the end, bring more people and move everything as you like.'],
     note:'When each figure is added is a custom, not a rule. In some homes the Wise Men start far away and come a little closer every day.',
-    option:{label:'Clues',value:'clues',values:[['clues','With clues'],['none','On your own']]},
+    hints:true,
     start(c){
       const S=c.S,V=S.V,deck=practiceCribRound(c.seed),gifts=practiceCribGifts(c.seed),STEPS=deck.length+4,total=deck.length+gifts.length-1;
       const land=bethlehem(S),details=[],movers=[];
@@ -348,8 +348,12 @@ Object.assign(PracticeGames,(()=>{
         const f=deck[index];busy=false;mark(true);
         c.progress(index,STEPS);
         item=held(f.id,Math.min(f.id==='kings'||f.id==='sheep'||f.id==='shepherds'?128:116,roomy()*.27));
-        c.task('Where '+(/s$/.test(f.name)&&f.id!=='jesus'&&f.id!=='mary'?'do ':/sheep|Men$/.test(f.name)?'do ':'does ')+f.name+' go?',c.option==='clues'?f.clue:'It is Advent. Build the crib.');
+        ask();
         c.dock([{text:'Keep for later',act:()=>choose('later')}]);
+      }
+      function ask(){
+        const f=deck[index];
+        c.task('Where '+(/s$/.test(f.name)&&f.id!=='jesus'&&f.id!=='mary'?'do ':/sheep|Men$/.test(f.name)?'do ':'does ')+f.name+' go?',c.hints?f.clue:'It is Advent. Build the crib.');
       }
       function choose(id){
         if(stage==='child'){if(id==='middle')lay();return;}
@@ -501,6 +505,7 @@ Object.assign(PracticeGames,(()=>{
       }
       deal();
       return {
+        hints(){if(stage==='build'&&!busy)ask();},
         down(x,y){
           if(stage==='free'){
             const hit=S.hitAt(x,y),m=hit&&movers.find(o=>o.it===hit.object)||!picked&&close(x,y),p=m&&S.onPlane(x,y,ground);aim=[x,y];if(!p)return false;
