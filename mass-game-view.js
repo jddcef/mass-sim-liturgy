@@ -471,7 +471,7 @@ function ensureHighlightScene(){
 // church still visible (the realistic post-processing fades the labels drawn after it by the same share).
 function gameRender(){
   if(typeof MassTrailer!=='undefined'&&MassTrailer.isActive())return false;
-  if(!gameView.highlightOn||typeof game==='undefined'||game.phase==='setup')return false;
+  if(!gameView.highlightOn||typeof game==='undefined'||game.phase==='setup'||SideQuests.viewing())return false;
   const fade=highlightFade(gameView.touchedAt==null?NaN:(performance.now()-gameView.touchedAt)/1000);
   if(fade<=0&&!gameView.veiled)return false;
   ensureHighlightScene();

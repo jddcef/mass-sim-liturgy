@@ -971,3 +971,16 @@ Texts are from the Roman Missal ([The Sacred Paschal Triduum](https://www.magist
 | R379 | When does the clock of a timed mini-game start? | On the first tap anywhere below the top bar, which does nothing else; a tap on a pace starts at that pace. The scene is in view, with "Tap to start" and the pace (MG09-MG12, MG17; also MG14 and MG16 when started over). A choice of pace alone no longer needs a card. | A card with instructions | User request |
 | R380 | How does a player start over? | A round arrow beside ? starts a new round with the same choices, without asking. A game may return `restart()` to do it its own way. | A button on the how-to card | User request |
 | R381 | Where does the warning about real flames and vessels stand without the first card? | Under "Tap to start" in the games with fire (MG10-MG12, MG17), and behind the ? button (`caution`). | Only behind the ? button | Developer |
+
+## Round 68: Side quests
+
+> Also regarding mini games, think about where can they incorporate into the mass sim, e.g. like
+> side quests that are part of the flow of the main game sim, that can be shown as an option perhaps.
+
+| # | Question | Choice | Alternatives considered | Source |
+|---|---|---|---|---|
+| R370 | Where do mini-games belong in the main game? | One before the procession, one after Mass, and Watch the Priest during the Liturgy of the Word. | Only before and after; only a suggestion on the results page | User decision |
+| R371 | How is one offered? | A card with one question, **Play** and **Not now**, never a list. It suits the role and today's Mass (`sideQuestChoices`), and prefers the game with fewer stars. The score of the Mass does not change. One option turns all of them off. | A list of games; points for playing | User request (as an option); developer |
+| R372 | Where are there none? | On Good Friday, at funerals, outside Mass, and in Watch. The breaking of the Host is not offered, and the altar bell only as practice beforehand. The sacristan is not offered what he already does in the main game. | Everywhere | Judgement call |
+| R373 | When may the Priest signal inside the Mass? | From the First Reading to the Prayer of the Faithful, never at the Gospel, while he prays aloud or while he reads himself, and nothing from the Preparation of the Altar on. While he preaches only the light or the sound can trouble him. Fewer than two free moments: it is not offered. Signs keep clear of the player's own duties. | Signs throughout the Mass, as in MG20 | User decision (readings and homily); judgement call |
+| R374 | How are the signs shown in the main church? | The movements of MG20 are laid over what the Priest is doing, joint by joint. The view stays on him from the server's side. Signs made with the eyes alone are left out, as they are too small there, and so is the book, which another server holds. The church grows dark or the microphone hums as in MG20. | Opening MG20 with the Mass stopped, so that the readings would be seen twice | Developer |

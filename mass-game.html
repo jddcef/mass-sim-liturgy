@@ -150,6 +150,7 @@ try{
         </div>
         <p id="decisionFeedback" aria-live="assertive"></p>
       </div>
+      <section id="sideQuest" aria-label="Side quest" hidden></section>
       <div id="hint">Drag to orbit / right-drag to pan / scroll to zoom</div>
     </div>
     <div id="transport">
@@ -342,6 +343,7 @@ try{
         <label>Decisions <select name="detail"><option value="key">Key moments</option><option value="all">Every duty</option></select></label>
         <label><input type="checkbox" name="sound" checked> Bells and thurible sounds</label>
         <label><input type="checkbox" name="recordedAudio" checked> Play the generated recordings for spoken parts</label>
+        <label><input type="checkbox" name="sideQuests" checked> Side quests: offer a mini-game before and after Mass, and let the altar server watch for the Priest's signs</label>
         <label><input type="checkbox" name="symbols" checked> Symbols beside answers (hover an answer to see where it is)</label>
         <label><input type="checkbox" name="sources"> Show sources (paragraph numbers in the GIRM, the Missal and other Church books)</label>
         <label title="Sacristan only"><input type="checkbox" name="openChurch" checked> Sacristan training: open the locked church and set out from the cupboard</label>
@@ -508,6 +510,7 @@ try{
 <script src="mass-game-practice-christmas.js"></script>
 <script src="mass-game-practice-watch.js"></script>
 <script src="mass-game-practice.js"></script>
+<script src="mass-game-quests.js"></script>
 <script src="mass-game.js"></script>
 <script src="mass-menu-concepts.js"></script>
 <script src="mass-trailer.js"></script>

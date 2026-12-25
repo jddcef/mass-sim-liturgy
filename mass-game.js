@@ -558,7 +558,7 @@ function readForm(){
     introductory:saved.introductory,music:saved.music,eucharisticPrayer:saved.eucharisticPrayer,
     bells:{start:saved.bellStart,epiclesis:saved.bellEpiclesis,elevation:saved.bellElevation},
     crucifix:saved.crucifix,crossStand:saved.crossStand,bishop:saved.bishop===true,confirmation:saved.confirmation===true,nativity:saved.nativity===true,candlemas:saved.candlemas===true,ashWednesday:saved.ashWednesday===true,palmSunday:saved.palmSunday===true,holyThursday:saved.holyThursday===true,goodFriday:saved.goodFriday===true,baptism:saved.baptism===true,funeral:saved.funeral===true,
-    lapses:saved.lapses,detail:saved.detail,symbols:saved.symbols,level:saved.level,seed:Math.floor(Math.random()*1e6)
+    lapses:saved.lapses,sideQuests:saved.sideQuests!==false,detail:saved.detail,symbols:saved.symbols,level:saved.level,seed:Math.floor(Math.random()*1e6)
   };
   const presetFields=GAME_PRESETS[saved.preset]?.fields||{};
   raw.rite=saved.rite||presetFields.rite||'mass';
@@ -633,6 +633,7 @@ function syncSpeed(){
 }
 function resetGameState(){
   game.gen=(game.gen||0)+1;
+  SideQuests.reset();
   closeDecision();
   clearMarkers();
   if(game.carrying)carry(null);
@@ -752,6 +753,7 @@ function syncSwitchRole(){
 // Hand the player's part back to the simulation and take over another minister from this moment on.
 function switchRole(role){
   if(!canSwitchRole()||role===game.role||!GAME_ROLES[role])return;
+  SideQuests.reset();
   const oldRole=game.role,oldKey=GAME_ROLES[oldRole].actor||oldRole;
   if(game.labelled){
     const figure=game.labelled.figure;
@@ -881,6 +883,7 @@ function nextStop(){return game.stops.find(stop=>!stop.done);}
 // A spoken line waits while a question at or before its start is still open (mass-speech.js).
 function speechHeld(time){
   if(game.phase!=='mass')return false;
+  if(SideQuests.holds(time))return true;
   const stop=nextStop();
   return !!stop&&stop.time<=time+1e-3;
 }
@@ -888,6 +891,7 @@ function gameTimeLimit(elapsed){
   if(game.phase==='setup')return elapsed;
   if(game.phase!=='mass')return currentElapsed();
   const stop=nextStop();
+  elapsed=SideQuests.limit(elapsed);
   return stop?Math.min(elapsed,Math.max(stop.time,currentElapsed())):elapsed;
 }
 
@@ -1438,6 +1442,8 @@ async function runPreMass(gen){
       await npcWalk();
     }
   }
+  if(gen!==game.gen)return;
+  await SideQuests.offer('before',gen);
   if(gen!==game.gen)return;
   // The bell rings once everyone has gathered at the entrance, just before the procession moves off.
   if(ringForProcession()){
@@ -2133,6 +2139,8 @@ async function startPost(){
   if(gen!==game.gen)return;
   await wait(600);
   if(gen!==game.gen)return;
+  await SideQuests.offer('after',gen);
+  if(gen!==game.gen)return;
   finishGame();
 }
 function finishGame(){
@@ -2256,6 +2264,7 @@ function gameBeforeRender(dt,positions,spots){
       }
     }
     game.lastElapsed=elapsed;
+    SideQuests.frame(dt,elapsed);
     if(!game.busy){
       const stop=nextStop();
       if(stop&&elapsed>=stop.time-1e-4)runStop(stop);

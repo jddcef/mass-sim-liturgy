@@ -110,10 +110,13 @@ server for liturgical or Catholic questions and clarifications.
 and #54, because these were built side by side: name the round as well. R276-R282 of round 54 are used a second
 and #54, because these were built side by side: name the round as well. R276-R282 of round 54 are used a second
 and #54, because these were built side by side: name the round as well. R276-R282 of round 54 are used a second
+and #54, because these were built side by side: name the round as well. R276-R282 of round 54 are used a second
 time by open PR #35.)
 
 | Round | PR | Content |
 |---|---|---|
+| 68 | (this PR) | Side quests (R370-R374): one mini-game offered before and one after Mass, and Watch the Priest inside the Mass for the altar server. Choices and tests in `mass-game-logic.js`/`mass-game.test.cjs`, everything else in the new `mass-game-quests.js`; `PracticeRoom.playQuest` plays one game and returns |
+| 67 | #47 | Twentieth mini-game MG20 Watch the Priest (R350-R357): rules and tests in `mass-game-logic.js`/`mass-game.test.cjs`, scene in the new `mass-game-practice-watch.js` |
 | 69 | [#49](https://github.com/jddcef/mass-sim-liturgy/pull/49) | Smaller place labels in Build the nativity scene, MG18 (R375): `place small` in `mass-game-practice.css`; mini-games without a question start at once, a light bulb switches hints during play (`hints:true` in a game, R376-R378); games with a clock wait for the first tap (`clock:true` or a choice of pace) and a round arrow starts any game over (R379-R381) |
 | 67 | (this PR) | Twentieth mini-game MG20 Watch the Priest (R350-R357): rules and tests in `mass-game-logic.js`/`mass-game.test.cjs`, scene in the new `mass-game-practice-watch.js` |
 | 64 | (this PR) | Quick start menu to try beside the other seven (three one-tap starts, then a three-question page), a loading screen in place of the unarranged setup form, and the menu's star total counted from the Path (R325–R327); the loading screen is a wheel of the liturgical year that stops at today, and the Mini-games button has its own bright look in each menu (R328–R329); in play, a green button for the next step and one slim bar under the church (R360–R361); the sound desk (MG09) picks its slides from small pictures of them (R362); sources hidden unless switched on (R363) |

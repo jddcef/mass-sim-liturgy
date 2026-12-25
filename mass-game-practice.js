@@ -3,6 +3,8 @@
 // buttons, the hub, the how-to-play and result cards, the records and the input. The scenes are built by
 // mass-game-practice-3d.js and mass-game-practice-games.js. The celebration itself is never rebuilt.
 const PracticeRoom=(()=>{
+  // quest: one game played beside the Mass, {id, option, back, done}; there is no hub then, only the way back.
+  let quest=null;
   let opened=false,saved=null,round=null,serial=0,records,storageError='',category='all',layoutDirty=true,byKey=false;
   const chosenOptions={};
   const byId=id=>document.getElementById(id);
@@ -55,6 +57,7 @@ const PracticeRoom=(()=>{
 
   // ---------- hub ----------
   function menu(){
+    if(quest){close();return;}
     const last=round?.id;
     stop();
     byId('practiceTitle').textContent='Mini-games';
@@ -181,7 +184,7 @@ const PracticeRoom=(()=>{
     stop();
     const me=round={id,game,church:!!game.usesChurch,chosen,seed:Date.now()+':'+(++serial),timers:[],paused:false,ended:false};
     byId('practiceTitle').textContent=titleOf(id);
-    byId('practiceMenu').hidden=byId('practiceHelp').hidden=false;
+    byId('practiceMenu').hidden=!!quest;byId('practiceHelp').hidden=false;
     showHints(me);byId('practiceRestart').hidden=false;
     closeSheet();
     me.stage=PracticeStage.create({spots:byId('practiceSpots'),church:me.church?{scene,camera:camera3d,target:controls.target}:null});
@@ -278,6 +281,8 @@ const PracticeRoom=(()=>{
     const go=button(first?'Play':'Carry on',()=>{closeSheet();byId('practiceRestart').hidden=false;me.paused=!!me.waiting;if(!first&&!me.waiting)me.play.back?.();(byId('practiceReady')?.firstChild||byId('practiceTask')).focus({preventScroll:true});},'primary big');
     const row=node('div','','practiceSheetButtons');row.append(go);
     if(!first&&asks(me.game))row.append(button('Choose again',()=>start(me.id,true)));
+    // On a phone this card covers the closing cross.
+    if(quest)row.append(button(quest.back,close));
     parts.push(row);
     sheet('card',first?titleOf(me.id):'How to play',...parts);go.focus({preventScroll:true});
   }
@@ -300,14 +305,16 @@ const PracticeRoom=(()=>{
       parts.push(node('h4','Worth another look'),list);
     }
     if(storageError)parts.push(node('p',storageError,'practiceWarning'));
-    const row=node('div','','practiceSheetButtons'),again=button('Play again',()=>start(me.id),'primary big');
-    row.append(again,button('Other games',menu));parts.push(row);
-    sheet('card result','Result: '+count+' of 3 stars',...parts);again.focus({preventScroll:true});
+    const row=node('div','','practiceSheetButtons'),again=button('Play again',()=>start(me.id),quest?'':'primary big');
+    const on=button(quest?quest.back:'Other games',menu,quest?'primary big':'');
+    row.append(...(quest?[on,again]:[again,on]));parts.push(row);
+    sheet('card result','Result: '+count+' of 3 stars',...parts);(quest?on:again).focus({preventScroll:true});
   }
 
   // ---------- opening and closing ----------
-  function open(){
+  function open(only=null){
     if(opened)return;
+    quest=only;
     const wasAttract=typeof MassTrailer!=='undefined'&&MassTrailer.isAttract();
     if(typeof MassTrailer!=='undefined'){
       if(MassTrailer.isFull())MassTrailer.close();
@@ -323,14 +330,14 @@ const PracticeRoom=(()=>{
     pauseGameTasks();
     setPlaying(false);
     load();opened=true;followPosition=null;
-    byId('practiceClose').setAttribute('aria-label',saved.setupHidden?'Close mini-games and return to the simulator':'Close mini-games');
+    byId('practiceClose').setAttribute('aria-label',quest?quest.back:saved.setupHidden?'Close mini-games and return to the simulator':'Close mini-games');
     byId('gameSetup').hidden=true;byId('practiceRoom').hidden=false;
     saved.inert=[...document.body.children].filter(n=>n!==byId('practiceRoom')&&n.tagName!=='SCRIPT')
       .map(n=>[n,n.inert]);
     for(const [n] of saved.inert)n.inert=true;
     byId('practiceScene').append(renderer.domElement);
     controls.enabled=false;controls.enableDamping=false;
-    menu();
+    if(quest)start(quest.id,true,quest.option?{option:quest.option}:{});else menu();
   }
   function close(){
     if(!opened)return;
@@ -357,7 +364,9 @@ const PracticeRoom=(()=>{
       MassTrailer.startAttract();
     }
     if(saved.focus?.isConnected)saved.focus.focus();
+    const over=quest;quest=null;over?.done();
   }
+  const savedStars=()=>{load();return records;};
 
   // ---------- every frame ----------
   // Tells the stage which part of the screen the instruction and the buttons leave free.
@@ -410,7 +419,7 @@ const PracticeRoom=(()=>{
 
   // ---------- input ----------
   function initialise(){
-    byId('openPractice').onclick=open;byId('openMiniGames').onclick=open;byId('practiceClose').onclick=close;
+    byId('openPractice').onclick=byId('openMiniGames').onclick=()=>open();byId('practiceClose').onclick=close;
     byId('practiceMenu').onclick=menu;addHintsButton();addRestartButton();
     byId('practiceHelp').onclick=()=>{if(round&&!round.ended&&byId('practiceSheet').hidden)howTo(false);};
     if(typeof ResizeObserver!=='undefined'){
@@ -517,5 +526,5 @@ const PracticeRoom=(()=>{
       if(round.play.key(key,false))event.preventDefault();
     },true);
   }
-  return {initialise,isOpen:()=>opened,frame,takeover};
+  return {initialise,playQuest:open,records:savedStars,isOpen:()=>opened,frame,takeover};
 })();

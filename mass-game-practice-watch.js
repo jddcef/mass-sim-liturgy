@@ -402,5 +402,7 @@ Object.assign(PracticeGames,(()=>{
       };
     }
   };
+  // The same signs are given inside the Mass (mass-game-quests.js).
+  PracticeGames.tools.watch={ARMS,ANGLES,SIGNS,rest,both};
   return {MG20:watch};
 })());

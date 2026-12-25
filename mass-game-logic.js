@@ -3036,6 +3036,75 @@ function practiceWatchResult(state){
   return {correct:state.points,total:signs+(state.mode==='assisted'?quiet:state.falses.length),details};
 }
 
+// ---------- side quests: a mini-game offered beside the Mass ----------
+// Which mini-games suit which role while everybody waits for the procession.
+const SIDE_QUESTS_BEFORE={
+  P:['MG15','MG05'],D:['MG05','MG13'],S:['MG16','MG07'],T:['MG12','MG10'],C1:['MG11','MG17'],X:['MG03'],MB:['MG03'],CB:['MG03'],
+  MC:['MG06','MG03'],SAC:['MG14'],AV:['MG09'],L:['MG07'],L2:['MG07'],U:['MG07'],E:['MG07'],PEW:['MG01']
+};
+const SIDE_QUEST_ASKS={
+  MG01:'Look around and get to know the church?',MG03:'Line up the procession?',MG04:'Do you remember what comes next at Mass?',
+  MG05:'Mark the pages of the book?',MG06:'Check that everything is in its place?',MG07:'Practise finding your way through the church?',
+  MG08:'Help to pack everything away?',MG09:'Try out the sound desk?',MG10:'Practise swinging the thurible?',MG11:'Light the candles?',
+  MG12:'Light the charcoal for the thurible?',MG13:'Practise preparing the altar?',MG14:'Ring the tower bells to call the people?',
+  MG15:'Find the right colour for each day?',MG16:'Practise ringing the altar bell?',MG17:'Practise carrying the candle?',
+  MG18:'Build the nativity scene?',MG19:'Decorate the Christmas tree?'
+};
+// Side quests belong to a Mass that leaves room for them: none on Good Friday, at a funeral or outside Mass.
+function sideQuestsFit(options,level){
+  return options.sideQuests!==false&&!GAME_LEVELS[level]?.watch&&(options.rite||'mass')==='mass'&&!options.goodFriday&&!options.funeral;
+}
+// The games for this moment ('before' or 'after'), each with the choice that comes nearest to today's Mass.
+function sideQuestChoices(role,options,level,when){
+  if(!sideQuestsFit(options,level))return [];
+  const weekday=!options.secondReading&&!options.creed,team=weekday?'weekday':options.incense?'incense':'sunday';
+  const own={MG03:options.lectorProcession&&!options.incense?'lector':team,MG04:team,MG08:team,MG05:role==='D'?'D':weekday?'P_WEEKDAY':'P',
+    MG13:'prep',MG16:options.eucharisticPrayer==='III'?'iii':'ii'};
+  const usable={MG10:options.incense,MG12:options.incense,MG14:options.bells?.start&&!options.holyThursday,MG16:options.bells?.epiclesis||options.bells?.elevation};
+  const ids=when==='before'?SIDE_QUESTS_BEFORE[role]||[]
+    :options.nativity?['MG18','MG19']:['S','X','C1','T','MB','CB'].includes(role)?['MG08']:['MG04'];
+  return ids.filter(id=>!(id in usable)||usable[id]).map(id=>({id,ask:SIDE_QUEST_ASKS[id],...(own[id]?{option:own[id]}:{})}));
+}
+// Only one is offered: the one with the fewest stars so far.
+function pickSideQuest(choices,records){
+  const stars=c=>records?.games?.[c.id]?.stars||0;
+  return choices.reduce((best,c)=>!best||stars(c)<stars(best)?c:best,null);
+}
+// Watch the Priest inside the Mass: where he may give a sign, as parts of the step. Never while he prays, and
+// never after the Liturgy of the Word. While he preaches only the light or the sound can trouble him.
+const SIDE_WATCH_SLOTS=[
+  {key:9,at:.3,until:.97},{key:10,at:.3,until:.97},{key:11,at:.3,until:.97},
+  {key:14,title:'Homily',at:.4,until:.84,preaching:true},{key:15,title:'Profession of Faith',at:.64,until:.97},{key:16,title:'Universal Prayer',at:.3,until:.8}
+];
+const SIDE_WATCH_NEEDS=['come','light','sound'];
+// `busy`: the moments at which the player has something else to do; a sign keeps clear of them.
+function sideWatchPlan(steps,starts,busy,seed,options={}){
+  const random=seededRandom(seed+'|sidewatch'),slots=[];
+  for(const slot of SIDE_WATCH_SLOTS){
+    const step=steps.findIndex(s=>s.key===slot.key);
+    if(step<0||slot.title&&!steps[step].title.startsWith(slot.title)||slot.preaching&&options.bishop)continue;
+    // Without a reader he reads himself, and then he has no eyes for the server.
+    if(!slot.preaching&&(steps[step].say||[]).some(([who,,a,b])=>who==='P'&&a<slot.until&&b>slot.at))continue;
+    const time=starts[step]+slot.at*steps[step].dur,until=starts[step]+slot.until*steps[step].dur;
+    if(!busy.some(t=>t>=time-1&&t<=until+.5))slots.push({step,key:slot.key,part:steps[step].title,time,until,preaching:!!slot.preaching});
+  }
+  const chosen=shuffled(slots,random).slice(0,3).sort((a,b)=>a.time-b.time);
+  // Different troubles where there is a choice, and only signs that can be seen from some way off.
+  let needs=shuffled(SIDE_WATCH_NEEDS,random);
+  const at=chosen.findIndex(s=>s.preaching);
+  if(at>=0&&needs[at]==='come'){const other=chosen.length>1?(at+1)%chosen.length:2;[needs[at],needs[other]]=[needs[other],needs[at]];}
+  const messages=shuffled(PRACTICE_WATCH_MESSAGES.filter(m=>!m.beats||m.beats.includes('reading')),random);
+  return chosen.map((slot,i)=>{
+    const need=needs[i],sign=shuffled(PRACTICE_WATCH_SIGNS.filter(s=>s.need===need&&s.how!=='eyes'),random)[0],entry={...slot,sign};
+    if(need==='come'){
+      const m=messages.find(x=>!x.beats||slot.key<=11);
+      entry.message={to:m.to,text:m.text,options:shuffled([m.to,...shuffled(Object.keys(PRACTICE_WATCH_PLACES).filter(k=>k!==m.to),random).slice(0,2)],random)};
+    }
+    return entry;
+  });
+}
+const sideWatchFits=(role,options,level)=>role==='S'&&sideQuestsFit(options,level);
+
 function practiceStars(correct,total){
   const percent=total>0?correct/total*100:0;
   return percent>=THREE_STAR_PERCENT?3:percent>=TWO_STAR_PERCENT?2:1;
@@ -3859,7 +3928,8 @@ if(typeof module!=='undefined')Object.assign(module.exports,{PRACTICE_STORAGE_KE
   withoutSources,PRACTICE_DESK_CHANNELS,PRACTICE_DESK_MOMENTS,practiceDeskRound,practiceDeskAnswer,
   PRACTICE_CRIB_PLACES,PRACTICE_CRIB_FIGURES,PRACTICE_CRIB_GIFTS,PRACTICE_CRIB_VISITORS,practiceCribRound,practiceCribAnswer,practiceCribGifts,
   PRACTICE_TREE,PRACTICE_TREE_SIGNS,PRACTICE_TREE_GIFTS,PRACTICE_TREE_GIFT,practiceTreeRound,practiceTreeParts,practiceTreeHang,practiceTreeFree,practiceTreeResult,
-  practiceStars,normalisePracticeRecords,recordPractice});
+  practiceStars,normalisePracticeRecords,recordPractice,
+  SIDE_QUESTS_BEFORE,SIDE_QUEST_ASKS,sideQuestsFit,sideQuestChoices,pickSideQuest,SIDE_WATCH_SLOTS,sideWatchPlan,sideWatchFits});
 if(typeof module!=='undefined')Object.assign(module.exports,{SETUP_CELEBRATION_GROUPS,SETUP_CELEBRATION_FLAGS,SETUP_CORPUS_FLAGS,setupCelebrationFlags,
   TRAILER_REELS,TRAILER_SHOTS,trailerShotsForReel,interpolateTrailerShot,fitTrailerFrame,SETUP_MENU_LAYOUTS,normaliseMenuLayout,
   pathStars,QUICK_STARTS,QUICK_START_GAME,QUICK_PRESETS,QUICK_ROLES});
