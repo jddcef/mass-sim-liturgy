@@ -239,6 +239,8 @@ const GameAudio=(()=>{
   // speaker carries: hardly anything below 700 Hz.
   function lightSwitch(){if(enabled&&ensure()){const now=ctx.currentTime+.01;noiseBurst(now,.05,1900,3.2,.9);soft(210,now,.09,.3,.8,900,'triangle');noiseBurst(now+.09,.04,2900,2.2,.9);}}
   function pages(){if(enabled&&ensure()){const now=ctx.currentTime+.01;soft(130,now,.12,.3,.75,420,'triangle');noiseBurst(now,.07,900,.9,.8);for(const [at,long,gain] of [[.14,.2,.4],[.32,.26,.6],[.56,.16,.35]])noiseBurst(now+at,long,3000+at*2200,gain,.7);}}
+  // A strip of palm that is pulled over: a dry rustle that ends in a small snap.
+  function leaf(){if(enabled&&ensure()){const now=ctx.currentTime+.01;for(const [at,long,gain] of [[0,.09,.35],[.07,.12,.5],[.17,.08,.3]])noiseBurst(now+at,long,2600+at*4200,gain,.8);noiseBurst(now+.24,.03,1900,.8,1.2);}}
   // A microphone with a bad contact: it hums and crackles until someone sees to it.
   let hum=null,humBuffer=null;
   function micHum(on){
@@ -299,7 +301,7 @@ const GameAudio=(()=>{
       setTimeout(()=>state.bus.disconnect(),(fade+3)*1000);
     }
   }
-  return {ensure,towerBell,chime,prepareBells,organ,thud,gust,squeal,lightSwitch,pages,micHum,altarBell,sacristyBell,thurible,silence,unlock,correct,wrong,tick,startTrack,stopTrack,
+  return {ensure,towerBell,chime,prepareBells,organ,thud,gust,squeal,lightSwitch,pages,leaf,micHum,altarBell,sacristyBell,thurible,silence,unlock,correct,wrong,tick,startTrack,stopTrack,
     get trackPlaying(){return track?.name||null;},
     setEnabled(v){enabled=!!v;if(!enabled){stopTrack(.2);micHum(false);}},get enabled(){return enabled;}};
 })();

@@ -54,6 +54,7 @@ jobs:
           node --check mass-game-practice-walks.js
           node --check mass-game-practice-christmas.js
           node --check mass-game-practice-watch.js
+          node --check mass-game-practice-palm.js
           node --check mass-game-practice.js
           node --check feedback-config.js
           node mass-scenarios.test.cjs

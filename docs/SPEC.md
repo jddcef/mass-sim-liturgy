@@ -66,6 +66,7 @@ Classic scripts load in this order and share globals:
 | `mass-game-practice-walks.js` | Mini-games about moving and dressing: MG07 route, MG15 colour of the day, MG17 candle. |
 | `mass-game-practice-christmas.js` | Mini-games for Christmas: MG18 nativity scene and MG19 Christmas tree, with their own small figures, joined into few meshes (`bake`). |
 | `mass-game-practice-watch.js` | Mini-game MG20 Watch the Priest, with figures whose joints swing towards goals (`actor`) and eyes that move. |
+| `mass-game-practice-palm.js` | Mini-game MG21 Fold a palm cross; the shape of the strip comes from `practicePalmShape`. |
 | `mass-game-ui.js` | Hover tips, search and index card, feedback dialog. |
 | `feedback-config.js` | `FEEDBACK_ENDPOINT` (empty means offline fallback). |
 | `mass-game.js` | Game controller: setup form, phases, questions, the Missal view, scene extras (sacristy, cupboard, doors). |
@@ -184,7 +185,7 @@ or rebuilding the celebration. Playback, answer time and pending game delays
 pause and the music stops; closing restores the prior setup visibility, camera,
 playback state and music.
 
-All twenty games are played in 3D on the whole screen. On every screen size:
+All twenty-one games are played in 3D on the whole screen. On every screen size:
 
 - one instruction line at the top, and the choices as large buttons (54 px high, or
   44 px on a sideways phone) at the bottom or, on a sideways phone, at the right;
@@ -237,6 +238,11 @@ moment that could have a sign is as long as one that has, so the bar gives nothi
 A failed light darkens the whole church until it is put right, and a faulty microphone hums
 until then; every sound has something to see beside it. A new round is as unlike the last
 one as can be: other needs at other moments.
+MG21 has twelve steps. The strip is a line of cylinder bends (`practicePalmFolds`): each point is
+carried by all folds before it, so the leaf keeps its length and one step begins where the last
+ended. Four folds are placed by the player (two points each), one point is for winding 2½ times,
+one for why a blessed palm is kept (Directory on Popular Piety 139), and with hints off one for
+each move chosen rightly at the first try. There is no timer.
 MG09-MG12, MG14, MG16, MG17 and MG20 have Easy (default), Full speed and No timing modes;
 the pace does not cap stars. Games add no animation loops of their own and pause while a card is open.
 Finishing always counts as completion; performance

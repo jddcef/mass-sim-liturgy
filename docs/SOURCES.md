@@ -401,3 +401,7 @@ MG20 follows the General Instruction of the Roman Missal
 [78](https://www.magisterium.com/docs/db52efa7-5906-412d-b27c-ca92e0ce6c86/ref/78)
 (all listen to the Eucharistic Prayer with reverence and in silence). No source prescribes
 the signs themselves; the game says so.
+MG21 follows the folding steps of the St. Nicholas Center's sheet
+[Make Palm Crosses](https://www.stnicholascenter.org/media/assets/make-palm-cross.pdf). Its words and
+photographs are not used; the leaf is drawn by this project. Why a blessed palm is kept at home is from the
+[Directory on Popular Piety 139](https://www.magisterium.com/docs/4fba701f-fda0-47a5-a2de-2e210d81f770/ref/139).

@@ -77,7 +77,7 @@ universal requirements.
 ### Practice room
 
 Choose **Mini-games** at the top of setup (in every menu layout), or directly
-in the simulator header, for twenty optional 3D games. Each one fills the whole
+in the simulator header, for twenty-one optional 3D games. Each one fills the whole
 screen: one line at the top says what to do, and large buttons sit under your
 thumbs at the bottom (or on the right when a phone is held sideways). A game
 that has nothing to ask starts at once; the others open a short **how to play** card
@@ -133,6 +133,9 @@ light bulb switches **Hints** on and off during play in the games that have them
   at you and makes a small sign with his eyes, head or hand, tap **He needs me**, then go
   to him or see to the book, the light or the sound. Opening his hands or bowing is not a
   sign, and other things in church will try to catch your eye.
+- **Fold a palm cross** (MG21): turn one strip of palm leaf into a cross for Palm Sunday, fold by
+  fold, as palm crosses are really made. Drag the leaf and it bends under your finger. You choose
+  where the top, the arms and the middle come. Without hints, you also say what comes next.
 
 The games with timing (MG09-MG12, MG14, MG16, MG17 and MG20) open at an **Easy** pace, and
 also offer **Full speed** and **No timing**. Every game works with touch, mouse or
