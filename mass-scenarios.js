@@ -1833,6 +1833,8 @@ function applyGoodFriday(steps,options,initialPos,initialProps){
     props:{
       cross:[{hide:false,t:.17},{by:crossBearer,t:.18},...(alone?[]:[{by:'P',t:.42}])]
     },
+    // The violet veil comes off the upper part, then the right arm, then the rest.
+    unveil:[[.45,.5],[.59,.64],[.73,.78]],
     say:[
       ['P',chant('Ecce lignum Crucis, in quo salus mundi pependit.'),.43,.65],
       ['ppl',chant('Venite, adoremus.'),.67,.87]
@@ -1866,44 +1868,49 @@ function applyGoodFriday(steps,options,initialPos,initialProps){
   steps.splice(steps.indexOf(intercessions)+1,0,showing);
 
   // 11. Adoration of the Holy Cross (key 16.7)
+  // Afterwards the Cross goes to its place at the altar, and the lighted candles beside the altar (n. 21).
+  const left=/left/i.test(options.crossStand||''),crossAt=(left?CROSS_STANDS.left:CROSS_STANDS.right).at;
+  const toItsPlace=[left?[355,240]:[645,240],[crossAt[0],crossAt[1]+34]];
+  // They venerate it from the side of the people, facing it.
+  const holyCross=[500,230],venerate=[500,264];
   const adoration={
-    key:16.7,part:'The Adoration of the Holy Cross',title:'Adoration of the Holy Cross (Adoratio Sanctae Crucis)',dur:36,posture:'stand',
-    text:'The Cross is placed between two lighted candles at the entrance to the sanctuary. The Priest, clergy and faithful approach in procession to venerate the Cross of the Lord, making a genuflection or kissing the wood of the Cross. Meanwhile the Reproaches (Improperia), the antiphon "Crucem tuam adoramus", and hymns are sung.',
-    ref:'Roman Missal, Friday of the Passion of the Lord, nn. 18–20',
+    key:16.7,part:'The Adoration of the Holy Cross',title:'Adoration of the Holy Cross (Adoratio Sanctae Crucis)',dur:48,posture:'stand',
+    text:'The Cross is placed'+(lights?' between two lighted candles':'')+' at the entrance to the sanctuary. The Priest, clergy and faithful approach in procession to venerate the Cross of the Lord, making a genuflection or kissing the wood of the Cross. Meanwhile the Reproaches (Improperia), the antiphon "Crucem tuam adoramus", and hymns are sung. After the adoration, '+(options.deacon?'the Deacon':alone?'the Priest':'a server')+' carries the Cross to its place at the altar'+(lights?', and the lighted candles are placed beside the altar':'')+'.',
+    ref:'Roman Missal, Friday of the Passion of the Lord, nn. 18–21',
     mv:{
       P:[
-        M([[500,240]],0,.15),
-        M([[500,220],CHAIR],.5,.8)
+        M([[535,245],venerate],.045,.14),
+        ...(alone?[]:[M([[530,270],[600,262],CHAIR],.38,.6)])
       ]
     },
+    face:{P:[[holyCross,.14,.38]],...(options.deacon?{D:[[holyCross,.12,.62]]}:{})},
     acts:{
       P:[
-        ['venerates the Holy Cross with a genuflection',.1,.45],
-        ['returns to the chair',.5,.8]
+        ['venerates the Holy Cross with a genuflection',.15,.36],
+        ...(alone?[]:[['returns to the chair',.38,.6]])
       ]
     },
     props:{
-      cross:[{at:[500,230],a:0,b:.05}]
+      cross:[{at:holyCross,a:0,b:.04},{by:crossBearer,t:.64},{at:crossAt,a:.82,b:.86}]
     },
     say:[
-      ['ppl',chant('Crucem tuam adoramus, Domine, et sanctam resurrectionem tuam laudamus et glorificamus: ecce enim propter lignum venit gaudium in universo mundo.'),.05,.95]
+      ['ppl',chant('Crucem tuam adoramus, Domine, et sanctam resurrectionem tuam laudamus et glorificamus: ecce enim propter lignum venit gaudium in universo mundo.'),.04,.72]
     ]
   };
-  if(options.serverCount>=3){
-    adoration.acts.C1=[['places the candle beside the Cross',0,.05]];
-    adoration.acts.C2=[['places the candle beside the Cross',0,.05]];
-    adoration.props.cand1=[{at:[440,240],a:0,b:.05}];
-    adoration.props.cand2=[{at:[560,240],a:0,b:.05}];
-  }
   if(options.deacon){
-    adoration.mv.D=[
-      M([[460,240]],0,.15),
-      M([[460,220],DCHAIR],.5,.8)
-    ];
-    adoration.acts.D=[
-      ['venerates the Holy Cross with a genuflection',.15,.5],
-      ['returns to the seat',.5,.8]
-    ];
+    adoration.mv.D=[M([[480,248],[466,264]],0,.11),M([[478,252]],.56,.61)];
+    adoration.acts.D=[['venerates the Holy Cross with a genuflection',.17,.4]];
+  }else if(!alone){
+    adoration.mv[crossBearer]=[M([[645,250],[520,258]],.42,.61)];
+    adoration.acts[crossBearer]=[];
+  }
+  adoration.mv[crossBearer].push(M(toItsPlace,.67,.81),M([HOME[crossBearer]],.88,.98));
+  adoration.acts[crossBearer].push(['carries the Cross to its place at the altar',.62,.86]);
+  if(lights)for(const [role,candle,x,beside] of [['C1','cand1',466,405],['C2','cand2',534,595]]){
+    adoration.mv[role]=M([[beside,240]],.68,.74);
+    adoration.acts[role]=[['places the candle beside the Cross',.04,.1],['places the candle beside the altar',.62,.8]];
+    adoration.kneel={...adoration.kneel,[role]:[[0,.12],[.59,.665],[.745,.82]]}; // down to the floor and up again
+    adoration.props[candle]=[{at:[x,236],a:.05,b:.09},{by:role,t:.64},{at:[beside,205],a:.75,b:.79}];
   }
   steps.splice(steps.indexOf(showing)+1,0,adoration);
 
@@ -1965,10 +1972,11 @@ function applyGoodFriday(steps,options,initialPos,initialProps){
     transfer.acts.P=[['goes to the altar and genuflects',.95,1]];
   }
   if(options.serverCount>=3){
-    transfer.mv.C1=M([[440,240],[350,275],[260,230],[260,150],[350,275],[440,170]],.1,.8);
-    transfer.mv.C2=M([[560,240],[350,295],[260,250],[260,135],[350,295],[560,170]],.1,.8);
+    transfer.mv.C1=M([[350,275],[260,230],[260,150],[350,275],[440,170]],.14,.8);
+    transfer.mv.C2=M([[560,240],[350,295],[260,250],[260,135],[350,295],[560,170]],.14,.8);
     transfer.acts.C1=[['accompanies the Blessed Sacrament with a lighted candle',.1,.85]];
     transfer.acts.C2=[['accompanies the Blessed Sacrament with a lighted candle',.1,.85]];
+    transfer.kneel={C1:[[.04,.135]],C2:[[.04,.135]]};
     transfer.props.cand1=[{by:'C1',t:.1},{at:[440,170],a:.8,b:.85}];
     transfer.props.cand2=[{by:'C2',t:.1},{at:[560,170],a:.8,b:.85}];
   }

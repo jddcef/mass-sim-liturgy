@@ -106,13 +106,13 @@ The repository is `jddcef/mass-sim-liturgy`, renamed from
 and pull requests; do not commit directly to `main`. Consult the Magisterium MCP
 server for liturgical or Catholic questions and clarifications.
 
-**Next decision number: R422.** (R314 is free. R325-R329 were used by each of #44, #45 and #46, and R410-R415 by both #52
+**Next decision number: R425.** (R314 is free. R325-R329 were used by each of #44, #45 and #46, and R410-R415 by both #52
 and #54, because these were built side by side: name the round as well. R276-R282 of round 54 are used a second
 time by open PR #35.)
 
 | Round | PR | Content |
 |---|---|---|
-| 76 | (this PR) | On Good Friday somebody carries the Cross, its candles and the vessels for a second station (R420, R421); `mass-walks.test.cjs` checks it for every team and layout. |
+| 76 | [#57](https://github.com/jddcef/mass-sim-liturgy/pull/57) | On Good Friday somebody carries the Cross, its candles and the vessels for a second station (R420, R421), the Cross is unveiled in three stages and goes to its place at the altar after the adoration (R422-R424); `mass-walks.test.cjs` checks it for every team and layout. |
 | 75 | [#55](https://github.com/jddcef/mass-sim-liturgy/pull/55) | #44 to #54 joined. Only needed because they meet: the Priest reaches the altar of repose before he takes the thurible (Holy Thursday), MG25 gives the figures a hold plan with `at`, a side quest whose choice follows from today's Mass opens without its card, and the view glides back after watching the Priest. |
 | 74 | [#54](https://github.com/jddcef/mass-sim-liturgy/pull/54) | Mini-game MG25 Dress the altar servers (R410-R415): faults, measures, scoring and the path of the cincture with tests in `mass-game-logic.js`/`mass-game.test.cjs`, scene in the new `mass-game-practice-dress.js`. Contains #49 |
 | 73 | [#52](https://github.com/jddcef/mass-sim-liturgy/pull/52) | Party game MG24 Parish charades (R410-R416): `mass-game-practice-party.js` and `.css`; cards, tilt rules and score with tests in `mass-game-logic.js`; hub filter "With friends"; `c.finish` accepts `title` and `score` |
