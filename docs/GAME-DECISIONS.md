@@ -867,3 +867,16 @@ on the left the Priest ended up behind the main altar.
 | R376 | When does a mini-game open with a cover card? | Only when it has a question that must be settled before play: which Mass, book, tune or part, or how fast. The others (MG01, MG06, MG07, MG15, MG18) start at once, with how to play behind the ? button. The timed games keep the card, because they start against the clock. | A card before every game | User request |
 | R377 | How are hints switched? | A round light bulb button beside ?, with a small "Hints" and a dot that is green while they are on. On at first, free to use, and remembered for the next round (`hints:true`, `c.hints`, `hints(on)`). In MG01 it replaces the Hint button that cost a point. | A choice on the cover card | User request |
 | R378 | How is the way of steering in Route rehearsal (MG07) chosen? | During play, with "Use arrows" and "Draw instead". The errand starts again from the blue ring. | A choice on the cover card | Developer |
+
+## Round 71: Late for Mass!
+
+> New Mini game idea, make it on time to mass, maybe like a moving game that one has to dodge obstacles? Maybe like those endless running games where there's 3 lanes and have to switch and jump things. It can be humourous.
+
+| # | Question | Choice | Alternatives considered | Source |
+|---|---|---|---|---|
+| R390 | Does the run ever end (MG22)? | Yes: at the church, after about 45 seconds. The point is to be on time, so there is a place to arrive at and a clock that counts down to Mass. | An endless run for distance | User request ("make it on time to mass"); developer |
+| R391 | What does a bump cost? | About a second. Tall things are never run through: the runner is set back and goes round. About three bumps still leave time; everybody arrives, and a latecomer reads "You are still welcome". | Ending the run at the first bump | Developer |
+| R392 | Where may the humour go? | Into oversleeping and the road: a taxi, a penguin, an ostrich, a baboon with your sandwich, Auntie with cake, Uncle at the braai. Never at the Mass, the sacraments or prayer. At the church the runner slows to a walk and is reminded of holy water. A latecomer is advised to leave earlier for some quiet before Mass, and the chop is declined because of the hour's fast before Communion. | Obstacles inside the church | User request; [GIRM 45](https://www.magisterium.com/docs/db52efa7-5906-412d-b27c-ca92e0ce6c86/ref/45); Code of Canon Law, can. 919 §1 |
+| R393 | How does it start and how is it learnt? | On the game screen, with everything still until the first tap. In the first run the first two obstacles wait, with the clock stopped, until the player has moved and has jumped. With hints on, arrows on the road show where to run (green) and jump (yellow). | A card with instructions | User request (no cover screens, start on the first tap) |
+| R394 | How is the pace chosen? | By itself: quicker after three stars, easier after coming late. The easiest run has no clock and waits at every obstacle; with reduced motion it is always that one. | Easy, Full speed and No timing on a card | Developer |
+| R395 | How is it steered? | Swipes count as soon as they are clear, before the finger is lifted. Tapping a side of the road, three buttons and the arrow keys do the same. | Swipes only | Developer |

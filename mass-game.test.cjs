@@ -366,6 +366,52 @@ const G=name=>run(name);
   while(!s.done){const w=s.turns[s.turn];s=turn(s,w==='draught'?'shield':w);}
   same([result(s).correct,result(s).total],[12,12]);
 }
+// MG22: the run to church
+{
+  const create=G('practiceRun'),tick=G('practiceRunTick'),act=G('practiceRunAct'),result=G('practiceRunResult'),R=G('PRACTICE_RUN'),stars=G('practiceStars'),level=G('practiceRunLevel');
+  const tall=(row,lane)=>row.things.some(t=>t.lane===lane&&R.things[t.id].kind==='tall'),low=(row,lane)=>row.things.some(t=>t.lane===lane&&R.things[t.id].kind==='low');
+  // A player who looks at the next row only, with `skill` the share of rows they react to.
+  function play(lvl,seed,{skill=1,lessons=false}={}){
+    let s=create(lvl,seed,lessons),t=0,bumps=0,held=0;
+    while(!s.done&&t<200){
+      const row=s.rows[s.next],careful=!row||(s.next*7919%100)/100<skill;
+      if(row&&(careful||s.holding)&&!s.hits.includes(s.next)){
+        const gap=row.at-s.me;
+        if(tall(row,s.lane)&&(gap<9||s.holding)){
+          const want=[-1,0,1].filter(l=>!tall(row,l)).sort((a,b)=>Math.abs(a-s.lane)-Math.abs(b-s.lane))[0];
+          s=act(s,want<s.lane?'left':'right');
+        }else if(low(row,s.lane)&&s.air<0&&(gap<s.speed*R.air/2||s.holding))s=act(s,'jump');
+      }
+      s=tick(s,1/60);t+=1/60;bumps+=s.events.filter(e=>e.type==='bump').length;held+=Number(!!s.holding);
+    }
+    return {s,t,bumps,held};
+  }
+  for(const lvl of [0,1,2,3])for(let seed=0;seed<25;seed++){
+    const {s,t,bumps}=play(lvl,seed),r=result(s);
+    assert.ok(s.done,'reaches the church');assert.equal(bumps,0,'level '+lvl+' seed '+seed+' can be run without a bump');
+    assert.equal(r.correct,r.total);assert.equal(s.late,false);assert.ok(t>38&&t<65,'takes '+t.toFixed(0)+'s');assert.ok(s.got.length>10,'coins on the way');
+    if(lvl)assert.ok(s.left>4&&s.left<8,'a little time to spare: '+s.left.toFixed(1));
+    assert.equal(level(s),Math.min(3,lvl+1));
+    for(const [i,row] of s.rows.entries()){
+      assert.ok([-1,0,1].some(l=>!tall(row,l)),'never a wall');assert.equal(new Set(row.things.map(x=>x.lane)).size,row.things.length);
+      for(const x of row.things){const d=R.things[x.id];if(d.far)assert.ok(!s.rows.slice(Math.max(0,i-d.far+1),i).some(q=>q.things.some(z=>z.id===x.id)),x.id+' is not seen twice at once');}
+    }
+  }
+  // Doing nothing: many bumps, late, but always there in the end.
+  for(let seed=0;seed<10;seed++){
+    const {s,t}=play(1,seed,{skill:0}),r=result(s);
+    assert.ok(s.done&&s.late&&t<110,'late after '+t.toFixed(0)+'s');assert.equal(stars(r.correct,r.total),1);assert.equal(level(s),0);assert.match(r.details[0].ref,/GIRM 45/);
+  }
+  // Lessons wait for the player, and the clock waits too.
+  let s=create(1,3,true);for(let i=0;i<600;i++)s=tick(s,1/60);
+  assert.equal(s.holding,'side');const left=s.left;s=tick(s,1/60);assert.equal(s.left,left);
+  s=act(s,'left');for(let i=0;i<600;i++)s=tick(s,1/60);assert.equal(s.holding,'jump');assert.equal(s.hits.length,0);
+  s=act(s,'jump');for(let i=0;i<40;i++)s=tick(s,1/60);assert.equal(s.holding,'');assert.equal(s.marks.length,2);assert.equal(s.hits.length,0);
+  assert.equal(play(1,5,{lessons:true}).bumps,0);
+  // The easiest run waits at every obstacle, so it cannot be too fast for anybody.
+  const slow=play(0,2,{skill:0});assert.equal(slow.bumps,0);assert.ok(slow.held>10);assert.equal(slow.s.late,false);
+  assert.throws(()=>create(4,1),/Unsupported/);
+}
 // MG07: every errand can be walked, and the drawn way is really checked
 {
   const errands=G('PRACTICE_ERRANDS'),extras=G('PRACTICE_FLOOR_EXTRAS'),check=G('practiceRouteCheck'),best=G('practiceRouteBest');
@@ -472,7 +518,7 @@ const G=name=>run(name);
 // MG04, MG05, MG08, MG13 and expanded practice metadata
 {
   const games=G('PRACTICE_GAMES'),meta=G('PRACTICE_GAME_META'),icons=G('GameIcons').PATHS;
-  same(games.map(g=>g[0]),['MG01','MG02','MG03','MG04','MG05','MG06','MG07','MG08','MG09','MG10','MG11','MG12','MG13','MG14','MG15','MG16','MG17','MG18','MG19']);
+  same(games.map(g=>g[0]),['MG01','MG02','MG03','MG04','MG05','MG06','MG07','MG08','MG09','MG10','MG11','MG12','MG13','MG14','MG15','MG16','MG17','MG18','MG19','MG22']);
   for(const [id] of games){
     assert.ok(meta[id]&&meta[id].tagline&&meta[id].modeLabel&&!meta[id].duration&&icons[meta[id].icon],id+' metadata and icon exist');
   }

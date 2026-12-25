@@ -872,5 +872,7 @@ Object.assign(PracticeGames,(()=>{
       };
     }
   };
+  // Joining many small parts into few meshes is useful to other games too.
+  PracticeGames.tools.bake=bake;
   return {MG18:crib,MG19:tree};
 })());

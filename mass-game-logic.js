@@ -1649,7 +1649,8 @@ const PRACTICE_GAMES=[
   ['MG10','Swing the thurible'],['MG11','Light the candle'],['MG12','Light the charcoal for the thurible'],
   ['MG13','At the altar'],['MG14','Ring the tower bells'],['MG15','Colour of the day'],
   ['MG16','Ring the altar bell'],['MG17','Carry the candle'],
-  ['MG18','Build the nativity scene'],['MG19','Decorate the Christmas tree']
+  ['MG18','Build the nativity scene'],['MG19','Decorate the Christmas tree'],
+  ['MG22','Late for Mass!']
 ];
 const PRACTICE_GAME_META={
   MG01:{id:'MG01',category:'orientation',categoryLabel:'Church & Order',icon:'church',modeLabel:'Explore',tagline:'Fly around the church and find what you are asked for.'},
@@ -1670,7 +1671,8 @@ const PRACTICE_GAME_META={
   MG16:{id:'MG16',category:'sound',categoryLabel:'Bells & Music',icon:'bell',modeLabel:'Right moment',tagline:'Watch the Priest and ring at just the right moment.'},
   MG17:{id:'MG17',category:'handson',categoryLabel:'Virtual Coordination',icon:'candle',modeLabel:'Keep pace',tagline:'Walk beside the cross and keep your flame alight.'},
   MG18:{id:'MG18',category:'christmas',categoryLabel:'Christmas',icon:'star',modeLabel:'Build it',tagline:'Set out the crib from Advent to the Epiphany.'},
-  MG19:{id:'MG19',category:'christmas',categoryLabel:'Christmas',icon:'tree',modeLabel:'Create',tagline:'Hang the signs of the Bible story, then light the tree.'}
+  MG19:{id:'MG19',category:'christmas',categoryLabel:'Christmas',icon:'tree',modeLabel:'Create',tagline:'Hang the signs of the Bible story, then light the tree.'},
+  MG22:{id:'MG22',category:'orientation',categoryLabel:'Church & Order',icon:'timer',modeLabel:'Run and jump',tagline:'You overslept! Dodge, jump and get to church on time.'}
 };
 function practiceHandsOn(id,mode,seed){
   if(!['MG10','MG11','MG12'].includes(id)||!['standard','slow','assisted'].includes(mode))
@@ -2534,6 +2536,146 @@ function practiceCandleTurn(state,choice){
 function practiceCandleResult(state){
   return {correct:state.marks.filter(Boolean).length,total:state.mode==='assisted'?state.turns.length:CANDLE_STRETCHES,
     details:state.outs?[{correct:false,text:'Your flame went out '+(state.outs===1?'once':state.outs+' times')+'. Cup a hand round it as soon as you feel a draught',ref:''}]:[]};
+}
+
+// ---------- MG22: Late for Mass! ----------
+// A run through three lanes to the church. Everything is measured in metres along the road; lanes are -1, 0 and 1.
+// `low` things can be jumped or passed, `tall` ones only passed. `far` keeps a thing at least that many rows apart.
+const PRACTICE_RUN={rows:28,gap:1.5,lead:24,out:30,spare:6,onTime:4,air:.64,rise:1,clear:.28,body:.3,hold:2.6,speeds:[7.4,7.4,8.7,10],
+  things:{
+    dog:{kind:'low',half:.35,where:[0,2],say:'Sorry, Wagter! Go back to sleep.'},
+    puddle:{kind:'low',half:.45,where:[0,1,2],row:true,say:'Splash! One wet Sunday sock.'},
+    naartjies:{kind:'low',half:.35,where:[0,1],row:true,say:'Naartjies everywhere!'},
+    cement:{kind:'low',half:.45,where:[0,2],row:true,say:'Wet cement. That footprint is there for ever.'},
+    penguin:{kind:'low',half:.25,where:[1],crosses:true,say:'Sorry, penguin. You are better dressed than I am.'},
+    bin:{kind:'tall',half:.35,where:[0,1,2],say:'Who puts the bin out on a Sunday?'},
+    taxi:{kind:'tall',half:2.3,where:[0,1],far:3,say:'\u201CChurch? Hop in!\u201D No time, driver!'},
+    auntie:{kind:'tall',half:.35,where:[0,2],far:9,say:'\u201CAnd how is your mother?\u201D After Mass, Auntie!'},
+    braai:{kind:'tall',half:.6,where:[0,1],far:9,say:'\u201CA chop for the road?\u201D Not before Communion, Uncle!',ref:'Can. 919 \u00A71'},
+    baboon:{kind:'tall',half:.4,where:[1,2],far:3,say:'The baboon has your sandwich. You were fasting anyway.'},
+    ostrich:{kind:'tall',half:.4,where:[1,2],far:3,say:'The ostrich was here first.'}
+  }};
+const practiceRunStage=(at,length)=>Math.min(2,Math.floor(at/length*3));
+const practiceRunPace=(state,at)=>state.base*(1+.25*Math.max(0,Math.min(1,at/state.length)));
+// level: 0 waits at every obstacle and has no clock, 1 to 3 are quicker and quicker. lessons: the first two
+// obstacles teach moving and jumping, and wait until it is done; the clock stands still meanwhile.
+function practiceRun(level,seed,lessons=false){
+  if(![0,1,2,3].includes(level))throw new RangeError('Unsupported run');
+  const R=PRACTICE_RUN,random=seededRandom(seed+'|run'),pick=list=>list[Math.floor(random()*list.length)];
+  const base=R.speeds[level],length=R.lead+R.rows*R.gap*base*1.13+R.out,state={base,length};
+  const rows=[],coins=[],last={};let at=R.lead,way=0,previous='';
+  const choose=(kind,i,test=()=>true)=>{
+    const stage=practiceRunStage(at,length),fits=([id,t])=>t.kind===kind&&t.where.includes(stage)&&i-(last[id]??-99)>=(t.far||0)&&test(t);
+    const all=Object.entries(R.things).filter(fits),fresh=all.filter(([id])=>id!==previous),id=pick(fresh.length?fresh:all)[0];
+    last[id]=i;return id;
+  };
+  for(let i=0;i<R.rows;i++){
+    const things=[],lesson=lessons&&i<2?i:-1,roll=random(),others=[-1,0,1].filter(l=>l!==way);
+    let next=way;
+    if(lesson===1||lesson<0&&roll<.2){
+      // The whole road: only a jump helps.
+      const id=choose('low',i,t=>t.row);for(const lane of [-1,0,1])things.push({lane,id});
+    }else if(lesson<0&&roll<.38){
+      // A low thing where the player runs, with something tall beside it.
+      const id=choose('low',i),thing={lane:way,id};if(R.things[id].crosses)thing.from=way||pick([-1,1]);
+      if(R.things[id].crosses)thing.from=-thing.from;
+      things.push(thing,{lane:pick(others),id:choose('tall',i)});
+    }else if(lesson===0||roll<.68)things.push({lane:way,id:choose('tall',i)});
+    else{
+      // One gap in the wall.
+      next=pick(others);for(const lane of [-1,0,1])if(lane!==next)things.push({lane,id:choose('tall',i)});
+    }
+    const blocked=lane=>things.some(t=>t.lane===lane&&R.things[t.id].kind==='tall'),low=things.some(t=>t.lane===next&&R.things[t.id].kind==='low');
+    if(blocked(next))next=pick(others.filter(l=>!blocked(l)&&Math.abs(l-way)===1).concat(others.filter(l=>!blocked(l))).slice(0,2));
+    // Coins that rolled out of the collection envelope show a good way.
+    if(low)for(const k of [-1,0,1])coins.push({at:at+k*1.05,lane:next,y:1.25-Math.abs(k)*.3});
+    else if(i>1&&random()<.6)for(let k=0;k<4;k++)coins.push({at:at-1.5+k*1.15,lane:next,y:.55});
+    previous=things[things.length-1].id;rows.push({at,things});way=next;
+    at+=practiceRunPace(state,at)*R.gap;
+  }
+  // The time a faultless run takes, and a little more: three bumps are forgiven, not many.
+  let par=0;for(let d=0;d<length;d+=.5)par+=.5/Math.min(practiceRunPace(state,d),3+d*1.2);
+  return {id:'MG22',level,base,length,rows,coins,waits:level===0?R.rows:lessons?2:0,
+    me:0,speed:0,lane:0,x:0,air:-1,next:0,hits:[],marks:[],got:[],stun:0,holding:'',limit:par+R.spare,left:par+R.spare,late:false,done:false,events:[]};
+}
+// Where a thing stands across the road when it is `gap` metres ahead: some cross it, and are across in good time.
+function practiceRunX(thing,gap){
+  if(thing.from===undefined)return thing.lane;
+  const k=Math.max(0,Math.min(1,(18-gap)/11));return thing.from+(thing.lane-thing.from)*k;
+}
+function practiceRunAct(state,move){
+  if(state.done)return state;
+  if(move==='left'||move==='right'){
+    const lane=Math.max(-1,Math.min(1,state.lane+(move==='left'?-1:1)));
+    return lane===state.lane?state:{...state,lane};
+  }
+  if(move!=='jump')return state;
+  // A jump asked for just before landing is made on landing.
+  if(state.air>=0)return PRACTICE_RUN.air-state.air<.2?{...state,again:true}:state;
+  return {...state,air:0,jumps:(state.jumps||0)+1};
+}
+const practiceRunHeight=air=>air<0?0:PRACTICE_RUN.rise*4*(air/PRACTICE_RUN.air)*(1-air/PRACTICE_RUN.air);
+function practiceRunTick(state,seconds){
+  if(state.done)return state;
+  const R=PRACTICE_RUN,dt=Math.max(0,Math.min(.05,seconds)),s={...state,events:[]};
+  const note=(type,extra={})=>s.events.push({type,...extra});
+  if(s.air>=0){s.air+=dt;if(s.air>=R.air){s.air=-1;note('land');if(s.again){s.air=0;s.again=false;}}}
+  // Lane changes glide; about a fifth of a second for one lane.
+  const step=dt*5.4,away=s.lane-s.x;s.x=Math.abs(away)<=step?s.lane:s.x+Math.sign(away)*step;
+  const row=s.rows[s.next],at=lane=>row.things.find(t=>t.lane===lane),kind=t=>R.things[t.id].kind,half=t=>R.things[t.id].half;
+  // Waiting at an obstacle until the player has found the way.
+  s.holding='';
+  if(row&&s.next<s.waits&&!s.hits.includes(s.next)){
+    const mine=at(s.lane);
+    if(mine&&row.at-half(mine)-s.me<R.hold&&row.at>s.me){
+      const v=Math.max(s.speed,1),near=s.air+(row.at-half(mine)-R.body-s.me)/v,far=s.air+(row.at+half(mine)+R.body-s.me)/v;
+      const over=kind(mine)==='low'&&s.air>=0&&near>R.air*.09&&far<R.air*.91;
+      if(!over)s.holding=kind(mine)==='low'?'jump':'side';
+    }else if(!mine&&row.at>s.me){
+      // Still on the way past something tall: that is waited for too.
+      const beside=row.things.find(t=>kind(t)==='tall'&&Math.abs(t.lane-s.x)<.6);
+      if(beside&&row.at-half(beside)-s.me<R.hold)s.holding='moving';
+    }
+  }
+  if(s.holding)return s;
+  if(s.level)s.left-=dt;
+  if(s.stun>0){s.stun=Math.max(0,s.stun-dt);s.speed+=(0-s.speed)*Math.min(1,dt*9);}
+  else s.speed=Math.min(practiceRunPace(s,s.me),s.speed+dt*9);
+  s.me+=s.speed*dt;
+  const y=practiceRunHeight(s.air);
+  if(row&&!s.hits.includes(s.next)){
+    const hit=row.things.find(t=>Math.abs(row.at-s.me)<half(t)+R.body&&Math.abs(practiceRunX(t,row.at-s.me)-s.x)<.55&&(kind(t)==='tall'||y<R.clear));
+    if(hit){
+      s.hits=[...s.hits,s.next];
+      if(kind(hit)==='tall'){
+        // Never through it: back a little, and round it by the nearest way.
+        const front=s.me<row.at-half(hit)+R.body;
+        s.lane=[-1,0,1].filter(l=>!at(l)||kind(at(l))==='low').sort((a,b)=>Math.abs(a-s.x)-Math.abs(b-s.x)||Number(!!at(a))-Number(!!at(b)))[0];
+        if(front){s.speed=-2.4;s.stun=.6;}else s.speed*=.4;
+      }else s.speed*=.3;
+      note('bump',{thing:hit,row:s.next});
+    }
+  }
+  const caught=[];
+  s.coins.forEach((c,i)=>{if(Math.abs(c.at-s.me)<.6&&Math.abs(c.lane-s.x)<.5&&Math.abs(c.y-(y+.7))<.85&&!s.got.includes(i))caught.push(i);});
+  if(caught.length){s.got=[...s.got,...caught];for(const coin of caught)note('coin',{coin});}
+  if(row&&s.me>row.at+Math.max(...row.things.map(half))+R.body){
+    const ok=!s.hits.includes(s.next);s.marks=[...s.marks,ok];note('pass',{row:s.next,ok});s.next++;
+  }
+  if(s.level&&s.left<=0&&!s.late){s.left=0;s.late=true;note('late');}
+  s.left=Math.max(0,s.left);
+  if(s.me>=s.length)s.done=true;
+  return s;
+}
+function practiceRunResult(state){
+  const bonus=state.level?PRACTICE_RUN.onTime:0;
+  return {correct:state.marks.filter(Boolean).length+(state.late?0:bonus),total:state.rows.length+bonus,
+    details:state.late?[{correct:false,text:'Leave home a little earlier next time. A few quiet minutes before Mass help you to pray',ref:'GIRM 45'}]:[]};
+}
+// The next run is quicker after three stars, and easier after coming late; the easiest one waits for the player.
+function practiceRunLevel(state){
+  const r=practiceRunResult(state);
+  return state.late?Math.max(0,state.level-1):practiceStars(r.correct,r.total)===3?Math.min(3,state.level+1):state.level;
 }
 
 // ---------- MG07: Route rehearsal ----------
@@ -3576,6 +3718,7 @@ if(typeof module!=='undefined')Object.assign(module.exports,{PRACTICE_STORAGE_KE
   PRACTICE_BELL_TUNES,PRACTICE_BELL_DAYS,practiceBells,practiceBellsTick,practiceBellsPull,practiceBellsRelease,practiceBellsResult,practiceBellDays,
   PRACTICE_VEST_COLOURS,PRACTICE_VESTING,PRACTICE_COLOUR_DAYS,practiceColourRound,practiceColourAnswer,
   PRACTICE_BELL_PRAYERS,practiceAltarBell,practiceAltarBellTick,practiceAltarBellAct,practiceAltarBellResult,
+  PRACTICE_RUN,practiceRun,practiceRunX,practiceRunAct,practiceRunHeight,practiceRunTick,practiceRunStage,practiceRunPace,practiceRunResult,practiceRunLevel,
   practiceCandleWalk,practiceCandleTick,practiceCandleTurn,practiceCandleResult,
   PRACTICE_FLOOR,PRACTICE_FLOOR_EXTRAS,PRACTICE_ERRANDS,practiceRouteRound,practiceRouteCheck,practiceRouteBest,practiceRouteResult,
   PRACTICE_DESK_CHANNELS,PRACTICE_DESK_MOMENTS,practiceDeskRound,practiceDeskAnswer,

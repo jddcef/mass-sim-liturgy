@@ -235,6 +235,11 @@ const GameAudio=(()=>{
   function thud(){if(enabled&&ensure()){const now=ctx.currentTime;soft(120,now,.14,.22,.7,420,'triangle');noiseBurst(now,.05,420,.16,1);}}
   function gust(){if(enabled&&ensure()){const now=ctx.currentTime;for(let i=0;i<5;i++)noiseBurst(now+i*.17,.32,520+i*60,.09+.03*Math.sin(i),.8);}}
   function squeal(){if(enabled&&ensure()){const now=ctx.currentTime;soft(1870,now,.9,.05,1.06,6000);soft(2810,now+.1,.8,.025,1.04,6000);}}
+  // Late for Mass: a jump, the landing, a splash and a taxi's hooter. Pitched for the small speaker of a phone.
+  function hop(){if(enabled&&ensure()){const now=ctx.currentTime;soft(620,now,.16,.16,1.9,5000,'triangle');}}
+  function step(){if(enabled&&ensure()){const now=ctx.currentTime;soft(240,now,.07,.18,.7,900,'triangle');noiseBurst(now,.04,1400,.35,.9);}}
+  function splash(){if(enabled&&ensure()){const now=ctx.currentTime;for(const [at,long,f,g] of [[0,.16,1300,1],[.05,.26,2400,.8],[.16,.22,3300,.5]])noiseBurst(now+at,long,f,g,.7);}}
+  function hoot(){if(enabled&&ensure()){const now=ctx.currentTime;for(const at of [0,.2])for(const f of [740,932])soft(f,now+at,.17,.14,1,3200,'triangle');}}
   let track=null;
   const PROGRESSIONS=[[0,5,7,0],[0,9,5,7],[0,7,9,5],[0,4,5,7],[0,5,9,7]];
   function startTrack(name='hymn'){
@@ -276,7 +281,7 @@ const GameAudio=(()=>{
       setTimeout(()=>state.bus.disconnect(),(fade+3)*1000);
     }
   }
-  return {ensure,towerBell,chime,prepareBells,organ,thud,gust,squeal,altarBell,sacristyBell,thurible,silence,unlock,correct,wrong,tick,startTrack,stopTrack,
+  return {ensure,towerBell,chime,prepareBells,organ,thud,gust,squeal,hop,step,splash,hoot,altarBell,sacristyBell,thurible,silence,unlock,correct,wrong,tick,startTrack,stopTrack,
     get trackPlaying(){return track?.name||null;},
     setEnabled(v){enabled=!!v;if(!enabled)stopTrack(.2);},get enabled(){return enabled;}};
 })();
