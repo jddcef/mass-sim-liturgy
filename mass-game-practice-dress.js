@@ -282,7 +282,7 @@ Object.assign(PracticeGames,(()=>{
         }
         const turn=me.turn-p.root.rotation.y;
         if(Math.abs(turn)>.001){p.root.rotation.y+=turn*(1-Math.exp(-dt*4.5));if(lay)lay.root.rotation.y=p.root.rotation.y;}
-        if(left>.002||moving){moving=left>.002;for(const who of [p,lay])if(who){who.plan={hands:now};who.dirty=true;}}
+        if(left>.002||moving){moving=left>.002;for(const who of [p,lay])if(who){who.plan={hands:now,at:{}};who.dirty=true;}}
         if(me.stale.cloth)drawCloth();
         if(me.stale.cord||me.stale.cloth)drawCord();
         if(me.stale.hair&&hair)hair.draw();

@@ -357,7 +357,7 @@ const PracticeRoom=(()=>{
     for(const [n] of saved.inert)n.inert=true;
     byId('practiceScene').append(renderer.domElement);
     controls.enabled=false;controls.enableDamping=false;
-    if(quest)start(quest.id,true,quest.option?{option:quest.option}:{});else menu();
+    if(quest)start(quest.id,!quest.option,quest.option?{option:quest.option}:{});else menu();
   }
   function close(){
     if(!opened)return;

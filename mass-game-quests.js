@@ -135,6 +135,7 @@ const SideQuests=(()=>{
   function freeView(w){
     const v=w.view;if(!v)return;
     w.view=null;controls.enabled=true;document.body.classList.remove('watchingPriest');
+    glideCamera(.6);
     camera3d.position.copy(v.position);controls.target.copy(v.target);cameraMode=v.mode;followPosition=null;
     if(v.first)setFirstPerson(true);
     controls.update();
