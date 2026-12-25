@@ -997,3 +997,17 @@ Texts are from the Roman Missal ([The Sacred Paschal Triduum](https://www.magist
 | R385 | What do hints change? | On at first: they name each step, show the way with a moving finger and mark the good places in green. Off: the player first chooses what comes next from three moves, for extra points. They can be switched at any time with the light bulb of R377, and there is no cover card. | Two levels on a cover card | User request |
 | R386 | Is there a timer? | No. Folding asks for care, not speed. | A clock | Developer |
 | R387 | What does the game say about a blessed palm cross? | That it is kept as a sign of faith in Christ the King and his victory, and is not a charm. | How to dispose of old palms (no source found in the documents searched) | [Directory on Popular Piety 139](https://www.magisterium.com/docs/4fba701f-fda0-47a5-a2de-2e210d81f770/ref/139) |
+
+## Round 71: Late for Mass!
+
+> New Mini game idea, make it on time to mass, maybe like a moving game that one has to dodge obstacles? Maybe like those endless running games where there's 3 lanes and have to switch and jump things. It can be humourous.
+
+| # | Question | Choice | Alternatives considered | Source |
+|---|---|---|---|---|
+| R390 | Does the run ever end (MG22)? | Yes: at the church, after about 45 seconds. The point is to be on time, so there is a place to arrive at and a clock that counts down to Mass and allows for the whole way. | An endless run for distance | User request ("make it on time to mass"); developer |
+| R391 | What happens at a bump? | The run is over, with a fall, a joke and how far it went; Play again starts at once. Swerving into the side of something already beside the runner is only a brush. The first version set the runner back a second and went on. | Three lives | User request ("it should cause a failure") |
+| R392 | Where may the humour go? | Into oversleeping and the road: a taxi, a penguin, an ostrich, a baboon with your sandwich, Auntie with cake, Uncle at the braai, whose chop is declined because of the hour's fast before Communion. Never at the Mass, the sacraments or prayer. At the church the runner slows to a walk and is reminded of holy water. | Obstacles inside the church | User request; Code of Canon Law, can. 919 §1 |
+| R393 | How is it learnt? | It starts on the first tap (R379). In the very first run the first obstacle must be gone round and the second jumped, and the line at the top says so while the road runs on. The first version stood still before them, and before every obstacle with reduced motion, which is on in many phones: that was no fun. | Waiting for the player | User report |
+| R394 | How is the pace chosen? | By itself: half as fast again at the church as at home, and each round after an arrival 14% quicker, for eight rounds. | Easy, Full speed and No timing | User request |
+| R396 | How does one see what to jump and what to go round? | A green plate and an arrow sign for low things, a red plate and a cross for tall ones: shape and colour both. A dark road, pale surroundings, stronger colours and a dark edge round every obstacle. The light bulb switches the signs, not the plates. | Arrows on the road for the free lanes, as in the first version | User report |
+| R395 | How is it steered? | Swipes count as soon as they are clear, before the finger is lifted. Tapping a side of the road, three buttons and the arrow keys do the same. | Swipes only | Developer |

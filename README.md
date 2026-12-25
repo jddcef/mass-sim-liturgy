@@ -143,6 +143,10 @@ the light bulb switches **Hints** on and off in the games that have them.
 - **Fold a palm cross** (MG21): turn one strip of palm leaf into a cross for Palm Sunday, fold by
   fold, as palm crosses are really made. Drag the leaf and it bends under your finger. You choose
   where the top, the arms and the middle come. Without hints, you also say what comes next.
+- **Late for Mass!** (MG22): you overslept. Run down the three lanes to church before the
+  clock runs out: swipe up to jump over what is marked green, and left or right to go round
+  what is marked red. You run faster and faster, and each round is quicker; running into
+  something ends the run. Pick up the coins that fell out of your collection envelope.
 
 **Side quests:** one of these games may also be offered in the main game, just before Mass and just
 after it, to suit your role. The altar server can also watch for the Priest's signs during the

@@ -68,6 +68,7 @@ Classic scripts load in this order and share globals:
 | `mass-game-quests.js` | Side quests (`SideQuests`): the card before and after Mass, and watching the Priest during it. |
 | `mass-game-practice-watch.js` | Mini-game MG20 Watch the Priest, with figures whose joints swing towards goals (`actor`) and eyes that move. |
 | `mass-game-practice-palm.js` | Mini-game MG21 Fold a palm cross; the shape of the strip comes from `practicePalmShape`. |
+| `mass-game-practice-run.js` | Mini-game MG22 Late for Mass!: a road in pieces that move past the runner, obstacles taken from a pool, and the arrival at church. |
 | `mass-game-ui.js` | Hover tips, search and index card, feedback dialog. |
 | `feedback-config.js` | `FEEDBACK_ENDPOINT` (empty means offline fallback). |
 | `mass-game.js` | Game controller: setup form, phases, questions, the Missal view, scene extras (sacristy, cupboard, doors). |
@@ -255,6 +256,14 @@ carried by all folds before it, so the leaf keeps its length and one step begins
 ended. Four folds are placed by the player (two points each), one point is for winding 2½ times,
 one for why a blessed palm is kept (Directory on Popular Piety 139), and with hints off one for
 each move chosen rightly at the first try. There is no timer.
+MG22 is a run of 28 obstacles in three lanes. Low things (green plate, arrow sign) can be
+jumped or passed, tall ones (red plate, cross sign) only passed, and no row is ever closed.
+Running into anything ends the run; swerving into the side of something already beside the
+runner is only a brush. The pace rises by half on the way, and each round after an arrival
+begins 14% quicker, up to round 8. Nothing ever waits for the player, and the wish for reduced
+motion changes nothing here. One point for each row passed and four for arriving. The light
+bulb switches the signs; the plates always show. The jokes are about oversleeping and the
+road, never about the Mass; at the church the runner slows to a walk.
 MG09-MG12, MG14, MG16, MG17 and MG20 have Easy (default), Full speed and No timing modes;
 the pace does not cap stars. Games add no animation loops of their own and pause while a card is open.
 Finishing always counts as completion; performance

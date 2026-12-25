@@ -40,6 +40,7 @@ make a standalone mini-game Done.
 | MG19 | Decorate the Christmas tree | Done | Turn the tree to wind on the lights, hang six of fourteen seeded Bible signs, decorate freely all round, choose the top and the gift that matters, then light it. Signs of the story or Just decorate. | [PR #39](https://github.com/jddcef/mass-sim-liturgy/pull/39) (merged); R315-R319 |
 | MG20 | Watch the Priest | In progress | See the Priest from the side and notice eleven seeded signs of eyes, head and hand among the ordinary gestures of the Mass and three distractions; then go to him, or see to the book, light or sound. Easy, Full speed and No timing. | R350-R357 |
 | MG21 | Fold a palm cross | In progress | One strip of palm bends under the finger through the twelve real steps. The player places four folds; without hints, also chooses what comes next. No timer. | R382-R387 |
+| MG22 | Late for Mass! | In progress | A three-lane run from home to the church door against the clock: go round or jump 28 seeded obstacles with a Cape Town flavour, and pick up the coins of the collection envelope. Quicker on the way and from round to round; a crash ends the run. | R390-R395 |
 
 ## Proposed practice-room design
 

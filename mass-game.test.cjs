@@ -366,6 +366,60 @@ const G=name=>run(name);
   while(!s.done){const w=s.turns[s.turn];s=turn(s,w==='draught'?'shield':w);}
   same([result(s).correct,result(s).total],[12,12]);
 }
+// MG22: the run to church
+{
+  const create=G('practiceRun'),tick=G('practiceRunTick'),act=G('practiceRunAct'),result=G('practiceRunResult'),R=G('PRACTICE_RUN'),stars=G('practiceStars'),level=G('practiceRunLevel');
+  const is=(row,lane,kind)=>row.things.some(t=>t.lane===lane&&R.things[t.id].kind===kind),tall=(row,lane)=>is(row,lane,'tall'),low=(row,lane)=>is(row,lane,'low');
+  // A player who looks at the next row only, and stops caring after `until` rows.
+  function play(lvl,seed,{until=99,lessons=false,fps=60}={}){
+    let s=create(lvl,seed,lessons),t=0,top=0;const events=[];
+    while(!s.done&&t<200){
+      const row=s.rows[s.next];
+      if(row&&s.next<until){
+        const seconds=(row.at-s.me)/Math.max(4,s.speed);
+        if(tall(row,s.lane)&&seconds<.95){
+          const want=[-1,0,1].filter(l=>!tall(row,l)).sort((a,b)=>Math.abs(a-s.lane)-Math.abs(b-s.lane))[0];
+          s=act(s,want<s.lane?'left':'right');
+        }else if(low(row,s.lane)&&s.air<0&&seconds<R.air/2)s=act(s,'jump');
+      }
+      s=tick(s,1/fps);t+=1/fps;top=Math.max(top,s.speed);events.push(...s.events.map(e=>e.type));
+    }
+    return {s,t,top,events};
+  }
+  let last=99;
+  for(let lvl=1;lvl<=R.levels;lvl++){
+    let longest=0;
+    for(let seed=0;seed<25;seed++){
+      const {s,t,top}=play(lvl,seed,{fps:seed%2?60:25}),r=result(s);
+      assert.ok(s.done&&!s.crash,'level '+lvl+' seed '+seed+' can be run to the end');
+      assert.equal(r.correct,r.total);same(r.details,[]);assert.ok(s.got.length>10,'coins on the way');
+      assert.ok(s.left>3,'the clock allows for the whole way: '+s.left.toFixed(1));assert.ok(top>s.base*1.45,'quicker towards the end');
+      assert.equal(level(s),Math.min(R.levels,lvl+1));longest=Math.max(longest,t);
+      for(const [i,row] of s.rows.entries()){
+        assert.ok([-1,0,1].some(l=>!tall(row,l)),'never a wall');assert.equal(new Set(row.things.map(x=>x.lane)).size,row.things.length);
+        for(const x of row.things){const d=R.things[x.id];if(d.far)assert.ok(!s.rows.slice(Math.max(0,i-d.far+1),i).some(q=>q.things.some(z=>z.id===x.id)),x.id+' is not seen twice at once');}
+      }
+    }
+    assert.ok(longest<last&&longest<60,'each round is over sooner: '+longest.toFixed(0)+'s');last=longest;
+  }
+  // Running into something ends the run at once, whatever it is, and the round stays as quick as it was.
+  for(let seed=0;seed<30;seed++){
+    const {s,events}=play(2,seed,{until:5}),r=result(s);
+    assert.ok(s.crash&&s.done&&s.next>=5&&s.next<28);assert.equal(events.filter(e=>e==='crash').length,1);
+    assert.ok(r.correct<r.total&&r.correct===s.next);assert.equal(level(s),2);assert.match(r.details[0].text,R.things[s.crash.thing.id].kind==='low'?/jump/:/go round/);
+    same(tick(s,1/60),s);
+  }
+  // Nothing ever makes the runner wait: without a crash the way gets shorter with every step, also in the first round.
+  {let s=create(1,3,true),before=-1;while(!s.done){s=tick(s,1/60);if(!s.crash)assert.ok(s.me>before);before=s.me;}assert.ok(s.crash&&s.next===0);
+    assert.equal(R.things[create(1,3,true).rows[0].things[0].id].kind,'tall');assert.equal(create(1,3,true).rows[1].things.length,3);}
+  // Swerving into the side of something already beside the runner is only a brush.
+  {
+    let s=create(1,1);s={...s,rows:[{at:40,things:[{lane:1,id:'taxi'}]}],coins:[]};let brushed=0;
+    while(!s.done){if(s.me>39&&s.lane===0&&!brushed)s=act(s,'right');s=tick(s,1/60);brushed+=s.events.filter(e=>e.type==='brush').length;}
+    assert.equal(brushed,1);assert.equal(s.crash,null);assert.equal(s.lane,0);
+  }
+  assert.throws(()=>create(0,1),/Unsupported/);assert.throws(()=>create(9,1),/Unsupported/);
+}
 // MG07: every errand can be walked, and the drawn way is really checked
 {
   const errands=G('PRACTICE_ERRANDS'),extras=G('PRACTICE_FLOOR_EXTRAS'),check=G('practiceRouteCheck'),best=G('practiceRouteBest');
@@ -608,7 +662,7 @@ const G=name=>run(name);
 // MG04, MG05, MG08, MG13 and expanded practice metadata
 {
   const games=G('PRACTICE_GAMES'),meta=G('PRACTICE_GAME_META'),icons=G('GameIcons').PATHS;
-  same(games.map(g=>g[0]),['MG01','MG02','MG03','MG04','MG05','MG06','MG07','MG08','MG09','MG10','MG11','MG12','MG13','MG14','MG15','MG16','MG17','MG18','MG19','MG20','MG21']);
+  same(games.map(g=>g[0]),['MG01','MG02','MG03','MG04','MG05','MG06','MG07','MG08','MG09','MG10','MG11','MG12','MG13','MG14','MG15','MG16','MG17','MG18','MG19','MG20','MG21','MG22','MG23','MG24','MG25']);
   for(const [id] of games){
     assert.ok(meta[id]&&meta[id].tagline&&meta[id].modeLabel&&!meta[id].duration&&icons[meta[id].icon],id+' metadata and icon exist');
   }
