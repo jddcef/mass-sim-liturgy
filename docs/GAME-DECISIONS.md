@@ -1102,3 +1102,9 @@ pull request #35 found four faults.
 | # | Question | Choice | Alternatives considered | Source |
 |---|---|---|---|---|
 | R438 | How is the player's own setup changed on the Quick start page? | In the sentence "Now set to": role, celebration and involvement have dots underneath and each opens the device's own list with every choice. A Start button beside it begins with those choices; "Choose for yourself" still opens the full page. | Only the separate page; a pop-up of our own | User request |
+
+## Round 81: Which menu comes first
+
+| # | Question | Choice | Alternatives considered | Source |
+|---|---|---|---|---|
+| R439 | Which menu does a new player see first? | Quick start. Anyone who picked another menu under Layout keeps it. | Mobile Lobby, as before | User choice |

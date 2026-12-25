@@ -3247,8 +3247,8 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
     assert.ok(['hud','sheet'].includes(def.shell),'valid shell for '+id);
     assert.equal(normalise(id),id);
   }
-  assert.equal(normalise('unknown'),'lobby');
-  assert.equal(normalise(''),'lobby');
+  assert.equal(normalise('unknown'),'quick');
+  assert.equal(normalise(''),'quick');
   // Quick start: every one-tap start is a Mass its role can take part in, with nothing to correct.
   const presets=G('GAME_PRESETS'),roles=G('GAME_ROLES'),levels=G('GAME_LEVELS');
   for(const start of G('QUICK_STARTS')){

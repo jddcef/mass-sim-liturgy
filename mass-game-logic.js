@@ -4612,8 +4612,9 @@ const SETUP_MENU_LAYOUTS={
   steps:{id:'steps',name:'Step by step',short:'Steps',shell:'sheet',description:'One decision at a time: your role, your involvement, then your celebration.'},
   classic:{id:'classic',name:'Original menu',short:'Classic',shell:'sheet',description:'The existing long form, for comparison. No choices are lost when switching layouts.'}
 };
+// Quick start is the first menu a new player sees; a menu chosen under Layout is remembered.
 function normaliseMenuLayout(id){
-  return Object.hasOwn(SETUP_MENU_LAYOUTS,id)?id:'lobby';
+  return Object.hasOwn(SETUP_MENU_LAYOUTS,id)?id:'quick';
 }
 
 if(typeof module!=='undefined')module.exports={GAME_LEVELS,defaultGameLevel,normaliseExposition,EXPOSITION_ROLES,normaliseBaptismRite,BAPTISM_ROLES,normaliseFuneralRite,FUNERAL_ROLES,normaliseCorpusRite,CORPUS_ROLES,RITE_ROLES,isDevotionRite,devotionPreTasks,devotionPostTasks,isGuided,setCrossPlaces,autoAnswer,GAME_ROLES,GAME_PLACES,normaliseGameOptions,deriveDuties,buildDecision,checkAnswer,scoreDecision,maxPoints,recordSkipped,planLapses,deriveCues,sacristanSetup,sacristanPackAway,sacristanOpening,cupboardOrder,hintDelay,SACRISTAN_ARRIVAL,CUPBOARD,deriveSoundCues,preProcessionBell,rewindCues,buildBook,preMassTasks,postMassTasks,setPewLayout,inPews,routeBetween,buildSearchIndex,searchEntries,nextUseFor,SEARCH_CATEGORIES,SEARCH_OBJECTS,GAME_PRESETS,applyPreset,matchingPreset,presetForOptions,PATH_BRANCHES,CELEBRATIONS,SENIORITY_RANKS,MARK_NAMES,MARK_STARS,TWO_STAR_PERCENT,THREE_STAR_PERCENT,celebrationById,celebrationAvailable,celebrationForPreset,emptyProgress,normaliseProgress,markFor,recordCelebration,celebrationStatus,seniorityFor,nextRank,nextRecommended,liturgicalBreviary,LITURGICAL_COLOUR_HEX,LITURGICAL_LATIN_NAME,GIRM_COLOUR_RATIONALE};
