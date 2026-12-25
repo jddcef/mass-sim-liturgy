@@ -469,10 +469,50 @@ const G=name=>run(name);
   assert.match(result({hung:all.slice(0,5)}).details[0].text,/5 of its 12 parts/);
 }
 
+// MG23: Did you know?
+{
+  const bank=G('PRACTICE_TRIVIA'),topics=G('PRACTICE_TRIVIA_TOPICS'),create=G('practiceTriviaRound'),turns=G('practiceTriviaTurns'),seenList=G('practiceTriviaSeen'),result=G('practiceTriviaResult');
+  assert.equal(new Set(bank.map(q=>q.id)).size,bank.length);
+  assert.equal(new Set(bank.map(q=>q.q)).size,bank.length);
+  for(const q of bank){
+    assert.ok(topics[q.topic]&&q.ref&&q.fact&&/\?$/.test(q.q),q.id+' is a question with a topic, a fact and a source');
+    assert.equal(new Set([q.a,...q.no]).size,4,q.id+' has four different answers');
+    assert.ok(q.q.length<=100&&q.fact.length<=135&&[q.a,...q.no].every(a=>a.length<=34),q.id+' fits on a phone');
+  }
+  for(let players=1;players<=6;players++){
+    const n=turns(players),round=create('a',players);
+    assert.equal(round.length,players*n);
+    assert.equal(new Set(round.map(q=>q.id)).size,round.length,'no question twice in a round');
+    round.forEach((q,i)=>{
+      same([q.player,q.turn],[i%players,Math.floor(i/players)],'players take turns');
+      same([...q.choices].sort(),[q.a,...q.no].sort());
+      assert.ok(q.hint.length===2&&q.hint.includes(q.a)&&q.hint.every(a=>q.choices.includes(a)));
+    });
+    same(round,create('a',players),'seeded replay');
+  }
+  same([...new Set(create(5).slice(0,6).map(q=>q.topic))].length,6,'the topics take turns');
+  assert.throws(()=>create(1,0),/players/);assert.throws(()=>create(1,7),/players/);
+  // Every question comes round before one is repeated, and then the oldest come first.
+  let seen=[];const met=new Set();
+  for(let i=0;i<Math.floor(bank.length/10);i++){for(const q of create(i,1,seen)){assert.ok(!met.has(q.id),'fresh questions first');met.add(q.id);seen=seenList(seen,[q.id]);}}
+  const last=create('last',1,seen).map(q=>q.id),left=bank.length%10;
+  same(last.slice(left),seen.slice(0,10-left),'then the ones played longest ago');
+  same(seenList(['mass','gone','amen'],['mass']),['amen','mass']);same(seenList(null,[]),[]);
+  const solo=create(3),right=solo.map(q=>({choice:q.a,hinted:true}));
+  same([result(solo,right).correct,result(solo,right).total],[10,10]);
+  assert.equal(result(solo,solo.map(()=>({choice:'',hinted:false}))).correct,0,'time ran out');
+  const three=create(4,3),answers=three.map(q=>({choice:q.player===0?q.no[0]:q.a,hinted:q.player===2}));
+  const end=result(three,answers,3);
+  same(end.board.map(p=>[p.name,p.points]),[['Blue',10],['Green',5],['Red',0]]);assert.equal(end.title,'Blue wins!');
+  assert.equal(result(three,three.map(q=>({choice:q.a})),3).title,'It is a draw!');
+  assert.equal(result(three,three.map(q=>({choice:q.player?q.a:''})),3).title,'Blue and Green win!');
+  assert.equal(result(three,three.map(()=>({choice:''})),3).title,'Nobody scored this time');
+}
+
 // MG04, MG05, MG08, MG13 and expanded practice metadata
 {
   const games=G('PRACTICE_GAMES'),meta=G('PRACTICE_GAME_META'),icons=G('GameIcons').PATHS;
-  same(games.map(g=>g[0]),['MG01','MG02','MG03','MG04','MG05','MG06','MG07','MG08','MG09','MG10','MG11','MG12','MG13','MG14','MG15','MG16','MG17','MG18','MG19']);
+  same(games.map(g=>g[0]),['MG01','MG02','MG03','MG04','MG05','MG06','MG07','MG08','MG09','MG10','MG11','MG12','MG13','MG14','MG15','MG16','MG17','MG18','MG19','MG23']);
   for(const [id] of games){
     assert.ok(meta[id]&&meta[id].tagline&&meta[id].modeLabel&&!meta[id].duration&&icons[meta[id].icon],id+' metadata and icon exist');
   }

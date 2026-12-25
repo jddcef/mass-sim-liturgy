@@ -1649,7 +1649,8 @@ const PRACTICE_GAMES=[
   ['MG10','Swing the thurible'],['MG11','Light the candle'],['MG12','Light the charcoal for the thurible'],
   ['MG13','At the altar'],['MG14','Ring the tower bells'],['MG15','Colour of the day'],
   ['MG16','Ring the altar bell'],['MG17','Carry the candle'],
-  ['MG18','Build the nativity scene'],['MG19','Decorate the Christmas tree']
+  ['MG18','Build the nativity scene'],['MG19','Decorate the Christmas tree'],
+  ['MG23','Did you know?']
 ];
 const PRACTICE_GAME_META={
   MG01:{id:'MG01',category:'orientation',categoryLabel:'Church & Order',icon:'church',modeLabel:'Explore',tagline:'Fly around the church and find what you are asked for.'},
@@ -1670,7 +1671,8 @@ const PRACTICE_GAME_META={
   MG16:{id:'MG16',category:'sound',categoryLabel:'Bells & Music',icon:'bell',modeLabel:'Right moment',tagline:'Watch the Priest and ring at just the right moment.'},
   MG17:{id:'MG17',category:'handson',categoryLabel:'Virtual Coordination',icon:'candle',modeLabel:'Keep pace',tagline:'Walk beside the cross and keep your flame alight.'},
   MG18:{id:'MG18',category:'christmas',categoryLabel:'Christmas',icon:'star',modeLabel:'Build it',tagline:'Set out the crib from Advent to the Epiphany.'},
-  MG19:{id:'MG19',category:'christmas',categoryLabel:'Christmas',icon:'tree',modeLabel:'Create',tagline:'Hang the signs of the Bible story, then light the tree.'}
+  MG19:{id:'MG19',category:'christmas',categoryLabel:'Christmas',icon:'tree',modeLabel:'Create',tagline:'Hang the signs of the Bible story, then light the tree.'},
+  MG23:{id:'MG23',category:'together',categoryLabel:'With Friends',icon:'choices',modeLabel:'Quiz',tagline:'Play alone, or pass one phone round. Every answer teaches you something.'}
 };
 function practiceHandsOn(id,mode,seed){
   if(!['MG10','MG11','MG12'].includes(id)||!['standard','slow','assisted'].includes(mode))
@@ -2787,6 +2789,121 @@ function practiceTreeResult({signs=[],hung=[],gift=null}){
   if(gift)details.push({correct:gift.correct,text:PRACTICE_TREE_GIFT.why,ref:PRACTICE_TREE_GIFT.ref});
   return {correct:signs.filter(s=>s.correct).length+spread+Number(!!gift?.correct),total:signs.length+3+(gift?1:0),details};
 }
+// ---------- MG23: Did you know? ----------
+// Every question teaches one fact. Each was read in the source named in `ref` (see docs/SOURCES.md, round 72).
+// q: the question; a: the right answer; no: three wrong ones; fact: what the player takes home.
+const PRACTICE_TRIVIA=[
+  // The Mass
+  {id:'mass',topic:'mass',q:'The word “Mass” comes from a Latin word. What does it mean?',a:'Sending out',no:['Sitting down','Singing together','Looking up'],fact:'Mass ends with a sending, in Latin “missio”. We go out to do God’s will in our daily lives.',ref:'CCC 1332'},
+  {id:'eucharist',topic:'mass',q:'What does the word “Eucharist” mean first of all?',a:'Thanksgiving',no:['Meeting','Promise','Journey'],fact:'At Mass the Church thanks God the Father for everything he has done: for creating, saving and sanctifying us.',ref:'CCC 1360'},
+  {id:'amen',topic:'mass',q:'In Hebrew, “Amen” comes from the same root as which word?',a:'Believe',no:['Finish','Listen','Goodbye'],fact:'The root means solid, trustworthy and faithful. “Amen” says that God is faithful and that we trust him.',ref:'CCC 1062'},
+  {id:'alleluia',topic:'mass',q:'Which word is not sung at Mass during Lent?',a:'Alleluia',no:['Amen','Hosanna','Holy'],fact:'In Lent another verse is sung before the Gospel. The Alleluia comes back at the Easter Vigil.',ref:'GIRM 62; Universal Norms 28'},
+  {id:'kyrie',topic:'mass',q:'“Kyrie, eleison” is still sung in Latin Masses. Which language is it?',a:'Greek',no:['Latin','Hebrew','Italian'],fact:'It means “Lord, have mercy”. The Latin Mass took these Greek words over from the Christians of the East.',ref:'Catholic Encyclopedia, Kyrie Eleison'},
+  {id:'justin',topic:'mass',q:'When did St Justin explain the Mass to the Roman emperor?',a:'Around the year 155',no:['Around the year 655','Around the year 1155','Around the year 1555'],fact:'He described the readings, the prayers and Communion. The Mass has kept the same basic shape ever since.',ref:'CCC 1345'},
+  {id:'gloria',topic:'mass',q:'Whose song opens the Gloria: “Glory to God in the highest”?',a:'The angels’ at Bethlehem',no:['King David’s','The Three Kings’','Noah’s'],fact:'The angels praised God with these words on the night Jesus was born, and the shepherds heard them.',ref:'Luke 2:14'},
+  {id:'sanctus',topic:'mass',q:'Which prophet heard angels calling “Holy, holy, holy”?',a:'Isaiah',no:['Jonah','Elijah','Daniel'],fact:'He saw the seraphim round God’s throne. At every Mass we join in their song.',ref:'Isaiah 6:1-3'},
+  {id:'worthy',topic:'mass',q:'“Lord, I am not worthy that you should enter under my roof.” Who first said this to Jesus?',a:'A Roman centurion',no:['Zacchaeus','St Peter','Mary Magdalene'],fact:'He asked Jesus to heal his servant from far away. We pray in his words before Communion.',ref:'Matthew 8:8'},
+  {id:'lamb',topic:'mass',q:'Who first pointed to Jesus and called him the Lamb of God?',a:'St John the Baptist',no:['St Thomas','St Joseph','Pontius Pilate'],fact:'The Priest repeats “Behold the Lamb of God” when he shows us the Host before Communion.',ref:'John 1:29'},
+  {id:'boaz',topic:'mass',q:'“The Lord be with you!” Who greets his harvest workers like this in the Bible?',a:'Boaz',no:['Noah','Moses','Solomon'],fact:'Boaz says it in the Book of Ruth. The greeting we hear at Mass is more than two thousand years old.',ref:'Ruth 2:4'},
+  {id:'hosanna',topic:'mass',q:'What does “Hosanna” mean?',a:'Save us!',no:['Be quiet!','Good morning!','Come and eat!'],fact:'The crowds called it out when Jesus rode into Jerusalem. We sing it in the “Holy, Holy, Holy”.',ref:'CCC 559'},
+  {id:'water',topic:'mass',q:'What is mixed with the wine in the chalice?',a:'A little water',no:['A little salt','A little honey','A little oil'],fact:'It recalls the blood and water from the side of Jesus, and it stands for us, joined to him.',ref:'GIRM 142; Council of Trent, DH 1748'},
+  {id:'fast',topic:'mass',q:'For how long before Communion do we take no food?',a:'At least one hour',no:['At least five minutes','At least six hours','A whole day'],fact:'Water and medicine are always allowed. The old, the sick and those who care for them need not keep the hour.',ref:'Canon 919'},
+  {id:'breaking',topic:'mass',q:'What did the first Christians call the Mass?',a:'The Breaking of Bread',no:['The Long Prayer','The Sunday School','The Quiet Hour'],fact:'Jesus broke bread at the Last Supper. All who share the one broken Bread become one body in him.',ref:'CCC 1329'},
+  {id:'yeast',topic:'mass',q:'In the Latin Church, what is never in the bread for Mass?',a:'Yeast',no:['Water','Wheat','Flour'],fact:'The bread is made only from wheat, and it is unleavened: an ancient tradition of the Latin Church.',ref:'GIRM 320'},
+  {id:'gospel',topic:'mass',q:'When the Gospel is read at Mass, who is speaking to us?',a:'Christ himself',no:['St Paul','The Pope','Moses'],fact:'Christ is present in his word. That is why we stand up to welcome him with the Alleluia.',ref:'GIRM 29, 62'},
+  {id:'knee',topic:'mass',q:'Which knee touches the ground when you genuflect?',a:'The right knee',no:['The left knee','Both knees','Neither knee'],fact:'Going down on the right knee is a sign of adoration. We do it for Jesus in the Blessed Sacrament.',ref:'GIRM 274'},
+  {id:'chant',topic:'mass',q:'Which kind of singing has pride of place in the Roman liturgy?',a:'Gregorian chant',no:['Christmas carols','Opera','Brass band music'],fact:'It belongs to the Roman liturgy in a special way. Other sacred music is welcome too, if it helps us to pray.',ref:'GIRM 41'},
+  // In the church
+  {id:'cathedral',topic:'church',q:'A cathedral is named after something inside it. What?',a:'The Bishop’s chair',no:['The biggest bell','The high altar','The font'],fact:'The chair is called the “cathedra”. It is a sign that the Bishop teaches and leads his people.',ref:'Benedict XVI, 22 February 2006'},
+  {id:'lateran',topic:'church',q:'Which church is the Pope’s own cathedral?',a:'St John Lateran',no:['St Peter’s Basilica','The Sistine Chapel','St Mary Major'],fact:'It is the cathedral of Rome, dedicated in the fourth century, and is called the mother of all churches.',ref:'Leo XIV, 9 November 2025'},
+  {id:'altar',topic:'church',q:'The altar in a church is a sign of someone. Who?',a:'Christ',no:['Abraham','Moses','St Peter'],fact:'A fixed altar is a sign of Christ Jesus, the living stone. The Priest and the Deacon greet it with a kiss.',ref:'GIRM 49, 298'},
+  {id:'relics',topic:'church',q:'What may be placed under an altar when it is dedicated?',a:'Relics of Saints',no:['Gold coins','A Bible','Blessed palms'],fact:'It is an old custom that the Church keeps. She must first be sure that the relics are real.',ref:'GIRM 302'},
+  {id:'lamp',topic:'church',q:'A lamp burns beside the tabernacle. What does it tell you?',a:'Jesus is present there',no:['Mass starts soon','The church is open','Today is a feast'],fact:'The lamp burns all the time to show and honour the presence of Christ in the Blessed Sacrament.',ref:'Canon 940; GIRM 316'},
+  {id:'incense',topic:'church',q:'In the Psalms, what is like incense rising to God?',a:'Our prayer',no:['The morning mist','The smoke of a battle','A flying bird'],fact:'“Let my prayer rise before you like incense.” At Mass it is a sign of reverence and of prayer.',ref:'Psalm 141:2; GIRM 276'},
+  {id:'ambo',topic:'church',q:'What is the place called where the readings are proclaimed?',a:'The ambo',no:['The font','The credence table','The sacristy'],fact:'The readings and the psalm are proclaimed there, and at the Easter Vigil the Exsultet, the Easter Proclamation.',ref:'GIRM 309'},
+  // Vestments
+  {id:'rose',topic:'vestments',q:'On how many Sundays of the year may the Priest wear rose?',a:'Two',no:['One','Four','Ten'],fact:'Gaudete Sunday in Advent and Laetare Sunday in Lent, two joyful Sundays in quieter seasons.',ref:'GIRM 346'},
+  {id:'red',topic:'vestments',q:'Which colour is worn at Mass on Pentecost Sunday?',a:'Red',no:['Green','Violet','White'],fact:'Red is also worn on Palm Sunday, on Good Friday and on the feasts of martyrs.',ref:'GIRM 346'},
+  {id:'dalmatic',topic:'vestments',q:'What is the Deacon’s own vestment called?',a:'The dalmatic',no:['The chasuble','The mitre','The humeral veil'],fact:'He wears it over the alb and the stole. The Priest wears a chasuble.',ref:'GIRM 337-338'},
+  {id:'stole',topic:'vestments',q:'How does a Deacon wear his stole?',a:'Across, from his left shoulder',no:['Hanging straight down in front','Tied round his waist','Folded over his arm'],fact:'It crosses his chest to the right side. A Priest’s stole hangs straight down in front.',ref:'GIRM 340'},
+  {id:'alb',topic:'vestments',q:'Which garment do Bishop, Priest and Deacon all wear under their vestments at Mass?',a:'The alb',no:['The cope','The mitre','The surplice'],fact:'The alb is the garment shared by ministers of every rank. A cincture may tie it at the waist.',ref:'GIRM 336'},
+  {id:'garment',topic:'vestments',q:'What does the white garment at a Baptism show?',a:'We have put on Christ',no:['We are visitors','We are very clean','We are getting married'],fact:'The newly baptised has risen with Christ. The candle, lit from the Easter candle, shows that Christ is our light.',ref:'CCC 1243'},
+  // The Church's year
+  {id:'easter',topic:'year',q:'How does the Church know when Easter is?',a:'From a full moon',no:['It is always in April','The Pope picks a day','100 days after Christmas'],fact:'It is the Sunday after the first full moon following the March equinox. The Council of Nicaea agreed on this in 325.',ref:'CCC 1170'},
+  {id:'fifty',topic:'year',q:'How long does the season of Easter last?',a:'Fifty days',no:['One day','Eight days','Twelve days'],fact:'From Easter Sunday to Pentecost, the Church celebrates as if it were one single “great Sunday”.',ref:'Universal Norms 22'},
+  {id:'newyear',topic:'year',q:'On which day does the Church’s year begin?',a:'First Sunday of Advent',no:['1 January','Easter Sunday','Ash Wednesday'],fact:'It is the Sunday on or nearest to 30 November, so the Church’s new year starts before Christmas.',ref:'Universal Norms 40; Benedict XVI, 29 November 2008'},
+  {id:'friday',topic:'year',q:'On which of these days is Mass not celebrated?',a:'Good Friday',no:['Ash Wednesday','Christmas Eve','All Souls’ Day'],fact:'By ancient tradition the Church remembers the Lord’s Passion instead, with readings, the Cross and Communion.',ref:'Paschale Solemnitatis 59'},
+  {id:'vigil',topic:'year',q:'Which celebration is called the mother of all vigils?',a:'The Easter Vigil',no:['Midnight Mass','New Year’s Eve','The Vigil of Pentecost'],fact:'It begins after nightfall and ends before dawn, on the holy night when the Lord rose.',ref:'Universal Norms 21'},
+  {id:'cycle',topic:'year',q:'Sunday Gospels follow Years A, B and C. Which Gospel belongs to Year A?',a:'Matthew',no:['Mark','Luke','John'],fact:'Mark belongs to Year B and Luke to Year C. In Year B, some Sundays turn to John to hear about the Bread of Life.',ref:'Homiletic Directory 140-144'},
+  {id:'ashes',topic:'year',q:'What are the ashes of Ash Wednesday made from?',a:'Last year’s blessed palms',no:['Old candles','Burnt incense','Old hymn books'],fact:'Olive or other branches blessed the year before are burnt. The joy of Palm Sunday becomes a sign of penance.',ref:'Roman Missal, Ash Wednesday'},
+  {id:'birthday',topic:'year',q:'The Church celebrates the birth of Jesus, of Mary and of which other Saint?',a:'St John the Baptist',no:['St Peter','St Joseph','St Paul'],fact:'His birthday is on 24 June. Other Saints are usually remembered on the day they died.',ref:'Directory on Popular Piety 225'},
+  {id:'gaudete',topic:'year',q:'The third Sunday of Advent is called “Gaudete”. What does it mean?',a:'Rejoice',no:['Hurry','Be silent','Light a candle'],fact:'It is the first word of the Entrance Antiphon in Latin: “Rejoice in the Lord always”. Christmas is near!',ref:'Catholic Encyclopedia, Gaudete Sunday'},
+  {id:'sunday',topic:'year',q:'Why is Sunday the Lord’s Day?',a:'Jesus rose on that day',no:['Jesus was baptised on it','Moses chose it','The Romans rested on it'],fact:'Christ rose on the first day of the week, and Christians have met on that day since the Apostles.',ref:'CCC 1166'},
+  // Saints and people
+  {id:'stephen',topic:'people',q:'Who was the first Christian martyr?',a:'St Stephen',no:['St Peter','St Paul','St George'],fact:'He prayed for the people who were stoning him. His feast is on 26 December, the day after Christmas.',ref:'Acts 7:59-60; Roman Martyrology, 26 December'},
+  {id:'tarcisius',topic:'people',q:'Who is the patron Saint of altar servers?',a:'St Tarcisius',no:['St Christopher','St Valentine','St Nicholas'],fact:'He was a boy in Rome in the third century. He died rather than give up the Eucharist he was carrying to others.',ref:'Benedict XVI, 4 August 2010'},
+  {id:'greccio',topic:'people',q:'Who set up the famous living crib at Greccio in 1223?',a:'St Francis of Assisi',no:['St Nicholas','St Benedict','St Patrick'],fact:'There was a manger full of hay, with a real ox and a donkey. There were no statues at all.',ref:'Admirabile signum 2'},
+  {id:'cecilia',topic:'people',q:'Which Saint is honoured as the patron of music?',a:'St Cecilia',no:['St Agnes','St Monica','St Lucy'],fact:'She was a young martyr of Rome. Her day is 22 November.',ref:'St John Paul II, 22 November 2003'},
+  {id:'servant',topic:'people',q:'What did Pope St Gregory the Great like to call himself?',a:'Servant of the servants of God',no:['King of kings','Prince of Rome','Lord of the Church'],fact:'He thought that a Bishop should be humble above all, as God was humble when he became our servant in Christ.',ref:'Benedict XVI, 4 June 2008'},
+  {id:'matthias',topic:'people',q:'Who took the place of Judas among the twelve Apostles?',a:'St Matthias',no:['St Luke','St Stephen','St Timothy'],fact:'The Apostles prayed and then drew lots, and the lot fell on Matthias.',ref:'Acts 1:26'},
+  {id:'antioch',topic:'people',q:'Where were the followers of Jesus first called Christians?',a:'Antioch',no:['Rome','Bethlehem','Nazareth'],fact:'Antioch was a great city in the east of the Roman Empire. Barnabas and Paul taught there.',ref:'Acts 11:26'},
+  {id:'aquinas',topic:'people',q:'Who wrote the texts for the feast of Corpus Christi?',a:'St Thomas Aquinas',no:['St Francis of Assisi','St Patrick','St Peter'],fact:'Pope Urban IV asked him to when he began the feast in 1264. They are still used today.',ref:'Benedict XVI, 17 November 2010'},
+  {id:'daswa',topic:'people',q:'Which South African headmaster was declared Blessed in 2015?',a:'Benedict Daswa',no:['Isidore Bakanja','Charles Lwanga','Cyprian Tansi'],fact:'This father of eight was killed in 1990 for his faith, after he refused to give money for witchcraft.',ref:'Decree on his martyrdom, 2015; Pope Francis, 13 September 2015'},
+  // The Bible and prayer
+  {id:'books',topic:'bible',q:'How many books are in the Catholic Bible?',a:'73',no:['12','50','100'],fact:'There are 46 in the Old Testament and 27 in the New. The Bible is a whole library!',ref:'CCC 120'},
+  {id:'psalm',topic:'bible',q:'How many verses are in the shortest psalm?',a:'Two',no:['Seven','Ten','Twelve'],fact:'Psalm 117 calls all the nations to praise the Lord, because his love is strong and he is faithful for ever.',ref:'Psalm 117'},
+  {id:'jerome',topic:'bible',q:'“Ignorance of the Scriptures is ignorance of Christ.” Which Saint said this?',a:'St Jerome',no:['St Christopher','St George','St Tarcisius'],fact:'He gave his life to translating and explaining the Bible. If you want to know Jesus, open it and read!',ref:'CCC 133'},
+  {id:'hailmary',topic:'bible',q:'Who spoke the first words of the Hail Mary?',a:'The angel Gabriel',no:['St Joseph','St John','A shepherd'],fact:'The next words are Elizabeth’s: “Blessed are you among women”. So the prayer begins with the Gospel.',ref:'Luke 1:28, 42; CCC 2676'},
+  {id:'emmaus',topic:'bible',q:'How did two disciples at Emmaus recognise the risen Jesus?',a:'When he broke bread',no:['By his clothes','By his footprints','By a bright star'],fact:'He had walked with them and explained the Scriptures. Then he took bread, blessed it and broke it, as at Mass.',ref:'Luke 24:30-35'},
+  {id:'melchizedek',topic:'bible',q:'Which king and priest brought out bread and wine for Abraham?',a:'Melchizedek',no:['David','Solomon','Herod'],fact:'The Church sees in his gift a sign of the Mass. He is named in the First Eucharistic Prayer.',ref:'Genesis 14:18; CCC 1333'},
+  {id:'peace',topic:'bible',q:'What did the risen Jesus say first to his frightened disciples behind locked doors?',a:'Peace be with you',no:['Follow me','Cast your nets','Why did you run?'],fact:'At Mass the Priest wishes us the same peace of the Lord before Communion.',ref:'John 20:19'}
+];
+const PRACTICE_TRIVIA_TOPICS={mass:'The Mass',church:'In the church',vestments:'Vestments',year:'The Church’s year',people:'Saints and people',bible:'The Bible'};
+const PRACTICE_TRIVIA_PLAYERS=[['Red','#c8433a'],['Blue','#2b62c0'],['Green','#2f8a50'],['Gold','#d49117'],['Purple','#7b4bb3'],['Pink','#d9628f']];
+const PRACTICE_TRIVIA_SECONDS=30;
+// Ten questions alone; together everybody has the same number, and nobody waits too long.
+const practiceTriviaTurns=players=>players<2?10:players<5?5:4;
+// The questions of one round. Those in `seen` (the ones played longest ago first) come only when the others have
+// run out, and the topics take turns.
+function practiceTriviaRound(seed,players=1,seen=[]){
+  if(!Number.isInteger(players)||players<1||players>PRACTICE_TRIVIA_PLAYERS.length)throw new RangeError('Invalid number of players');
+  const random=seededRandom(seed+'|trivia'),count=players*practiceTriviaTurns(players);
+  const mixed=shuffled(PRACTICE_TRIVIA,random),fresh=mixed.filter(q=>!seen.includes(q.id));
+  const old=mixed.filter(q=>seen.includes(q.id)).sort((a,b)=>seen.indexOf(a.id)-seen.indexOf(b.id));
+  const byTopic=list=>{
+    const piles=shuffled(Object.keys(PRACTICE_TRIVIA_TOPICS),random).map(topic=>list.filter(q=>q.topic===topic)),out=[];
+    for(let i=0;out.length<list.length;i++)for(const pile of piles)if(pile[i])out.push(pile[i]);
+    return out;
+  };
+  const list=[...byTopic(fresh).slice(0,count),...old].slice(0,count);
+  return list.map((item,i)=>{
+    const [first,second,third]=shuffled(item.no,random);
+    return {...item,player:i%players,turn:Math.floor(i/players),choices:shuffled([item.a,first,second,third],random),
+      // What stays when the hint takes two wrong answers away.
+      hint:[item.a,first]};
+  });
+}
+// Keeps the newest at the end. A few always stay out of it, so that a round can be filled.
+function practiceTriviaSeen(seen,ids){
+  const known=new Set(PRACTICE_TRIVIA.map(q=>q.id)),old=(Array.isArray(seen)?seen:[]).filter(id=>known.has(id)&&!ids.includes(id));
+  return [...new Set([...old,...ids])];
+}
+// answers: one {choice, hinted} for each question; a choice of '' means that the time ran out. Together, a right
+// answer earns two points, and one with a hint earns one. Alone, a hint is free.
+function practiceTriviaResult(round,answers,players=1){
+  const details=round.map((q,i)=>{
+    const correct=answers[i]?.choice===q.a;
+    return {correct,player:q.player,points:correct?players>1&&answers[i].hinted?1:2:0,text:q.q.replace(/[.?]$/,'?')+' '+q.a+'. '+q.fact,ref:q.ref};
+  });
+  const board=PRACTICE_TRIVIA_PLAYERS.slice(0,players).map(([name,colour],player)=>{
+    const mine=details.filter(d=>d.player===player);
+    return {name,colour,player,points:mine.reduce((sum,d)=>sum+d.points,0),correct:mine.filter(d=>d.correct).length,total:mine.length};
+  }).sort((a,b)=>b.points-a.points||a.player-b.player);
+  const best=board.filter(p=>p.points===board[0].points),names=best.map(p=>p.name);
+  const title=players<2?'':!board[0].points?'Nobody scored this time':best.length===players?'It is a draw!'
+    :best.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]+' win!':names[0]+' wins!';
+  return {correct:details.filter(d=>d.correct).length,total:details.length,details,board,title};
+}
 function practiceStars(correct,total){
   const percent=total>0?correct/total*100:0;
   return percent>=THREE_STAR_PERCENT?3:percent>=TWO_STAR_PERCENT?2:1;
@@ -3581,6 +3698,7 @@ if(typeof module!=='undefined')Object.assign(module.exports,{PRACTICE_STORAGE_KE
   PRACTICE_DESK_CHANNELS,PRACTICE_DESK_MOMENTS,practiceDeskRound,practiceDeskAnswer,
   PRACTICE_CRIB_PLACES,PRACTICE_CRIB_FIGURES,PRACTICE_CRIB_GIFTS,PRACTICE_CRIB_VISITORS,practiceCribRound,practiceCribAnswer,practiceCribGifts,
   PRACTICE_TREE,PRACTICE_TREE_SIGNS,PRACTICE_TREE_GIFTS,PRACTICE_TREE_GIFT,practiceTreeRound,practiceTreeParts,practiceTreeHang,practiceTreeFree,practiceTreeResult,
+  PRACTICE_TRIVIA,PRACTICE_TRIVIA_TOPICS,PRACTICE_TRIVIA_PLAYERS,PRACTICE_TRIVIA_SECONDS,practiceTriviaTurns,practiceTriviaRound,practiceTriviaSeen,practiceTriviaResult,
   practiceStars,normalisePracticeRecords,recordPractice});
 if(typeof module!=='undefined')Object.assign(module.exports,{SETUP_CELEBRATION_GROUPS,SETUP_CELEBRATION_FLAGS,SETUP_CORPUS_FLAGS,setupCelebrationFlags,
   TRAILER_REELS,TRAILER_SHOTS,trailerShotsForReel,interpolateTrailerShot,fitTrailerFrame,SETUP_MENU_LAYOUTS,normaliseMenuLayout});

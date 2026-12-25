@@ -65,6 +65,7 @@ Classic scripts load in this order and share globals:
 | `mass-game-practice-bells.js` | Mini-games with sound: MG14 tower bells, MG16 altar bell, MG09 sound desk. |
 | `mass-game-practice-walks.js` | Mini-games about moving and dressing: MG07 route, MG15 colour of the day, MG17 candle. |
 | `mass-game-practice-christmas.js` | Mini-games for Christmas: MG18 nativity scene and MG19 Christmas tree, with their own small figures, joined into few meshes (`bake`). |
+| `mass-game-practice-trivia.js` | MG23 Did you know?: the quiz for one to six players, its clock and its candle stand. The questions are in `PRACTICE_TRIVIA` in `mass-game-logic.js`. |
 | `mass-game-ui.js` | Hover tips, search and index card, feedback dialog. |
 | `feedback-config.js` | `FEEDBACK_ENDPOINT` (empty means offline fallback). |
 | `mass-game.js` | Game controller: setup form, phases, questions, the Missal view, scene extras (sacristy, cupboard, doors). |
@@ -183,7 +184,7 @@ or rebuilding the celebration. Playback, answer time and pending game delays
 pause and the music stops; closing restores the prior setup visibility, camera,
 playback state and music.
 
-All nineteen games are played in 3D on the whole screen. On every screen size:
+All twenty games are played in 3D on the whole screen. On every screen size:
 
 - one instruction line at the top, and the choices as large buttons (54 px high, or
   44 px on a sideways phone) at the bottom or, on a sideways phone, at the right;
@@ -224,6 +225,12 @@ Bible signs in the order of the Bible, or none in **Just decorate**. Three point
 decorating all round (three heights, four sides) and one for the gift for the poor
 (Directory on Popular Piety 109). Taste is never judged: things only keep clear of each
 other. Both games can be played by dragging, by tapping, or with buttons and keys alone.
+MG23 asks ten questions alone, five each for two to four players and four each for five
+or six. Questions already seen on the device (`massTriviaSeen`) come back only when the
+others have run out. Alone, a hint is free. Together, a right answer earns two points, or
+one with a hint, and the result is a scoreboard (`result.board`): no stars are recorded,
+because they belong to one player. The 30-second clock starts after a tap, stops while the
+answer is explained, and can be switched off. Each question names its source (`ref`).
 MG09-MG12, MG14, MG16 and MG17 have Easy (default), Full speed and No timing modes;
 the pace does not cap stars. Games add no animation loops of their own and pause while a card is open.
 Finishing always counts as completion; performance
