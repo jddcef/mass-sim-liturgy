@@ -104,13 +104,13 @@ The repository is `jddcef/mass-sim-liturgy`, renamed from
 and pull requests; do not commit directly to `main`. Consult the Magisterium MCP
 server for liturgical or Catholic questions and clarifications.
 
-**Next decision number: R396.** (R379-R389 are left for the palm cross game.) (R325-R374 are left for open PRs #44 to #48.) (R314 is free. R276-R282 of round 54 are used a second
+**Next decision number: R396.** (R382-R389 are left for the palm cross game.) (R325-R374 are left for open PRs #44 to #48.) (R314 is free. R276-R282 of round 54 are used a second
 time by open PR #35.)
 
 | Round | PR | Content |
 |---|---|---|
 | 71 | [#51](https://github.com/jddcef/mass-sim-liturgy/pull/51) | Mini-game MG22 Late for Mass! (R390-R395): rules and tests in `mass-game-logic.js`/`mass-game.test.cjs`, scene in the new `mass-game-practice-run.js`; `bake` is shared through `PracticeGames.tools` |
-| 69 | [#49](https://github.com/jddcef/mass-sim-liturgy/pull/49) | Smaller place labels in Build the nativity scene, MG18 (R375): `place small` in `mass-game-practice.css`; mini-games without a question start at once, a light bulb switches hints during play (`hints:true` in a game, R376-R378) |
+| 69 | [#49](https://github.com/jddcef/mass-sim-liturgy/pull/49) | Smaller place labels in Build the nativity scene, MG18 (R375): `place small` in `mass-game-practice.css`; mini-games without a question start at once, a light bulb switches hints during play (`hints:true` in a game, R376-R378); games with a clock wait for the first tap (`clock:true` or a choice of pace) and a round arrow starts any game over (R379-R381) |
 | 63 | [#43](https://github.com/jddcef/mass-sim-liturgy/pull/43) | The thurible goes from hand to hand (R320–R324): with incense a small server team walks to put it down, everybody is within reach when it is handed over, the thurifer keeps clear of the Priest's way round the altar, the procession to the Altar of Repose no longer walks into itself, and the Altar of Repose with the places round it stands on the free side in every layout (`nearRepose`, `REPOSE_PLACES`); Expert mode accepts a click where somebody really stands (`planAt`); `mass-walks.test.cjs` measures every handover in every layout and celebration |
 | 62 | [#41](https://github.com/jddcef/mass-sim-liturgy/pull/41) (merged) | Holy Thursday with incense and one to four altar servers no longer stops with an error: the first server also carries the thurible in the transfer of the Blessed Sacrament, and the elevation text gives the Triduum as the reason for the silent bell; tests for 0–5 servers with and without a Deacon (R312–R313) |
 | 61 | [#38](https://github.com/jddcef/mass-sim-liturgy/pull/38) | Review of #38 (R305-R311): walks stay inside the walls of the parish churches (`parishWalls`) and go round the coffin (`coffinBox`), the font group and the coffin group keep their real distances (`nearFont`, `nearCoffin`), the coffin follows its bearer (`coffinSpot`), the altar cloth hangs on the smaller altars, breathing and smoke go on while a line is spoken, and the walk test really plays at three times the speed. |

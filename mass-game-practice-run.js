@@ -173,11 +173,11 @@ Object.assign(PracticeGames,(()=>{
   const run={
     how:['You overslept! Reach the church before Mass begins.','Swipe left or right to change lanes, and up to jump. You can also tap that side of the road, or use the buttons.','Low things can be jumped. Go round the tall ones.','Pick up the coins that fell out of your collection envelope.'],
     note:'The light bulb shows the way on the road. After three stars the next run is quicker; after coming late it is easier.',
-    hints:true,
+    hints:true,clock:true,
     start(c){
       const S=c.S,V=S.V,lessons=c.hints&&!taught&&!playedBefore(),R=PRACTICE_RUN;
       if(still())level=0;
-      let state=practiceRun(level,c.seed,lessons),over=false,started=false,shift=0,phase=0,coinRun=0,coinAt=0,note=0,noteIn=.8,asked='',quiet=0,shown='',bellAt=0,arrived=0,strong=0,fade=0;
+      let state=practiceRun(level,c.seed,lessons),over=false,shift=0,phase=0,coinRun=0,coinAt=0,note=0,noteIn=.8,asked='',quiet=0,shown='',bellAt=0,arrived=0,strong=0,fade=0;
       S.orbit.on=false;S.scene.background=S.tint(SKY);S.scene.fog=new THREE.Fog(new THREE.Color(SKY),38,88); // mixed in on screen, so not converted
       backdrop(S);
       const street=S.group(),road=S.group(street);
@@ -238,16 +238,14 @@ Object.assign(PracticeGames,(()=>{
       const usual=()=>tell(state.late?'Mass has begun. Keep going!':state.level?'Get to church before Mass begins!':'Take your time. The run waits for you.');
       function say(text,kind,seconds){c.say(text,kind);quiet=seconds;}
 
-      // Nothing moves, and the clock stands still, until the first touch.
       function go(move){
         if(over)return;
-        if(!started){started=true;sound('hop');usual();return;}
         const before=state;state=practiceRunAct(state,move);
         if(state.jumps!==before.jumps)sound('hop');else if(state.lane!==before.lane)c.cue('tick');
       }
       const button=(text,move,aria)=>({text,aria,hold:on=>{if(on)go(move);},once:true,kind:move==='jump'?'primary':''});
       c.dock([button('\u25C0','left','Go left'),button('Jump','jump','Jump'),button('\u25B6','right','Go right')],{columns:3});
-      tell('You overslept! Tap to run.');showWay();showTime();
+      tell('You overslept! Run to church.');showWay();showTime();
 
       function bump(e){
         const {id}=e.thing,thing=R.things[id],at=V(state.x*LANE-shift,.5,-.6);
@@ -314,12 +312,12 @@ Object.assign(PracticeGames,(()=>{
         }
         for(;n<guides.length;n++)guides[n].visible=false;
         // The runner.
-        const moving=!started?0:over?arrived<1?2.2:0:state.holding?4.5:Math.max(0,state.speed);
+        const moving=over?arrived<1?2.2:0:state.holding?4.5:Math.max(0,state.speed);
         phase+=(over?moving*1.9:3.5+moving*1.05)*dt*(over&&!moving?0:1)*(state.holding?1:1.05);
         const lift=state.air<0?0:Math.sin(Math.PI*Math.min(1,state.air/R.air)),lean=state.lane-state.x;
         if(over)fade=Math.min(1,fade+dt*2.2);
         strong=Math.max(0,strong-dt*2.2);
-        if(started)stride(me,phase,lift,lean,over?arrived<1?fade:1:0);
+        if(dt)stride(me,phase,lift,lean,over?arrived<1?fade:1:0);
         else{PeopleModels.pose(me.figure,'stand','',S.clock,false);me.dirty=false;}
         if(strong>0)me.figure.bones[B.spine].rotation.x+=strong*.55;
         me.root.position.set(x-shift,y,over?-walked:0);me.root.rotation.y=Math.PI-lean*.35;
@@ -340,6 +338,8 @@ Object.assign(PracticeGames,(()=>{
         c.later(4600,()=>c.finish({...r,note:(state.level&&!state.late?spare+(spare===1?' second':' seconds')+' to spare. ':'')+state.got.length+' of '+state.coins.length+' coins saved for the collection.'+pace}));
       }
 
+      // The street as it is seen before the first tap.
+      place(0);
       let touch=null;
       return {
         keyUp:true,
@@ -364,7 +364,6 @@ Object.assign(PracticeGames,(()=>{
         cancel(){touch=null;},
         leave(){touch=null;},
         update(dt){
-          if(!started){look();place(dt);return;}
           if(!over){
             state=practiceRunTick(state,dt);
             for(const e of state.events){
