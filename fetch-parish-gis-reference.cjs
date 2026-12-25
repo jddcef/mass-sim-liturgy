@@ -12,7 +12,6 @@ const path = require('node:path');
 const https = require('node:https');
 
 const { ADCT_PARISHES } = require('./parishes-adct.js');
-const { runAudit } = require('./audit-parish-models.cjs');
 
 const CCT_LIDAR_LAYER_URL = 'https://citymaps.capetown.gov.za/agsext/rest/services/Theme_Based/ODP_SPLIT_12/FeatureServer/11/query';
 const CCT_PHOTO_LAYER_URL = 'https://citymaps.capetown.gov.za/agsext/rest/services/Theme_Based/ODP_SPLIT_6/FeatureServer/2/query';
@@ -154,6 +153,13 @@ function ringMetrics(ring, refLat, refLon) {
     containsRef: pointInLonLatRing(refLon, refLat, ring),
     areaM2: computeRingAreaM2(ring, refLat)
   };
+}
+
+// A stored outline measured again from a pin that may have moved since it was fetched.
+function measurePin(outline, lat, lon) {
+  if (!outline || !Array.isArray(outline.ringLonLat) || outline.ringLonLat.length < 3) return outline;
+  const m = ringMetrics(outline.ringLonLat, lat, lon);
+  return { ...outline, containsPoint: m.containsRef, distanceM: roundN(m.distanceM, 1) };
 }
 
 function extractCctRing(geometry) {
@@ -609,7 +615,7 @@ async function main() {
   saveGisDocument(existing);
   console.log(`Saved ${Object.keys(existing.parishes).length} records to ${path.relative(process.cwd(), OUT_GIS_PATH)}.`);
 
-  runAudit();
+  require('./audit-parish-models.cjs').runAudit(); // here, because the audit itself loads measurePin from this file
 }
 
 if (require.main === module) {
@@ -630,6 +636,7 @@ module.exports = {
   buildOsmMapUrl,
   buildOverpassQuery,
   computeRingAreaM2,
+  measurePin,
   parseCctResponse,
   parseCctPhotoResponse,
   parseOsmMapResponse,

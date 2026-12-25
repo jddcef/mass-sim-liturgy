@@ -453,6 +453,7 @@ function initialiseRealParishPicker(){
     const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100"><rect width="160" height="100" fill="#d5dee3"/><rect y="68" width="160" height="32" fill="#c2b89f"/><polygon points="28,46 80,18 132,46" fill="${roof}"/><rect x="36" y="46" width="88" height="34" fill="${wall}" stroke="#4a4035" stroke-width="1.5"/><rect x="71" y="57" width="18" height="23" rx="9" fill="#5b3924"/></svg>`;
     return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
   };
+  const venueTag=p=>({shared:'Shared building',unknown:'No own church'}[p?.venue?.status]||'');
   const escHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
   const canChangeParish=()=>{
@@ -488,7 +489,7 @@ function initialiseRealParishPicker(){
         const p=info.parish;
         const src={glb:'GLB 3D model',procedural:'Offline procedural model','local-glb':'Custom local .glb'}[info.modelSource]||'';
         w.activeTitle.textContent=p.name;
-        w.info.textContent=`${p.deanery} Deanery · ${p.w.toFixed(1)} × ${p.l.toFixed(1)} m (${Math.round(p.area)} m²) · ${info.seatCount} seats · ${src}. ${p.specs.summary||''}`;
+        w.info.textContent=`${p.deanery} Deanery · ${p.w.toFixed(1)} × ${p.l.toFixed(1)} m (${Math.round(p.area)} m²) · ${info.seatCount} seats · ${src}. ${p.venue?p.venue.label+' ':''}${p.specs.summary||''}`;
       }
     }
     window.dispatchEvent(new CustomEvent('realParishChange',{detail:info}));
@@ -513,7 +514,7 @@ function initialiseRealParishPicker(){
   const makeCard=(slug,suburb,title,sizeLabel,traits,parishObj)=>{
     const btn=document.createElement('button');
     btn.type='button';
-    btn.className='rpCard'+(slug?'':' rpCardGeneric');
+    btn.className='rpCard'+(slug?'':' rpCardGeneric')+(parishObj?.venue?.status==='unknown'?' rpCardUnknown':'');
     btn.dataset.slug=slug;
     btn.setAttribute('role','option');
     btn.setAttribute('aria-pressed','false');
@@ -537,6 +538,13 @@ function initialiseRealParishPicker(){
     tag.className='rpSelectedTag';
     tag.textContent='✓ Selected';
     thumb.append(img,badge,tag);
+    if(venueTag(parishObj)){
+      const venue=document.createElement('span');
+      venue.className='rpVenueTag';
+      venue.textContent=venueTag(parishObj);
+      thumb.append(venue);
+      btn.title=parishObj.venue.label;
+    }
 
     const meta=document.createElement('span');
     meta.className='rpCardMeta';
@@ -640,7 +648,7 @@ function initialiseRealParishPicker(){
       for(const p of filtered){
         const opt=document.createElement('option');
         opt.value=p.slug;
-        opt.textContent=`${p.name} (${Math.round(p.w)}×${Math.round(p.l)} m)`;
+        opt.textContent=`${p.name} (${Math.round(p.w)}×${Math.round(p.l)} m)`+(venueTag(p)?' · '+venueTag(p):'');
         parishSel.append(opt);
       }
       if(prev&&!filtered.some(p=>p.slug===prev)){

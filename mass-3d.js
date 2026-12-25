@@ -920,6 +920,7 @@ function refreshCorpusOutdoor(){
   if(objects.corpusStations)objects.corpusStations.position.set(delta.x,0,delta.z);
 }
 
+let crossVeil=[];
 function makeObjects(){
   for(const name of Object.keys(PROP_DEF)){
     const g=new THREE.Group();
@@ -931,6 +932,19 @@ function makeObjects(){
       sphere(g,0,1.82,.045,.055,'#bba583');
       box(g,0,1.64,.045,.04,.24,.04,'#bba583');
       box(g,0,1.72,.045,.36,.035,.04,'#bba583');
+      // Good Friday: the violet veil in three pieces, each on the point it is drawn back to. The right arm of the Cross
+      // is on the left of whoever looks at it.
+      const cloth=(x,y,points)=>{
+        const piece=new THREE.Group();piece.position.set(x,y,-.06);
+        const shape=new THREE.Shape(points.map(([px,py])=>new THREE.Vector2(px-x,py-y)));
+        mesh(new THREE.ExtrudeGeometry(shape,{depth:.155,bevelEnabled:false}),'#45206b',piece);
+        piece.visible=false;g.add(piece);return piece;
+      };
+      crossVeil=[
+        cloth(0,1.8,[[-.07,1.8],[.07,1.8],[.05,2.08],[-.05,2.08]]),
+        cloth(-.07,1.8,[[-.36,1.8],[-.36,1.56],[-.07,1.4],[-.07,1.8]]),
+        cloth(0,1.36,[[-.07,1.8],[-.07,1.4],[0,1.36],[.07,1.4],[.36,1.56],[.36,1.8]])
+      ];
     }else if(name==='mitre'){
       // Two peaks (front and back) of white cloth with gold bands; origin at the brow.
       const outline=new THREE.Shape();
@@ -1305,6 +1319,14 @@ function crowdWalkOf(step,person,i){
 }
 const crowdWalks=step=>congregation.map((person,i)=>crowdWalkOf(step,person,i)).filter(Boolean);
 
+// The veil on the Cross (Good Friday): each piece is drawn back in its own part of the step, given by `unveil`.
+function updateCrossVeil(step){
+  crossVeil.forEach((piece,k)=>{
+    const stage=step.unveil?.[k],left=stage?1-softly((progress3d-stage[0])/(stage[1]-stage[0])):0;
+    piece.visible=left>0;
+    if(k===1)piece.scale.x=Math.max(left,.01);else piece.scale.y=Math.max(left,.01);
+  });
+}
 function updatePeople(step,phase){
   const posture=postureAt(cur3d,progress3d).name;
   const bow=(step.pplBow||[]).some(([a,b])=>progress3d>=a&&progress3d<=b);
@@ -1386,7 +1408,8 @@ function objectHeight(name,state,p){
   if(name==='coffin'||name==='drape')return groundAt(p);
   if(name==='cross'||name==='staff')return groundAt(p)+(name==='staff'?.05:0);
   if(name==='holyWater')return groundAt(p)+.9;
-  if(name.startsWith('cand'))return groundAt(p)+1.35;
+  // On Good Friday the candles stand on the floor of the sanctuary, beside the Cross and beside the altar.
+  if(name.startsWith('cand'))return groundAt(p)+(state.at&&p[1]>190&&p[0]<700?0:1.35);
   if(name==='gospels'&&p[0]<260)return groundAt(p)+1.38;
   if(name==='missal'&&p[1]<100)return groundAt(p)+1.29;
   if(p[1]>700)return .97;
@@ -1626,6 +1649,7 @@ function renderFrame(dt=1/60){
       canopy.rotation.y=figures.P.root.rotation.y;
     }
   }
+  updateCrossVeil(step);
   updatePeople(step,swayTime);
   for(const name of Object.keys(PROP_DEF)){
     const state=propStates[name];

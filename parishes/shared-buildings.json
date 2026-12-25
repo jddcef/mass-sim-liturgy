@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "note": "Parishes without a church building of their own, as told by the project owner. status: shared = uses another church's building; unknown = no known building, so the model is a stand-in. export-adct-parishes.py copies status and label into parishes-adct.js as `venue`.",
+  "parishes": {
+    "caledon": {
+      "status": "unknown",
+      "label": "No church of its own. This model is a stand-in; the building used is not known."
+    },
+    "franschhoek": {
+      "status": "shared",
+      "label": "No church of its own. Probably uses the Methodist church building."
+    },
+    "sir_lowry_s_pass_village": {
+      "status": "shared",
+      "label": "Uses the Anglican chapel's building."
+    }
+  }
+}

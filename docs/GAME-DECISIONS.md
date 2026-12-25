@@ -1047,4 +1047,58 @@ Texts are from the Roman Missal ([The Sacred Paschal Triduum](https://www.magist
 | R413 | How do cloth, cord and hair move? | They bend under the finger from start to end, and each step begins where the last one ended. The cord keeps its length: tassels that start uneven also hang uneven at the end. | Pictures that change from step to step | Earlier user feedback on movement; developer |
 | R414 | How is dressing children kept modest and kind? | The alb goes on over everyday clothes, and nothing is ever taken off. What is said is about the clothes, never about the person. Any server may have long hair. | Changing clothes | Developer |
 | R415 | What do hints change? | On at first: rings mark what is not right, a word shows when a measure is right, and a finger shows the way. Off: the player finds the faults, judges by eye and says what comes next in tying. There is no timer. | A cover card | User request; developer |
-| R420 | How is the player's own setup changed on the Quick start page? | In the sentence "Now set to": role, celebration and involvement have dots underneath and each opens the device's own list with every choice. A Start button beside it begins with those choices; "Choose for yourself" still opens the full page. | Only the separate page; a pop-up of our own | User request |
+
+## Round 76: Somebody carries everything on Good Friday
+
+> Objects should always be carried by someone (asked for in round 67, which left Good Friday open).
+
+| # | Question | Choice | Alternatives considered | Source |
+|---|---|---|---|---|
+| R420 | Who brings the Cross on Good Friday? | The Deacon; without a Deacon the cross-bearer, or another server in a team that has none. He goes to the sacristy and comes through the church with the veiled Cross, two candle-bearers before him in a team of three or more, and hands it to the Priest before the altar. A Priest without servers fetches it himself. The sacristy door is taken to be at the side of the credence. The step lasts 46 instead of 36 seconds. | Letting the Cross and the candles appear in their hands, as before | Roman Missal, Friday of the Passion of the Lord, n. 15; user request |
+| R421 | Where do the empty vessels for a second station come from, and where do they go? | A server brings them from the credence with the corporal and takes them back there after Communion. | Taking them from across the sanctuary, and letting them vanish, as before | User request |
+| R422 | Is the Cross veiled when it is brought in? | Yes. The game follows the first form of the showing, which has a Cross covered with a violet veil. The Priest takes the veil off the upper part, then the right arm of the Cross, then the rest. | Leaving it bare: only the second form has an unveiled Cross, and then it is shown at the door, in the middle of the church and before the sanctuary | Roman Missal, Friday of the Passion of the Lord, nn. 14-16; [Archdiocese of Newark, Good Friday](https://rcan.org/wp-content/uploads/2023/07/GoodFriday.pdf) |
+| R423 | Where does the Cross go after the adoration? | The Deacon, or otherwise a server, or the Priest when he is alone, carries it to its place at the altar: beside it, on the side chosen for the processional cross. At the end everybody genuflects towards it there. The candle-bearers put their lighted candles down beside the altar. The step lasts 48 instead of 36 seconds. | Leaving it at the entrance to the sanctuary, as before | Roman Missal, Friday of the Passion of the Lord, n. 21 |
+| R424 | How is the Cross venerated? | From the side of the people, facing it. Its candles stand on the floor on either side, and the servers kneel to put them down and take them up. | The Priest between the Cross and the people with his back to it, and the candles in the air at the height of the altar, as before | Judgement call |
+
+## Round 77: Parish model repairs
+
+The user passed on a list of open work on the church models. The source archive
+(`adct_archive`) is on the user's PC, so this round covers what can be done from
+the exported GLBs.
+
+| # | Question | Choice | Alternatives considered | Source |
+|---|---|---|---|---|
+| R425 | How should crosses that hover over the roof be repaired? | In the exporter, so that a new export keeps the repair. A cross more than 0.1 m above the roof walks up the slope to the nearest ridge, or to the ridge it was made for when it would end on a lower wing. A cross on a tower is only lowered. `--reseat-crosses` applies the same code to the exported GLBs. | Lower every cross straight down, which leaves it halfway down a hip; wait for the source generator to be fixed | Developer |
+| R426 | Which GIS outlines may replace a placeholder footprint? | Only those OpenStreetMap identifies as the Catholic church (7 of 21). Seven more contain the pin but nothing identifies them, so they need a look first. Seven are a different building, among them Anglican and Dutch Reformed churches, and are rejected. | Apply all 21, as the earlier audit suggested | Developer |
+| R427 | What about parishes whose pin is on another denomination's church (Franschhoek, Caledon)? | Neither parish has its own church. Franschhoek probably uses the Methodist church and keeps its model, marked "Shared building" like Sir Lowry's Pass (Anglican chapel). Caledon's building is unknown, so its card is greyed and marked "No own church"; it stays selectable as a stand-in. `parishes/shared-buildings.json` records this and the exporter copies it into the catalog. Any other parish pinned on another denomination's church is still flagged. | Remove the models; replace the footprints with the placeholder rectangle | User |
+
+## Round 78: Church models rebuilt from the source generator
+
+The user connected the PC folder that holds the source archive (`adct_archive`),
+so the defects that needed the generator could be fixed there. The photos in the
+archive were used for checking only, not as textures.
+
+| # | Question | Choice | Alternatives considered | Source |
+|---|---|---|---|---|
+| R428 | How are the roofs that ran diagonally across the Cathedral and Constantia fixed? | The generator turns an outline to its own walls when at least 80% of them share another direction (Cathedral 22.4 degrees, Constantia 31.0, Bonteheuwel 4.4, Tamboerskloof 3.3). Round and splayed plans, and Vredenburg's real splayed wing, are left alone, and the audit no longer calls a hip roof skewed. | Correct each church by hand; turn every outline by its average angle | Developer |
+| R429 | What happens when a model contradicts the parish photo? | The photo wins, and the correction and its reason are recorded in `v2_archive/model_corrections.json`. The Cathedral gains its front tower. Wynberg Corpus Christi is turned end for end and gets twin towers. Woodstock and Bonteheuwel get a tall nave with low buildings attached. Heights read from photos are marked as estimates. | Keep the automatic description and repair only the geometry | User request (accuracy); developer |
+| R430 | Which models change? | Only those whose shape changes: 23 of 124 in this round. The rest are kept byte for byte, because a rebuild gives the same shape and differs only in rounding. The confirmed OpenStreetMap outlines from R426 are now in use (Betty's Bay was replaced again in round 79). | Re-export all 124 | Developer |
+| R431 | What if the outline is probably another building (Delft, Stellenbosch St Nicholas)? | Restore the missing walls and roof, keep the model as a stand-in, and list the church in the audit until the right building is confirmed. | Guess a nearby building | Developer |
+
+## Round 79: Corrections to the rebuilt models
+
+The archive's generator and data were corrected after round 78, and a review of
+pull request #35 found four faults.
+
+| # | Question | Choice | Alternatives considered | Source |
+|---|---|---|---|---|
+| R434 | Which models change? | 35, from the archive's current state. Betty's Bay gets a new outline and its entrance porch. The other 34 change only in details: rounded ends, entrances and trim are set against the wall that is really there, and Woodstock's side walls are whole inside, without the opening for a side gable the church does not have. | Only Betty's Bay, which leaves the game behind its own source | Developer |
+| R435 | What if OpenStreetMap has the right name but the wrong shape (Betty's Bay)? | Trace the roof from a satellite photo and mark the outline `satellite_traced`. The audit then no longer reports the pin as off the building. | Keep the T-shaped outline because it carries the parish's name | Satellite and ground photos |
+| R436 | Where is a seat on the plan when the nave is wider than the plan? | In the last strip of the main floor (950-960), which covers everything up to the last wall. Numbers beyond 960 mean only the sacristy. Six churches had seats that were read as the sacristy (Belhar, Constantia, Rocklands, Sea Point, Tableview, Westridge). | Widen the plan, which moves the furniture in those churches | Developer |
+| R437 | Where does a cross go that has nothing at all below it? | To the nearest ridge within reach, or else the nearest roof. It stays where it is only when no roof is near, and the audit then reports it. | Leave it hanging | Developer |
+
+## Round 80: The setup sentence on the Quick start page
+
+| # | Question | Choice | Alternatives considered | Source |
+|---|---|---|---|---|
+| R438 | How is the player's own setup changed on the Quick start page? | In the sentence "Now set to": role, celebration and involvement have dots underneath and each opens the device's own list with every choice. A Start button beside it begins with those choices; "Choose for yourself" still opens the full page. | Only the separate page; a pop-up of our own | User request |
