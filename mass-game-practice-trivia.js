@@ -3,7 +3,10 @@
 // scoring live in mass-game-logic.js. Every right answer lights a candle on a stand; together, each player has a
 // column of candles in a colour of their own.
 Object.assign(PracticeGames,(()=>{
-  const {GOLD}=PracticeGames.tools,{cite}=PracticeGames;
+  const {GOLD}=PracticeGames.tools;
+  // Sources stay hidden unless "Show sources" is on, an option that comes with PR #46. Until then nothing shows them.
+  const sourcesShown=()=>typeof Sources!=='undefined'&&Sources.shown();
+  const cite=ref=>sourcesShown()?PracticeGames.cite(ref):'';
   const SEEN_KEY='massTriviaSeen';
   // Kept while the page is open: whether the clock runs, and how many played last.
   let clockOn=true,lastPlayers=1,seen=null;
@@ -179,7 +182,7 @@ Object.assign(PracticeGames,(()=>{
       function finish(){
         state='done';clock.show(false);
         const result=practiceTriviaResult(round,answers,players);
-        if(players===1)c.finish({correct:result.correct,total:result.total,details:result.details});
+        if(players===1)c.finish({correct:result.correct,total:result.total,details:result.details.map(d=>({...d,ref:sourcesShown()?d.ref:''}))});
         else c.finish({correct:result.correct,total:result.total,title:result.title,
           score:'Together you knew '+result.correct+' of '+result.total+' answers.',board:result.board});
       }

@@ -231,7 +231,8 @@ or six. Questions already seen on the device (`massTriviaSeen`) come back only w
 others have run out. Alone, a hint is free. Together, a right answer earns two points, or
 one with a hint, and the result is a scoreboard (`result.board`): no stars are recorded,
 because they belong to one player. The 30-second clock starts after a tap, stops while the
-answer is explained, and can be switched off. Each question names its source (`ref`).
+answer is explained, and can be switched off. Each question keeps its source (`ref`), shown only with
+"Show sources" (PR #46).
 MG09-MG12, MG14, MG16 and MG17 have Easy (default), Full speed and No timing modes;
 the pace does not cap stars. Games add no animation loops of their own and pause while a card is open.
 Finishing always counts as completion; performance
