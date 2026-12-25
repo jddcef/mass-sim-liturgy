@@ -235,7 +235,21 @@ const RealParishShells=(()=>{
       return;
     }
 
-    const tw=Math.min(4.8,Math.max(3.0,b.width*0.24));
+    const twin=s.towerPos==='front_twin'?twinTowers(space):null;
+    if(twin)twin.x.forEach(x=>addOneTower(parent,s,twin.width,tH,x,b.zmax-twin.width*0.5));
+    else addOneTower(parent,s,Math.min(4.8,Math.max(3.0,b.width*0.24)),tH,tx,tz);
+  }
+
+  // A pair closing the two front corners, or null where the front is too narrow for two with some gable between them.
+  function twinTowers(space){
+    const spans=RealParishSpace.horizontalSpans(space.polygon,space.bounds.zmax-0.5);
+    if(!spans.length)return null;
+    const left=spans[0][0],right=spans[spans.length-1][1];
+    const width=Math.min(4.8,Math.max(3.0,space.bounds.width*0.24),(right-left-1.5)*0.5);
+    return width>=2.4?{width,x:[left+width*0.5,right-width*0.5]}:null;
+  }
+
+  function addOneTower(parent,s,tw,tH,tx,tz){
     const body=new THREE.Mesh(new THREE.BoxGeometry(tw,tH,tw),makeMat(s.wall,0.8));
     body.position.set(tx,tH*0.5,tz);
     body.castShadow=true;
