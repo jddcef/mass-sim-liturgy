@@ -1428,7 +1428,8 @@ function renderFrame(dt=1/60){
   heldSwing=incensing?[-.35+Math.sin(swayTime*5)*.45,0]:[0,Math.sin(swayTime*5)*.18];
   for(const role of Object.keys(heldPlans))placeHeldObjects(role);
   const hostRaised=!!heldPlans.P?.at.host;
-  objects.host.visible=objects.bread.visible;
+  // On Good Friday there is no paten: the Host shown to the people comes from the ciborium.
+  objects.host.visible=hostRaised||objects.bread.visible;
   if(!hostRaised){
     objects.host.position.copy(objects.bread.position).add(new THREE.Vector3(0,.055,0));
     objects.host.rotation.set(0,0,0);

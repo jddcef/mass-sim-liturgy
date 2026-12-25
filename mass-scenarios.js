@@ -1963,9 +1963,9 @@ function applyGoodFriday(steps,options,initialPos,initialProps){
   // 15. Behold the Lamb of God (key 34)
   const behold=at(34);
   if(behold){
-    behold.text='The Priest genuflects, takes a host, and holding it slightly raised above the ciborium, facing the people, says aloud: "Behold the Lamb of God, behold him who takes away the sins of the world. Blessed are those called to the supper of the Lamb." All respond: "Lord, I am not worthy that you should enter under my roof, but only say the word and my soul shall be healed."';
+    // He genuflects first and then stands to show the Host, as in every Mass (nn. 25-26).
+    behold.text='With hands joined, the Priest quietly says the prayer before Communion. He genuflects, takes a host, and holding it slightly raised above the ciborium, facing the people, says aloud: "Behold the Lamb of God, behold him who takes away the sins of the world. Blessed are those called to the supper of the Lamb." All respond: "Lord, I am not worthy that you should enter under my roof, but only say the word and my soul shall be healed."';
     behold.ref='Roman Missal, Friday of the Passion of the Lord, nn. 25–26';
-    behold.acts={P:[['genuflects and shows the host above the ciborium',.2,.7]]};
   }
 
   // 16. Holy Communion (key 35)

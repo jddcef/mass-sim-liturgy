@@ -836,6 +836,10 @@ vm.runInContext(fs.readFileSync('mass-rite-exposition.js','utf8')+'\n'+fs.readFi
     assert.deepEqual(collect.orans.P,[[.2,.85]],'Collect said with hands extended (Roman Missal, Good Friday, n. 6)');
     assert.ok(collect.acts.P.some(([a])=>/hands extended/.test(a)));
     for(const key of [8,37,38])assert.ok(STEPS[idx(key)].say.every(([,t])=>t.length<140),'proper prayers paraphrased, not the full ICEL text (SPEC C3)');
+    // The Host is shown standing, after the genuflection (Roman Missal, Good Friday, nn. 25-26).
+    const behold=STEPS[idx(34)],[,shownFrom,shownTo]=behold.raise.find(([what])=>what==='host');
+    assert.ok(behold.acts.P.some(([text,a,b])=>text==='shows the Host'&&a===shownFrom&&b===shownTo));
+    assert.ok(behold.acts.P.filter(([text])=>/genuflect/.test(text)).every(([,a,b])=>b<=shownFrom),'he does not genuflect while showing the Host');
     assert.equal(recession.title,'Silent Departure');
     assert.equal(recession.say.length,0,'silent departure');
     for(let i=0;i<STEPS.length;i++){
