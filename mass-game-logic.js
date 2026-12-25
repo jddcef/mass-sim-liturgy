@@ -197,13 +197,17 @@ function normaliseGameOptions(role,raw={}){
   o.goodFriday=!!o.goodFriday;
   if(o.goodFriday&&(o.nativity||o.candlemas||o.ashWednesday||o.palmSunday||o.holyThursday)){o.goodFriday=false;notes.push('Good Friday is a different day from Christmas, Candlemas, Ash Wednesday, Palm Sunday and Holy Thursday, so it was switched off.');}
   if(o.goodFriday&&(role==='MB'||role==='CB')){o.goodFriday=false;notes.push('Good Friday is modelled with the parish Priest presiding, so it was switched off for the Bishop\u2019s bearers.');}
+  if(o.goodFriday&&role==='U'){o.goodFriday=false;notes.push('No collection is taken up on Good Friday, so Good Friday was switched off for the collection usher (Roman Missal, Good Friday, nn. 22\u201323).');}
+  if(o.goodFriday&&role==='T'){o.goodFriday=false;notes.push('No incense is used on Good Friday, so Good Friday was switched off for the thurifer.');}
   if(o.goodFriday){
     // Good Friday: Celebration of the Passion of the Lord (Roman Missal).
     if(o.confirmation){o.confirmation=false;notes.push('Confirmation is not celebrated as a ritual Mass on Good Friday (GIRM 372), so it was switched off.');}
     if(o.bishop){o.bishop=false;notes.push('Good Friday is modelled with the parish Priest presiding, so the Bishop was switched off.');}
     if(o.gloria){o.gloria=false;notes.push('The Gloria is omitted in the Passion of the Lord (strict liturgical silence).');}
     if(o.creed){o.creed=false;notes.push('The Creed is not said on Good Friday.');}
+    if(o.incense){o.incense=false;notes.push('No incense is used on Good Friday, and the Passion is read without candles or incense, so it was switched off.');}
     if(o.giftsProcession){o.giftsProcession=false;notes.push('There is no presentation of the gifts on Good Friday.');}
+    if(o.collection){o.collection=false;notes.push('No collection is taken up during the Celebration of the Passion: Communion follows at once when the Blessed Sacrament is brought to the altar (Roman Missal, Good Friday, nn. 22\u201323).');}
     if(o.bothKinds){o.bothKinds=false;notes.push('Communion is from the reserved Sacrament consecrated on Holy Thursday.');}
     if(o.bells.start||o.bells.epiclesis||o.bells.elevation){
       o.bells={start:false,epiclesis:false,elevation:false};
@@ -414,7 +418,7 @@ const GAME_PRESETS={
     incense:true,bothKinds:false,gloria:true,creed:false,secondReading:true,giftsProcession:true,solemnBlessing:false,introductory:'A',music:'sung',eucharisticPrayer:'I',
     bellStart:true,bellEpiclesis:false,bellElevation:false,bishop:false,confirmation:false,nativity:false,candlemas:false,ashWednesday:false,palmSunday:false,holyThursday:true,goodFriday:false,baptism:false,funeral:false}},
   goodFriday:{name:'Good Friday (Celebration of the Passion of the Lord)',blurb:'Celebration of the Passion of the Lord: silent entrance and prostration before the bare altar, the Passion of St John without candles or incense, the Solemn Intercessions, the Adoration of the Holy Cross, and Holy Communion from the reserved Sacrament.',fields:{
-    deacon:true,serverCount:'5',lector:true,readerCount:'2',lectorProcession:false,collection:true,emhc:false,reservedCommunion:true,deaconCommunion:true,
+    deacon:true,serverCount:'5',lector:true,readerCount:'2',lectorProcession:false,collection:false,emhc:false,reservedCommunion:true,deaconCommunion:true,
     incense:false,bothKinds:false,gloria:false,creed:false,secondReading:true,giftsProcession:false,solemnBlessing:false,introductory:'A',music:'sung',eucharisticPrayer:'I',
     bellStart:false,bellEpiclesis:false,bellElevation:false,bishop:false,confirmation:false,nativity:false,candlemas:false,ashWednesday:false,palmSunday:false,holyThursday:false,goodFriday:true,baptism:false,funeral:false}},
 
@@ -1138,17 +1142,18 @@ function sacristanSetup(options,team=serverTeam(options.serverCount)){
   const has=r=>team.includes(r);
   const ep=options.eucharisticPrayer||'II';
   const items=[
-    {id:'altarCloth',name:'White cloth on the altar',place:'altar',needed:true,ref:'GIRM 117, 304'},
-    {id:'altarCandles',name:'Candles on or near the altar, lit',place:'altar',needed:true,ref:'GIRM 117, 307'},
-    {id:'altarCross',name:'Cross set up on its stand near the altar',place:['crossStand','altar'],needed:!has('X'),ref:'GIRM 117, 122, 308',reason:'Without a cross-bearer the cross is already in place beside the altar.'},
-    {id:'procCross',name:'Processional cross ready in the sacristy',place:'sacristy',needed:has('X'),ref:'GIRM 120b, 122',reason:'It is carried in the procession and then placed near the altar.'},
-    {id:'procCandles',name:'Two processional candles ready, lit',place:'sacristy',needed:has('C1'),ref:'GIRM 117, 120b'},
-    {id:'gospels',name:'Book of the Gospels ready for the procession',place:'sacristy',needed:options.deacon||options.lector&&options.lectorProcession,ref:'GIRM 117, 120d, 172, 194',reason:'Carried by the Deacon (or by a lector who joins the procession if there is no Deacon).'},
-    {id:'gospelsAltar',name:'Book of the Gospels placed on the altar',place:'altar',needed:!options.deacon&&!(options.lector&&options.lectorProcession),ref:'GIRM 117',reason:'With nobody to carry it, it may be placed on the altar beforehand.'},
+    {id:'altarCloth',name:'White cloth on the altar',place:'altar',needed:!options.goodFriday,trap:!!options.goodFriday,ref:options.goodFriday?'Roman Missal, Friday of the Passion of the Lord, n. 3':'GIRM 117, 304',reason:options.goodFriday?'The altar is completely bare at the start: without a cross, candles or cloths.':undefined},
+    {id:'altarClothGF',name:'White altar cloth folded on the credence, spread just before Communion',place:'credence',needed:!!options.goodFriday,ref:'Roman Missal, Friday of the Passion of the Lord, n. 22',reason:'A cloth is spread on the altar, with the corporal and the Missal, only when the Blessed Sacrament is brought back.'},
+    {id:'altarCandles',name:'Candles on or near the altar, lit',place:'altar',needed:!options.goodFriday,trap:!!options.goodFriday,ref:options.goodFriday?'Roman Missal, Friday of the Passion of the Lord, n. 3':'GIRM 117, 307',reason:options.goodFriday?'The altar is completely bare at the start: without a cross, candles or cloths.':undefined},
+    {id:'altarCross',name:'Cross set up on its stand near the altar',place:['crossStand','altar'],needed:!has('X')&&!options.goodFriday,ref:'GIRM 117, 122, 308',reason:'Without a cross-bearer the cross is already in place beside the altar.'},
+    {id:'procCross',name:'Processional cross ready in the sacristy',place:'sacristy',needed:has('X')&&!options.goodFriday,ref:'GIRM 120b, 122',reason:'It is carried in the procession and then placed near the altar.'},
+    {id:'procCandles',name:options.goodFriday?'Two candles ready in the sacristy to accompany the Cross':'Two processional candles ready, lit',place:'sacristy',needed:has('C1'),ref:options.goodFriday?'Roman Missal, Friday of the Passion of the Lord, n. 15':'GIRM 117, 120b',reason:options.goodFriday?'The ministers enter in silence; the candles accompany the veiled Cross for the Showing.':undefined},
+    {id:'gospels',name:'Book of the Gospels ready for the procession',place:'sacristy',needed:!options.goodFriday&&(options.deacon||options.lector&&options.lectorProcession),ref:'GIRM 117, 120d, 172, 194',reason:'Carried by the Deacon (or by a lector who joins the procession if there is no Deacon).'},
+    {id:'gospelsAltar',name:'Book of the Gospels placed on the altar',place:'altar',needed:!options.goodFriday&&!options.deacon&&!(options.lector&&options.lectorProcession),ref:'GIRM 117',reason:'With nobody to carry it, it may be placed on the altar beforehand.'},
     {id:'lectionary',name:'Lectionary on the ambo, marked',place:'ambo',needed:true,ref:'GIRM 118b'},
     {id:'faithfulCandles',name:'Candles for the faithful, given out at the door as people arrive',place:['procession','stoup'],needed:!!options.candlemas,ref:'Roman Missal, Presentation of the Lord, nn. 2, 13',reason:'The faithful hold them, lit, for the blessing and the procession.'},
     {id:'palms',name:'Branches of palm (or other trees) for the faithful and ministers, with holy water ready',place:['procession','stoup'],needed:!!options.palmSunday,ref:'Roman Missal, Palm Sunday, nn. 2, 13',reason:'The faithful hold them for the blessing and the procession.'},
-    {id:'passionTexts',name:'Passion narrative marked in the Lectionary or Passion booklets',place:'ambo',needed:!!options.palmSunday,ref:'Roman Missal, Palm Sunday, n. 21',reason:'The Passion is proclaimed in parts at the ambo.'},
+    {id:'passionTexts',name:'Passion narrative marked in the Lectionary or Passion booklets',place:'ambo',needed:!!options.palmSunday||!!options.goodFriday,ref:options.goodFriday?'Roman Missal, Friday of the Passion of the Lord, n. 9':'Roman Missal, Palm Sunday, n. 21',reason:'The Passion is proclaimed in parts at the ambo.'},
     {id:'ashes',name:'Vessel of ashes (from last year\u2019s blessed palms)',place:'credence',needed:!!options.ashWednesday,ref:'Roman Missal, Ash Wednesday',reason:'The Priest blesses them after the Homily and gives them to the faithful.'},
     {id:'pitcherBasin',name:'Pitcher of water, basin and towels for the Washing of Feet (Mandatum)',place:'credence',needed:!!options.holyThursday,ref:'Roman Missal, Holy Thursday, n. 11',reason:'The Priest washes the feet of the chosen faithful after the Homily.'},
     {id:'gremialTowel',name:'Linen gremial or towel for the Priest during the Mandatum',place:'sacristy',needed:!!options.holyThursday,ref:'Roman Missal, Holy Thursday, n. 11; custom',reason:'The Priest puts aside his chasuble and puts on the towel.'},
@@ -1157,7 +1162,7 @@ function sacristanSetup(options,team=serverTeam(options.serverCount)){
     {id:'commCandles',name:'Two candlesticks for Communion from the Altar of Repose',place:'credence',needed:!!options.goodFriday,ref:'Roman Missal, Friday of the Passion of the Lord, n. 21'},
     {id:'ciboriumRepose',name:'Additional altar breads consecrated for Communion on Good Friday',place:options.giftsProcession?'giftTable':'credence',needed:!!options.holyThursday,ref:'Roman Missal, Holy Thursday, n. 2',reason:'Enough hosts must be consecrated for Communion today and tomorrow; the tabernacle was completely empty.'},
     {id:'proclamation',name:'Text of the Christmas Proclamation (Roman Martyrology) for the cantor',place:'ambo',needed:!!options.nativity,ref:'Martyrologium Romanum, 25 December; Directory on Popular Piety 111',reason:'The cantor sings it at the ambo before Mass begins.'},
-    {id:'missal',name:'Roman Missal marked ('+(options.candlemas?'rite of the candles, ':'')+(options.palmSunday?'commemoration of the entrance, ':'')+(options.ashWednesday?'blessing of ashes, ':'')+(options.holyThursday?'Evening Mass of the Lord\u2019s Supper, Mandatum, proper Roman Canon, ':'')+(options.goodFriday?'Celebration of the Passion of the Lord, Passion of St John, Solemn Intercessions, Adoration of the Cross, Communion, ':'')+(options.funeral?'Mass for the Dead, reception and final commendation, ':'')+'Collect, Preface, EP '+ep+(options.solemnBlessing?', Solemn Blessing':'')+')',place:['credence','chair','bookStand'],needed:true,ref:'GIRM 118a'},
+    {id:'missal',name:'Roman Missal marked ('+(options.candlemas?'rite of the candles, ':'')+(options.palmSunday?'commemoration of the entrance, ':'')+(options.ashWednesday?'blessing of ashes, ':'')+(options.holyThursday?'Evening Mass of the Lord\u2019s Supper, Mandatum, proper Roman Canon, ':'')+(options.goodFriday?'Celebration of the Passion of the Lord, Passion of St John, Solemn Intercessions, Adoration of the Cross, Communion, ':'')+(options.funeral?'Mass for the Dead, reception and final commendation, ':'')+(options.goodFriday?'Prayer after Communion, Prayer over the People':'Collect, Preface, EP '+ep+(options.solemnBlessing?', Solemn Blessing':''))+')',place:['credence','chair','bookStand'],needed:true,ref:'GIRM 118a'},
     {id:'chalice',name:'Chalice with purificator, paten and pall',place:'credence',needed:!options.goodFriday,ref:'GIRM 118c'},
     {id:'corporal',name:'Corporal',place:'credence',needed:true,ref:'GIRM 118c; Roman Missal, Friday of the Passion of the Lord, n. 21'},
     {id:'water',name:'Cruet of water',place:'credence',needed:!options.goodFriday,ref:'GIRM 118c'},
@@ -1202,16 +1207,16 @@ function sacristanPackAway(options,team=serverTeam(options.serverCount)){
   const has=r=>team.includes(r);
   return [
     {id:'candlesOut',name:'Extinguish the altar candles',place:'altar',needed:true,ref:'Judgement call (after the ministers leave)'},
-    {id:'procBack',name:'Return the processional cross and candles to the sacristy',place:'sacristy',needed:has('X')||has('C1'),ref:'GIRM 105'},
+    {id:'procBack',name:'Return the processional cross and candles to the sacristy',place:'sacristy',needed:(has('X')||has('C1'))&&!options.goodFriday,ref:'GIRM 105'},
     {id:'booksBack',name:'Return the Missal, Lectionary and Book of the Gospels',place:'sacristy',needed:true,ref:'GIRM 105'},
-    {id:'vessels',name:'Wash the chalice, paten and ciborium (already purified at Mass)',place:'sacristy',needed:true,ref:'GIRM 163, 183, 279'},
+    {id:'vessels',name:options.goodFriday?'Wash the Communion plate (no chalice or paten was used today)':'Wash the chalice, paten and ciborium (already purified at Mass)',place:'sacristy',needed:true,ref:options.goodFriday?'Roman Missal, Friday of the Passion of the Lord, nn. 21, 29':'GIRM 163, 183, 279'},
     {id:'linens',name:'Purificators, corporal and towel to the linen basket',place:'sacristy',needed:true,ref:'GIRM 105'},
     {id:'cruets',name:'Rinse and put away the cruets',place:'sacristy',needed:!options.goodFriday,ref:'GIRM 105'},
     {id:'thuribleOut',name:'Empty the thurible safely into the sand or ash bucket',place:'sacristy',needed:!!options.incense,ref:'Judgement call (fire safety)'},
     {id:'aspersoryBack',name:'Pour the leftover holy water into the garden or the sacrarium, then put the vessel and sprinkler away',place:'sacristy',needed:options.introductory==='sprinkling'||!!options.candlemas||!!options.ashWednesday||!!options.palmSunday,ref:HOLY_WATER_REF,reason:HOLY_WATER_WHY},
     {id:'palmsAway',name:'Clear and store leftover blessed palms reverently',place:'sacristy',needed:!!options.palmSunday,ref:'Judgement call (custom for blessed things)'},
     {id:'ashesAway',name:'Dispose of leftover blessed ashes reverently (into the earth or the sacrarium)',place:'sacristy',needed:!!options.ashWednesday,ref:'Judgement call (custom for blessed things)'},
-    {id:'stripAltarLinens',name:'Altar cloths and frontals removed in silence after the stripping of the altar',place:'sacristy',needed:!!options.holyThursday,ref:'Roman Missal, Holy Thursday, n. 41'},
+    {id:'stripAltarLinens',name:'Altar cloths and frontals removed in silence after the stripping of the altar',place:'sacristy',needed:!!options.holyThursday||!!options.goodFriday,ref:options.goodFriday?'Roman Missal, Friday of the Passion of the Lord, n. 33':'Roman Missal, Holy Thursday, n. 41',reason:options.goodFriday?'After the celebration the altar is stripped, but the Cross remains with two or four candlesticks.':undefined},
     {id:'basinBack',name:'Wash, dry and store the pitcher, basin and towels used for the Mandatum',place:'sacristy',needed:!!options.holyThursday,ref:'GIRM 105'},
     {id:'emptyStoups',name:'Empty the holy-water stoups for the Triduum into the garden or the sacrarium',place:'sacristy',needed:!!options.holyThursday,ref:'Custom (Paschale Solemnitatis); cf. CIC 1171, GIRM 334',reason:HOLY_WATER_WHY},
     {id:'crossPlaced',name:'Leave the Holy Cross on or near the altar between the two candles',place:'altar',needed:!!options.goodFriday,ref:'Roman Missal, Friday of the Passion of the Lord, n. 33',reason:'The Cross remains with candles for prayer and veneration throughout the remainder of the day.'},
@@ -1648,7 +1653,8 @@ const PRACTICE_GAMES=[
   ['MG07','Route rehearsal'],['MG08','Pack away properly'],['MG09','Sound desk'],
   ['MG10','Swing the thurible'],['MG11','Light the candle'],['MG12','Light the charcoal for the thurible'],
   ['MG13','At the altar'],['MG14','Ring the tower bells'],['MG15','Dress the Priest'],
-  ['MG16','Ring the altar bell'],['MG17','Carry the candle']
+  ['MG16','Ring the altar bell'],['MG17','Carry the candle'],
+  ['MG18','Build the nativity scene'],['MG19','Decorate the Christmas tree']
 ];
 const PRACTICE_GAME_META={
   MG01:{id:'MG01',category:'orientation',categoryLabel:'Church & Order',icon:'church',modeLabel:'Explore',tagline:'Fly around the church and find what you are asked for.'},
@@ -1667,7 +1673,9 @@ const PRACTICE_GAME_META={
   MG14:{id:'MG14',category:'sound',categoryLabel:'Bells & Music',icon:'bell',modeLabel:'Music',tagline:'Pull the ropes in time and play a tune on the bells.'},
   MG15:{id:'MG15',category:'preparation',categoryLabel:'Preparation & Care',icon:'vestment',modeLabel:'Dress up',tagline:'Put the vestments on, set them straight, choose the right colour, or design your own.'},
   MG16:{id:'MG16',category:'sound',categoryLabel:'Bells & Music',icon:'bell',modeLabel:'Right moment',tagline:'Watch the Priest and ring at just the right moment.'},
-  MG17:{id:'MG17',category:'handson',categoryLabel:'Virtual Coordination',icon:'candle',modeLabel:'Keep pace',tagline:'Walk beside the cross and keep your flame alight.'}
+  MG17:{id:'MG17',category:'handson',categoryLabel:'Virtual Coordination',icon:'candle',modeLabel:'Keep pace',tagline:'Walk beside the cross and keep your flame alight.'},
+  MG18:{id:'MG18',category:'christmas',categoryLabel:'Christmas',icon:'star',modeLabel:'Build it',tagline:'Set out the crib from Advent to the Epiphany.'},
+  MG19:{id:'MG19',category:'christmas',categoryLabel:'Christmas',icon:'tree',modeLabel:'Create',tagline:'Hang the signs of the Bible story, then light the tree.'}
 };
 // MG10. One swing: at phase 0 the bowl leaves the hand, at 1 it is at the far end, at 2 it would be back at the hand.
 // time: seconds from the hand to the far end; limit and inner: how close to 1 the pull must be; burn: too late.
@@ -2746,6 +2754,129 @@ function practiceDeskAnswer(moment,up,slide){
   return {faders,slide:slideOk,correct:Number(faders)+Number(slideOk&&!!moment.slide),total:moment.slide?2:1,say,
     text:moment.name+': '+want+(moment.slide?', with the words of the '+moment.slide.replace(/^The /,''):''),ref:moment.ref};
 }
+// ---------- MG18: Build the nativity scene ----------
+// Which figure goes where, and what waits. The order follows Pope Francis, Admirabile signum (2019): the Child is
+// laid in the manger at Christmas (n. 8) and the Wise Men come as the Epiphany draws near (n. 9).
+const PRACTICE_CRIB_PLACES={above:'above the stable',roof:'on the roof',back:'at the back of the stable',
+  beside:'beside the manger',middle:'in the middle',field:'out in the field',later:'kept for later'};
+const PRACTICE_CRIB_FIGURES=[
+  {id:'manger',name:'the manger',places:['middle'],clue:'Everyone will gather round it.',why:'Animals eat from a manger. It became the first bed of Jesus.',ref:'Luke 2:7'},
+  {id:'mary',name:'Mary',places:['beside'],clue:'She will stay close to her Child.',why:'Mary looks at her Child and shows him to everyone who comes.',ref:'Admirabile signum 7'},
+  {id:'joseph',name:'Joseph',places:['beside'],clue:'He protects the Child and his Mother.',why:'Joseph watches over Jesus and Mary.',ref:'Admirabile signum 7'},
+  {id:'ox',name:'the ox',places:['back'],clue:'It lives here, and makes room for its guests.',why:'Saint Francis had an ox and a donkey at the first crib, in Greccio in 1223.',ref:'Admirabile signum 2'},
+  {id:'donkey',name:'the donkey',places:['back'],clue:'It rests indoors, next to the ox.',why:'Isaiah says that the ox and the donkey know the crib of their master.',ref:'Isaiah 1:3'},
+  {id:'shepherds',name:'the shepherds',places:['field'],clue:'They were keeping watch over their flock at night.',why:'The shepherds were in the fields when the angel came. They were the first to hear the news.',ref:'Luke 2:8\u201311'},
+  {id:'sheep',name:'the sheep',places:['field'],clue:'They stay near the shepherds.',why:'All creation rejoices at the coming of the Messiah.',ref:'Admirabile signum 5'},
+  {id:'angel',name:'the angel',places:['roof','above'],clue:'The angel brings good news from heaven.',why:'The angel told the shepherds that a Saviour was born for them.',ref:'Luke 2:10\u201311'},
+  {id:'star',name:'the star',places:['above','roof'],clue:'People far away must be able to see it.',why:'The star led the Wise Men to the place where the Child was.',ref:'Matthew 2:9'},
+  {id:'jesus',name:'the Child Jesus',places:['later'],clue:'It is still Advent.',why:'We lay the Child Jesus in the manger at Christmas.',ref:'Admirabile signum 8'},
+  {id:'kings',name:'the Wise Men',places:['later'],clue:'It is still Advent, and they have a long way to come.',why:'The Wise Men come as the Epiphany draws near.',ref:'Admirabile signum 9'}
+];
+const PRACTICE_CRIB_GIFTS=[
+  {id:'gold',name:'Gold',asks:'Which gift honours Jesus as King?',why:'Gold honours Jesus as King.',ref:'Admirabile signum 9'},
+  {id:'incense',name:'Frankincense',asks:'Which gift honours Jesus as God?',why:'Incense honours Jesus as God.',ref:'Admirabile signum 9'},
+  {id:'myrrh',name:'Myrrh',asks:'Which gift shows that Jesus became man, and would die for us?',why:'Myrrh was used at burials. It honours his humanity.',ref:'Admirabile signum 9'}
+];
+// Everyone may come to the crib: these visitors are all right (Admirabile signum 6).
+const PRACTICE_CRIB_VISITORS=[{id:'water',name:'Water carrier'},{id:'baker',name:'Baker'},{id:'drummer',name:'Musician'},{id:'children',name:'Children'},{id:'poor',name:'Someone poor'}];
+function practiceCribRound(seed){
+  const random=seededRandom(seed+'|crib'),later=shuffled(PRACTICE_CRIB_FIGURES.filter(f=>f.places[0]==='later'),random);
+  const [manger,...others]=PRACTICE_CRIB_FIGURES.filter(f=>f.places[0]!=='later');
+  const list=[manger,...shuffled(others,random)];
+  // The two that must wait come up among the others, never at the very start.
+  list.splice(2+Math.floor(random()*3),0,later[0]);
+  list.splice(6+Math.floor(random()*4),0,later[1]);
+  return list;
+}
+function practiceCribAnswer(figure,place){
+  const correct=figure.places.includes(place),goal=correct?place:figure.places[0];
+  return {correct,goal,text:figure.name.charAt(0).toUpperCase()+figure.name.slice(1)+': '+PRACTICE_CRIB_PLACES[goal]+'. '+figure.why,ref:figure.ref};
+}
+function practiceCribGifts(seed){return shuffled(PRACTICE_CRIB_GIFTS,seededRandom(seed+'|gifts'));}
+
+// ---------- MG19: Decorate the Christmas tree ----------
+// Signs of the Bible story, in its own order. The tree itself recalls the tree in Eden and the Cross (Directory on
+// Popular Piety 109). Hanging the story on a tree is a custom, often called a Jesse tree.
+const PRACTICE_TREE_SIGNS=[
+  {id:'apple',name:'Apple',asks:'Adam and Eve ate the fruit of the tree.',why:'Painters often show that fruit as an apple.',ref:'Genesis 3:6'},
+  {id:'ark',name:'Ark',asks:'Noah and the animals were saved from the flood.',why:'God kept Noah and his family safe in the ark.',ref:'Genesis 7:7'},
+  {id:'ram',name:'Ram',asks:'Abraham did not have to give up his son Isaac.',why:'God gave Abraham a ram to offer in place of Isaac.',ref:'Genesis 22:13'},
+  {id:'ladder',name:'Ladder',asks:'Jacob dreamed of angels going up and down.',why:'Jacob saw a ladder that reached to heaven.',ref:'Genesis 28:12'},
+  {id:'coat',name:'Coat',asks:'Jacob gave his son Joseph a special present.',why:'His brothers were jealous of the fine coat.',ref:'Genesis 37:3\u20134'},
+  {id:'tablets',name:'Stone tablets',asks:'Moses came down the mountain with God\u2019s commandments.',why:'The Ten Commandments were written on two tablets of stone.',ref:'Exodus 31:18'},
+  {id:'harp',name:'Harp',asks:'David, the shepherd boy, played music for the king.',why:'David played the harp for King Saul.',ref:'1 Samuel 16:23'},
+  {id:'shoot',name:'Green shoot',asks:'Isaiah promised new life from the family of Jesse.',why:'A shoot grows from the stump of Jesse, the father of David. Jesus was born of that family.',ref:'Isaiah 11:1'},
+  {id:'fish',name:'Big fish',asks:'Jonah spent three days in the deep.',why:'Jonah prayed to God from inside a great fish.',ref:'Jonah 2'},
+  {id:'lily',name:'Lily',asks:'Mary said yes to the angel Gabriel.',why:'Artists put a lily beside Mary when the angel comes to her.',ref:'Luke 1:26\u201338'},
+  {id:'hammer',name:'Hammer',asks:'Joseph, the husband of Mary, worked with his hands.',why:'Jesus was known as the carpenter\u2019s son.',ref:'Matthew 13:55'},
+  {id:'shell',name:'Shell',asks:'John the Baptist baptised people in the river.',why:'A shell is often used to pour the water at Baptism.',ref:'Mark 1:4\u20135'},
+  {id:'wheat',name:'Wheat',asks:'Jesus called himself the living bread.',why:'Bethlehem, where he was born, means \u201Chouse of bread\u201D.',ref:'John 6:51'},
+  {id:'candle',name:'Candle',asks:'Jesus is the light of the world.',why:'Christ is the true light, who gives light to everyone.',ref:'John 1:9; 8:12'}
+];
+const PRACTICE_TREE_GIFTS=[
+  {id:'poor',name:'Something for the poor',right:true},{id:'big',name:'The biggest box'},{id:'self',name:'One for myself'}
+];
+const PRACTICE_TREE_GIFT={asks:'Which gift should every family remember?',why:'Among the gifts there should be something for the poor. They belong to every Christian family.',ref:'Directory on Popular Piety 109'};
+function practiceTreeRound(seed,count=6){
+  const random=seededRandom(seed+'|tree'),order=new Map(PRACTICE_TREE_SIGNS.map((s,i)=>[s.id,i]));
+  return shuffled(PRACTICE_TREE_SIGNS,random).slice(0,count).sort((a,b)=>order.get(a.id)-order.get(b.id))
+    .map(sign=>({...sign,choices:shuffled([sign,...shuffled(PRACTICE_TREE_SIGNS.filter(s=>s!==sign),random).slice(0,2)],random).map(s=>s.id)}));
+}
+// A thing on the tree hangs at an angle `a` round the trunk and a height `h` from 0 (lowest branches) to 1 (top).
+// `sizes` is how far each thing reaches from the point where it hangs, so that no two ever touch.
+const PRACTICE_TREE={levels:3,sides:4,low:.03,high:.86,
+  sizes:{sign:.21,red:.13,gold:.13,blue:.13,straw:.17,bow:.19,bell:.16},
+  radius:h=>1.1*(1-h)+.08,rise:2.65};
+const treeGap=(p,q)=>{
+  const turn=Math.atan2(Math.sin(p.a-q.a),Math.cos(p.a-q.a));
+  return Math.hypot(turn*PRACTICE_TREE.radius((p.h+q.h)/2),(p.h-q.h)*PRACTICE_TREE.rise);
+};
+// How much of the tree is decorated, looking from all four sides at the bottom, the middle and the top.
+function practiceTreeParts(hung){
+  const {levels,sides}=PRACTICE_TREE,seen=new Set();
+  for(const {a,h} of hung){
+    const turn=((a+Math.PI/sides)/(2*Math.PI)%1+1)%1;
+    seen.add(Math.min(levels-1,Math.max(0,Math.floor(h/.9*levels)))+':'+Math.floor(turn*sides)%sides);
+  }
+  return {done:seen.size,total:levels*sides};
+}
+// Where a thing really ends up: as near as possible to the place asked for, without covering another.
+function practiceTreeHang(hung,{a,h},size){
+  const {low,high}=PRACTICE_TREE,want={a,h:Math.max(low,Math.min(high,h)),size};
+  const free=p=>hung.every(q=>treeGap(p,q)>=size+q.size);
+  if(free(want))return want;
+  for(let r=.06;r<1.2;r+=.06)for(let i=0;i<12;i++){
+    const t=i*Math.PI/6,height=want.h+Math.sin(t)*r/PRACTICE_TREE.rise;
+    if(height<low||height>high)continue;
+    const p={a:a+Math.cos(t)*r/PRACTICE_TREE.radius(height),h:height,size};
+    if(free(p))return p;
+  }
+  // Crowded all round: the nearest free place anywhere on the tree, or null when it is full.
+  let best=null,nearest=Infinity;
+  for(let height=low;height<=high;height+=.025)for(let i=0;i<90;i++){
+    const p={a:a+i*Math.PI/45,h:height,size},far=treeGap(p,want);
+    if(far<nearest&&free(p)){nearest=far;best=p;}
+  }
+  return best;
+}
+// The emptiest place on the side that faces the player, for hanging with a button. Bare parts of the tree come first.
+function practiceTreeFree(hung,front,size){
+  const done=practiceTreeParts(hung).done;
+  let best=null,most=-1;
+  for(let i=0;i<8;i++)for(let k=-2;k<=2;k++){
+    const p={a:front+k*.36+(i%2)*.18,h:.07+i*.105},near=Math.min(9,...hung.map(q=>treeGap(p,q)-size-q.size));
+    const room=near-Math.abs(k)*.01-Math.abs(i-3)*.004+(near>=0&&practiceTreeParts([...hung,p]).done>done?1:0);
+    if(room>most){most=room;best=p;}
+  }
+  return best;
+}
+function practiceTreeResult({signs=[],hung=[],gift=null}){
+  const details=signs.map(s=>({correct:s.correct,text:s.name+': '+s.asks+' '+s.why,ref:s.ref}));
+  const parts=practiceTreeParts(hung),spread=Math.floor(parts.done/parts.total*3+1e-9);
+  if(spread<3)details.push({correct:false,text:'Go all the way round the tree: '+parts.done+' of its '+parts.total+' parts had something on them'});
+  if(gift)details.push({correct:gift.correct,text:PRACTICE_TREE_GIFT.why,ref:PRACTICE_TREE_GIFT.ref});
+  return {correct:signs.filter(s=>s.correct).length+spread+Number(!!gift?.correct),total:signs.length+3+(gift?1:0),details};
+}
 function practiceStars(correct,total){
   const percent=total>0?correct/total*100:0;
   return percent>=THREE_STAR_PERCENT?3:percent>=TWO_STAR_PERCENT?2:1;
@@ -2925,7 +3056,7 @@ function liturgicalBreviary(options={},date=new Date()){
       colourHex:LITURGICAL_COLOUR_HEX.white,
       latinColour:'Albus',
       colourRationale:'White is the colour of Eucharistic adoration, majesty and joy (HCWEOM 92; GIRM 346a).',
-      preface:'Proper to the Holy Eucharist',
+      preface:'Not applicable (no Mass; Exposition outside Mass)',
       penitentialAct:'Omitted',
       gloria:'Omitted',
       creed:'Omitted',
@@ -2985,7 +3116,7 @@ function liturgicalBreviary(options={},date=new Date()){
   }else if(o.palmSunday){
     title='Palm Sunday of the Passion of the Lord';
     season='Lent (Holy Week)';
-    rank='Sunday of the Passion of the Lord (Solemnity)';
+    rank='Sunday of the Passion of the Lord (a Sunday of Lent, opening Holy Week)';
     colour='red';
     preface='Preface of Palm Sunday (The Passion of the Lord)';
     penitentialAct='Omitted (already commemorated in the entrance rites; Missal n. 17)';
@@ -3539,6 +3670,8 @@ if(typeof module!=='undefined')Object.assign(module.exports,{PRACTICE_STORAGE_KE
   practiceCandleWalk,practiceCandleTick,practiceCandleTurn,practiceCandleResult,
   PRACTICE_FLOOR,PRACTICE_FLOOR_EXTRAS,PRACTICE_ERRANDS,practiceRouteRound,practiceRouteCheck,practiceRouteBest,practiceRouteResult,
   PRACTICE_DESK_CHANNELS,PRACTICE_DESK_MOMENTS,practiceDeskRound,practiceDeskAnswer,
+  PRACTICE_CRIB_PLACES,PRACTICE_CRIB_FIGURES,PRACTICE_CRIB_GIFTS,PRACTICE_CRIB_VISITORS,practiceCribRound,practiceCribAnswer,practiceCribGifts,
+  PRACTICE_TREE,PRACTICE_TREE_SIGNS,PRACTICE_TREE_GIFTS,PRACTICE_TREE_GIFT,practiceTreeRound,practiceTreeParts,practiceTreeHang,practiceTreeFree,practiceTreeResult,
   practiceStars,normalisePracticeRecords,recordPractice});
 if(typeof module!=='undefined')Object.assign(module.exports,{SETUP_CELEBRATION_GROUPS,SETUP_CELEBRATION_FLAGS,SETUP_CORPUS_FLAGS,setupCelebrationFlags,
   TRAILER_REELS,TRAILER_SHOTS,trailerShotsForReel,interpolateTrailerShot,fitTrailerFrame,SETUP_MENU_LAYOUTS,normaliseMenuLayout});

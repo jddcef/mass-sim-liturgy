@@ -43,6 +43,7 @@ Classic scripts load in this order and share globals:
 | `mass-scenarios.js` | Rite registry `RITES`; `buildScenario(options)` dispatches on `options.rite` (default Mass) and for Mass reassigns duties for deacon, lector, 0–5 servers, incense and both kinds. Steps keep their original index as `key`. |
 | `mass-parishes.js` | Versioned prepared-shell profiles, validation, reversible nave mapping and pure aisle routing. |
 | `mass-features.js` | Church-layout editor and presets; server training cues. |
+| `mass-walks.js` | How figures cross the floor, in metres: mapped waypoints, ways round the furniture (`walkRoute`), places with room for the body (`standAt`), positions and headings (`walkSpot`, `walkHeading`), the way to Communion, the pace for each length of walk (`paceFor`), and the clock that waits for walkers (`paceClock`). Pure; tested in `mass-walks.test.cjs`. |
 | `mass-speech.js`, `audio/` | Browser voices or pre-generated MP3s (`audio/audio-manifest.js`, `audio/index.csv`). |
 | `mass-graphics.js` | Detail levels, congregation budgets, device-hint Auto and the pure frame-time performance-check state machine. |
 | `mass-people.js` | Deterministic, offline skinned figures, appearance variation, vestments, hand props and five people-quality tiers, including flat cuboids. |
@@ -64,6 +65,7 @@ Classic scripts load in this order and share globals:
 | `mass-game-practice-bells.js` | Mini-games with sound: MG14 tower bells, MG16 altar bell, MG09 sound desk. |
 | `mass-game-practice-walks.js` | Mini-games about moving: MG07 route, MG17 candle. |
 | `mass-game-practice-vesting.js` | MG15 Dress the Priest: the vestments as cloth (`Vestments`), the levels and Design your own. |
+| `mass-game-practice-christmas.js` | Mini-games for Christmas: MG18 nativity scene and MG19 Christmas tree, with their own small figures, joined into few meshes (`bake`). |
 | `mass-game-ui.js` | Hover tips, search and index card, feedback dialog. |
 | `feedback-config.js` | `FEEDBACK_ENDPOINT` (empty means offline fallback). |
 | `mass-game.js` | Game controller: setup form, phases, questions, the Missal view, scene extras (sacristy, cupboard, doors). |
@@ -182,7 +184,7 @@ or rebuilding the celebration. Playback, answer time and pending game delays
 pause and the music stops; closing restores the prior setup visibility, camera,
 playback state and music.
 
-All seventeen games are played in 3D on the whole screen. On every screen size:
+All nineteen games are played in 3D on the whole screen. On every screen size:
 
 - the question at the bottom with the choices as large buttons under it (54 px high, or
   44 px on a sideways phone); on a sideways phone both are at the right;
@@ -242,6 +244,13 @@ MG13 follows GIRM 73, 79, 83, 139-142, 145-146, 150-151, 155, 157 and 274 in thr
 preparing the gifts, the consecration, and breaking the Host up to "Behold the Lamb of
 God". Nothing is ever scattered near the Host or the chalice. The halves held together, and
 the side on which things wait, are named as custom.
+MG18 follows *Admirabile signum* 2-9: the Child Jesus is kept back until Christmas and
+the Wise Men until the Epiphany, and the card says that the timing is a custom. The
+visitors and the free arrangement at the end are not scored. MG19 asks six of fourteen
+Bible signs in the order of the Bible, or none in **Just decorate**. Three points are for
+decorating all round (three heights, four sides) and one for the gift for the poor
+(Directory on Popular Piety 109). Taste is never judged: things only keep clear of each
+other. Both games can be played by dragging, by tapping, or with buttons and keys alone.
 MG09-MG12, MG14, MG16 and MG17 have Slow (default), Real time and No timer modes (MG11 and
 MG12 say Fast, because their times are made up);
 the pace does not cap stars. Games add no animation loops of their own and pause while a card is open.

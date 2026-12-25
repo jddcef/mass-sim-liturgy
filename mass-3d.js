@@ -6,7 +6,6 @@ let scene, camera3d, renderer, controls, cameraMode='overview', followPosition=n
 const figures={}, objects={}, congregation=[], smokeParticles=[];
 const sceneLabels=[];
 const materials=new Map();
-const SCALE=.025;
 // Servers are often of different ages; candle-bearers are drawn as younger children.
 // Relative figure heights: the Priest and Deacon are full-grown adults, servers vary in age.
 const SERVER_HEIGHTS={P:1.1,D:1.06,S:.95,X:1,C1:.84,C2:.86,T:.92,MB:.95,CB:.93,K:.86,SP:1,BP:.84,GP:.8,FD:1.02,FM:.9};
@@ -14,14 +13,14 @@ const SERVER_HEIGHTS={P:1.1,D:1.06,S:.95,X:1,C1:.84,C2:.86,T:.92,MB:.95,CB:.93,K
 const ALB_ROLES=[...SERVER_ROLES,...BEARER_ROLES];
 const groundAt=p=>{const y=layoutPoint(p)[1];return y<295?.32:y<310?.32*(310-y)/15:0;};
 const genericWorld=(p,height=0)=>new THREE.Vector3((p[0]-500)*SCALE,groundAt(p)+height,(p[1]-440)*SCALE);
+// The place in the scene for a point of the reference plan. Figures on the move use walkSpot (mass-walks.js) instead.
 const world=(p,height=0)=>{
-  const mapped=layoutPoint(p);
-  if(typeof RealParishShells!=='undefined'&&RealParishShells.space()){
-    const [wx,wz]=RealParishSpace.planToWorld(mapped,RealParishShells.space());
-    return new THREE.Vector3(wx,groundAt(p)+height,wz);
-  }
-  return new THREE.Vector3((mapped[0]-500)*SCALE,groundAt(p)+height,(mapped[1]-440)*SCALE);
+  const [x,z]=floorAt(p);
+  return new THREE.Vector3(x,groundAt(p)+height,z);
 };
+// The same for metres on the floor, [x,z], and for something whose place is already given in the chosen layout.
+const onFloor=(spot,height=0)=>new THREE.Vector3(spot[0],floorHeight(spot)+height,spot[1]);
+const laidOut=(q,height=0)=>onFloor(fixtureFloor(q),height);
 const material=color=>{
   if(!materials.has(color))materials.set(color,new THREE.MeshStandardMaterial({color,roughness:.78}));
   return materials.get(color);
@@ -349,7 +348,13 @@ const ALTAR_SIZES={small:.8,standard:1,large:1.3};
 function setAltarSize(size){
   const scale=(typeof RealParishShells!=='undefined'&&RealParishShells.space()?.altarScale)||1;
   const factor=(ALTAR_SIZES[size]||1)*scale;
-  altarParts.forEach(part=>{part.scale.x=factor;part.scale.z=scale;});
+  altarParts.forEach(part=>{
+    part.scale.x=factor;part.scale.z=scale;
+    const {front,z}=part.userData; // the cloth hangs down the front of the altar, however deep that is
+    if(front)part.position.z=z+front*(scale-1);
+  });
+  altarFootprint=[factor,scale];
+  if(walkSpace())refreshFurniture(); // in the parish churches the chairs and the bench keep clear of the altar
 }
 function setTabernacleStyle(style){
   if(!tabernacleMount)return;
@@ -413,7 +418,7 @@ function updateSanctuaryLamp(a=readAppearance()){
     const wall=lampWall(p);p=wall.at;
     lampGroup.rotation.y=Math.atan2(wall.normal[0],wall.normal[1]);
   }
-  lampGroup.position.copy(world(p));
+  lampGroup.position.copy(laidOut(p));
   const metal=lampMetal(style),head=lampHead(lampGroup,style,lit,0);
   if(mount==='tabernacle'){
     const back=tabernacleBody[0]?tabernacleBody[0].userData.z-tabernacleBody[0].position.z:0;
@@ -559,6 +564,7 @@ function setSanctuaryFloor(name){
   finishSurface(sanctuaryFloor,kind,material(FLOOR_COLOURS[kind]));
 }
 const APPEARANCE_DEFAULTS={corpus:'yes',windows:'stained',floor:'sandstone',vestment:'season',serverRobe:'#fbfbf6',cincture:'#ffffff',seniorCross:'yes',tabernacle:'behind',tabernacleStyle:'projecting',altarSize:'standard',nave:'aisles',sanctuary:'open',lampMount:'hanging',lampStyle:'auto',lampPlace:'tabernacle'};
+const WALK_PACE_KEY='mass-walk-pace-v1';
 function readAppearance(){
   const a={...APPEARANCE_DEFAULTS};
   for(const key of Object.keys(a))if($('app_'+key))a[key]=$('app_'+key).value;
@@ -627,7 +633,7 @@ function placeCrucifix(id){
   crucifixGroup.visible=!!place.face;
   nicheGroup.visible=!!(place.face&&place.recess);
   if(!place.face)return;
-  const x=world(place.face).x;
+  const x=laidOut(place.face).x;
   const realSpace=typeof RealParishShells!=='undefined'?RealParishShells.space():null;
   const backZ=realSpace?realSpace.zBack+(place.recess?.25:.21):(place.recess?-10.44:-10.49);
   crucifixGroup.position.set(x,place.recess?2.9:3.8,backZ);
@@ -670,7 +676,7 @@ function buildFont(){
   fontGroup=new THREE.Group();
   const origin=world(BAPTISM_PLACES.font);
   fontGroup.position.set(origin.x,0,origin.z);
-  const local=p=>{const w=world(p);return [w.x-origin.x,w.z-origin.z];};
+  const local=besideFont; // the same distances as the walks and the objects use (mass-walks.js)
   cylinder(fontGroup,0,.05,0,.38,.42,.1,'#cfc6b4','stone');
   cylinder(fontGroup,0,.45,0,.16,.2,.7,'#d8d0bf','stone');
   cylinder(fontGroup,0,.88,0,.45,.3,.22,'#e2dacb','stone');
@@ -697,8 +703,7 @@ function buildFuneralStands(){
   funeralGroup=new THREE.Group();
   const origin=world(FUNERAL_PLACES.rest);
   funeralGroup.position.set(origin.x,0,origin.z);
-  const local=p=>{const w=world(p);return [w.x-origin.x,w.z-origin.z];};
-  const [cx,cz]=local(FUNERAL_PLACES.paschal);
+  const [cx,cz]=besideCoffin(FUNERAL_PLACES.paschal); // the distances the walks and the objects use (mass-walks.js)
   cylinder(funeralGroup,cx,.06,cz,.16,.18,.12,'#b58d40','gold');
   cylinder(funeralGroup,cx,.6,cz,.035,.035,1,'#b58d40','gold');
   cylinder(funeralGroup,cx,1.1,cz,.07,.05,.04,'#b58d40','gold');
@@ -706,7 +711,7 @@ function buildFuneralStands(){
   box(funeralGroup,cx,1.48,cz+.051,.012,.16,.004,'#c0392b',false);
   box(funeralGroup,cx,1.5,cz+.051,.1,.012,.004,'#c0392b',false);
   markGlow(sphere(funeralGroup,cx,1.77,cz,.04,'#ffbf50',false),'flame');
-  const [sx,sz]=local(FUNERAL_PLACES.stand);
+  const [sx,sz]=besideCoffin(FUNERAL_PLACES.stand);
   cylinder(funeralGroup,sx,.04,sz,.14,.16,.08,'#9a9a9a','silver');
   cylinder(funeralGroup,sx,.45,sz,.025,.025,.8,'#9a9a9a','silver');
   cylinder(funeralGroup,sx,.87,sz,.13,.08,.06,'#9a9a9a','silver');
@@ -765,6 +770,7 @@ function buildChurch(){
     box(scene,altar.x,altar.y+1.26,altar.z,5.1,.16,1.6,'#fffae9'),
     box(scene,altar.x,altar.y+1.03,altar.z+.83,5.1,.4,.035,'#f5f0e4')
   ];
+  Object.assign(altarParts[2].userData,{front:.83,z:altarParts[2].position.z});
   collectFurniture('altar',fixtureStart);
   fixtureStart=scene.children.length;
   const ambo=world([200,245]);
@@ -1192,9 +1198,7 @@ function activityView(){
   }else{
     const mover=Object.keys(ACTORS).find(role=>{
       if(!available(role))return false;
-      const p=actorAt(cur3d,role,progress3d);
-      const next=actorAt(cur3d,role,Math.min(1,progress3d+.01));
-      return Math.hypot(next[0]-p[0],next[1]-p[1])>.08;
+      return walkedBy(cur3d,role,Math.min(1,progress3d+.01))-walkedBy(cur3d,role,progress3d)>.002;
     });
     if(mover){
       point=figures[mover].root.position.clone().add(new THREE.Vector3(0,1,0));
@@ -1232,14 +1236,22 @@ function reservedPew(point){
   return ['L','L2','Ps','U','E','K','SP','BP','GP','FM'].some(role=>scenario.visible.has(role)&&Math.hypot(point[0]-HOME[role][0],point[1]-HOME[role][1])<25);
 }
 
+// The way each communicant goes in this step (mass-walks.js); every third person, or none outside Communion.
+function crowdWalkOf(step,person,i){
+  if(!step.special||i%3)return null;
+  const space=RealParishShells.space(),seats=space?RealParishShells.seats():null,seat=seats?.[i];
+  if(seats?!seat:person.outer&&naveStyle!=='full')return null;
+  const count=seats?Math.min(congregation.length,seats.length):congregation.length;
+  return seat?crowdWalk(step,i,count,RealParishSpace.worldToPlan(seat.x,seat.z,space),[seat.x,seat.z]):crowdWalk(step,i,count,person.home);
+}
+const crowdWalks=step=>congregation.map((person,i)=>crowdWalkOf(step,person,i)).filter(Boolean);
+
 function updatePeople(step,phase){
   const posture=postureAt(cur3d,progress3d).name;
   const bow=(step.pplBow||[]).some(([a,b])=>progress3d>=a&&progress3d<=b);
   const genuflect=(step.pplGenuflect||[]).some(([a,b])=>progress3d>=a&&progress3d<=b);
   const candles=(step.pplCandles||[]).some(([a,b])=>progress3d>=a&&progress3d<=b);
   const palms=(step.pplPalms||[]).some(([a,b])=>progress3d>=a&&progress3d<=b);
-  // People come forward in a line for Communion and, on Ash Wednesday, for the ashes.
-  const special=step.special?.type==='communion'||step.special?.type==='ashes'?step.special:null;
   const realSpace=typeof RealParishShells!=='undefined'?RealParishShells.space():null;
   const realSeats=realSpace&&typeof RealParishShells!=='undefined'?RealParishShells.seats():null;
   congregation.forEach((person,i)=>{
@@ -1247,28 +1259,12 @@ function updatePeople(step,phase){
     const fitsReal=!realSeats||!!realSeat;
     person.figure.root.visible=fitsReal&&!reservedPew(person.home)&&!person.figure.root.userData.gfxHidden&&(realSeats||!person.outer||naveStyle==='full');
     if(!person.figure.root.visible)return;
-    let p=realSeat?RealParishSpace.worldToPlan(realSeat.x,realSeat.z,realSpace):person.home;
-    let walking=false, receiving=false;
-    if(special&&i%3===0){
-      const activeCount=realSeats?Math.min(congregation.length,realSeats.length):congregation.length;
-      const number=Math.ceil(activeCount/3);
-      const span=special.b-special.a, duration=span*.35;
-      const start=special.a+(span-duration)*(i/3)/Math.max(1,number-1);
-      const t=(progress3d-start)/duration;
-      if(t>0&&t<1){
-        const side=p[0]<500?-1:1;
-        const stations=special.stations||[...(special.bothKinds||special.deaconHosts?[[470,318],[530,318]]:[[500,318]]),...(special.emhc?[[620,318]]:[])];
-        const station=stations[(i/3)%stations.length];
-        const lanes=special.lanes||[487,513];
-        const aisle=side<0?lanes[0]:lanes[1],outer=side<0?112:888;
-        if(t<.43)p=along([p,[aisle,p[1]],[aisle,340],station],t/.43);
-        else if(t<.55){p=station;receiving=true;}
-        else p=naveStyle==='full'?along([station,[aisle,340],[aisle,p[1]],p],(t-.55)/.45):along([station,[outer,330],[outer,p[1]],p],(t-.55)/.45);
-        walking=!receiving;
-      }
-    }
-    if(!walking&&!receiving&&realSeat)person.figure.root.position.set(realSeat.x,0,realSeat.z);
-    else person.figure.root.position.copy(world(p));
+    // People come forward in a line for Communion and, on Ash Wednesday, for the ashes.
+    const forward=crowdSpot(crowdWalkOf(step,person,i),progress3d);
+    const receiving=!!forward?.receiving,walking=!!forward&&!receiving;
+    if(forward)person.figure.root.position.copy(onFloor(forward.spot));
+    else if(realSeat)person.figure.root.position.set(realSeat.x,0,realSeat.z);
+    else person.figure.root.position.copy(world(person.home));
     person.figure.root.rotation.y=Math.PI;
     const peace=step.special?.type==='peace'&&progress3d>=step.special.a&&progress3d<=step.special.b;
     pose(person.figure,walking||receiving?'stand':posture,receiving||bow?'bows':genuflect&&!walking?'genuflects':'',phase+i,walking,false,
@@ -1335,6 +1331,17 @@ function objectHeight(name,state,p){
   return groundAt(p)+1.35;
 }
 
+// Puts down or carries along an object: with its bearer, sliding between two places, or where it stands.
+function placeObject(name,state,p,positions,spots){
+  const where=({by,at})=>!by?floorAt(at):name==='coffin'||name==='drape'?coffinSpot(cur3d,by,progress3d):besideBearer(spots[by],name);
+  const {slide}=state,object=objects[name];
+  object.position.copy(onFloor(slide?lerp(where(slide.from),floorAt(slide.to),slide.k):where(state)));
+  if(!slide){object.position.y=objectHeight(name,state,p);return;}
+  const low=objectHeight(name,state,resolveProp(slide.from,positions,name));
+  object.position.y=low+(objectHeight(name,state,slide.to)-low)*slide.k;
+}
+// Seconds of movement shown so far, for swinging, breathing and smoke; swayAt is the moment last drawn.
+let swayTime=0,swayAt=0;
 function renderFrame(dt=1/60){
   if(!performanceCheck&&typeof PracticeRoom!=='undefined'&&PracticeRoom.takeover(dt))return;
   PeopleModels.pump(8);
@@ -1342,9 +1349,17 @@ function renderFrame(dt=1/60){
   const corpus=scenario.options.rite==='corpus';
   if(tabernacleDoor)tabernacleDoor.rotation.y=((step.tabernacle||[]).some(([a,b])=>progress3d>=a&&progress3d<=b)||step.key===34.5&&progress3d>=.43&&progress3d<=.57||step.key===36&&progress3d>=.24&&progress3d<=.33)?-1.2:0;
   const elapsed=stepStart[cur3d]+step.dur*progress3d;
-  const positions={},propStates={};
+  // The clock of the rite slows down while it waits for somebody walking, and stops while a line is spoken; swinging,
+  // breathing and smoke go on. When the viewer pauses they stop too.
+  if(elapsed!==swayAt||playing3d&&speechBusy)swayTime+=dt*(playing3d?Number($('rate').value)||1:1);
+  swayAt=elapsed;
+  const positions={},spots={},propStates={};
   const actionTexts=[];
-  for(const role of Object.keys(ACTORS))positions[role]=actorAt(cur3d,role,progress3d);
+  // positions: places on the reference plan, for the rules of the rite; spots: metres on the floor, where they are seen.
+  for(const role of Object.keys(ACTORS)){
+    positions[role]=actorAt(cur3d,role,progress3d);
+    spots[role]=walkSpot(cur3d,role,progress3d);
+  }
   for(const name of Object.keys(PROP_DEF))propStates[name]=propAt(cur3d,name,progress3d,positions);
   const held=planHeld(step,propStates);
   heldPlans={};
@@ -1353,28 +1368,19 @@ function renderFrame(dt=1/60){
     const p=positions[role];
     figure.root.visible=scenario.visible.has(role)&&(p[1]<842||corpus);
     if(!figure.root.visible)continue;
-    figure.root.position.copy(world(p));
+    const spot=spots[role];
+    figure.root.position.copy(onFloor(spot));
     const action=(step.acts?.[role]||[]).find(([,a,b])=>progress3d>=a&&progress3d<=b)?.[0]||'';
-    const ahead=actorAt(cur3d,role,Math.min(1,progress3d+.008));
-    const mapped=layoutPoint(p),mappedAhead=layoutPoint(ahead);
-    const dx=mappedAhead[0]-mapped[0], dz=mappedAhead[1]-mapped[1];
-    const walking=Math.hypot(dx,dz)>.03;
-    if(walking)figure.root.rotation.y=Math.atan2(dx,dz);
+    const towards=plan=>{const at=floorAt(plan);return Math.atan2(at[0]-spot[0],at[1]-spot[1]);};
+    const walked=walkedBy(cur3d,role,progress3d);
+    const walking=walkedBy(cur3d,role,Math.min(1,progress3d+.008))-walked>.00075;
+    if(walking)figure.root.rotation.y=walkHeading(cur3d,role,progress3d);
     else if(p[1]>300)figure.root.rotation.y=Math.PI;
     else figure.root.rotation.y=0;
-    if(/profound bow|kisses|genuflects/.test(action)){
-      const altar=layoutPoint([500,170]);
-      figure.root.rotation.y=Math.atan2(altar[0]-mapped[0],altar[1]-mapped[1]);
-    }
+    if(/profound bow|kisses|genuflects/.test(action))figure.root.rotation.y=towards([500,170]);
     const facing=!walking&&(step.face?.[role]||[]).find(([,a,b])=>progress3d>=a&&progress3d<=b);
-    if(facing){
-      const target=layoutPoint(facing[0]);
-      figure.root.rotation.y=Math.atan2(target[0]-mapped[0],target[1]-mapped[1]);
-    }
-    if(role==='P'&&step.title==='The Gospel'&&scenario.options.deacon){
-      const ambo=layoutPoint(AMBO);
-      figure.root.rotation.y=Math.atan2(ambo[0]-mapped[0],ambo[1]-mapped[1]);
-    }
+    if(facing)figure.root.rotation.y=towards(facing[0]);
+    if(role==='P'&&step.title==='The Gospel'&&scenario.options.deacon)figure.root.rotation.y=towards(AMBO);
     const orans=(step.orans?.[role]||[]).some(([a,b])=>progress3d>=a&&progress3d<=b);
     const atSeat=Math.hypot(p[0]-HOME[role][0],p[1]-HOME[role][1])<15;
     const posture=postureAt(cur3d,progress3d).name;
@@ -1386,7 +1392,7 @@ function renderFrame(dt=1/60){
     const hold=held.names[role]&&PeopleModels.holdPlan(held.names[role],
       {action,sitting:seated||layInPew&&posture==='sit',lift:held.lifts[role],pastor:role==='P'});
     if(hold)heldPlans[role]=hold;
-    pose(figure,layInPew?posture:seated?'sit':kneelingServer||kneeling?'kneel':'stand',action,elapsed,walking,orans,
+    pose(figure,layInPew?posture:seated?'sit':kneelingServer||kneeling?'kneel':'stand',action,walking?walked/WALK_PACE:swayTime,walking,orans,
       {pew:layInPew,handCandle:carryingLight,hold});
     if(figure.veil)figure.veil.visible=(step.veil?.[role]||[]).some(([a,b])=>progress3d>=a&&progress3d<=b);
     if(action)actionTexts.push(ROLE_NAMES[role]+': '+action);
@@ -1399,14 +1405,13 @@ function renderFrame(dt=1/60){
       canopy.rotation.y=figures.P.root.rotation.y;
     }
   }
-  updatePeople(step,elapsed);
+  updatePeople(step,swayTime);
   for(const name of Object.keys(PROP_DEF)){
     const state=propStates[name];
     const p=resolveProp(state,positions,name);
     const object=objects[name];
     object.visible=!state.h&&(!state.by||scenario.visible.has(state.by))&&(p[1]<842||corpus);
-    object.position.copy(world(p));
-    object.position.y=objectHeight(name,state,p);
+    placeObject(name,state,p,positions,spots);
     object.rotation.set(0,0,0);
     if(name==='missal'){
       const open=!state.by&&Math.abs(p[0]-500)<110&&p[1]>130&&p[1]<210;
@@ -1419,7 +1424,7 @@ function renderFrame(dt=1/60){
   }
   // Carried objects swing, turn and rise with the hands that hold them. The thurible swings forwards while incensing.
   const incensing=(step.acts?.[propStates.thurible.by]||[]).some(([text,a,b])=>progress3d>=a&&progress3d<=b&&/incenses/i.test(text));
-  heldSwing=incensing?[-.35+Math.sin(elapsed*5)*.45,0]:[0,Math.sin(elapsed*5)*.18];
+  heldSwing=incensing?[-.35+Math.sin(swayTime*5)*.45,0]:[0,Math.sin(swayTime*5)*.18];
   for(const role of Object.keys(heldPlans))placeHeldObjects(role);
   const hostRaised=!!heldPlans.P?.at.host;
   objects.host.visible=objects.bread.visible;
@@ -1431,14 +1436,14 @@ function renderFrame(dt=1/60){
   smokeParticles.forEach((particle,i)=>{
     particle.visible=smoking;
     if(!smoking)return;
-    const t=(elapsed*.65+i/smokeParticles.length)%1;
+    const t=(swayTime*.65+i/smokeParticles.length)%1;
     particle.position.copy(objects.thurible.position);
-    particle.position.add(new THREE.Vector3(Math.sin(i+elapsed)*t*.22,t*1.2-.4,Math.cos(i)*t*.2));
+    particle.position.add(new THREE.Vector3(Math.sin(i+swayTime)*t*.22,t*1.2-.4,Math.cos(i)*t*.2));
     particle.scale.setScalar(1+t*2.5);
     particle.material.opacity=(1-t)*.22;
   });
   objects.bell.visible=scenario.options.servers;
-  objects.bell.rotation.z=(step.bell||[]).some(([a,b])=>progress3d>=a&&progress3d<=b)?Math.sin(elapsed*50)*.35:0;
+  objects.bell.rotation.z=(step.bell||[]).some(([a,b])=>progress3d>=a&&progress3d<=b)?Math.sin(swayTime*50)*.35:0;
   const speaking=(step.say||[]).filter(([, ,a,b])=>progress3d>=a&&progress3d<=b);
   const caption=speechCaption(speaking);
   if($('caption').textContent!==caption)$('caption').textContent=caption;
@@ -1452,7 +1457,7 @@ function renderFrame(dt=1/60){
   const showLabels=$('labels').checked&&!(typeof MassTrailer!=='undefined'&&MassTrailer.isActive());
   sceneLabels.forEach(l=>{l.visible=showLabels;});
   objects.bell.position.copy(world([660,245]));
-  if(typeof gameBeforeRender==='function')gameBeforeRender(dt,positions);
+  if(typeof gameBeforeRender==='function')gameBeforeRender(dt,positions,spots);
   updateTraining();
   const trailerActive=typeof MassTrailer!=='undefined'&&MassTrailer.isActive();
   if(!performanceCheck&&!trailerActive)updateFollow(dt);
@@ -1858,6 +1863,9 @@ function initialise(){
   setCamera('overview');
   for(const id of ['deacon','serverCount','lector','incense','bothKinds','crucifix','crossStand','readerCount','lectorProcession','collection','emhc','reservedCommunion',...Object.keys(APPEARANCE_DEFAULTS).map(k=>'app_'+k)])if($(id))$(id).onchange=applySetup;
   $('camera').onchange=event=>setCamera(event.target.value);
+  const chooseWalking=name=>{const known=Object.hasOwn(WALK_PACES,name)?name:'natural';walkPace=WALK_PACES[known];$('walkPace').value=known;};
+  try{chooseWalking(localStorage.getItem(WALK_PACE_KEY));}catch{chooseWalking('natural');}
+  $('walkPace').onchange=event=>{chooseWalking(event.target.value);try{localStorage.setItem(WALK_PACE_KEY,event.target.value);}catch{}};
   $('resetCamera').onclick=()=>setCamera($('camera').value);
   $('play3d').onclick=()=>{
     if(!playing3d&&cur3d===STEPS.length-1&&progress3d>=1)jump(0);
@@ -1908,11 +1916,14 @@ function initialise(){
     if(!performanceCheck&&!(typeof PracticeRoom!=='undefined'&&PracticeRoom.isOpen())&&typeof MassTrailer!=='undefined'&&MassTrailer.isActive()){
       MassTrailer.update(dt);
     }else if(playing3d&&!speechBusy){
-      let elapsed=stepStart[cur3d]+progress3d*STEPS[cur3d].dur+dt*Number($('rate').value);
+      const from=stepStart[cur3d]+progress3d*STEPS[cur3d].dur,seconds=dt*Number($('rate').value);
+      // Time only goes on as far as the figures get at a walking pace.
+      const pace=time=>paceClock(from,time,seconds);
+      let elapsed=pace(from+seconds);
       elapsed=Math.min(elapsed,TOTAL);
       if(typeof gameTimeLimit==='function')elapsed=Math.min(elapsed,gameTimeLimit(elapsed));
       const old=cur3d;
-      elapsed=interceptSpeech(elapsed);
+      elapsed=interceptSpeech(elapsed,pace);
       while(cur3d<STEPS.length-1&&elapsed>=stepStart[cur3d+1])cur3d++;
       progress3d=(elapsed-stepStart[cur3d])/STEPS[cur3d].dur;
       if(old!==cur3d)showStep();
@@ -1930,7 +1941,15 @@ try{
   initialise();
 }catch(error){
   console.error('3D Mass could not start:',error);
-  $('sceneStatus').hidden=false;
-  $('sceneStatus').textContent='Unable to start the 3D scene: '+error.message+' Use the original floor-plan view, or try a browser with WebGL enabled.';
+  // Leave no half-built scene behind, so pages that check `scene` know the 3D view is unavailable.
+  scene=null;
+  renderer=undefined;
+  const status=$('sceneStatus');
+  status.hidden=false;
+  status.textContent='Unable to start the 3D scene: '+error.message+' ';
+  const floorPlan=document.createElement('a');
+  floorPlan.href='mass-animation.html';
+  floorPlan.textContent='Open the original floor-plan view';
+  status.append(floorPlan,document.createTextNode(', or try a browser with WebGL (3D graphics) enabled.'));
   $('play3d').disabled=true;
 }

@@ -61,7 +61,7 @@ const G=name=>run(name);
   assert.equal(recorded.games.MG01.completed,3);assert.equal(recorded.games.MG01.stars,3);
   assert.equal(previous.games.MG01.completed,2);assert.equal(recorded.celebrations,undefined);
   same(G('normalisePracticeRecords')({_v:1,games:{MG01:{completed:-1,stars:8}}}),{_v:1,games:{}});
-  assert.throws(()=>G('recordPractice')(null,'MG18',1),/Invalid/);
+  assert.throws(()=>G('recordPractice')(null,'MG99',1),/Invalid/);
   assert.equal(G('PRACTICE_STORAGE_KEY'),'massGamePractice');
 }
 
@@ -443,15 +443,80 @@ const G=name=>run(name);
   assert.match(answer(moments.find(m=>m.id==='reading'),[],'').say,/lector/);
   assert.match(answer(moments.find(m=>m.id==='silence'),['music'],'').say,/silent/);
 }
+// MG18: the nativity scene
+{
+  const figures=G('PRACTICE_CRIB_FIGURES'),places=G('PRACTICE_CRIB_PLACES'),round=G('practiceCribRound'),answer=G('practiceCribAnswer'),gifts=G('practiceCribGifts');
+  for(const f of figures)assert.ok(f.clue&&f.why&&f.ref&&f.places.every(p=>places[p]),f.id);
+  same(figures.filter(f=>f.places.includes('later')).map(f=>f.id),['jesus','kings'],'the Child waits for Christmas and the Wise Men for the Epiphany');
+  const orders=new Set();
+  for(let seed=0;seed<40;seed++){
+    const list=round(seed);same(list,round(seed));orders.add(list.map(f=>f.id).join());
+    assert.equal(list[0].id,'manger');same(list.map(f=>f.id).sort(),figures.map(f=>f.id).sort());
+    const waits=list.map((f,i)=>f.places[0]==='later'?i:-1).filter(i=>i>=0);assert.ok(waits[0]>=2&&waits[1]-waits[0]>1);
+    for(const f of list){
+      for(const p of f.places)same([answer(f,p).correct,answer(f,p).goal],[true,p]);
+      const wrong=Object.keys(places).find(p=>!f.places.includes(p));same([answer(f,wrong).correct,answer(f,wrong).goal],[false,f.places[0]]);
+    }
+    same(gifts(seed).map(g=>g.id).sort(),['gold','incense','myrrh']);
+  }
+  assert.ok(orders.size>20);
+  assert.ok(answer(figures.find(f=>f.id==='angel'),'above').correct,'an angel may also hang above the stable');
+  assert.match(answer(figures.find(f=>f.id==='jesus'),'middle').text,/^The Child Jesus: kept for later/);
+}
+// MG19: the Christmas tree
+{
+  const signs=G('PRACTICE_TREE_SIGNS'),round=G('practiceTreeRound'),parts=G('practiceTreeParts'),hang=G('practiceTreeHang'),free=G('practiceTreeFree'),result=G('practiceTreeResult'),stars=G('practiceStars');
+  assert.equal(new Set(signs.map(s=>s.id)).size,signs.length);
+  for(const s of signs)assert.ok(s.asks&&s.why&&/\d/.test(s.ref)&&!s.asks.toLowerCase().includes(s.name.toLowerCase()),s.id+' does not give itself away');
+  for(let seed=0;seed<40;seed++){
+    const list=round(seed);same(list,round(seed));assert.equal(new Set(list.map(s=>s.id)).size,6);
+    const order=list.map(s=>signs.findIndex(x=>x.id===s.id));same(order,[...order].sort((a,b)=>a-b),'in the order of the Bible');
+    for(const s of list){assert.equal(new Set(s.choices).size,3);assert.ok(s.choices.includes(s.id));}
+  }
+  // Every part counts once, whichever way the tree has been turned.
+  same(parts([]),{done:0,total:12});
+  const all=[];for(const h of [.1,.45,.8])for(let i=0;i<4;i++)all.push({a:i*Math.PI/2,h});
+  assert.equal(parts(all).done,12);assert.equal(parts(all.map(p=>({...p,a:p.a-40*Math.PI}))).done,12);
+  assert.equal(parts([{a:.1,h:.1},{a:-.1,h:.2},{a:2*Math.PI,h:.05}]).done,1);
+  // Things never touch each other, however often the same branch is tapped: measured straight through the air,
+  // from the points where they hang (signs hang a little further out).
+  const tree=G('PRACTICE_TREE'),{sizes}=tree,out=p=>tree.radius(p.h)+(p.size===sizes.sign?.15:.05);
+  const apart=(p,q)=>Math.hypot(Math.sin(p.a)*out(p)-Math.sin(q.a)*out(q),Math.cos(p.a)*out(p)-Math.cos(q.a)*out(q),(p.h-q.h)*tree.rise);
+  const clear=(hung,p)=>hung.every(q=>apart(p,q)>=p.size+q.size-1e-9);
+  const pretty=['red','straw','gold','bow','blue','bell'].map(id=>sizes[id]);
+  for(const h of [.03,.4,.86])for(const kinds of [pretty,[sizes.red],[sizes.bow]]){
+    const hung=[];
+    for(let i=0;i<66;i++){
+      const p=hang(hung,{a:0,h},i<6?sizes.sign:kinds[i%kinds.length]);
+      if(!p){assert.ok(i>=46,'room for forty decorations, not only '+(i-6));break;}
+      assert.ok(clear(hung,p),'number '+(i+1)+' at height '+h);hung.push(p);
+    }
+  }
+  // A tree with no room left says so.
+  const packed=[];for(let h=0;h<=.9;h+=.03)for(let i=0;i<80;i++)packed.push({a:i*Math.PI/40,h,size:sizes.red});
+  assert.equal(hang(packed,{a:0,h:.4},sizes.red),null);
+  same(hang([],{a:1,h:2},sizes.red),{a:1,h:tree.high,size:sizes.red});
+  // Pressing the button while the tree turns decorates all of it, whatever is chosen.
+  for(const kinds of [pretty,...pretty.map(x=>[x])]){
+    const auto=[];for(let i=0;i<32;i++){const size=kinds[i%kinds.length],p=hang(auto,free(auto,i*.45,size),size);if(p){assert.ok(clear(auto,p));auto.push(p);}}
+    assert.equal(parts(auto).done,12,'all round with '+kinds);
+  }
+  const right=round(1).map(s=>({...s,correct:true})),wrong=right.map(s=>({...s,correct:false}));
+  same([result({signs:right,hung:all,gift:{correct:true}}).correct,result({signs:right,hung:all,gift:{correct:true}}).total],[10,10]);
+  assert.equal(stars(result({signs:right,hung:all.slice(0,5),gift:{correct:true}}).correct,10),2);
+  assert.equal(result({signs:wrong,hung:[],gift:{correct:false}}).correct,0);
+  same([result({hung:all,gift:{correct:true}}).correct,result({hung:all,gift:{correct:true}}).total],[4,4],'decorating freely');
+  assert.match(result({hung:all.slice(0,5)}).details[0].text,/5 of its 12 parts/);
+}
 
 // MG04, MG05, MG08, MG13 and expanded practice metadata
 {
   const games=G('PRACTICE_GAMES'),meta=G('PRACTICE_GAME_META'),icons=G('GameIcons').PATHS;
-  same(games.map(g=>g[0]),['MG01','MG02','MG03','MG04','MG05','MG06','MG07','MG08','MG09','MG10','MG11','MG12','MG13','MG14','MG15','MG16','MG17']);
+  same(games.map(g=>g[0]),['MG01','MG02','MG03','MG04','MG05','MG06','MG07','MG08','MG09','MG10','MG11','MG12','MG13','MG14','MG15','MG16','MG17','MG18','MG19']);
   for(const [id] of games){
     assert.ok(meta[id]&&meta[id].tagline&&meta[id].modeLabel&&!meta[id].duration&&icons[meta[id].icon],id+' metadata and icon exist');
   }
-  assert.throws(()=>G('recordPractice')(null,'MG18',1),/Invalid/);
+  assert.throws(()=>G('recordPractice')(null,'MG99',1),/Invalid/);
 
   // MG13: At the altar: the gifts, the consecration and the breaking of the Host
   const altarRound=G('practiceAltarRound'),altarAct=G('practiceAltarAction'),altarRes=G('practiceAltarResult'),altarSteps=G('PRACTICE_ALTAR_STEPS');
@@ -2081,6 +2146,22 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
   assert.ok(cues.some(c=>c.part==='candles'),'a slide for the antiphon at the lighting of candles');
   assert.ok(cues.some(c=>c.part==='entrance'&&/Simeon/.test(c.title)));
   assert.ok(!cues.some(c=>c.part==='confiteor'||c.part==='kyrie'),'no Penitential Act or Kyrie');
+  // With incense and fewer than five servers, the first server holds the holy water, then brings the thurible and leads.
+  for(let serverCount=1;serverCount<=5;serverCount++)for(const deacon of [true,false]){
+    const small=setup('S',{...raw,serverCount,incense:true,deacon}).options;
+    assert.ok(small.incense&&small.candlemas&&small.serverCount===serverCount);
+    const acts=G('deriveDuties')('S',STEPS,small).filter(d=>d.key===-.5&&d.type==='act').map(d=>d.text);
+    same(acts,['holds the holy water for the Priest',...(serverCount<5?['puts the holy water down on the gift table','brings the thurible to the Priest']:[])]);
+    assert.equal(G('deriveDuties')('S',STEPS,small).some(d=>d.key===0&&/holy water back/.test(d.text)),serverCount===5);
+    // The player is asked for every stop, and nothing changes hands before the server is there.
+    const moves=key=>G('deriveDuties')('S',STEPS,small).filter(d=>d.key===key&&d.type==='move'),blessing=moves(-.5);
+    same(blessing.map(d=>d.place),serverCount<5?['giftTable','procession','nave']:[]);
+    if(serverCount<5){
+      const [toTable,toPriest]=blessing,held=(name,u)=>G('propAt')(0,name,u,G('START_POS')).by;
+      assert.equal(held('ewer',toTable.end),'S','the holy water is carried to the gift table');
+      assert.ok(!held('thurible',toTable.end)&&!held('ewer',toPriest.t)&&held('thurible',toPriest.t)==='S','and changed for the thurible there');
+    }
+  }
   setup('P',{});assert.equal(STEPS[0].key,0);
 }
 // ---- round 21: Ash Wednesday ----
@@ -2302,6 +2383,28 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
   assert.ok(cues.some(c=>c.part==='entrance'&&/All Glory, Laud and Honour/.test(c.title)));
   assert.ok(cues.some(c=>c.part==='passion'),'slide and track for the Passion');
   assert.ok(!cues.some(c=>c.part==='confiteor'||c.part==='kyrie'||c.part==='gloria'));
+  // With incense and fewer than five servers, the first server holds the holy water, then brings the thurible and leads.
+  for(let serverCount=1;serverCount<=5;serverCount++)for(const deacon of [true,false]){
+    const small=setup('S',{...raw,serverCount,incense:true,deacon}).options;
+    assert.ok(small.incense&&small.palmSunday&&small.serverCount===serverCount);
+    const acts=G('deriveDuties')('S',STEPS,small).filter(d=>d.key===-.5&&d.type==='act').map(d=>d.text);
+    same(acts,['holds the holy water for the Priest',...(serverCount<5?['puts the holy water down on the gift table','brings the thurible to the Priest']:[])]);
+    assert.equal(G('deriveDuties')('S',STEPS,small).some(d=>d.key===0&&/holy water back/.test(d.text)),serverCount===5);
+    // The player is asked for every stop, and nothing changes hands before the server is there.
+    const moves=key=>G('deriveDuties')('S',STEPS,small).filter(d=>d.key===key&&d.type==='move'),blessing=moves(-.5);
+    same(blessing.map(d=>d.place),serverCount<5?['giftTable','procession','nave']:[]);
+    if(serverCount<5){
+      const [toTable,toPriest]=blessing,held=(name,u)=>G('propAt')(0,name,u,G('START_POS')).by;
+      assert.equal(held('ewer',toTable.end),'S','the holy water is carried to the gift table');
+      assert.ok(!held('thurible',toTable.end)&&!held('ewer',toPriest.t)&&held('thurible',toPriest.t)==='S','and changed for the thurible there');
+    }
+    // At the Collect a server who is still holding the thurible puts it down, then fetches the Missal, then brings it.
+    const collect=moves(8),at=STEPS.findIndex(s=>s.key===8);
+    same(collect.map(d=>d.place),[...(serverCount<5?['serverBench']:[]),'credence','bookStand','home']);
+    const [fetch,bring]=collect.slice(-3);
+    assert.notEqual(G('propAt')(at,'thurible',fetch.t,G('START_POS')).by,'S','the thurible is down before the Missal is fetched');
+    assert.ok(G('propAt')(at,'missal',fetch.end-.01,G('START_POS')).at&&G('propAt')(at,'missal',bring.t,G('START_POS')).by==='S','the Missal is taken up at the credence');
+  }
   setup('P',{});assert.equal(STEPS[0].key,0);
 }
 
@@ -2446,6 +2549,15 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
   assert.equal(G('celebrationForPreset')('holyThursday').id,'holyThursday');
   assert.equal(G('celebrationForPreset')('holyThursday').branch,'triduum');
   assert.equal(G('celebrationForPreset')('holyThursday').station,7);
+  // Small server teams with incense can be chosen in setup: the first server also carries the thurible.
+  for(const role of ['P','D','S'])for(let serverCount=1;serverCount<=5;serverCount++)for(const deacon of [true,false]){
+    const small=setup(role,{...raw,serverCount,incense:true,deacon}).options;
+    assert.equal(small.serverCount,serverCount);
+    assert.ok(small.incense&&small.holyThursday);
+    const leads=G('deriveDuties')('S',STEPS,small).some(d=>d.key===38.5&&/smoking thurible/.test(d.text));
+    assert.equal(leads,serverCount<5,serverCount+' servers: the first server '+(serverCount<5?'leads':'does not lead')+' with the thurible');
+    if(serverCount<5)assert.equal(G('deriveDuties')('S',STEPS,small).filter(d=>d.key===38.5).map(d=>d.type==='move'?'walk':d.text.split(' ')[0]).join(),'walk,presents,walk,leads,walk,brings',serverCount+' servers: the first server is asked to go to the Priest, to lead him and to bring him the thurible at the Altar of Repose');
+  }
   setup('S',raw);
   assert.ok(STEPS.some(s=>s.key===14.5&&s.title==='Washing of the Feet (Mandatum)'));
   assert.ok(STEPS.some(s=>s.key===38.5&&s.title==='Transfer of the Blessed Sacrament to the Altar of Repose'));
@@ -2503,7 +2615,32 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
   assert.ok(STEPS.some(s=>s.key===16.5&&s.title==='Showing of the Holy Cross (Ecce lignum Crucis)'));
   assert.ok(STEPS.some(s=>s.key===16.7&&s.title==='Adoration of the Holy Cross (Adoratio Sanctae Crucis)'));
   assert.ok(STEPS.some(s=>s.key===17.5&&s.title==='Bringing the Blessed Sacrament from the Altar of Repose'));
-  assert.ok(STEPS.some(s=>s.key===36&&s.title==='Reposition & Stripping of the Altar'));
+  assert.ok(STEPS.some(s=>s.key===36&&s.title==='Reposition of the Blessed Sacrament'));
+  assert.equal(presets.goodFriday.fields.collection,false,'no collection on Good Friday');
+  assert.equal(norm('S',{...raw,collection:true}).options.collection,false,'a collection is switched off on Good Friday');
+  {
+    const prep=G('sacristanSetup')(options),needed=id=>prep.find(i=>i.id===id).needed;
+    for(const id of ['altarCloth','altarCandles','altarCross','procCross','gospels','gospelsAltar'])assert.equal(needed(id),false,id+' is not set out: the altar is bare (Roman Missal, Good Friday, n. 3)');
+    assert.equal(needed('altarClothGF'),true,'altar cloth waits on the credence until Communion (n. 22)');
+    assert.equal(needed('passionTexts'),true);
+    assert.doesNotMatch(prep.find(i=>i.id==='missal').name,/Preface|EP /,'no Preface or Eucharistic Prayer to mark');
+    const away=G('sacristanPackAway')(options);
+    assert.doesNotMatch(away.find(i=>i.id==='vessels').name,/chalice, paten/,'no chalice was used');
+    assert.equal(away.find(i=>i.id==='stripAltarLinens').needed,true,'altar stripped after the celebration (n. 33)');
+    assert.equal(away.find(i=>i.id==='procBack').needed,false,'the Cross and its candles stay at the altar (n. 33)');
+    const usher=G('normaliseGameOptions')('U',{goodFriday:true});
+    assert.equal(usher.options.goodFriday,false,'no collection usher on Good Friday');
+    assert.equal(usher.options.collection,true);
+    assert.ok(usher.notes.some(n=>/collection usher/.test(n)));
+    const thurifer=G('normaliseGameOptions')('T',{goodFriday:true});
+    assert.equal(thurifer.options.goodFriday,false,'no thurifer on Good Friday');
+    assert.equal(thurifer.options.incense,true);
+    assert.ok(thurifer.notes.some(n=>/thurifer/.test(n)&&/Good Friday/.test(n)));
+    const chosen=norm('SAC',{...raw,incense:true});
+    assert.equal(chosen.options.incense,false,'incense is switched off on Good Friday');
+    assert.equal(G('sacristanSetup')(chosen.options).find(i=>i.id==='thurible').needed,false,'no thurible to prepare');
+    assert.equal(G('sacristanPackAway')(chosen.options).find(i=>i.id==='thuribleOut').needed,false,'or to empty');
+  }
   assert.ok(STEPS.some(s=>s.key===38&&s.title==='Prayer over the People'));
   assert.ok(STEPS.some(s=>s.key===40&&s.title==='Silent Departure'));
   assert.ok(!STEPS.some(s=>s.key===7),'no Gloria on Good Friday');

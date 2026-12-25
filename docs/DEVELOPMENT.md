@@ -11,7 +11,7 @@ What the product must do is specified in [`SPEC.md`](SPEC.md).
       [Status](#status).
 - [ ] Run `git fetch` and check open PRs (`gh pr list`) and issues
       (`gh issue list`). Merge `origin/main` into your branch if it moved.
-- [ ] Run the six tests (below) to confirm a green baseline before editing.
+- [ ] Run the tests (below) to confirm a green baseline before editing.
 - [ ] Note the user's request verbatim. Record any interpretation of an
       ambiguous request as a decision.
 - [ ] For liturgical or Catholic questions, consult the Magisterium MCP server
@@ -35,6 +35,7 @@ What the product must do is specified in [`SPEC.md`](SPEC.md).
       node mass-game.test.cjs
       node mass-corpus.test.cjs
       node mass-people.test.cjs
+      node mass-walks.test.cjs
       ```
 - [ ] Play it through in a real browser via `file://`: no console errors, and
       the new behaviour seen working. Automated checks used puppeteer-core
@@ -74,6 +75,18 @@ What the product must do is specified in [`SPEC.md`](SPEC.md).
   post-processing and fade by it.
 - Plan coordinates convert to world coordinates with `world([x,y])`
   (SCALE .025; plan x 500 is world 0).
+- `world()`, `floorAt()` and `layoutPoint()` map a *place*. Never map the points
+  between two places: the layout moves neighbouring zones by different amounts, so
+  a figure crossing from one to the next would jump. Use `walkSpot(step, role, u)`
+  for a minister and `walkRoute(points)` for any other walk (`mass-walks.js`).
+- `standAt()` says where somebody sent to a place really stands. Parish churches squeeze
+  the plan but not the furniture, so `world()` may lie inside an ambo or a table there.
+- `layoutAt()` is already a place in the chosen layout. Put a fixture there with
+  `laidOut()` or `fixtureFloor()`; `world()` would move it a second time.
+- New furniture that stands in somebody's way belongs in `walkObstacles()`.
+- `paceFor(metres)` is the highest walking speed for a walk of that length, and
+  `walkPace` the viewer's choice (`mass-walk-pace-v1`). The playback clock
+  (`paceClock`) waits for walkers, so the time of the rite runs slower than the wall clock.
 - `mass-3d.css` styles `header span`. Panels placed inside the header must
   reset `color` and `font-size`.
 - Audio pipeline: `prepare-audio.cjs`, then `generate-audio.py`, then
@@ -91,7 +104,8 @@ The repository is `jddcef/mass-sim-liturgy`, renamed from
 and pull requests; do not commit directly to `main`. Consult the Magisterium MCP
 server for liturgical or Catholic questions and clarifications.
 
-**Next decision number: R452.**
+**Next decision number: R452.** (R314 is free. R325-R416 are claimed by open pull requests. R276-R282 of round 54 are used a second
+time by open PR #35.)
 
 | Round | PR | Content |
 |---|---|---|
@@ -99,7 +113,16 @@ server for liturgical or Catholic questions and clarifications.
 | 77 | (branch, f1c419a) | Going on, a real book and the whole altar (R441-R450): result card with next level, other ways and next game (`levels` on an option, `nextLevel`, `otherWays`, `following`, `afterwards`); games without options begin at once; `#practiceTask` moved into `#practiceDock` above the buttons; `paceOption` names; MG05 rewritten (covers, dividers, spreads, `wheel`); MG13 rewritten (`PRACTICE_ALTAR_THINGS`, `PRACTICE_ALTAR_STEPS`, `practiceAltarRound`, `practiceAltarAction`, lifting, pouring, hands, spoken words); MG06 uses `PracticeStage.picker`; MG09 `worry`. New in `PeopleModels.pose`: `extra.look` and `extra.hands` |
 | 76 | (branch, 249d5ff) | Dressing levels, spoken words and a clock (R435-R440): MG15 is now "Dress the Priest" in its own file `mass-game-practice-vesting.js` (four modes, crooked vestments, styles, free design with a picture to save; rules `PRACTICE_VEST_MODES`, `practiceVestingRound`, `practiceVestingPick`, `practiceStraight`, `practiceVestingResult`); MG16 speaks the prayer (`practiceBellVoices`, `practiceBellLines`, seven new recordings, `prepare-audio.cjs` reads the mini-game lines); MG09 shows a clock in the card. New in the shell: `voice`, `timer`, `chosen`, `finish({free:true})` with a picture |
 | 75 | (branch, cd19411) | Hands-on changes the user asked for (R430-R434): leftover holy water goes to the garden or the sacrarium in MG08 and in the sacristan's and server's tasks; MG08 is drag and drop in one 3D sacristy (`PRACTICE_PACK_PLACES`, `PRACTICE_PACK_ITEMS`, `practicePackAwayDrop`); MG10 swings out and is pulled back in time (`PRACTICE_SWING`, `practiceSwingEnd`); MG12 holds a coal in a candle flame; MG15 offers the vestments themselves (`practiceVestingRail`). New in the shell and stage: `PracticeStage.picker` (name on hover or first tap), `hover`, pointer type for `tap`, cancelled drags, sacristy furniture and vestment props; new sounds `chain`, `hiss`, `crackle`, `pour` |
-| 54 | [#36](https://github.com/jddcef/mass-sim-liturgy/pull/36) (merged) | Six new 3D mini-games, seventeen in all (R276-R282): MG07 Route rehearsal, MG09 Sound desk, MG14 Ring the tower bells, MG15 Colour of the day, MG16 Ring the altar bell, MG17 Carry the candle. Pure rules and tests in `mass-game-logic.js`/`mass-game.test.cjs`; scenes in `mass-game-practice-bells.js` and `mass-game-practice-walks.js`; synthesised bells, organ, draught and squeal in `mass-game-audio.js`; several options per game, multi-touch and a pinned Play button in the shell |
+| 63 | [#43](https://github.com/jddcef/mass-sim-liturgy/pull/43) | The thurible goes from hand to hand (R320–R324): with incense a small server team walks to put it down, everybody is within reach when it is handed over, the thurifer keeps clear of the Priest's way round the altar, the procession to the Altar of Repose no longer walks into itself, and the Altar of Repose with the places round it stands on the free side in every layout (`nearRepose`, `REPOSE_PLACES`); Expert mode accepts a click where somebody really stands (`planAt`); `mass-walks.test.cjs` measures every handover in every layout and celebration |
+| 62 | [#41](https://github.com/jddcef/mass-sim-liturgy/pull/41) (merged) | Holy Thursday with incense and one to four altar servers no longer stops with an error: the first server also carries the thurible in the transfer of the Blessed Sacrament, and the elevation text gives the Triduum as the reason for the silent bell; tests for 0–5 servers with and without a Deacon (R312–R313) |
+| 61 | [#38](https://github.com/jddcef/mass-sim-liturgy/pull/38) | Review of #38 (R305-R311): walks stay inside the walls of the parish churches (`parishWalls`) and go round the coffin (`coffinBox`), the font group and the coffin group keep their real distances (`nearFont`, `nearCoffin`), the coffin follows its bearer (`coffinSpot`), the altar cloth hangs on the smaller altars, breathing and smoke go on while a line is spoken, and the walk test really plays at three times the speed. |
+| 60 | [#40](https://github.com/jddcef/mass-sim-liturgy/pull/40) (merged) | Candlemas and Palm Sunday with incense and one to four altar servers: the first server puts the holy water down on the gift table, brings the thurible to the Priest and leads the procession, and puts the thurible down afterwards; without a Deacon the smoke at the Gospel follows the Priest; tests for 0–5 servers with and without a Deacon (R302–R304) |
+| 59 | [#38](https://github.com/jddcef/mass-sim-liturgy/pull/38) | Variable walking pace (R300-R301): short moves calm, long walks brisk (`paceFor`), and a Walking choice (Calm, Natural, Brisk) beside the playback speed in both pages; `mass-walks.test.cjs` holds every walk to its own limit. |
+| 58 | [#38](https://github.com/jddcef/mass-sim-liturgy/pull/38) | Room at the ambo (R296-R299): a place beside furniture keeps its real distance from it in the parish churches, and a body keeps 25-30 cm clear, so servers no longer stand inside the ambo, altar or credence; five ambos moved clear of a wall; chairs and servers' bench clear of the tabernacle (`parishFit`); the reader in "What comes next?" stands behind the ambo; `mass-walks.test.cjs` checks every standing place in every layout and in all 124 parish churches. |
+| 57 | [#38](https://github.com/jddcef/mass-sim-liturgy/pull/38) | Walks without jumps in every layout (R290-R295): new `mass-walks.js` maps only the waypoints and walks between them in metres, round the furniture; the playback clock waits so that nobody goes faster than 2 m/s; the congregation, the objects, the game's own walkers and the parish churches use the same; furniture, lamp and crucifix are no longer moved twice, so the tabernacle stands behind the altar again; new `mass-walks.test.cjs` plays every celebration in every preset at 20 frames a second |
+| 56 | [#37](https://github.com/jddcef/mass-sim-liturgy/pull/37) (merged) | Liturgical review fixes: no Good Friday collection, Good Friday Collect with hands extended, altar stripped after the celebration, Good Friday sacristan lists, water-and-wine prayer said by whoever pours, Palm Sunday and Exposition labels, current baptismal renunciation wording, ICEL propers paraphrased; clear message with floor-plan link when 3D cannot start (R283–R289). |
+| 55 | [#39](https://github.com/jddcef/mass-sim-liturgy/pull/39) (merged) | Two Christmas mini-games, nineteen in all (R315-R319): MG18 Build the nativity scene and MG19 Decorate the Christmas tree. Rules and tests in `mass-game-logic.js`/`mass-game.test.cjs`; scenes, statues and medals in the new `mass-game-practice-christmas.js`; hub filter "Christmas"; `GameAudio.chime` for the carols |
+| 54 | (local) | Six new 3D mini-games, seventeen in all (R276-R282): MG07 Route rehearsal, MG09 Sound desk, MG14 Ring the tower bells, MG15 Colour of the day, MG16 Ring the altar bell, MG17 Carry the candle. Pure rules and tests in `mass-game-logic.js`/`mass-game.test.cjs`; scenes in `mass-game-practice-bells.js` and `mass-game-practice-walks.js`; synthesised bells, organ, draught and squeal in `mass-game-audio.js`; several options per game, multi-touch and a pinned Play button in the shell |
 | 53 | [#34](https://github.com/jddcef/mass-sim-liturgy/pull/34) (merged) | Mini-games rebuilt as full-screen 3D games (R271-R275): new shared stage and prop library `mass-game-practice-3d.js` (`PracticeStage`), eleven scenes in `mass-game-practice-games.js` (`PracticeGames`), new shell, hub and cards in `mass-game-practice.js`/`.css`; MG11 breeze steering and MG12 hold-and-release rules, `practiceScenarioBrief`, `practiceTableau` and `practiceSacristyCards` in `mass-game-logic.js` with tests |
 | 52 | (local) | Updated v3 VLM church models & shared PBR textures: copied 26 shared seamless textures from `v2_archive/textures_procedural/` to `assets/parishes/textures/`, re-exported 124 updated v3 GLBs with UV coordinates (`27.97 MB`), `tex` profiles (`wall`/`roof`), and v3 architectural flags (`buttresses`, `roseWin`, `apse`, `capeDutch`, `transept`) in `parishes-adct.js` and `manifest.json` (`schemaVersion: 2`), added normal-map support in `mass-gltf-loader.js` + 3-tier runtime `RealParishShells.setTextureQuality()` (`Low` flat / `Standard` diffuse / `High+` diffuse+normal) wired to `applyGraphics()` in `mass-3d.js`, and regenerated all 125 textured WebP thumbnails (`R270`). |
 | 51 | (local) | Added 11th Practice Room mini-game **MG13 (*At the altar*)**: pure 7-step preparation & fraction/commingling state machine in `mass-game-logic.js` (`full`, `prep`, `fraction` modes; GIRM 73–74, 83, 139, 141–142, 155), isolated first-person 3D altar + pointer-reactive animated priestly hands, embroidered corporal, Roman Missal, purificator, paten, chalice, and breakable solid `ExtrudeGeometry` Host halves + particle in `Practice3D` (`mass-game-practice-3d.js`), `#practiceHud3d` quick-action strip, prayer ribbon, SVG hub banner, and `↻` / `#practiceDoneBanner` integration in `mass-game-practice.js` / `mass-game-practice.css` (`R269`). |
@@ -154,6 +177,47 @@ server for liturgical or Catholic questions and clarifications.
 | 14 | #10 | Rite registry; lay-led Adoration and Exposition and Benediction with the Priest (R104–R110) |
 | 13 | local, not published | Generic prepared-shell parish profiles and maintainer editor: local library/draft, plan and 3D route preview, full-profile JSON export/import, seating/target integration and simple exterior; future user patch workflow reserved |
 | 15 | local, not published | Parish source intake: agent runbook, `parishes/` manifest and spec formats, Street View screening, draft profiles, offline bulk reviewer (R111–R114) |
+
+Round 63 was exercised in headless Chromium through `file://` on
+`mass-game.html` in Guided mode, with incense and a Deacon: the ordinary Mass as
+the altar server with one server (Sign of the Cross to the Collect) and three
+(incensing of the gifts and washing of hands), and Holy Thursday as the thurifer
+with five servers (transfer of the Blessed Sacrament). Each stop was asked for in
+order, the thurible was with the right person each time, and there were no console
+errors. Handovers and the group at the Altar of Repose were also checked in
+screenshots of `mass-3d.html`, the latter in the standard and mirrored layouts. In
+Expert mode, clicks on every place the thurifer is sent to on Holy Thursday were
+accepted in the mirrored layout. Not
+covered: in the parish churches, where the plan is squeezed, ministers can still
+come too close to one another, and in every church the candle-bearers still do at
+some other moments, for example after the Gospel.
+
+Round 62 was exercised in headless Chromium through `file://` on
+`mass-game.html`: Holy Thursday with incense started from the setup form with
+one, three and four altar servers, in Watch mode as the altar server, and played
+from the Prayer after Communion to the end. The thurible passed between the
+server and the Priest as intended. The run with three servers, started normally
+through the preparation before Mass, had no console errors; the other two
+skipped that preparation by script, which itself causes one script error.
+`mass-3d.html` and `mass-animation.html` also load without errors. After the
+server's route in the transfer was changed so that both handovers happen beside
+the Priest and the server walks between the cross and the Priest, the transfer was
+played again in Guided mode with one and four servers and a Deacon: the server is
+asked to go to the Priest, present the thurible, lead to the Altar of Repose and
+bring the Priest the thurible there, with no console errors. In the six layouts the
+server keeps at least 70 cm from the Priest; in the parish churches, where the plan
+is squeezed, ministers can still come closer to one another.
+
+Round 60 was exercised in headless Chromium through `file://` on
+`mass-game.html`: Candlemas with a Deacon and three servers, and Palm Sunday
+without a Deacon and with one server, both with incense, started from the setup
+form in Watch mode as the altar server and played from the preparation before
+Mass to the end of the entrance procession; Palm Sunday with four servers and
+Candlemas with two were played from the incensing of the altar to the First
+Reading. Candlemas with three servers and Palm Sunday with one were also played in Guided
+mode with every duty asked, up to the Collect: the server is asked for each stop
+in order. There were no console errors. The handover at the gift table was also
+checked in screenshots of `mass-3d.html`.
 
 Round 42 was exercised in headless Chrome/Edge via CDP through `file://` on
 `mass-game.html` at desktop (`1280x840`) and mobile (`390x844`): default

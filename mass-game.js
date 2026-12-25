@@ -58,7 +58,7 @@ const game={
   phase:'setup',role:null,level:'choice',options:null,notes:[],seed:1,
   board:createScoreboard(),stops:[],active:null,lapse:null,duties:[],
   soundCues:[],soundIndex:0,lastElapsed:-1,
-  walkers:{},overrides:{},player:null,seatIndex:-1,
+  walkers:{},overrides:{},spots:{},player:null,seatIndex:-1,
   markers:[],tokens:[],placed:new Set(),hideProps:false,hideMinisters:false,
   checklist:[],book:null,clock:0,mcPos:MC_HOME.slice(),afterWalk:null,
   questions:true,autoCount:0,highlight:null,cross:null
@@ -102,18 +102,11 @@ function disposeSprite(sprite){
   if(sprite.isSprite){sprite.material.map?.dispose();sprite.material.dispose();}
   else sprite.traverse(o=>o.geometry?.dispose());
 }
-function unlayout(mapped){
-  if(typeof ChurchProfiles!=='undefined')mapped=ChurchProfiles.mapNave(mapped,ChurchProfiles.active,true);
-  return furnitureUnpoint(mapped);
-}
-function rayToPlan(raycaster){
+function rayToPlan(raycaster,sent){
   for(const height of [.32,0]){
     const hit=new THREE.Vector3();
     if(!raycaster.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-height),hit))continue;
-    const raw=(typeof RealParishShells!=='undefined'&&RealParishShells.space())
-      ?RealParishSpace.worldToPlan(hit.x,hit.z,RealParishShells.space())
-      :[hit.x/SCALE+500,hit.z/SCALE+440];
-    const plan=unlayout(raw);
+    const plan=planAt([hit.x,hit.z],sent);
     if(height>0&&!(plan[1]<300||plan[0]>1000))continue;
     return plan;
   }
@@ -242,9 +235,16 @@ function updateDoors(dt){
 }
 
 // ---------- walking ----------
+// game.overrides holds places on the reference plan, for the rules. Somebody on the move is seen at game.spots, in
+// metres on the floor, which counts only for the very place it was noted with. mass-walks.js works out the way.
+function moveFigure(key,plan,at){
+  game.overrides[key]=plan;
+  game.spots[key]={plan,at};
+}
+const spotOf=key=>game.spots[key]?.plan===game.overrides[key]?game.spots[key].at:standAt(game.overrides[key]);
 function walkTo(key,from,to,speed=170,onArrive){
-  const path=[...routeVia(from,to)];
-  game.walkers[key]={pos:from.slice(),path,speed,onArrive,phase:Math.random()*5};
+  const path=[from.slice(),...routeVia(from,to)],route=walkRoute(path);
+  game.walkers[key]={path,route,done:0,speed,onArrive,phase:Math.random()*5};
   game.overrides[key]=from.slice();
 }
 // Adds the sacristy door to routes leaving or entering the annex, then avoids pews.
@@ -266,31 +266,27 @@ function routeVia(from,to){
 }
 function updateWalkers(dt){
   for(const [key,w] of Object.entries(game.walkers)){
-    let budget=w.speed*dt*Math.max(1,Number($('rate').value));
-    while(budget>0&&w.path.length){
-      const target=w.path[0],d=distance(w.pos,target);
-      if(d<=budget){w.pos=target.slice();w.path.shift();budget-=d;}
-      else{w.pos=[w.pos[0]+(target[0]-w.pos[0])*budget/d,w.pos[1]+(target[1]-w.pos[1])*budget/d];budget=0;}
-    }
-    game.overrides[key]=w.pos.slice();
-    if(!w.path.length){
+    const {legs,length}=w.route;
+    w.done=Math.min(length,w.done+w.speed*SCALE*dt*Math.max(1,Number($('rate').value)));
+    if(w.done>=length){
+      game.overrides[key]=w.path[w.path.length-1].slice();
       delete game.walkers[key];
       w.onArrive?.();
+      continue;
     }
+    const i=legs.findIndex(metres=>metres>w.done);
+    moveFigure(key,lerp(w.path[i-1],w.path[i],(w.done-legs[i-1])/(legs[i]-legs[i-1])),alongRoute(w.route,w.done));
   }
 }
 function placeFigure(key,p,time){
   const figure=figures[key];
   const w=game.walkers[key];
-  const target=w?.path[0];
   figure.root.visible=true;
-  figure.root.position.copy(world(p));
-  if(target){
-    const a=layoutPoint(p),b=layoutPoint(target);
-    figure.root.rotation.y=Math.atan2(b[0]-a[0],b[1]-a[1]);
-  }else if(game.facing?.[key]!==undefined)figure.root.rotation.y=game.facing[key];
+  figure.root.position.copy(onFloor(spotOf(key)));
+  if(w)figure.root.rotation.y=routeHeading(w.route,w.done);
+  else if(game.facing?.[key]!==undefined)figure.root.rotation.y=game.facing[key];
   const kneeling=game.kneel?.[key]>time;
-  pose(figure,kneeling?'kneel':'stand',kneeling?'genuflects':'',time+(w?.phase||0),Boolean(target),false,{hold:heldPlans[key]});
+  pose(figure,kneeling?'kneel':'stand',kneeling?'genuflects':'',time+(w?.phase||0),Boolean(w),false,{hold:heldPlans[key]});
 }
 
 function walk(key,from,to,speed){
@@ -644,7 +640,7 @@ function resetGameState(){
     game.labelled=null;
   }
   congregation.forEach(person=>{person.figure.root.visible=!person.figure.root.userData.gfxHidden;});
-  Object.assign(game,{phase:'setup',stops:[],active:null,lapse:null,duties:[],soundCues:[],lastElapsed:-1,walkers:{},overrides:{},
+  Object.assign(game,{phase:'setup',stops:[],active:null,lapse:null,duties:[],soundCues:[],lastElapsed:-1,walkers:{},overrides:{},spots:{},
     facing:{},kneel:{},hidden:new Set(),placed:new Set(),hideProps:new Set(),checklist:[],seatIndex:-1,busy:false,mcPos:MC_HOME.slice(),board:createScoreboard(),autoCount:0,highlight:null,history:[],timerAllowance:0,emptyChurch:false,hintTarget:null,carrying:null});
   setDoors(true,true);
   GameAudio.stopTrack(.3);
@@ -2140,14 +2136,18 @@ function finishGame(){
 }
 
 // ---------- per-frame hook from mass-3d.js ----------
-function tweenTowards(key,target,dt,speed=190){
-  const p=game.overrides[key]||target.slice();
-  const d=distance(p,target),step=speed*dt*Math.max(1,Number($('rate').value));
-  game.overrides[key]=d<=step?target.slice():[p[0]+(target[0]-p[0])*step/d,p[1]+(target[1]-p[1])*step/d];
-  if(d>1){const a=layoutPoint(p),b=layoutPoint(target);game.facing[key]=Math.atan2(b[0]-a[0],b[1]-a[1]);}
-  return d>1;
+// Walks one figure towards a place that may itself move (beside the Priest in a procession). Returns true on the way.
+function tweenTowards(key,target,dt,spot=null){
+  const from=game.overrides[key]||(game.overrides[key]=target.slice()),at=spotOf(key),to=spot||standAt(target);
+  const far=metresApart(at,to),step=PACE_LONG*1.05*walkPace*dt*Math.max(1,Number($('rate').value));
+  if(far<=step){moveFigure(key,target.slice(),to);return far>.025;}
+  const way=[at,...wayRound(at,to)],next=alongRoute({pts:way},step);
+  const length=way.reduce((sum,q,i)=>i?sum+metresApart(way[i-1],q):0,0);
+  moveFigure(key,lerp(from,target,step/length),next);
+  if(dt>0)game.facing[key]=Math.atan2(next[0]-at[0],next[1]-at[1]);
+  return true;
 }
-function gameBeforeRender(dt,positions){
+function gameBeforeRender(dt,positions,spots){
   if(typeof performanceCheck!=='undefined'&&performanceCheck)return;
   if(typeof MassTrailer!=='undefined'&&MassTrailer.isActive())return;
   if(PracticeRoom.isOpen()){PracticeRoom.frame(dt);return;}
@@ -2157,8 +2157,9 @@ function gameBeforeRender(dt,positions){
   if(game.phase==='mass'){
     const key=STEPS[cur3d].key;
     if(game.role==='MC'){
-      const target=key<=0||key===40?[positions.P[0]+38,positions.P[1]-12]:MC_HOME;
-      if(!tweenTowards('MC',target,dt*(playing3d?1:0),key<=0||key===40?400:190))game.facing.MC=0;
+      const beside=key<=0||key===40;
+      const target=beside?[positions.P[0]+38,positions.P[1]-12]:MC_HOME;
+      if(!tweenTowards('MC',target,dt*(playing3d?1:0),beside?[spots.P[0]+38*SCALE,spots.P[1]-12*SCALE]:null))game.facing.MC=0;
       game.mcPos=game.overrides.MC.slice();
     }
     if(game.role==='SAC'){
@@ -2167,7 +2168,7 @@ function gameBeforeRender(dt,positions){
       game.facing.SAC=Math.PI;
     }
     if(game.overrides.AV&&!game.walkers.AV){
-      const a=layoutPoint(game.overrides.AV),b=layoutPoint([500,170]);
+      const a=floorAt(game.overrides.AV),b=floorAt([500,170]);
       game.facing.AV=Math.atan2(b[0]-a[0],b[1]-a[1]);
     }
   }
@@ -2259,7 +2260,7 @@ function gamePick(raycaster){
     return true;
   }
   if(d.input==='floor'||d.kind==='pew'){
-    const plan=rayToPlan(raycaster);
+    const plan=rayToPlan(raycaster,d.kind==='move'?d.targets||[d.target]:[]);
     if(plan){answer(plan);return true;}
   }
   return false;
@@ -2298,7 +2299,13 @@ function cancelSetup(){
   if(game.resumePlaying&&game.phase==='mass'&&!game.active)setPlaying(true);
 }
 function initialiseGame(){
-  if(!scene)return;
+  if(!scene){
+    // No 3D view: hide the setup menu, whose Start button could not work, and leave the
+    // status message with its link to the floor-plan view in sight.
+    const setup=typeof document!=='undefined'&&document.getElementById?document.getElementById('gameSetup'):null;
+    if(setup)setup.hidden=true;
+    return;
+  }
   buildGameScene();
   buildSetupForm();
   initialiseGameView();
