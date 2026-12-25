@@ -136,6 +136,18 @@ relevance only, not trust or safety; neither was installed:
 | Speech (OpenAI) | AI skill | https://github.com/openai/skills/blob/main/skills/.curated/speech/SKILL.md | 80 |
 | Text To Speech (ElevenLabs) | AI skill | https://github.com/elevenlabs/skills/blob/main/text-to-speech/SKILL.md | 60 |
 
+### Sung recordings
+
+Real singing in `audio/sung/`, listed in `SUNG_CHANTS` in `mass-speech.js`. Each file
+needs an entry here with its author, source and terms.
+
+- `audio/sung/ecce-lignum-crucis.mp3` and `audio/sung/venite-adoremus.mp3`:
+  [File:Ecce.lignum.Crucis.ogg](https://commons.wikimedia.org/wiki/File:Ecce.lignum.Crucis.ogg)
+  on Wikimedia Commons, Gregorian chant in mode VI, by the user Membeth
+  ("Own work", 14 August 2010), who released it into the **public domain**.
+  Changes: cut in two at the pause before the people's part, with short fades, and
+  saved as MP3.
+
 ## Decisions and export
 
 `DECISIONS.md` distinguishes user requirements from implementation choices.
@@ -240,7 +252,7 @@ Round seven choices: the reserved-hosts default is a user request, noting
 [GIRM 85](https://www.magisterium.com/docs/db52efa7-5906-412d-b27c-ca92e0ce6c86/ref/85)'s preference for hosts consecrated at the same Mass. The
 weekday preset omits the Gloria and Creed per [GIRM 53](https://www.magisterium.com/docs/db52efa7-5906-412d-b27c-ca92e0ce6c86/ref/53) and
 [GIRM 68](https://www.magisterium.com/docs/db52efa7-5906-412d-b27c-ca92e0ce6c86/ref/68). The screen operator's tracks are synthesised in the browser
-and the slides show placeholders only; no hymn texts or recordings are included.
+and the slides show placeholders only; no hymn texts are included.
 The monstrance, projector screen and operator desk are project-made simple geometry.
 
 Round 22 (Baptism of children) choices were checked through Magisterium AI
@@ -395,3 +407,77 @@ references. An apple for the fruit in Eden, a lily for Mary and a shell for Bapt
 are customs of Christian art, and are described as such. Where a crib stands in the
 church and when it is blessed could not be checked there, so the game does not say.
 The figures, medals and banners were made for this project.
+MG20 follows the General Instruction of the Roman Missal
+[189](https://www.magisterium.com/docs/db52efa7-5906-412d-b27c-ca92e0ce6c86/ref/189)
+(the acolyte goes to the Priest whenever necessary, and has a place from which this is easy) and
+[78](https://www.magisterium.com/docs/db52efa7-5906-412d-b27c-ca92e0ce6c86/ref/78)
+(all listen to the Eucharistic Prayer with reverence and in silence). No source prescribes
+the signs themselves; the game says so.
+MG21 follows the folding steps of the St. Nicholas Center's sheet
+[Make Palm Crosses](https://www.stnicholascenter.org/media/assets/make-palm-cross.pdf). Its words and
+photographs are not used; the leaf is drawn by this project. Why a blessed palm is kept at home is from the
+[Directory on Popular Piety 139](https://www.magisterium.com/docs/4fba701f-fda0-47a5-a2de-2e210d81f770/ref/139).
+
+Round 72 (Did you know?, MG23), read on 25 December 2026. Every question names its own
+source in `PRACTICE_TRIVIA`. The paragraphs were read in these editions:
+
+- General Instruction of the Roman Missal, on the Vatican page linked above, and the
+  [Code of Canon Law 919 and 940](https://www.vatican.va/archive/cod-iuris-canonici/eng/documents/cic_lib4-cann879-958_en.html).
+- [Catechism of the Catholic Church](https://www.vatican.va/archive/ENG0015/_INDEX.HTM):
+  120, 133, 559, 1062, 1166, 1170, 1243, 1329, 1332, 1333, 1345, 1360 and 2676.
+- [Universal Norms on the Liturgical Year](https://www.liturgyoffice.org.uk/Calendar/Info/GNLY.pdf)
+  21, 22, 28 and 40, with
+  [Benedict XVI, 29 November 2008](https://www.magisterium.com/docs/5053054a-cd31-4148-98f9-af2c2ffe4962/ref/page1)
+  (Advent opens the liturgical year).
+- [Council of Trent, session 22, chapter 7](https://www.magisterium.com/docs/17f50f07-de81-4bf5-997c-f41ee830c033/ref/1748)
+  (the water in the chalice),
+  [Paschale Solemnitatis 59](https://www.magisterium.com/docs/07c1c817-f198-4432-9ad0-cd4d270f3252/ref/V.%2059)
+  (Good Friday), the
+  [Homiletic Directory 144](https://www.magisterium.com/docs/b96d4f48-1926-4e21-8eee-f1124596a0bc/ref/144) with the
+  [Handbook for Liturgical Studies](https://www.magisterium.com/docs/852016fb-8d25-457b-9100-73edf6e598a0/ref/page222)
+  (Years A, B and C), the
+  [Roman Missal, Ash Wednesday](https://www.magisterium.com/docs/3f204803-62dd-4467-9edb-8b46db283e8a/ref/Lent) and the
+  [Directory on Popular Piety 225](https://www.magisterium.com/docs/4fba701f-fda0-47a5-a2de-2e210d81f770/ref/225)
+  (the birth of St John the Baptist).
+- Benedict XVI on
+  [the Bishop's chair](https://www.magisterium.com/docs/c4f93f9d-1b57-41df-8b31-7f4513963613/ref/page1),
+  [St Gregory the Great](https://www.magisterium.com/docs/43ec3daa-934e-4d68-a8a2-bd63be5ba369/ref/page1),
+  [St Tarcisius](https://www.vatican.va/content/benedict-xvi/en/audiences/2010/documents/hf_ben-xvi_aud_20100804.html)
+  and [Corpus Christi](https://www.vatican.va/content/benedict-xvi/en/audiences/2010/documents/hf_ben-xvi_aud_20101117.html);
+  [Leo XIV on St John Lateran](https://www.magisterium.com/docs/505f8831-f6e1-4ce5-bfb9-78bc86bdec9d/ref/page1);
+  [St John Paul II on St Cecilia](https://www.magisterium.com/docs/17429a91-665c-4d4f-b11f-a3256c1fad2c/ref/page1);
+  [Admirabile signum 2](https://www.magisterium.com/docs/72cf8f27-a8b0-48c4-bc02-8cedd20cf418/ref/2) on Greccio;
+  the [Roman Martyrology, 26 December](https://www.magisterium.com/docs/714191b4-50f3-4cf6-87a4-caafca5dbf2d/ref/December%2026)
+  on St Stephen; the
+  [decree](https://www.magisterium.com/docs/719f1091-03dd-416a-9cdd-7d8feda28550/ref/page1) and the
+  [Angelus of 13 September 2015](https://www.magisterium.com/docs/b2e4be7b-4b51-417d-b6f2-22ad9147a0ef/ref/page1) on
+  Blessed Benedict Daswa.
+- Catholic Encyclopedia, [Kyrie Eleison](https://www.magisterium.com/docs/f2c979a8-871d-4f46-a059-320d3b837a76/ref/Kyrie%20Eleison)
+  and [Gaudete Sunday](https://www.magisterium.com/docs/f2c979a8-871d-4f46-a059-320d3b837a76/ref/Gaudete%20Sunday).
+- Bible verses were checked in the World English Bible; the game paraphrases them or
+  uses the wording heard at Mass.
+
+That the First Eucharistic Prayer names Melchizedek, that St Cecilia is kept on
+22 November and which words of the Mass echo these verses is common knowledge and was
+not looked up again.
+
+MG24 (Parish charades) uses short, playful hints, not definitions. That Good Friday has
+no Mass, but a celebration of the Passion with Communion, follows
+[Paschale Solemnitatis 59 and following](https://www.magisterium.com/docs/07c1c817-f198-4432-9ad0-cd4d270f3252/ref/V.%2059).
+Blessed Benedict Daswa, a school principal from Limpopo, was beatified on 13 September 2015
+([Vatican News](https://www.vaticannews.va/en/africa/news/2020-09/benedict-daswa-died-with-a-prayer-on-his-lips.html));
+St Carlo Acutis was canonised on 7 September 2025
+([PBS](https://www.pbs.org/newshour/world/pope-leo-xiv-canonizes-gods-influencer-carlo-acutis-as-the-first-millennial-saint)).
+Dragons, a burden that grows heavier and the cloth of Veronica belong to legend and
+tradition, and are used as such.
+MG25 follows the General Instruction of the Roman Missal
+[119](https://www.magisterium.com/docs/db52efa7-5906-412d-b27c-ca92e0ce6c86/ref/119)
+(albs or other approved attire for the other ministers, with cincture and amice unless the
+form of the alb makes them unnecessary) and
+[336](https://www.magisterium.com/docs/db52efa7-5906-412d-b27c-ca92e0ce6c86/ref/336)
+(the alb covers everyday clothes at the neck). The knot follows
+[eClergys](https://eclergys.com/blogs/info/how-to-tie-a-cincture), and lifting the alb a little
+over the cincture follows
+[The Clergy Couture](https://theclergycouture.com/blogs/guides/how-to-tie-a-cincture); their words
+and pictures are not used. Tied-back hair, the length of the hem and the side of the knot are
+customs that differ between parishes.

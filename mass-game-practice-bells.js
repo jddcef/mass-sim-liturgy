@@ -302,8 +302,30 @@ Object.assign(PracticeGames,(()=>{
   };
 
   // ---------- MG09: Sound desk ----------
+  // The slides look the same on the wall and in the row the player picks from. Hymn words differ in every
+  // parish, so a hymn shows a note and plain lines.
+  const DESK_SLIDES={
+    'Entrance hymn':['#7a4a12','#3d2408'],'Offertory hymn':['#2f6b45','#133420'],'Communion hymn':['#7c2f4a','#3c1222'],'Closing hymn':['#1f5f86','#0d2c42'],
+    'Gloria':['#a57a12','#553c04','Glory to God in the highest'],'Psalm response':['#5a3f8c','#2a1b49','The Lord is my shepherd'],
+    'Creed':['#28467f','#101f40','I believe in one God'],'The Lord\u2019s Prayer':['#8a2f27','#431310','Our Father\u2026']
+  };
+  function drawDeskSlide(g,w,h,title=''){
+    const [top,bottom,words]=DESK_SLIDES[title]||['#131c2c','#0a0f19'];
+    const sky=g.createLinearGradient(0,0,w,h);sky.addColorStop(0,top);sky.addColorStop(1,bottom);
+    g.fillStyle=sky;g.fillRect(0,0,w,h);g.textAlign='center';
+    if(!title){g.fillStyle='#3a4a66';g.fillRect(w/2-5,h/2-46,10,92);g.fillRect(w/2-30,h/2-22,60,10);return;}
+    g.fillStyle='#fff';g.font='bold 44px Georgia, serif';g.fillText(title,w/2,66,w-28);
+    g.fillStyle='#ffd97a';g.fillRect(w/2-45,84,90,4);
+    if(words){g.font='italic 30px Georgia, serif';g.fillText(words,w/2,132,w-28);}
+    else{g.beginPath();g.ellipse(w/2-14,136,10,7.5,-.3,0,7);g.ellipse(w/2+18,131,10,7.5,-.3,0,7);g.fill();g.fillRect(w/2-7,104,3.5,33);g.fillRect(w/2+25,99,3.5,33);g.beginPath();g.moveTo(w/2-7,104);g.lineTo(w/2+28.5,98);g.lineTo(w/2+28.5,106);g.lineTo(w/2-7,112);g.fill();}
+    g.fillStyle='#ffffffa6';for(const [i,l] of [270,210].entries())g.fillRect((w-l)/2,166+i*26,l,9);
+  }
+  function deskSlidePicture(title){
+    const canvas=document.createElement('canvas');canvas.width=384;canvas.height=232;canvas.setAttribute('aria-hidden','true');
+    drawDeskSlide(canvas.getContext('2d'),384,232,title);return canvas;
+  }
   const desk={
-    how:['Read what comes next in the Mass.','Slide up only the faders that are needed, and choose the slide. Leave the rest down.','Tap \u201CReady\u201D, or wait for the lights to run out.'],
+    how:['Read what comes next in the Mass.','Slide up only the faders that are needed, and tap the slide for the screen. Leave the rest down.','Tap \u201CReady\u201D, or wait for the lights to run out.'],
     note:'Every church has its own sound system. Here one fader is the Priest\u2019s microphone, one is at the ambo, and one is the music.',
     option:paceOption(),
     start(c){
@@ -320,13 +342,8 @@ Object.assign(PracticeGames,(()=>{
         for(let i=0;i<4;i++)pews.push(S.person({vest:'lay',seed:'desk'+z+i,x:(i-1.5)*1.05+shift-.15,z,turn:Math.PI}));
       }
       // The screen on the wall.
-      const slide=S.picture(384,232,(g,w,h,title='',lines=0)=>{
-        g.fillStyle=title?'#16325c':'#0d1420';g.fillRect(0,0,w,h);g.textAlign='center';g.fillStyle='#fff';
-        if(!title){g.fillStyle='#3a4a66';g.fillRect(w/2-5,h/2-46,10,92);g.fillRect(w/2-30,h/2-22,60,10);return;}
-        g.font='bold 34px Georgia, serif';g.fillText(title,w/2,58);g.fillStyle='#cfe0f7';
-        for(let i=0;i<lines;i++){const l=[250,290,220,270][i];g.fillRect((w-l)/2,92+i*32,l,9);}
-      });
-      S.box(S.scene,2.1,1.3,.06,S.mat('#20242c'),0,2.5,-5.0);S.part(S.scene,new THREE.PlaneGeometry(1.96,1.18),S.ownMat({map:slide}),0,2.5,-4.95);
+      const slide=S.picture(384,232,drawDeskSlide);
+      S.box(S.scene,2.1,1.3,.06,S.mat('#20242c'),0,2.12,-5.0);S.part(S.scene,new THREE.PlaneGeometry(1.96,1.18),S.ownMat({map:slide}),0,2.12,-4.95);
       // The desk, tilted towards the player.
       const board=S.group(S.scene,0,.98,1.75);board.rotation.x=.62;
       S.box(board,2.3,.1,1.24,S.mat('#2b313b'),0,-.06,0);S.box(board,2.36,.06,1.3,S.mat('#6a4226','wood'),0,-.12,0);
@@ -367,8 +384,10 @@ Object.assign(PracticeGames,(()=>{
       }
       function buttons(){
         const m=moments[index];
-        c.dock([...m.slides.map(s=>({text:s,icon:'screen',id:s,kind:chosen===s?'chosen':'',act:()=>{chosen=s;c.cue('tick');slide.redraw(s,4);buttons();}})),
-          {text:'Ready',kind:'primary',act:judge}],{columns:m.slides.length?2:1});
+        const row=c.dock([...m.slides.map(s=>({text:s,picture:deskSlidePicture(s),id:s,kind:'slide',act:()=>{chosen=s;c.cue('tick');slide.redraw(s);show();}})),
+          {text:'Ready',kind:'primary wide',act:judge}],{columns:m.slides.length||1}).slice(0,m.slides.length);
+        const show=()=>{for(const b of row){const on=b.dataset.id===chosen;b.classList.toggle('chosen',on);b.setAttribute('aria-pressed',String(on));}};
+        show();
       }
       function next(){
         const m=moments[index];stage='set';left=limit;chosen='';
@@ -389,7 +408,7 @@ Object.assign(PracticeGames,(()=>{
         const goOn=()=>{
           for(const ch of channels){ch.goal=m.live.includes(ch.id)?1:0;ch.spot.mark('right',false);}
           const want=m.live.includes('music');if(want!==music){sound(want?'startTrack':'stopTrack',want?m.name:.8);music=want;}
-          if(m.slide)slide.redraw(m.slide,4);
+          if(m.slide)slide.redraw(m.slide);
           if(m.squeal)c.later(900,()=>squeal(m));else c.later(ok?900:300,advance);
         };
         if(ok)c.later(700,goOn);else c.next(()=>{c.say('');goOn();});

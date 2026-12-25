@@ -199,9 +199,9 @@ const PracticeStage=(()=>{
     }
 
     // ---------- people ----------
-    function person({role='',vest='lay',colour,seed='x',x=0,z=0,turn=0,scale=1,child=false}){
+    function person({role='',vest='lay',colour,seed='x',x=0,z=0,turn=0,scale=1,child=false,app=null}){
       const level=peopleLevel||PeopleDetail.level();
-      const figure=PeopleModels.createFigure({app:PeopleModels.appearance({seed:'practice-'+seed,role,vest,colour,child}),
+      const figure=PeopleModels.createFigure({app:app||PeopleModels.appearance({seed:'practice-'+seed,role,vest,colour,child}),
         level:level.blocks?PeopleModels.levels.simple:level,castShadow:true});
       const p={figure,root:figure.root,posture:'stand',action:'',orans:false,extra:{},holding:{},plan:null,dirty:true,route:[],speed:1.5,pace:0,striding:false,
         hold(items){
@@ -227,8 +227,7 @@ const PracticeStage=(()=>{
           const goal=p.route[0],gap=goal.clone().sub(p.root.position),step=p.speed*dt;
           walking=true;
           if(gap.x||gap.z){
-            const want=Math.atan2(gap.x,gap.z);let d=want-p.root.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));
-            p.root.rotation.y+=d*Math.min(1,dt*10);
+            p.root.rotation.y=Math.atan2(gap.x,gap.z); // settle() makes the turn a smooth one
           }
           if(gap.length()<=step){p.root.position.copy(goal);p.route.shift();
             if(!p.route.length){walking=false;const then=p.then;p.then=null;then&&then();}
@@ -237,8 +236,9 @@ const PracticeStage=(()=>{
         }
         if(!p.dirty)continue;
         PeopleModels.pose(p.figure,p.posture,p.action,walking?clock:p.striding?p.pace:p.phase||1,walking||p.striding,p.orans,{...p.extra,hold:p.plan});
+        const settling=PeopleModels.settle(p.figure,dt);
         for(const [name,o] of Object.entries(p.holding))PeopleModels.placeHeld(p.figure,p.plan,name,o);
-        p.dirty=false;
+        p.dirty=settling;
       }
     }
 

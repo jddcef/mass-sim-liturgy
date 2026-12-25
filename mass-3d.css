@@ -23,7 +23,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline:3px so
 button:disabled { opacity:.45; cursor:default; }
 input[type=checkbox] { accent-color:#42735b; width:17px; height:17px; vertical-align:middle; }
 #sceneStatus { position:absolute; top:80px; left:16px; right:16px; padding:12px; background:#fff3d9; border-radius:6px; z-index:3; }
-#caption { position:absolute; bottom:48px; left:50%; transform:translateX(-50%); width:min(650px,90%); text-align:center; padding:10px 16px; border-radius:8px; background:#1e292ded; color:#fff7e4; pointer-events:none; }
+#caption { position:absolute; bottom:48px; left:50%; transform:translateX(-50%); width:fit-content; max-width:min(650px,90%); text-align:center; text-wrap:balance; padding:10px 16px; border-radius:8px; background:#1e292ded; color:#fff7e4; pointer-events:none; }
 #caption:empty { display:none; }
 #trainingOverlay { position:absolute; top:85px; left:12px; right:12px; padding:10px; background:#253f32ed; color:#fff7e4; border-radius:6px; font-size:12px; pointer-events:none; }
 .field { display:grid; gap:4px; margin:9px 0; font-size:13px; }

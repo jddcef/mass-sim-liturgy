@@ -54,8 +54,8 @@ Browse celebrations through lightly tinted **liturgical-year groups**, with
 feasts, sacraments, funerals and Eucharistic worship alongside them. The native
 celebration selector is grouped too. Advent and Easter-specific celebrations
 are not yet available; general Mass presets do not supply seasonal propers.
-Ordinary Time returns after Pentecost. Colours are navigation cues, not
-automatic changes to vestments.
+Ordinary Time returns after Pentecost. The colours of the groups are navigation
+cues; the vestments follow the celebration itself.
 
 Under **Fine-tune celebration & church**, special features appear only for
 the selected celebration or an existing custom setup that uses them. Christmas,
@@ -63,6 +63,12 @@ Ash Wednesday and similar switches no longer appear under Ministers at an
 ordinary Sunday Mass. Pick a different celebration to change its type.
 Corpus Christi is listed under Eucharistic worship; its canopy, lights and
 prayer-station choices appear only for that rite.
+
+**Quick start** is a newer, plainer menu to try beside the others: choose it under
+**Layout**, or open `mass-game.html?menu=quick`. One tap starts a Sunday Mass that
+you watch, serve at or lead as the Priest. **Choose for yourself** asks three
+things (which Mass, who you are, how much help); everything else is behind **More
+options**. A one-tap start does not change the choices you made for yourself.
 
 The collapsed **Menu layout** control retains Dashboard, Step by step and the
 Original menu for comparison; switching keeps the same controls and choices.
@@ -77,15 +83,17 @@ universal requirements.
 ### Practice room
 
 Choose **Mini-games** at the top of setup (in every menu layout), or directly
-in the simulator header, for nineteen optional 3D games. Each one fills the whole
+in the simulator header, for twenty-five optional games, nearly all in 3D. Each one fills the whole
 screen: one line at the top says what to do, and large buttons sit under your
-thumbs at the bottom (or on the right when a phone is held sideways). A short
-**how to play** card opens first; the **?** button shows it again and pauses the
-game.
+thumbs at the bottom (or on the right when a phone is held sideways). A game
+that has nothing to ask opens at once; the others first ask for their choices. A game
+with a clock waits for your first tap, and there you can also change its pace. The
+**?** button shows how to play and pauses the game, the round arrow starts it over, and
+the light bulb switches **Hints** on and off in the games that have them.
 
 - **Know your church** (MG01): tap a numbered marker in the simulator's church to
-  fly in, then say whether this is what you were asked to find. Clues by name or
-  by description.
+  fly in, then say whether this is what you were asked to find. With hints you
+  get its name; without, only a description.
 - **Sacristy scramble** (MG02): one object at a time is in your hand. Tap the place
   in the church where it belongs, or leave it in the cupboard. A line about
   today's Mass tells you what is needed.
@@ -128,8 +136,36 @@ game.
 - **Decorate the Christmas tree** (MG19): swipe to turn the tree and wind on the
   lights, hang the signs of the Bible story, from Adam and Eve to Jesus, decorate it all
   the way round, and light it. **Just decorate** leaves the questions out.
+- **Watch the Priest** (MG20): you serve and see the Priest from the side. When he looks
+  at you and makes a small sign with his eyes, head or hand, tap **He needs me**, then go
+  to him or see to the book, the light or the sound. Opening his hands or bowing is not a
+  sign, and other things in church will try to catch your eye.
+- **Fold a palm cross** (MG21): turn one strip of palm leaf into a cross for Palm Sunday, fold by
+  fold, as palm crosses are really made. Drag the leaf and it bends under your finger. You choose
+  where the top, the arms and the middle come. Without hints, you also say what comes next.
+- **Late for Mass!** (MG22): you overslept. Run down the three lanes to church before the
+  clock runs out: swipe up to jump over what is marked green, and left or right to go round
+  what is marked red. You run faster and faster, and each round is quicker; running into
+  something ends the run. Pick up the coins that fell out of your collection envelope.
+- **Did you know?** (MG23): a quiz about the Mass, the church, the Church's year, the
+  Saints and the Bible. Play alone, or with up to six people who pass one phone round.
+  Every answer comes with a short fact, and every right answer lights a candle. The
+  light bulb takes two wrong answers away; tap the clock to switch it off.
+- **Parish charades** (MG24): a party game for one phone. Hold it sideways on your
+  forehead; your friends explain or act the word on it, and you guess before the time is
+  up. Nod the phone down for **Got it** and tilt it up to **Pass**, or use the two
+  buttons. **Auto** starts with easy words and slowly gets
+  harder; or choose one of eight packs. Up to four teams, 60 or 90 seconds.
+- **Dress the altar servers** (MG25): look at each server from top to bottom and put right
+  what is not: pull the alb on and turn it straight, tuck in a collar, pull down a sleeve,
+  tie back long hair, tie the cincture step by step and lift a hem that is too long. The group
+  is ready when everyone is. Without hints, you find the faults and say how the cincture goes on.
 
-The games with timing (MG09-MG12, MG14, MG16 and MG17) open at an **Easy** pace, and
+**Side quests:** one of these games may also be offered in the main game, just before Mass and just
+after it, to suit your role. The altar server can also watch for the Priest's signs during the
+readings and homily. Choose **Not now** to carry on, or turn **Side quests** off in the game options.
+
+The games with timing (MG09-MG12, MG14, MG16, MG17 and MG20) open at an **Easy** pace, and
 also offer **Full speed** and **No timing**. Every game works with touch, mouse or
 keyboard: Tab and Enter reach every place and button, `1`-`9` press the buttons at the
 bottom (in the tower, `1`-`4` pull the ropes), arrow keys swing, steer, move the flame
@@ -455,7 +491,8 @@ Enable **Speak during playback** and choose voices independently for the Priest,
 Deacon, Lector, Psalmist and People. Only voices reported as local by your
 browser are offered; no external text-to-speech service is used. Installed voice
 availability differs between browsers and systems. The People voice is a single
-synthesized speaker, not a choir. Test the Priest's voice before playback.
+synthesized speaker, not a choir. The candidate, parents and godparents borrow the
+voices of the Lector, the second reader and the EMHC. Test the Priest's voice before playback.
 
 The timeline waits for each spoken cue to finish. Pause, seek, scenario changes
 and language changes cancel the current utterance; resuming may restart the
@@ -496,13 +533,20 @@ language validation and speech scheduling with a simulated speech engine.
 
 Choose **Pre-generated AI recordings** as the audio source. These MP3 files play
 offline without installed system voices or API credentials. Individual characters
-have fixed synthetic voices. Congregation responses mix several distinct voices
+have fixed synthetic voices, also the candidate at Confirmation and the parents and
+godparents at a Baptism. Congregation responses mix several distinct voices
 (four by default for new generation; the first published clips used six),
 small timing/speed differences, stereo placement and restrained echoes; they are
 not a recording of a real congregation and do not simulate singing.
 Use **Test congregation** to preview a response.
 
-The static pack covers the abbreviated English script and a partial Latin pack.
+The static pack covers the abbreviated English script of every celebration in the
+game, whoever leads it, and a partial Latin pack. Captions that only name a chant,
+such as "Entrance Antiphon" or "a hymn may be sung", are not spoken. Latin
+chants are never made with a speech voice. *Ecce lignum Crucis* with *Venite,
+adoremus* is a real, public-domain recording of the chant (`audio/sung/`, credited in
+`docs/SOURCES.md`); *Ubi caritas*, *Pange lingua*, *Tantum ergo* and *Crucem tuam* show
+only their caption until there is one.
 Latin uses Latin phonemes with English-trained voices and is explicitly
 **experimental**. Review pronunciation before using it for training.
 The UI reports current audio coverage; missing clips are skipped with a status
@@ -515,7 +559,9 @@ the generation environment are excluded from Git. Playback needs only the
 Clips have readable names, grouped by language and sorted in Mass order:
 `audio/en/05-people-and-with-your-spirit-40b93bf5.mp3` is step 5 (first use),
 spoken by the people. The final 8 characters are a fingerprint of the exact
-wording, so a changed text gets a new file. `audio/index.csv` lists every
+wording, so a changed text gets a new file. Steps that only some celebrations have
+fall in between (`17.5-` is the Showing of the Cross on Good Friday), and the rites
+outside Mass use the name of the step (`bap-promises-`). `audio/index.csv` lists every
 planned clip with its steps, step title, English source text, spoken text and
 whether it has been recorded; it opens in a spreadsheet and is a convenient
 starting point for translation work.
@@ -533,6 +579,7 @@ To generate or complete the pack:
    they should be regenerated at the new size.
 5. Run `node snapshot-audio.cjs` to write the manifest and `audio/index.csv`
    from the clips that exist, including while generation is still running.
+   `node mass-assets.test.cjs` fails while a spoken line has no clip.
    It also renames clips from the earlier hash-only naming scheme.
 
 Use an environment outside this repository for model downloads and Python
@@ -580,10 +627,12 @@ Both the game and the 3D explorer have **appearance options**: servers' robe
 and cincture colours (white by default), no cincture if preferred, and an
 optional pectoral cross on the senior/general server. This cross is a local
 custom option, not a universal prescription. Priest and Deacon vestments
-default to the coming Sunday's season (today when it is Sunday), with a manual
-colour override. The simplified calendar includes Gaudete/Laetare rose,
-which is optional, and some major Sunday feasts; override it for local
-calendars. The main crucifix has a corpus by default. Sanctuary windows can
+default to the colour of the celebration: its own on days such as Palm Sunday, Ash
+Wednesday, Holy Thursday, Christmas, Candlemas and Confirmation, today's season at a
+weekday Mass, and otherwise the coming Sunday's (today when it is Sunday). You can
+choose another colour by hand, except on Good Friday and at a Funeral Mass. The
+simplified calendar includes Gaudete/Laetare rose, which is optional, and some
+major Sunday feasts; override it for local calendars. The main crucifix has a corpus by default. Sanctuary windows can
 be stained glass (default), fine leaded grids or plain glass; the floor defaults
 to warm sandstone, with terracotta, slate and pale marble alternatives. The
 gold tabernacle defaults to a separate plinth behind the altar; choose left,
@@ -606,7 +655,8 @@ gesture and the spoken words alongside movements, so walking to the chair
 does not replace the Sign of the Cross before the Greeting.
 
 The **Questions** button in the header turns questions off at any time (and
-back on): the current and later duties are done for you and are not scored.
+back on): the current and later duties are done for you and earn no points. The
+final percentage is of the whole celebration, so they count as not answered.
 With **Symbols** on (game options), each answer, checklist item and log line
 carries a small icon for the object it is about, and hovering over (or tabbing
 to) an answer shows a pulsing ring in the church on the thing, place or
@@ -627,8 +677,10 @@ is placed at a suitable place away from it (GIRM 73, 140). After the
 Priest incenses the gifts, cross and altar, the Deacon (or server) incenses the
 Priest, then the people. Optional EMHC assistance assumes proper deputation
 and genuine need, starts after the Priest's Communion, and does not include
-purification. Reserved hosts are fetched from the tabernacle and reposed by default (an
-option); GIRM 85 prefers hosts consecrated at the same Mass.
+purification. Reserved hosts are fetched from the tabernacle, after the Priest has
+received Communion, and reposed by default (an option); GIRM 85 prefers hosts
+consecrated at the same Mass. On Holy Thursday and Good Friday the tabernacle is
+empty, so the option has no effect.
 
 - **Priest / Deacon**: other ministers occasionally miss a duty or do the wrong
   thing; the celebration stalls until you nudge the right person.
@@ -741,7 +793,9 @@ On a phone, the top menu folds into a ☰ button, and the camera controls fold i
   synthesised chords and slides show placeholders, not real lyrics.
 - **Switch role**: use the menu on the role card between questions to carry
   on as a different minister.
-- **New game** can be cancelled (button or **Esc**) to return to the game.
+- **New game** can be cancelled (button or **Esc**) to return to the game. The
+  game waits behind the setup sheet, and a countdown stands still whenever the
+  question is covered or the tab is out of sight.
   The 🔊 button mutes all sound. **Detail** (Auto, Low, Standard, High,
   Ultra, Realistic, Cinematic) suits
   low-spec devices: Standard has local surface textures, High has sharper

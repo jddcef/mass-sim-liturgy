@@ -29,7 +29,7 @@ for(const job of jobs){
 }
 const manifest={
   version:1,engine:'Kokoro-82M v1.0 (int8 ONNX)',
-  voices:{P:'bm_george',D:'bm_lewis',L:'bf_emma',Ps:'bf_isabella'},
+  voices:{P:'bm_george',D:'bm_lewis',L:'bf_emma',Ps:'bf_isabella',K:'bf_lily',BP:'bf_alice',GP:'bm_daniel'},
   groupVoices:previous.groupVoices||['bm_george','bf_emma','am_michael','af_sarah'],
   languages:[...languages].sort(),latinExperimental:languages.has('la'),
   plannedClips:jobs.length,clips

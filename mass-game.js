@@ -293,7 +293,8 @@ function walk(key,from,to,speed){
   return new Promise(resolve=>walkTo(key,from,to,speed,resolve));
 }
 const gameTasks=new Set();
-let gameTasksPaused=false;
+// How many things hold the game back at the moment: the setup sheet, a mini-game opened from it, a performance check.
+let gameTasksPaused=0;
 function gameTimeout(action,ms){
   const task={action,left:ms,started:performance.now(),timer:null};
   gameTasks.add(task);
@@ -309,22 +310,22 @@ function clearGameTimeout(task){
   clearTimeout(task.timer);gameTasks.delete(task);
 }
 function pauseGameTasks(){
-  gameTasksPaused=true;
+  if(gameTasksPaused++)return;
   for(const task of gameTasks){
     clearTimeout(task.timer);
     task.left=Math.max(0,task.left-(performance.now()-task.started));
   }
 }
 function resumeGameTasks(){
-  gameTasksPaused=false;
+  if(!gameTasksPaused||--gameTasksPaused)return;
+  restartQuestionFrame();
   for(const task of gameTasks)armGameTask(task);
 }
 function pauseGameForPerformance(){
-  const started=performance.now(),wasPaused=gameTasksPaused,active=game.active;
+  const started=performance.now(),wasPaused=gameTasksPaused;
   if(!wasPaused)pauseGameTasks();
   return()=>{
     const elapsed=performance.now()-started;
-    if(game.active===active&&active)active.started+=elapsed;
     if(gameView.tween)gameView.tween.started+=elapsed;
     if(gameView.speaker)gameView.speaker.started+=elapsed;
     for(const key of Object.keys(game.kneel||{}))game.kneel[key]+=elapsed/1000;
@@ -369,6 +370,7 @@ function buildSetupForm(){
       form.elements.minister.value=preset.minister||'priest';
     }
   }catch{}
+  Sources.initialise();
   if(typeof applyAppearance==='function'&&figures.P)applyAppearance(readAppearance());
   form.addEventListener('change',previewNotes);
   form.addEventListener('change',event=>{
@@ -547,14 +549,16 @@ function readForm(){
     if(field.type==='radio'){if(field.checked)saved[field.name]=field.value;}
     else saved[field.name]=field.type==='checkbox'?field.checked:field.value;
   }
-  try{localStorage.setItem(SETUP_KEY,JSON.stringify(saved));}catch{}
+  // A one-tap start borrows the form: the player's own setup is what the next visit should find.
+  const own=window.SetupMenus?.ownSetup?.();
+  try{localStorage.setItem(SETUP_KEY,JSON.stringify(own?{_v:SETUP_VERSION,...own}:saved));}catch{}
   const raw={
     deacon:saved.deacon,lector:saved.lector,serverCount:Number(saved.serverCount),incense:saved.incense,bothKinds:saved.bothKinds,
     gloria:saved.gloria,creed:saved.creed,secondReading:saved.secondReading,giftsProcession:saved.giftsProcession,solemnBlessing:saved.solemnBlessing,
     introductory:saved.introductory,music:saved.music,eucharisticPrayer:saved.eucharisticPrayer,
     bells:{start:saved.bellStart,epiclesis:saved.bellEpiclesis,elevation:saved.bellElevation},
     crucifix:saved.crucifix,crossStand:saved.crossStand,bishop:saved.bishop===true,confirmation:saved.confirmation===true,nativity:saved.nativity===true,candlemas:saved.candlemas===true,ashWednesday:saved.ashWednesday===true,palmSunday:saved.palmSunday===true,holyThursday:saved.holyThursday===true,goodFriday:saved.goodFriday===true,baptism:saved.baptism===true,funeral:saved.funeral===true,
-    lapses:saved.lapses,detail:saved.detail,symbols:saved.symbols,level:saved.level,seed:Math.floor(Math.random()*1e6)
+    lapses:saved.lapses,sideQuests:saved.sideQuests!==false,detail:saved.detail,symbols:saved.symbols,level:saved.level,seed:Math.floor(Math.random()*1e6)
   };
   const presetFields=GAME_PRESETS[saved.preset]?.fields||{};
   raw.rite=saved.rite||presetFields.rite||'mass';
@@ -621,8 +625,15 @@ function prepareCelebration(celebration){
 
 // ---------- starting a game ----------
 function gameScenarioOptions(){return game.options?scenarioRequest(game.options):{};}
+// The folded bar shows the speed; the slider and the list inside it always agree.
+function syncSpeed(){
+  const rate=$('rate').value;
+  $('speedSlider').value=rate;
+  $('speedValue').textContent=$('paceNow').textContent=Number(rate)+'x';
+}
 function resetGameState(){
   game.gen=(game.gen||0)+1;
+  SideQuests.reset();
   closeDecision();
   clearMarkers();
   if(game.carrying)carry(null);
@@ -651,6 +662,7 @@ function resetGameState(){
   $('gameChecklist').hidden=true;
   $('bookModal').hidden=true;
   $('rate').value='1';
+  syncSpeed();
   updateScore();
 }
 function startGame(config){
@@ -662,8 +674,7 @@ function startGame(config){
     MassTrailer.stopAttract();
     if(MassTrailer.isFull())MassTrailer.close();
   }
-  $('gameSetup').hidden=true;
-  window.SetupMenus?.syncHud?.();
+  leaveSetup();
   $('summaryModal').hidden=true;
   GameAudio.setEnabled(config.sound);
   game.recordedAudio=config.recordedAudio;
@@ -726,9 +737,11 @@ function applyRoleUI(){
   picker.onchange=()=>{const role=picker.value;picker.value='';if(role)switchRole(role);};
   $('roleCard').replaceChildren(rolePortrait(game.role),el('div',{},[el('small',{textContent:'You are playing'}),el('strong',{textContent:gameRoleName(game.role,game.options)}),el('small',{textContent:'Involvement: '+GAME_LEVELS[game.level].name}),picker]));
   syncSwitchRole();
-  $('gameBookButton').hidden=!info.book;
+  const book=info.sayRole?buildBook(info.sayRole):[];
+  // Without a line of their own in this celebration, such as the Priest in the Corpus Christi procession, there is no book.
+  game.book=book.length?book:null;
+  $('gameBookButton').hidden=!info.book||!game.book;
   $('gameBookButton').textContent='Open the '+(bookName()||'book');
-  game.book=info.sayRole?buildBook(info.sayRole):null;
 }
 function canSwitchRole(){return game.phase==='mass'&&!game.active&&!game.busy&&!game.lapse&&!Object.keys(game.walkers).length;}
 function syncSwitchRole(){
@@ -740,6 +753,7 @@ function syncSwitchRole(){
 // Hand the player's part back to the simulation and take over another minister from this moment on.
 function switchRole(role){
   if(!canSwitchRole()||role===game.role||!GAME_ROLES[role])return;
+  SideQuests.reset();
   const oldRole=game.role,oldKey=GAME_ROLES[oldRole].actor||oldRole;
   if(game.labelled){
     const figure=game.labelled.figure;
@@ -869,6 +883,7 @@ function nextStop(){return game.stops.find(stop=>!stop.done);}
 // A spoken line waits while a question at or before its start is still open (mass-speech.js).
 function speechHeld(time){
   if(game.phase!=='mass')return false;
+  if(SideQuests.holds(time))return true;
   const stop=nextStop();
   return !!stop&&stop.time<=time+1e-3;
 }
@@ -876,6 +891,7 @@ function gameTimeLimit(elapsed){
   if(game.phase==='setup')return elapsed;
   if(game.phase!=='mass')return currentElapsed();
   const stop=nextStop();
+  elapsed=SideQuests.limit(elapsed);
   return stop?Math.min(elapsed,Math.max(stop.time,currentElapsed())):elapsed;
 }
 
@@ -890,7 +906,7 @@ function ask(decision){
   return new Promise(resolve=>{
     closeDecision();
     if(game.level==='timed'&&decision.timer)decision.timer+=game.timerAllowance;
-    const active={decision,resolve,attempt:1,started:performance.now(),finished:false,gen:game.gen,lastTick:99};
+    const active={decision,resolve,attempt:1,spent:0,seen:performance.now(),finished:false,gen:game.gen,lastTick:99};
     if(!game.questions){
       // Questions off: the duty is done for the player after a short pause, without scoring.
       active.timer=gameTimeout(()=>autoResolve(active),350);
@@ -1016,6 +1032,7 @@ function renderDecision(active){
   const buttons=d.input==='options'||d.input==='palette'?d.options:(d.extraOptions||[]);
   buttons.forEach((option,i)=>{
     const button=el('button',{type:'button'},[el('span',{className:'key',textContent:i<9?String(i+1):''}),iconNode(GameIcons.iconFor(option.label,iconKind(d,option))),(isGuided(game.level)&&option.correct?'▶ ':'')+option.label]);
+    button.classList.toggle('next',isGuided(game.level)&&!!option.correct);
     button.dataset.value=JSON.stringify(optionValue(option));
     linkHighlight(button,()=>highlightTarget(option,option.label));
     button.onclick=()=>answer(optionValue(option),button);
@@ -1100,7 +1117,7 @@ function finish(active,result){
   if(active.finished)return;
   active.finished=true;
   const d=active.decision;
-  const remaining=d.timer?Math.max(0,1-(performance.now()-active.started)/(d.timer*1000)):0;
+  const remaining=d.timer?Math.max(0,1-active.spent/(d.timer*1000)):0;
   const attempt=result.correct?active.attempt:d.attempts;
   const outcome={...result,attempt,remaining,raw:result.answer,answer:displayAnswer(result.answer)};
   if(game.level==='timed'&&result.timedOut)game.timerAllowance=nextTimerAllowance(game.timerAllowance,true);
@@ -1166,6 +1183,8 @@ function autoResolve(active){
   const d=active.decision;
   const value=autoAnswer(d);
   game.autoCount++;
+  recordSkipped(game.board,d);
+  updateScore();
   const shown=d.input==='checklist'?d.items.filter(i=>i.needed).length+' tasks done':displayAnswer(value);
   logLine('▶ '+(d.title?d.title+': ':'')+shown,'auto');
   if(d.input==='checklist')for(const item of d.items)if(item.needed)markChecklist(item.id,'done');
@@ -1173,16 +1192,31 @@ function autoResolve(active){
   if(game.active===active)closeDecision();
   active.resolve({correct:true,attempt:1,remaining:0,raw:value,answer:shown,auto:true});
 }
+// The countdown runs only while the question can be seen: not behind the setup sheet, the book, the calendar or the Path,
+// not while its panel is folded away, nor with the tab out of sight.
+// A single picture never takes more than this, so that nothing is lost when a computer has been asleep.
+const LONGEST_FRAME=1000;
+function questionCovered(active){
+  return !!gameTasksPaused||$('decision').classList.contains('minimized')||!$('bookModal').hidden&&active.decision.input!=='book'||!$('breviaryModal').hidden||PathView.isOpen();
+}
 function updateDecisionTimer(){
   const active=game.active;
-  if(!active||active.finished||!active.decision.timer||!$('bookModal').hidden&&active.decision.input!=='book')return;
-  const left=1-(performance.now()-active.started)/(active.decision.timer*1000);
+  if(!active||active.finished||!active.decision.timer)return;
+  const now=performance.now(),frame=now-active.seen;
+  active.seen=now;
+  if(questionCovered(active))return;
+  active.spent+=Math.min(frame,LONGEST_FRAME);
+  const left=1-active.spent/(active.decision.timer*1000);
   const bar=$('decisionTimer');
   bar.firstElementChild.style.width=Math.max(0,left*100)+'%';
   bar.classList.toggle('low',left<.3);
   const seconds=Math.ceil(left*active.decision.timer);
   if(seconds<=3&&seconds<active.lastTick&&seconds>0){active.lastTick=seconds;GameAudio.tick();}
   if(left<=0)finish(active,{correct:false,timedOut:true,answer:null});
+}
+// Called when the tab goes out of sight or comes back, and when the game carries on after a pause: the time between is not counted.
+function restartQuestionFrame(){
+  if(game.active)game.active.seen=performance.now();
 }
 
 // ---------- symbols and hover highlights ----------
@@ -1299,7 +1333,7 @@ function renderBookPage(index){
   const body=$('bookBody');
   body.replaceChildren();
   for(const section of pages[index].sections){
-    body.append(el('h3',{className:section.today?'':'unused'},[section.title+' ',el('small',{textContent:section.ref+(section.note?' '+section.note:'')})]));
+    body.append(el('h3',{className:section.today?'':'unused'},[section.title+' ',el('small',{},[el('span',{className:'ref',textContent:section.ref+' '}),section.note||''])]));
     for(const text of section.lines){
       const button=el('button',{type:'button',className:'line'+(section.today?'':' unused'),textContent:text,disabled:!active});
       button.onclick=()=>answer(text,button);
@@ -1315,8 +1349,7 @@ function setPhase(title,note){
   if(note!==undefined)$('gameNow').replaceChildren(el('p',{textContent:note}));
 }
 function updateScore(){
-  const board=game.board;
-  const percent=board.possible?Math.max(0,Math.round(board.points/board.possible*100)):0;
+  const board=game.board,{percent}=gradeBoard(board);
   $('gameScore').textContent='Score '+board.points+(board.possible?' ('+percent+'%)':'');
 }
 function logLine(text,className=''){
@@ -1410,6 +1443,8 @@ async function runPreMass(gen){
     }
   }
   if(gen!==game.gen)return;
+  await SideQuests.offer('before',gen);
+  if(gen!==game.gen)return;
   // The bell rings once everyone has gathered at the entrance, just before the procession moves off.
   if(ringForProcession()){
     toast('🔔 The procession has gathered at the entrance: the bell rings.');
@@ -1437,7 +1472,8 @@ async function afterPreTask(task,outcome,gen){
   else if(task.id==='stoup'){await walk('PEW',game.overrides.PEW,[455,862]);toast('You sign yourself with holy water.');await wait(700);}
   else if(task.id==='reverence'){
     await walk('PEW',game.overrides.PEW,[500,735]);
-    game.kneel.PEW=performance.now()/1000+1.3;await wait(1300);
+    if(/^Genuflect/.test(task.correct))game.kneel.PEW=performance.now()/1000+1.3;
+    await wait(1300);
   }else if(task.id==='pew'){
     const point=Array.isArray(raw)&&inPews(raw)?raw:[[395,560],[605,560],[325,600],[675,600]][game.seed%4];
     await takeSeat(point,gen);
@@ -1807,7 +1843,7 @@ async function runPackAway(gen){
   if(gen!==game.gen)return;
   if(game.level==='expert'){
     const decision={id:'packaway',kind:'checklist',stage:'After Mass: sacristan',title:'Pack-away checklist',prompt:'Which of these should you do now? Tick them all, then press Finished.',
-      level:'expert',attempts:1,timer:0,input:'checklist',items,correct:items.filter(i=>i.needed).map(i=>i.name).join('; '),ref:'GIRM 105, 163, 183, 316',
+      level:'expert',attempts:1,timer:0,input:'checklist',items,possible:checklistScore(items,[]).possible,correct:items.filter(i=>i.needed).map(i=>i.name).join('; '),ref:'GIRM 105, 163, 183, 316',
       check:value=>{const r=checklistScore(items,value);return r.complete&&!r.traps&&!r.extra;},
       score:(result,outcome)=>{
         const r=checklistScore(items,result.answer||[]);
@@ -2102,6 +2138,9 @@ async function startPost(){
   }
   if(gen!==game.gen)return;
   await wait(600);
+  if(gen!==game.gen)return;
+  await SideQuests.offer('after',gen);
+  if(gen!==game.gen)return;
   finishGame();
 }
 function finishGame(){
@@ -2110,18 +2149,20 @@ function finishGame(){
   GameAudio.stopTrack(2);
   const board=game.board,grade=gradeBoard(board);
   const watched=board.decisions===0;
-  $('summaryScore').textContent=board.points+' points of '+board.possible+' ('+grade.percent+'%). '+board.correct+' of '+board.decisions+' right, '+board.firstTry+' first time'+(board.timeouts?', '+board.timeouts+' timed out':'')+(board.lapsesCaught+board.lapsesMissed?'. Lapses caught: '+board.lapsesCaught+' of '+(board.lapsesCaught+board.lapsesMissed):'')+'.';
+  // With questions off for a while, the points are of the questions asked, but the percentage is of the whole celebration.
+  const partly=!watched&&game.autoCount>0;
+  $('summaryScore').textContent=board.points+' points of '+board.possible+(partly?' for the questions asked. ':' ('+grade.percent+'%). ')+board.correct+' of '+board.decisions+' right, '+board.firstTry+' first time'+(board.timeouts?', '+board.timeouts+' timed out':'')+(board.lapsesCaught+board.lapsesMissed?'. Lapses caught: '+board.lapsesCaught+' of '+(board.lapsesCaught+board.lapsesMissed):'')+'.';
   $('summaryVerdict').textContent=grade.verdict;
   if(watched){
     $('summaryScore').textContent='Watched from start to finish: '+game.autoCount+' duties were done for you, so there is no score.';
     $('summaryVerdict').textContent='Choose another involvement (Guided or harder) to be asked questions.';
-  }else if(game.autoCount)$('summaryScore').textContent+=' Questions were off for '+game.autoCount+' duties (not scored).';
+  }else if(partly)$('summaryScore').textContent+=' Questions were off for '+game.autoCount+(game.autoCount===1?' duty, which counts':' duties, which count')+' as not answered: '+grade.percent+'% of the whole celebration.';
   const rows=board.log.map(entry=>el('tr',{className:entry.correct?'right':'wrong'},[
     el('td',{textContent:entry.kind==='penalty'?'−':entry.correct?'✓':'✗'}),
     el('td',{},[iconNode(GameIcons.iconFor(typeof entry.expected==='string'?entry.expected:entry.title||'',entry.kind))]),
     el('td',{textContent:entry.title||''}),
     el('td',{textContent:entry.kind==='penalty'?'':entry.correct?displayAnswer(entry.expected):'Expected: '+displayAnswer(entry.expected)+(entry.timedOut?' (time ran out)':'. You: '+(entry.answer??''))}),
-    el('td',{className:'small',textContent:entry.ref||''}),
+    el('td',{className:'small ref',textContent:entry.ref||''}),
     el('td',{textContent:String(entry.points??0)})]));
   $('summaryLog').replaceChildren(el('table',{},[el('tbody',{},rows)]));
   const scores=loadScores();
@@ -2153,7 +2194,7 @@ function gameBeforeRender(dt,positions,spots){
   if(PracticeRoom.isOpen()){PracticeRoom.frame(dt);return;}
   if(!game||game.phase==='setup')return;
   const now=performance.now()/1000;
-  updateWalkers(dt);
+  if(!gameTasksPaused)updateWalkers(dt);
   if(game.phase==='mass'){
     const key=STEPS[cur3d].key;
     if(game.role==='MC'){
@@ -2223,6 +2264,7 @@ function gameBeforeRender(dt,positions,spots){
       }
     }
     game.lastElapsed=elapsed;
+    SideQuests.frame(dt,elapsed);
     if(!game.busy){
       const stop=nextStop();
       if(stop&&elapsed>=stop.time-1e-4)runStop(stop);
@@ -2280,7 +2322,12 @@ function syncSoundButton(){
 }
 function showSetup(){
   const inGame=game.phase&&game.phase!=='setup'&&game.phase!=='summary'&&!!game.role;
-  game.resumePlaying=inGame&&playing3d;
+  // Everything in the game waits behind the sheet: the clock, those who are walking and the question's countdown.
+  if(inGame&&!game.behindSheet){
+    game.behindSheet=true;
+    game.resumePlaying=playing3d;
+    pauseGameTasks();
+  }
   game.resumeSummary=game.phase==='summary';
   setPlaying(false);
   $('summaryModal').hidden=true;
@@ -2290,13 +2337,19 @@ function showSetup(){
   window.SetupMenus?.syncHud?.();
   if(game.phase==='setup'&&typeof MassTrailer!=='undefined')MassTrailer.startAttract();
 }
+function leaveSetup(){
+  $('gameSetup').hidden=true;
+  window.SetupMenus?.syncHud?.();
+  if(!game.behindSheet)return;
+  game.behindSheet=false;
+  resumeGameTasks();
+}
 // Close the setup sheet without starting a new game: carry on where you were.
 function cancelSetup(){
   if($('gameSetup').hidden||$('cancelSetup').hidden)return;
-  $('gameSetup').hidden=true;
-  window.SetupMenus?.syncHud?.();
+  leaveSetup();
   if(game.resumeSummary&&game.phase==='summary'){$('summaryModal').hidden=false;return;}
-  if(game.resumePlaying&&game.phase==='mass'&&!game.active)setPlaying(true);
+  if(game.resumePlaying&&game.phase==='mass')setPlaying(true);
 }
 function initialiseGame(){
   if(!scene){
@@ -2355,12 +2408,13 @@ function initialiseGame(){
     const rate=$('rate');
     if(![...rate.options].some(option=>option.value===slider.value))rate.add(el('option',{value:slider.value,textContent:slider.value+'x'}));
     rate.value=slider.value;
-    $('speedValue').textContent=slider.value+'x';
+    syncSpeed();
   };
-  $('rate').addEventListener('change',()=>{slider.value=$('rate').value;$('speedValue').textContent=$('rate').value+'x';});
+  $('rate').addEventListener('change',syncSpeed);
   $('play3d').addEventListener('click',event=>{
     if(game.phase!=='mass'){event.stopImmediatePropagation();toast(game.phase==='setup'?'Choose a role first.':'The clock starts when Mass begins.');}
   },true);
+  document.addEventListener('visibilitychange',restartQuestionFrame);
   document.addEventListener('keydown',event=>{
     if(event.key==='Escape'&&PathView.isOpen()){PathView.close();event.preventDefault();return;}
     if(event.key==='Escape'&&!$('breviaryModal').hidden){closeBreviary();event.preventDefault();return;}

@@ -33,6 +33,9 @@ const ACTORS={
   FM:{name:'Member of the family',fill:'#4a4f5c',stroke:'#1f2229',r:9,txt:'#fff',only:'funeral'},
 };
 
+// The reverence on arriving and leaving when the tabernacle is in the sanctuary, as in this church (GIRM 274).
+const TABERNACLE_REVERENCE='genuflects to the tabernacle';
+
 // ---------- the rite: steps ----------
 const STEPS=[
 // ===== INTRODUCTORY RITES =====
@@ -43,13 +46,13 @@ const STEPS=[
      L:M([[500,310],[420,262]],.1,.72),D:M([[500,310],[470,250]],.13,.8),P:M([[500,310],[530,250]],.16,.86)},
  say:[['ppl','♪ Entrance Chant ♪',.03,1]],smoke:[['T',0,1]]},
 {part:'Introductory Rites',title:'Reverence to the Altar',dur:11,posture:'stand',
- text:'At the altar the Priest, the Deacon and the ministers make a profound bow. The cross bearing the figure of Christ crucified is set up near the altar, and the candles are placed by it. The Deacon lays the Book of the Gospels on the altar. Then the Priest and Deacon venerate the altar with a kiss.',
- ref:'Order of Mass 1; GIRM 49, 117, 122–123, 173',
+ text:'The tabernacle is in the sanctuary, so the Priest and the ministers genuflect on reaching it; where it stands elsewhere they make a profound bow to the altar. Those who carry the cross or candles bow their heads instead. The Deacon carries the Book of the Gospels, so he omits the sign of reverence, goes up to the altar and lays it there. The cross bearing the figure of Christ crucified is set up near the altar, and the candles are placed by it. Then the Priest and Deacon venerate the altar with a kiss.',
+ ref:'Order of Mass 1; GIRM 49, 117, 122–123, 173, 274',
  mv:{X:[M([[670,142]],.15,.33),M([[705,100],[640,55]],.45,.72)],C1:[M([[392,152]],.15,.33),M([[392,92],[680,55]],.45,.8)],
      C2:[M([[612,152]],.15,.33),M([[720,90],[720,55]],.45,.75)],T:M([[640,215]],.2,.4),L:M([[420,296],[420,322]],.25,.5),
      D:[M([[490,214]],.22,.34),M([[375,214],[375,122],ALT_D],.5,.8)],P:M([[625,240],[625,122],ALT_P],.42,.8)},
  props:{cross:[{at:[670,126],a:.33,b:.38}],cand1:[{at:[388,140],a:.33,b:.38}],cand2:[{at:[612,140],a:.33,b:.38}],gospels:[{at:[500,176],a:.35,b:.42}]},
- acts:{P:[['profound bow',0,.2],['kisses the altar',.82,1]],D:[['profound bow',0,.2],['lays the Book on the altar',.34,.44],['kisses the altar',.82,1]],L:[['profound bow',0,.2]],X:[['sets up the cross',.33,.42]]},
+ acts:{P:[[TABERNACLE_REVERENCE,0,.2],['kisses the altar',.82,1]],D:[['lays the Book on the altar',.34,.44],['kisses the altar',.82,1]],L:[[TABERNACLE_REVERENCE,0,.2]],X:[['sets up the cross',.33,.42]]},
  say:[['ppl','♪ Entrance Chant ♪',0,1]],smoke:[['T',0,1]]},
 {part:'Introductory Rites',title:'Incensing the Cross and Altar',dur:11,posture:'stand',
  text:'If incense is used, the Priest puts some into the thurible and blesses it with the Sign of the Cross, saying nothing. He incenses the cross, then walks around the altar incensing it.',
@@ -174,7 +177,7 @@ const STEPS=[
  acts:{P:[['incenses the offerings',.15,.3],['incenses the cross',.3,.38],['incenses the altar',.4,.62]],D:[['incenses the Priest',.62,.67],['incenses the people',.8,.9]]},
  smoke:[['T',0,.15],['P',.15,.62],['D',.62,.91],['T',.91,1]]},
 {part:'Liturgy of the Eucharist',title:'Washing of Hands',dur:10,posture:'stand',
- text:'Standing at the side of the altar, the Priest washes his hands, saying a prayer quietly.',
+ text:'Standing at the side of the altar, the Priest washes his hands, saying a prayer quietly. The people stay seated until "Pray, brethren", unless they have already stood to be incensed.',
  ref:'Order of Mass 28; GIRM 76, 145',
  mv:{P:[M([[600,122]],0,.2),M([ALT_P],.76,.9)],T:M([[760,100],[760,55]],0,.4),S:[M([[850,105]],0,.08),M([[642,126]],.12,.3),M([[850,105]],.72,.88),M([[805,78]],.92,1)]},
  props:{ewer:[{by:'S',t:.09},{at:[850,144],a:.88,b:.92}]},
@@ -296,11 +299,11 @@ const STEPS=[
  smoke:[['T',.6,1]],
  say:[['D','Go forth, the Mass is ended.',.05,.25],['ppl','Thanks be to God.',.27,.42],['ppl','♪ (a closing hymn is customary) ♪',.6,1]]},
 {part:'Concluding Rites',title:'Recession',dur:13,posture:'stand',
- text:'After a profound bow with the ministers, the Priest leaves with them, in much the same way as the entrance procession.',
- ref:'GIRM 90, 169, 186',
+ text:'The Priest and the ministers make the same reverence as at the beginning: they genuflect, because the tabernacle is in the sanctuary (elsewhere, a profound bow to the altar). Then they leave, in much the same way as the entrance procession.',
+ ref:'GIRM 90, 169, 186, 274',
  mv:{P:[M([[625,122],[625,250],[530,250]],0,.26)],D:[M([[375,122],[375,250],[470,250]],0,.26)],X:M([[640,265]],0,.22),C1:M([[360,265]],0,.22),C2:M([[690,265]],0,.22),T:M([[740,265]],0,.2),
      },
- acts:{P:[['profound bow',.3,.42]],D:[['profound bow',.3,.42]],X:[['',.3,.42]],L:[['profound bow',.3,.42]]},
+ acts:{P:[[TABERNACLE_REVERENCE,.3,.42]],D:[[TABERNACLE_REVERENCE,.3,.42]],X:[['',.3,.42]],L:[[TABERNACLE_REVERENCE,.3,.42]]},
  say:[['ppl','♪ Closing hymn ♪',0,1]],smoke:[['T',0,1]]},
 ];
 // exit paths for the recession (staggered)

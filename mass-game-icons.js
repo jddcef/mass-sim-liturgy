@@ -73,6 +73,7 @@ const GAME_ICON_PATHS={
   captions:'M4 5h16v14H4z M9 11h6 M9 15h3',
   sliders:'M4 6h16 M4 12h16 M4 18h16 M8 4v4 M15 10v4 M10 16v4',
   layout:'M3 4h18v16H3z M3 9h18 M9 9v11',
+  gamepad:'M7 8h10a4 4 0 0 1 4 4l1 4a2.3 2.3 0 0 1-4 1.5L16 15H8l-2 2.5A2.3 2.3 0 0 1 2 16l1-4a4 4 0 0 1 4-4z M8 10v3 M6.5 11.5h3 M15.5 11h.01 M17.5 12.5h.01',
   star:'M12 3l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.8 6.2 20.9l1.1-6.5-4.7-4.6 6.5-.9z',
   tree:'M12 2l4 6h-2l4 5h-2.500l4 5H4.500l4-5H6l4-5H8z M12 18v4',
   home:'M3 11l9-8 9 8 M5 10v10h14V10 M10 20v-6h4v6'

@@ -133,6 +133,28 @@ vm.runInContext(`
       }
     }
   }
+  // The same holds for everything else: nothing changes place by itself, for whoever takes it up or puts it down goes there.
+  // Not yet on Good Friday, where the Cross, the candles and the Blessed Sacrament are still brought in without a bearer.
+  const HANDLED=1.65;
+  for(const [name,positions] of Object.entries(LAYOUTS)){
+    churchLayout=structuredClone(positions);
+    for(const request of [five,three,{...five,emhc:true,bothKinds:true},{serverCount:2,deacon:true,lector:true},{serverCount:1,deacon:false,lector:true},{serverCount:0,deacon:false,lector:false},
+      ...['nativity','holyThursday','palmSunday'].map(id=>({...five,[id]:true}))]){
+      scenario=buildScenario(request);
+      STEPS.forEach((step,i)=>{for(const thing of ['bread','wine','chalice','corporal','missal','ciborium','ciborium2']){
+        let last=starts[i].props[thing];
+        for(const event of step.props?.[thing]||[]){
+          if(event.hide!==undefined){last={...last,h:event.hide};continue;}
+          const at=event.at?event.a:event.t,spot=state=>state.by?walkSpot(i,state.by,at):propSpot(thing,state.at);
+          if(!last.h&&(last.by||event.by)&&last.by!==event.by){
+            const apart=metresApart(spot(last),spot(event));
+            assert.ok(apart<HANDLED,'the '+thing+' goes '+apart.toFixed(1)+' m from '+(last.by||last.at)+' to '+(event.by||event.at)+' at '+at+' in '+step.title+', '+name+' '+JSON.stringify(request));
+          }
+          last={...event,h:last.h};
+        }
+      }});
+    }
+  }
   // On Holy Thursday the thurifer, or the one server of a small team who does this too, carries the thurible before the Blessed
   // Sacrament. In every layout the thurifer keeps clear of the Priest and the others, and walks behind the cross and before the Priest.
   for(const [name,positions] of Object.entries(LAYOUTS))for(const serverCount of [1,2,3,4,5])for(const deacon of [true,false]){

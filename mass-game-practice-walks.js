@@ -8,12 +8,13 @@ Object.assign(PracticeGames,(()=>{
   const COLOUR_NAMES={green:'Green',purple:'Violet',white:'White',red:'Red',rose:'Rose'};
 
   // ---------- MG07: Route rehearsal ----------
+  // Drawing or arrow buttons: changed during play, and kept for the next round.
+  let steps=false;
   const routes={
-    how:['Read where to go. A flag marks the place.','Put your finger on the person and draw the way along the floor.','Keep to the aisles. Go round the benches, the furniture and anyone in the way.'],
+    how:['Read where to go. A flag marks the place.','Put your finger on the person and draw the way along the floor.','Keep to the aisles. Go round the benches, the furniture and anyone in the way.','Rather not draw? Tap \u201CUse arrows\u201D.'],
     note:'This is a training church. Learn the ways through your own church by walking them before Mass.',
-    option:{label:'How do you want to steer?',value:'draw',values:[['draw','Draw the way'],['steps','Arrow buttons']]},
     start(c){
-      const S=c.S,V=S.V,errands=practiceRouteRound(c.seed),steps=c.option==='steps',tall=S.size.h-S.free.t-S.free.b>S.size.w-S.free.l-S.free.r;
+      const S=c.S,V=S.V,errands=practiceRouteRound(c.seed),tall=S.size.h-S.free.t-S.free.b>S.size.w-S.free.l-S.free.r;
       // The floor is drawn longer on an upright phone, so that it fills the screen.
       const K=.0125,D=tall?.0195:.0125;
       const X=x=>(x-500)*K,Z=y=>(y-455)*D,plan=p=>[p.x/K+500,p.z/D+455],at=p=>V(X(p[0]),0,Z(p[1]));
@@ -91,14 +92,19 @@ Object.assign(PracticeGames,(()=>{
         for(const [id,w] of Object.entries(walkers))w.root.visible=id===e.who;
         me=walkers[e.who];home();
         obstacle(e.extra);flag.position.copy(at(e.to));goalSpot.target.copy(at(e.to)).setY(1.75);goalSpot.say(e.place);
-        startRing.position.copy(at(e.from)).setY(.05);startRing.visible=!steps;cross.visible=false;drawWay([],'#1e569c');
+        startRing.position.copy(at(e.from)).setY(.05);cross.visible=false;drawWay([],'#1e569c');
         c.progress(index,errands.length);ask();
       }
       function ask(){
-        const e=errands[index];
-        c.task(e.task,e.extra?e.extra.note:steps?'Use the arrows to walk there.':'Draw the way to the flag.');
-        if(steps)c.dock([['\u25C0','Left',-1,0],['\u25B2','Up',0,-1],['\u25BC','Down',0,1],['\u25B6','Right',1,0]].map(([text,aria,dx,dy])=>({text,aria,act:()=>step(dx,dy)})),{columns:4});
-        else c.dock([{text:'Show me the way',act:()=>showWay(true)}]);
+        const e=errands[index];startRing.visible=!steps;
+        c.task(e.task,(e.extra?e.extra.note+' ':'')+(steps?'Use the arrows to walk there.':'Draw the way to the flag.'));
+        if(steps)c.dock([['\u25C0','Left',-1,0],['\u25B2','Up',0,-1],['\u25BC','Down',0,1],['\u25B6','Right',1,0]].map(([text,aria,dx,dy])=>({text,aria,act:()=>step(dx,dy)})).concat({text:'Draw instead',kind:'wide',act:()=>steer(false)}),{columns:4});
+        else c.dock([{text:'Use arrows',act:()=>steer(true)},{text:'Show me the way',act:()=>showWay(true)}]);
+      }
+      // Changing over starts this way again from the blue ring.
+      function steer(arrows){
+        if(stage!=='draw')return;
+        steps=arrows;path=null;cross.visible=false;drawWay([],'#1e569c');c.say('');home();ask();
       }
       function walk(way,then){
         me.go(way.slice(1).map(p=>[X(p[0]),0,Z(p[1])]),()=>{me.set('stand');then();},3.1);
@@ -233,7 +239,7 @@ Object.assign(PracticeGames,(()=>{
       // He turns round once, and comes back wearing it.
       function spin(change){
         let done=false;const base=0;
-        S.tween(760,k=>{const a=base+k*Math.PI*2;for(const p of Object.values(looks)){p.root.rotation.y=a;p.dirty=true;}stole.rotation.y=a;if(k>.5&&!done){done=true;change();S.burst(V(0,1.2,1.1),undefined,14);}});
+        S.tween(760,k=>{const a=base+k*Math.PI*2;for(const p of Object.values(looks)){PeopleModels.turnTo(p.figure,a);p.dirty=true;}stole.rotation.y=a;if(k>.5&&!done){done=true;change();S.burst(V(0,1.2,1.1),undefined,14);}});
       }
       function next(){
         index++;first=true;busy=false;
@@ -267,7 +273,7 @@ Object.assign(PracticeGames,(()=>{
   // ---------- MG17: Carry the candle ----------
   const candle={
     how:['You carry the candle on the left of the cross. Hold \u201CWalk\u201D to walk, and let go to slow down.','Stay on the green carpet, level with the cross.','When a draught blows, hold \u201CShield\u201D to cup your hand round the flame.'],
-    note:CALM_NOTE+' In the procession the cross goes between two lighted candles (GIRM 120b).',
+    caution:CALM_NOTE,note:CALM_NOTE+' In the procession the cross goes between two lighted candles (GIRM 120b).',
     option:paceOption(),
     start(c){
       const S=c.S,V=S.V,still=c.option==='assisted';
