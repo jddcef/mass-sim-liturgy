@@ -199,9 +199,9 @@ const PracticeStage=(()=>{
     }
 
     // ---------- people ----------
-    function person({role='',vest='lay',colour,seed='x',x=0,z=0,turn=0,scale=1,child=false}){
+    function person({role='',vest='lay',colour,seed='x',x=0,z=0,turn=0,scale=1,child=false,app=null}){
       const level=peopleLevel||PeopleDetail.level();
-      const figure=PeopleModels.createFigure({app:PeopleModels.appearance({seed:'practice-'+seed,role,vest,colour,child}),
+      const figure=PeopleModels.createFigure({app:app||PeopleModels.appearance({seed:'practice-'+seed,role,vest,colour,child}),
         level:level.blocks?PeopleModels.levels.simple:level,castShadow:true});
       const p={figure,root:figure.root,posture:'stand',action:'',orans:false,extra:{},holding:{},plan:null,dirty:true,route:[],speed:1.5,pace:0,striding:false,
         hold(items){

@@ -1649,7 +1649,8 @@ const PRACTICE_GAMES=[
   ['MG10','Swing the thurible'],['MG11','Light the candle'],['MG12','Light the charcoal for the thurible'],
   ['MG13','At the altar'],['MG14','Ring the tower bells'],['MG15','Colour of the day'],
   ['MG16','Ring the altar bell'],['MG17','Carry the candle'],
-  ['MG18','Build the nativity scene'],['MG19','Decorate the Christmas tree']
+  ['MG18','Build the nativity scene'],['MG19','Decorate the Christmas tree'],
+  ['MG25','Dress the altar servers']
 ];
 const PRACTICE_GAME_META={
   MG01:{id:'MG01',category:'orientation',categoryLabel:'Church & Order',icon:'church',modeLabel:'Explore',tagline:'Fly around the church and find what you are asked for.'},
@@ -1670,7 +1671,8 @@ const PRACTICE_GAME_META={
   MG16:{id:'MG16',category:'sound',categoryLabel:'Bells & Music',icon:'bell',modeLabel:'Right moment',tagline:'Watch the Priest and ring at just the right moment.'},
   MG17:{id:'MG17',category:'handson',categoryLabel:'Virtual Coordination',icon:'candle',modeLabel:'Keep pace',tagline:'Walk beside the cross and keep your flame alight.'},
   MG18:{id:'MG18',category:'christmas',categoryLabel:'Christmas',icon:'star',modeLabel:'Build it',tagline:'Set out the crib from Advent to the Epiphany.'},
-  MG19:{id:'MG19',category:'christmas',categoryLabel:'Christmas',icon:'tree',modeLabel:'Create',tagline:'Hang the signs of the Bible story, then light the tree.'}
+  MG19:{id:'MG19',category:'christmas',categoryLabel:'Christmas',icon:'tree',modeLabel:'Create',tagline:'Hang the signs of the Bible story, then light the tree.'},
+  MG25:{id:'MG25',category:'preparation',categoryLabel:'Preparation & Care',icon:'vestment',modeLabel:'Dress up',tagline:'Tie the cincture, straighten the albs and check the whole group.'}
 };
 function practiceHandsOn(id,mode,seed){
   if(!['MG10','MG11','MG12'].includes(id)||!['standard','slow','assisted'].includes(mode))
@@ -2787,6 +2789,133 @@ function practiceTreeResult({signs=[],hung=[],gift=null}){
   if(gift)details.push({correct:gift.correct,text:PRACTICE_TREE_GIFT.why,ref:PRACTICE_TREE_GIFT.ref});
   return {correct:signs.filter(s=>s.correct).length+spread+Number(!!gift?.correct),total:signs.length+3+(gift?1:0),details};
 }
+// ---------- MG25: Dress the altar servers ----------
+// What can be out of order, where it is seen, and the steps that put it right.
+const PRACTICE_DRESS_FAULTS={
+  alb:{place:'alb',name:'The alb is not on yet',steps:['alb'],why:'The alb goes on over everyday clothes.',ref:'GIRM 119, 336'},
+  neck:{place:'neck',name:'Everyday clothes show at the neck',steps:['neck'],why:'Everyday clothes should not show at the neck of the alb. Where they do, an amice is worn.',ref:'GIRM 336'},
+  twist:{place:'alb',name:'The alb sits crooked',steps:['twist'],why:'The alb hangs evenly all round.'},
+  sleeve:{place:'sleeves',name:'One sleeve is pushed up',steps:['sleeve'],why:'Both sleeves reach the wrists.'},
+  tie:{place:'cincture',name:'The cincture is not tied',steps:['middle','fold','round','thread','snug','side'],why:'The alb is tied at the waist with a cincture, unless it is made to fit without one.',ref:'GIRM 119, 336'},
+  loose:{place:'cincture',name:'The cincture is loose',steps:['snug'],why:'So the cincture does not slip down during Mass.'},
+  side:{place:'cincture',name:'The knot is in the wrong place',steps:['side'],why:'The tassels hang at one side, and at the same side for everyone.'},
+  long:{place:'hem',name:'The alb is too long',steps:['long'],why:'The hem ends just above the shoes, so that nobody trips on the steps.'},
+  hair:{place:'hair',name:'Long hair hangs loose',steps:['gather','band'],why:'Long hair is tied back. It stays clear of the candles and out of the eyes.'}
+};
+const PRACTICE_DRESS_PLACES=[['hair','Hair','neat'],['neck','Neck','neat'],['alb','Alb','straight'],['sleeves','Sleeves','even'],['cincture','Cincture','well tied'],['hem','Hem','just right']];
+// The cincture is doubled and tied with a girth hitch, as servers commonly do.
+const PRACTICE_DRESS_TIE=[
+  {id:'middle',move:'Make the tassels level',task:'Make the two tassels level.',detail:'The cord hangs over the hand. Pull one end: when both hang level, the hand holds the middle.'},
+  {id:'fold',move:'Fold the loop over',task:'Fold the loop down over the cord.',detail:'That makes two small loops, side by side.'},
+  {id:'round',move:'Take the tassels round the waist',task:'Take the tassels round the waist.',detail:'The loops stay in front. The tassels go round the back and come to the front again.'},
+  {id:'thread',move:'Pass the tassels through the loops',task:'Pass both tassels through the two loops.',detail:''},
+  {id:'snug',move:'Pull it snug',task:'Pull the tassels until the cincture sits snug.',detail:'It should not slip, and it should not pinch.'},
+  {id:'side',move:'Slide the knot to the side',task:'Slide the knot to the side.',detail:'The tassels hang beside the leg, not in the middle.'}
+];
+// Steps with a right measure. right: what counts as right; below and above: what is said otherwise.
+const PRACTICE_DRESS_MEASURE={
+  middle:{range:[-.3,.3],right:[-.035,.035],below:'The tassel on the left hangs lower.',above:'The tassel on the right hangs lower.',words:['Left is lower','Level','Right is lower'],good:'Level. The hand holds the middle of the cord.'},
+  twist:{range:[-.9,.9],right:[-.09,.09],below:'A little more to the right.',above:'A little more to the left.',words:['Too far left','Straight','Too far right'],good:'Straight, from the chin to the hem.'},
+  snug:{range:[.2,1.3],right:[.85,1.04],below:'Still loose. It would slip down during Mass.',above:'That pinches. Let it out a little.',words:['Loose','Snug','Too tight'],good:'Snug, and still easy to breathe.'},
+  side:{range:[-1.3,1.3],right:[.45,.85],below:'A little more to the side.',above:'That is too far round.',words:['Not yet','At the side','Too far'],good:'The knot is at the side, and the tassels hang beside the leg.'},
+  long:{range:[-.1,1.7],right:[.82,1.16],below:'The hem still reaches the shoes.',above:'Now it is too short.',words:['Too long','Just right','Too short'],good:'The extra cloth falls over the cincture.'}
+};
+const PRACTICE_DRESS_NAMES=['Thandi','Liam','Naledi','Daniel','Grace','Sipho','Amahle','Peter','Zinhle','Joseph','Lerato','Michael'];
+// Four servers: one in everyday clothes, one with the cincture in the hand, one untidy and one who is ready.
+// Somebody always has long hair that hangs loose. The one who still has to dress stands at the end, beside the alb.
+function practiceDressRound(seed){
+  const random=seededRandom(seed+'|dress'),names=shuffled(PRACTICE_DRESS_NAMES,random),pick=list=>list[Math.floor(random()*list.length)];
+  const lists=[['alb','twist','tie'],['tie',pick(['sleeve','neck'])],[pick(['loose','side']),'long'],[]];
+  const loose=Math.floor(random()*3);lists[loose].push('hair');
+  const servers=lists.map((faults,i)=>{
+    const sign=random()<.5?-1:1;
+    return {name:names[i],faults,long:i===loose||i===3&&random()<.6,sex:random()<.5?'female':'male',size:.8+random()*.13,arm:sign,
+      start:{middle:-sign*(.11+random()*.12),twist:sign*(.38+random()*.2),snug:.35+random()*.12,side:-(.15+random()*.5),long:0}};
+  });
+  return [...shuffled(servers.slice(1),random),servers[0]];
+}
+// Is it right? at: -1 not far enough, 0 right, 1 too far.
+function practiceDressJudge(step,value){
+  const m=PRACTICE_DRESS_MEASURE[step],at=value<m.right[0]-1e-9?-1:value>m.right[1]+1e-9?1:0;
+  return {right:!at,at,word:m.words[at+1],said:at<0?m.below:at>0?m.above:m.good};
+}
+// What can be put right at a place now. The hem is measured only once the cincture is tied, and nothing before the alb is on.
+function practiceDressAt(faults,place){
+  const here=faults.find(f=>PRACTICE_DRESS_FAULTS[f].place===place);
+  if(faults.includes('alb')&&place!=='alb'&&place!=='hair')return {wait:'First the alb.'};
+  if(here==='long'&&faults.some(f=>f==='tie'||f==='loose'))return {wait:'First the cincture, then the hem.'};
+  return here?{fault:here}:{};
+}
+// Without hints the player says what comes next in tying: the right step among three.
+function practiceDressChoices(step,seed){
+  const random=seededRandom(seed+'|tie|'+step),others=shuffled(PRACTICE_DRESS_TIE.filter(s=>s.id!==step),random).slice(0,2);
+  return shuffled([PRACTICE_DRESS_TIE.find(s=>s.id===step),...others],random).map(s=>s.id);
+}
+function practiceDressResult(marks){
+  return {correct:marks.filter(m=>m.correct).length,total:marks.length,details:marks};
+}
+// The cincture as two strands, each a line of points from the middle of the cord to its tassel, in the figure's own
+// space (metres, the figure faces +z; angle 0 is the front, a quarter turn is its left side).
+// m: {off: how far the middle is from the hand, fold 0..1, at: 0 in the hand .. 1 at the waist, round 0..1, thread 0..1,
+// snug 0..1.3, side: the angle of the knot}. shape: {y: height of the waist, half: half the length of the cord,
+// hold: the hand, waist(angle), robe(angle, y): how far out the alb is}.
+// The cord keeps its length in every state: what the loops and the waist do not need hangs down.
+function practiceDressCord(m,shape){
+  const mix=(a,b,k)=>a+(b-a)*k,smooth=k=>{k=Math.max(0,Math.min(1,k));return k*k*(3-2*k);},TAU=Math.PI*2;
+  const snug=Math.min(1,m.snug),pinch=Math.max(0,m.snug-1),slack=.028*(1-snug)-.03*pinch,yw=shape.y-.05*(1-snug)*smooth(m.round);
+  const H=mix(.2,.105,smooth(snug)),phi=m.side,r=a=>shape.waist(a)+.012+slack,near=r(phi);
+  const at=smooth(m.at),turn=Math.PI/2*smooth(m.round/.12),c=Math.cos(turn),s=Math.sin(turn);
+  const face=phi*at,side=[Math.cos(face),0,-Math.sin(face)],out=[Math.sin(face),0,Math.cos(face)];
+  const C=[mix(shape.hold[0],Math.sin(phi)*near,at),mix(shape.hold[1],yw,at),mix(shape.hold[2],Math.cos(phi)*near,at)+.12*Math.sin(Math.PI*at)];
+  // u: away from where the strands leave; v: across; n: towards the viewer.
+  const place=(u,v,n)=>[0,1,2].map(i=>C[i]+side[i]*(u*s+v*c)+out[i]*n+(i===1?u*c-v*s:0));
+  const BIGHT=[[1,0],[.985,.012],[.94,.024],[.86,.033],[.75,.038],[.62,.04],[.5,.04],[.36,.037],[.2,.028],[.08,.016],[0,.011]];
+  const gap=mix(.032,.014,smooth(snug)),fold=Math.PI*Math.max(0,Math.min(1,m.fold));
+  const wide=mix(1,.62,smooth(snug)),reach=(H/2+.045)/near,wrap=m.round*(TAU-reach);
+  const lay=(a,y,more=0)=>{const k=shape.robe(a,y)+.012+more;return [Math.sin(a)*k,Math.max(.014,y),Math.cos(a)*k];};
+  return [-1,1].map(k=>{
+    const line=BIGHT.map(([q,v])=>{
+      const u=q*H;if(u<=H/2)return place(u,k*v*wide,0);
+      const d=u-H/2;return place(H/2+d*Math.cos(fold),k*v*wide,Math.sin(fold)*d+gap*smooth(m.fold)*smooth(d/(H*.16)));
+    });
+    // Round the waist, away from the loops.
+    const steps=Math.ceil(wrap/.09);
+    for(let i=1;i<=steps;i++){const a=phi-wrap*i/steps,q=r(a)+.002*k;line.push([Math.sin(a)*q,yw-k*.007,Math.cos(a)*q]);}
+    let long=0;for(let i=1;i<line.length;i++)long+=Math.hypot(...line[i].map((v,j)=>v-line[i-1][j]));
+    const whole=shape.half+k*m.off,tail=Math.max(.02,shape.half-long),end=line[line.length-1];
+    // Straight down from the hand; at the waist it lies on the alb. What is too long lies on the floor.
+    const from=phi-wrap,bend=tail*(1-smooth(m.thread)),low=Math.max(.014,end[1]-bend),lies=smooth(m.round/.3);
+    const down=y=>{const p=lay(from,y,.004);return [mix(end[0]+k*.004,p[0],lies),p[1],mix(end[2]+.004,p[2],lies)];};
+    for(let i=1;i<=12;i++)line.push(down(mix(end[1],low,i/12)));
+    if(m.thread<=0){const p=line[line.length-1],a=mix(k*.4,from,lies);line.push([p[0]+Math.sin(a)*2,.014,p[2]+Math.cos(a)*2]);}
+    else{
+      // Up again beside the loops, through both of them and down: the less hangs in the bend, the further it is through.
+      const up=phi+(H/2+.018)/near,mid=phi+(H*.27+k*.006)/near;
+      const over=(a,y,n)=>{const q=near+n;return [Math.sin(a)*q,yw+y,Math.cos(a)*q];};
+      for(let i=0;i<=12;i++)line.push(lay(up,mix(low,yw,i/12),.03+.012*Math.sin(Math.PI*i/12)));
+      line.push(over(mix(up,mid,.35),.05,.034),over(mid,.062,.026),over(mid,.03,gap*.5),over(mid,0,gap*.5),over(mid,-.035,gap*.5+.004));
+      for(let y=yw-.07;y>.02;y-=.05)line.push(lay(mid,y,.004+.006*k));
+      const last=lay(mid,.014,1);line.push(last);
+    }
+    return dressEven(line,whole,150);
+  });
+}
+// The first `length` metres of a line, as `count` points at even distances, with its corners rounded.
+function dressEven(line,length,count){
+  const out=[line[0].slice()],step=length/(count-1);
+  let i=1,from=line[0],need=step;
+  while(out.length<count&&i<line.length){
+    const to=line[i],d=Math.hypot(to[0]-from[0],to[1]-from[1],to[2]-from[2]);
+    if(d<need){need-=d;from=to;i++;continue;}
+    from=from.map((v,j)=>v+(to[j]-v)*need/d);out.push(from.slice());need=step;
+  }
+  while(out.length<count)out.push(out[out.length-1].slice());
+  for(let pass=0;pass<4;pass++)for(let j=0;j<3;j++){
+    let before=out[0][j];
+    for(let n=1;n<count-1;n++){const here=out[n][j];out[n][j]=here*.5+(before+out[n+1][j])*.25;before=here;}
+  }
+  return out;
+}
 function practiceStars(correct,total){
   const percent=total>0?correct/total*100:0;
   return percent>=THREE_STAR_PERCENT?3:percent>=TWO_STAR_PERCENT?2:1;
@@ -3581,6 +3710,7 @@ if(typeof module!=='undefined')Object.assign(module.exports,{PRACTICE_STORAGE_KE
   PRACTICE_DESK_CHANNELS,PRACTICE_DESK_MOMENTS,practiceDeskRound,practiceDeskAnswer,
   PRACTICE_CRIB_PLACES,PRACTICE_CRIB_FIGURES,PRACTICE_CRIB_GIFTS,PRACTICE_CRIB_VISITORS,practiceCribRound,practiceCribAnswer,practiceCribGifts,
   PRACTICE_TREE,PRACTICE_TREE_SIGNS,PRACTICE_TREE_GIFTS,PRACTICE_TREE_GIFT,practiceTreeRound,practiceTreeParts,practiceTreeHang,practiceTreeFree,practiceTreeResult,
+  PRACTICE_DRESS_FAULTS,PRACTICE_DRESS_PLACES,PRACTICE_DRESS_TIE,PRACTICE_DRESS_MEASURE,practiceDressRound,practiceDressJudge,practiceDressAt,practiceDressChoices,practiceDressResult,practiceDressCord,
   practiceStars,normalisePracticeRecords,recordPractice});
 if(typeof module!=='undefined')Object.assign(module.exports,{SETUP_CELEBRATION_GROUPS,SETUP_CELEBRATION_FLAGS,SETUP_CORPUS_FLAGS,setupCelebrationFlags,
   TRAILER_REELS,TRAILER_SHOTS,trailerShotsForReel,interpolateTrailerShot,fitTrailerFrame,SETUP_MENU_LAYOUTS,normaliseMenuLayout});

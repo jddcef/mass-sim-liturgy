@@ -65,6 +65,7 @@ Classic scripts load in this order and share globals:
 | `mass-game-practice-bells.js` | Mini-games with sound: MG14 tower bells, MG16 altar bell, MG09 sound desk. |
 | `mass-game-practice-walks.js` | Mini-games about moving and dressing: MG07 route, MG15 colour of the day, MG17 candle. |
 | `mass-game-practice-christmas.js` | Mini-games for Christmas: MG18 nativity scene and MG19 Christmas tree, with their own small figures, joined into few meshes (`bake`). |
+| `mass-game-practice-dress.js` | Mini-game MG25 Dress the altar servers: the figures' own alb moved point by point (`warp`), the cincture from `practiceDressCord`, and locks of hair. |
 | `mass-game-ui.js` | Hover tips, search and index card, feedback dialog. |
 | `feedback-config.js` | `FEEDBACK_ENDPOINT` (empty means offline fallback). |
 | `mass-game.js` | Game controller: setup form, phases, questions, the Missal view, scene extras (sacristy, cupboard, doors). |
@@ -183,7 +184,7 @@ or rebuilding the celebration. Playback, answer time and pending game delays
 pause and the music stops; closing restores the prior setup visibility, camera,
 playback state and music.
 
-All nineteen games are played in 3D on the whole screen. On every screen size:
+All twenty games are played in 3D on the whole screen. On every screen size:
 
 - one instruction line at the top, and the choices as large buttons (54 px high, or
   44 px on a sideways phone) at the bottom or, on a sideways phone, at the right;
@@ -225,6 +226,10 @@ Bible signs in the order of the Bible, or none in **Just decorate**. Three point
 decorating all round (three heights, four sides) and one for the gift for the poor
 (Directory on Popular Piety 109). Taste is never judged: things only keep clear of each
 other. Both games can be played by dragging, by tapping, or with buttons and keys alone.
+MG25 gives a point for each server looked over well, one for calling the group ready only when it is, for each measure that is right without
+going past it (level tassels, straight alb, snug cincture, knot at the side, length of the hem)
+and, with hints off, for each step of tying chosen at the first try. The hem waits for the
+cincture, and everything waits for the alb.
 MG09-MG12, MG14, MG16 and MG17 have Easy (default), Full speed and No timing modes;
 the pace does not cap stars. Games add no animation loops of their own and pause while a card is open.
 Finishing always counts as completion; performance

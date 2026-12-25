@@ -395,3 +395,14 @@ references. An apple for the fruit in Eden, a lily for Mary and a shell for Bapt
 are customs of Christian art, and are described as such. Where a crib stands in the
 church and when it is blessed could not be checked there, so the game does not say.
 The figures, medals and banners were made for this project.
+MG25 follows the General Instruction of the Roman Missal
+[119](https://www.magisterium.com/docs/db52efa7-5906-412d-b27c-ca92e0ce6c86/ref/119)
+(albs or other approved attire for the other ministers, with cincture and amice unless the
+form of the alb makes them unnecessary) and
+[336](https://www.magisterium.com/docs/db52efa7-5906-412d-b27c-ca92e0ce6c86/ref/336)
+(the alb covers everyday clothes at the neck). The knot follows
+[eClergys](https://eclergys.com/blogs/info/how-to-tie-a-cincture), and lifting the alb a little
+over the cincture follows
+[The Clergy Couture](https://theclergycouture.com/blogs/guides/how-to-tie-a-cincture); their words
+and pictures are not used. Tied-back hair, the length of the hem and the side of the knot are
+customs that differ between parishes.

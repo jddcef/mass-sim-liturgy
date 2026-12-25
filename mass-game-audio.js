@@ -237,6 +237,8 @@ const GameAudio=(()=>{
   function squeal(){if(enabled&&ensure()){const now=ctx.currentTime;soft(1870,now,.9,.05,1.06,6000);soft(2810,now+.1,.8,.025,1.04,6000);}}
   let track=null;
   const PROGRESSIONS=[[0,5,7,0],[0,9,5,7],[0,7,9,5],[0,4,5,7],[0,5,9,7]];
+  // Cloth that is pulled straight: a soft rustle, in the range the small speaker of a phone carries.
+  function cloth(){if(enabled&&ensure()){const now=ctx.currentTime+.01;for(const [at,long,gain] of [[0,.16,.3],[.1,.22,.42],[.27,.14,.22]])noiseBurst(now+at,long,1500+at*2600,gain,.6);}}
   function startTrack(name='hymn'){
     stopTrack(.2);
     if(!enabled||!ensure())return;
@@ -276,7 +278,7 @@ const GameAudio=(()=>{
       setTimeout(()=>state.bus.disconnect(),(fade+3)*1000);
     }
   }
-  return {ensure,towerBell,chime,prepareBells,organ,thud,gust,squeal,altarBell,sacristyBell,thurible,silence,unlock,correct,wrong,tick,startTrack,stopTrack,
+  return {ensure,towerBell,chime,prepareBells,organ,thud,gust,squeal,cloth,altarBell,sacristyBell,thurible,silence,unlock,correct,wrong,tick,startTrack,stopTrack,
     get trackPlaying(){return track?.name||null;},
     setEnabled(v){enabled=!!v;if(!enabled)stopTrack(.2);},get enabled(){return enabled;}};
 })();

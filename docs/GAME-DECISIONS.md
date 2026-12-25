@@ -870,3 +870,16 @@ on the left the Priest ended up behind the main altar.
 | R379 | When does the clock of a timed mini-game start? | On the first tap, which does nothing else. The scene is in view, with "Tap to start" and the pace (MG09-MG12, MG17; also MG14 and MG16 when started over). A choice of pace alone no longer needs a card. | A card with instructions | User request |
 | R380 | How does a player start over? | A round arrow beside ? starts a new round with the same choices, without asking. A game may return `restart()` to do it its own way. | A button on the how-to card | User request |
 | R381 | Where does the warning about real flames and vessels stand without the first card? | Under "Tap to start" in the games with fire (MG10-MG12, MG17), and behind the ? button (`caution`). | Only behind the ? button | Developer |
+
+## Round 74: Dress the altar servers
+
+> A new mini game, for dressing up the altar server, and then fixing up the dressing mistakes like when they are untidy, tying the girdle or cinture (it could teach them indirectly how to do it), and straightening the dressing, making them tying up long hair if they come with it loose. The group of them can be checked until all are right.
+
+| # | Question | Choice | Alternatives considered | Source |
+|---|---|---|---|---|
+| R410 | What does a round hold (MG25)? | Four servers: one in everyday clothes, one with the cincture still in the hand, one untidy, and one who is ready, because looking first is part of checking. One of them always has long hair that hangs loose. The cincture is tied twice in a round. | One server at a time; everybody untidy | User request |
+| R411 | How is the cincture tied? | A girth hitch, which servers commonly use: let the cord hang to find its middle, fold the loop over into two small loops, go round the waist from the front, pass both tassels through both loops, pull snug, slide the knot to the side. The game says that parishes differ in the knot and the side. | A slip knot through a single loop; a plain square knot, which comes undone | [eClergys, How to tie a cincture](https://eclergys.com/blogs/info/how-to-tie-a-cincture); [The Clergy Couture](https://theclergycouture.com/blogs/guides/how-to-tie-a-cincture) |
+| R412 | What do the servers wear? | Alb and cincture, as in the rest of the game. The how-to card mentions cassock and surplice. | A choice of vesture | GIRM 119, 336 |
+| R413 | How do cloth, cord and hair move? | They bend under the finger from start to end, and each step begins where the last one ended. The cord keeps its length: tassels that start uneven also hang uneven at the end. | Pictures that change from step to step | Earlier user feedback on movement; developer |
+| R414 | How is dressing children kept modest and kind? | The alb goes on over everyday clothes, and nothing is ever taken off. What is said is about the clothes, never about the person. Any server may have long hair. | Changing clothes | Developer |
+| R415 | What do hints change? | On at first: rings mark what is not right, a word shows when a measure is right, and a finger shows the way. Off: the player finds the faults, judges by eye and says what comes next in tying. There is no timer. | A cover card | User request; developer |
