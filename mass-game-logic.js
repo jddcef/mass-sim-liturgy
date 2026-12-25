@@ -2541,7 +2541,7 @@ function practiceCandleResult(state){
 // ---------- MG22: Late for Mass! ----------
 // A run through three lanes to the church. Everything is measured in metres along the road; lanes are -1, 0 and 1.
 // `low` things can be jumped or passed, `tall` ones only passed. `far` keeps a thing at least that many rows apart.
-const PRACTICE_RUN={rows:28,gap:1.5,lead:24,out:30,spare:6,onTime:4,air:.64,rise:1,clear:.28,body:.3,hold:2.6,speeds:[7.4,7.4,8.7,10],
+const PRACTICE_RUN={rows:28,gap:1.5,lead:26,out:30,spare:6,arrive:4,air:.64,rise:1,clear:.28,body:.3,speed:7.8,faster:1.14,within:.5,levels:8,
   things:{
     dog:{kind:'low',half:.35,where:[0,2],say:'Sorry, Wagter! Go back to sleep.'},
     puddle:{kind:'low',half:.45,where:[0,1,2],row:true,say:'Splash! One wet Sunday sock.'},
@@ -2556,13 +2556,15 @@ const PRACTICE_RUN={rows:28,gap:1.5,lead:24,out:30,spare:6,onTime:4,air:.64,rise
     ostrich:{kind:'tall',half:.4,where:[1,2],far:3,say:'The ostrich was here first.'}
   }};
 const practiceRunStage=(at,length)=>Math.min(2,Math.floor(at/length*3));
-const practiceRunPace=(state,at)=>state.base*(1+.25*Math.max(0,Math.min(1,at/state.length)));
-// level: 0 waits at every obstacle and has no clock, 1 to 3 are quicker and quicker. lessons: the first two
-// obstacles teach moving and jumping, and wait until it is done; the clock stands still meanwhile.
+// The run gets quicker all the way to the church, and each round begins quicker than the last.
+const practiceRunPace=(state,at)=>state.base*(1+PRACTICE_RUN.within*Math.max(0,Math.min(1,at/state.length)));
 function practiceRun(level,seed,lessons=false){
-  if(![0,1,2,3].includes(level))throw new RangeError('Unsupported run');
-  const R=PRACTICE_RUN,random=seededRandom(seed+'|run'),pick=list=>list[Math.floor(random()*list.length)];
-  const base=R.speeds[level],length=R.lead+R.rows*R.gap*base*1.13+R.out,state={base,length};
+  const R=PRACTICE_RUN;
+  if(!Number.isInteger(level)||level<1||level>R.levels)throw new RangeError('Unsupported run');
+  const random=seededRandom(seed+'|run'),pick=list=>list[Math.floor(random()*list.length)];
+  const base=R.speed*Math.pow(R.faster,level-1),between=i=>(R.gap-.06*(level-1))*(1-.18*i/R.rows);
+  let length=R.lead+R.out;for(let i=0;i<R.rows;i++)length+=base*(1+R.within*i/R.rows)*between(i);
+  const state={base,length};
   const rows=[],coins=[],last={};let at=R.lead,way=0,previous='';
   const choose=(kind,i,test=()=>true)=>{
     const stage=practiceRunStage(at,length),fits=([id,t])=>t.kind===kind&&t.where.includes(stage)&&i-(last[id]??-99)>=(t.far||0)&&test(t);
@@ -2591,12 +2593,13 @@ function practiceRun(level,seed,lessons=false){
     if(low)for(const k of [-1,0,1])coins.push({at:at+k*1.05,lane:next,y:1.25-Math.abs(k)*.3});
     else if(i>1&&random()<.6)for(let k=0;k<4;k++)coins.push({at:at-1.5+k*1.15,lane:next,y:.55});
     previous=things[things.length-1].id;rows.push({at,things});way=next;
-    at+=practiceRunPace(state,at)*R.gap;
+    at+=practiceRunPace(state,at)*between(i)*(lesson<0?1:1.25);
   }
-  // The time a faultless run takes, and a little more: three bumps are forgiven, not many.
+  length=state.length=at+R.out;
+  // The time the whole way takes, and a little more.
   let par=0;for(let d=0;d<length;d+=.5)par+=.5/Math.min(practiceRunPace(state,d),3+d*1.2);
-  return {id:'MG22',level,base,length,rows,coins,waits:level===0?R.rows:lessons?2:0,
-    me:0,speed:0,lane:0,x:0,air:-1,next:0,hits:[],marks:[],got:[],stun:0,holding:'',limit:par+R.spare,left:par+R.spare,late:false,done:false,events:[]};
+  return {id:'MG22',level,base,length,rows,coins,me:0,speed:0,lane:0,x:0,air:-1,next:0,brushed:-1,got:[],
+    limit:par+R.spare,left:par+R.spare,crash:null,done:false,events:[]};
 }
 // Where a thing stands across the road when it is `gap` metres ahead: some cross it, and are across in good time.
 function practiceRunX(thing,gap){
@@ -2622,61 +2625,36 @@ function practiceRunTick(state,seconds){
   if(s.air>=0){s.air+=dt;if(s.air>=R.air){s.air=-1;note('land');if(s.again){s.air=0;s.again=false;}}}
   // Lane changes glide; about a fifth of a second for one lane.
   const step=dt*5.4,away=s.lane-s.x;s.x=Math.abs(away)<=step?s.lane:s.x+Math.sign(away)*step;
-  const row=s.rows[s.next],at=lane=>row.things.find(t=>t.lane===lane),kind=t=>R.things[t.id].kind,half=t=>R.things[t.id].half;
-  // Waiting at an obstacle until the player has found the way.
-  s.holding='';
-  if(row&&s.next<s.waits&&!s.hits.includes(s.next)){
-    const mine=at(s.lane);
-    if(mine&&row.at-half(mine)-s.me<R.hold&&row.at>s.me){
-      const v=Math.max(s.speed,1),near=s.air+(row.at-half(mine)-R.body-s.me)/v,far=s.air+(row.at+half(mine)+R.body-s.me)/v;
-      const over=kind(mine)==='low'&&s.air>=0&&near>R.air*.09&&far<R.air*.91;
-      if(!over)s.holding=kind(mine)==='low'?'jump':'side';
-    }else if(!mine&&row.at>s.me){
-      // Still on the way past something tall: that is waited for too.
-      const beside=row.things.find(t=>kind(t)==='tall'&&Math.abs(t.lane-s.x)<.6);
-      if(beside&&row.at-half(beside)-s.me<R.hold)s.holding='moving';
-    }
-  }
-  if(s.holding)return s;
-  if(s.level)s.left-=dt;
-  if(s.stun>0){s.stun=Math.max(0,s.stun-dt);s.speed+=(0-s.speed)*Math.min(1,dt*9);}
-  else s.speed=Math.min(practiceRunPace(s,s.me),s.speed+dt*9);
-  s.me+=s.speed*dt;
+  const row=s.rows[s.next],half=t=>R.things[t.id].half,tall=t=>R.things[t.id].kind==='tall',was=s.me;
+  s.left=Math.max(0,s.left-dt);
+  s.speed=Math.min(practiceRunPace(s,s.me),s.speed+dt*9);s.me+=s.speed*dt;
   const y=practiceRunHeight(s.air);
-  if(row&&!s.hits.includes(s.next)){
-    const hit=row.things.find(t=>Math.abs(row.at-s.me)<half(t)+R.body&&Math.abs(practiceRunX(t,row.at-s.me)-s.x)<.55&&(kind(t)==='tall'||y<R.clear));
-    if(hit){
-      s.hits=[...s.hits,s.next];
-      if(kind(hit)==='tall'){
-        // Never through it: back a little, and round it by the nearest way.
-        const front=s.me<row.at-half(hit)+R.body;
-        s.lane=[-1,0,1].filter(l=>!at(l)||kind(at(l))==='low').sort((a,b)=>Math.abs(a-s.x)-Math.abs(b-s.x)||Number(!!at(a))-Number(!!at(b)))[0];
-        if(front){s.speed=-2.4;s.stun=.6;}else s.speed*=.4;
-      }else s.speed*=.3;
-      note('bump',{thing:hit,row:s.next});
+  if(row&&s.brushed!==s.next){
+    const hit=row.things.find(t=>Math.abs(row.at-s.me)<half(t)+R.body&&Math.abs(practiceRunX(t,row.at-s.me)-s.x)<.5&&(tall(t)||y<R.clear));
+    if(hit&&tall(hit)&&was>row.at-half(hit)-R.body){
+      // Already beside it: the runner only brushes against its side, and is put back.
+      s.brushed=s.next;s.speed*=.7;
+      s.lane=[-1,0,1].filter(l=>!row.things.some(t=>t.lane===l&&tall(t))).sort((a,b)=>Math.abs(a-s.x)-Math.abs(b-s.x))[0];
+      note('brush',{thing:hit});
+    }else if(hit){
+      // Into it: that is the end of this run.
+      s.crash={thing:hit,row:s.next};s.done=true;s.speed=0;note('crash',s.crash);return s;
     }
   }
   const caught=[];
   s.coins.forEach((c,i)=>{if(Math.abs(c.at-s.me)<.6&&Math.abs(c.lane-s.x)<.5&&Math.abs(c.y-(y+.7))<.85&&!s.got.includes(i))caught.push(i);});
   if(caught.length){s.got=[...s.got,...caught];for(const coin of caught)note('coin',{coin});}
-  if(row&&s.me>row.at+Math.max(...row.things.map(half))+R.body){
-    const ok=!s.hits.includes(s.next);s.marks=[...s.marks,ok];note('pass',{row:s.next,ok});s.next++;
-  }
-  if(s.level&&s.left<=0&&!s.late){s.left=0;s.late=true;note('late');}
-  s.left=Math.max(0,s.left);
+  if(row&&s.me>row.at+Math.max(...row.things.map(half))+R.body){note('pass',{row:s.next});s.next++;}
   if(s.me>=s.length)s.done=true;
   return s;
 }
 function practiceRunResult(state){
-  const bonus=state.level?PRACTICE_RUN.onTime:0;
-  return {correct:state.marks.filter(Boolean).length+(state.late?0:bonus),total:state.rows.length+bonus,
-    details:state.late?[{correct:false,text:'Leave home a little earlier next time. A few quiet minutes before Mass help you to pray',ref:'GIRM 45'}]:[]};
+  const R=PRACTICE_RUN,home=!state.crash&&state.done,kind=state.crash&&R.things[state.crash.thing.id].kind;
+  return {correct:state.next+(home?R.arrive:0),total:state.rows.length+R.arrive,
+    details:kind?[{correct:false,text:kind==='low'?'Green means jump: swipe up a moment before you reach it':'Red means go round: swipe left or right in good time'}]:[]};
 }
-// The next run is quicker after three stars, and easier after coming late; the easiest one waits for the player.
-function practiceRunLevel(state){
-  const r=practiceRunResult(state);
-  return state.late?Math.max(0,state.level-1):practiceStars(r.correct,r.total)===3?Math.min(3,state.level+1):state.level;
-}
+// Whoever reaches the church starts the next round quicker.
+const practiceRunLevel=state=>state.done&&!state.crash?Math.min(PRACTICE_RUN.levels,state.level+1):state.level;
 
 // ---------- MG07: Route rehearsal ----------
 // The training church on the simulator's floor plan: [left, top, right, bottom].

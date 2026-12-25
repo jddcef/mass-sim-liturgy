@@ -369,48 +369,56 @@ const G=name=>run(name);
 // MG22: the run to church
 {
   const create=G('practiceRun'),tick=G('practiceRunTick'),act=G('practiceRunAct'),result=G('practiceRunResult'),R=G('PRACTICE_RUN'),stars=G('practiceStars'),level=G('practiceRunLevel');
-  const tall=(row,lane)=>row.things.some(t=>t.lane===lane&&R.things[t.id].kind==='tall'),low=(row,lane)=>row.things.some(t=>t.lane===lane&&R.things[t.id].kind==='low');
-  // A player who looks at the next row only, with `skill` the share of rows they react to.
-  function play(lvl,seed,{skill=1,lessons=false}={}){
-    let s=create(lvl,seed,lessons),t=0,bumps=0,held=0;
+  const is=(row,lane,kind)=>row.things.some(t=>t.lane===lane&&R.things[t.id].kind===kind),tall=(row,lane)=>is(row,lane,'tall'),low=(row,lane)=>is(row,lane,'low');
+  // A player who looks at the next row only, and stops caring after `until` rows.
+  function play(lvl,seed,{until=99,lessons=false,fps=60}={}){
+    let s=create(lvl,seed,lessons),t=0,top=0;const events=[];
     while(!s.done&&t<200){
-      const row=s.rows[s.next],careful=!row||(s.next*7919%100)/100<skill;
-      if(row&&(careful||s.holding)&&!s.hits.includes(s.next)){
-        const gap=row.at-s.me;
-        if(tall(row,s.lane)&&(gap<9||s.holding)){
+      const row=s.rows[s.next];
+      if(row&&s.next<until){
+        const seconds=(row.at-s.me)/Math.max(4,s.speed);
+        if(tall(row,s.lane)&&seconds<.95){
           const want=[-1,0,1].filter(l=>!tall(row,l)).sort((a,b)=>Math.abs(a-s.lane)-Math.abs(b-s.lane))[0];
           s=act(s,want<s.lane?'left':'right');
-        }else if(low(row,s.lane)&&s.air<0&&(gap<s.speed*R.air/2||s.holding))s=act(s,'jump');
+        }else if(low(row,s.lane)&&s.air<0&&seconds<R.air/2)s=act(s,'jump');
       }
-      s=tick(s,1/60);t+=1/60;bumps+=s.events.filter(e=>e.type==='bump').length;held+=Number(!!s.holding);
+      s=tick(s,1/fps);t+=1/fps;top=Math.max(top,s.speed);events.push(...s.events.map(e=>e.type));
     }
-    return {s,t,bumps,held};
+    return {s,t,top,events};
   }
-  for(const lvl of [0,1,2,3])for(let seed=0;seed<25;seed++){
-    const {s,t,bumps}=play(lvl,seed),r=result(s);
-    assert.ok(s.done,'reaches the church');assert.equal(bumps,0,'level '+lvl+' seed '+seed+' can be run without a bump');
-    assert.equal(r.correct,r.total);assert.equal(s.late,false);assert.ok(t>38&&t<65,'takes '+t.toFixed(0)+'s');assert.ok(s.got.length>10,'coins on the way');
-    if(lvl)assert.ok(s.left>4&&s.left<8,'a little time to spare: '+s.left.toFixed(1));
-    assert.equal(level(s),Math.min(3,lvl+1));
-    for(const [i,row] of s.rows.entries()){
-      assert.ok([-1,0,1].some(l=>!tall(row,l)),'never a wall');assert.equal(new Set(row.things.map(x=>x.lane)).size,row.things.length);
-      for(const x of row.things){const d=R.things[x.id];if(d.far)assert.ok(!s.rows.slice(Math.max(0,i-d.far+1),i).some(q=>q.things.some(z=>z.id===x.id)),x.id+' is not seen twice at once');}
+  let last=99;
+  for(let lvl=1;lvl<=R.levels;lvl++){
+    let longest=0;
+    for(let seed=0;seed<25;seed++){
+      const {s,t,top}=play(lvl,seed,{fps:seed%2?60:25}),r=result(s);
+      assert.ok(s.done&&!s.crash,'level '+lvl+' seed '+seed+' can be run to the end');
+      assert.equal(r.correct,r.total);same(r.details,[]);assert.ok(s.got.length>10,'coins on the way');
+      assert.ok(s.left>3,'the clock allows for the whole way: '+s.left.toFixed(1));assert.ok(top>s.base*1.45,'quicker towards the end');
+      assert.equal(level(s),Math.min(R.levels,lvl+1));longest=Math.max(longest,t);
+      for(const [i,row] of s.rows.entries()){
+        assert.ok([-1,0,1].some(l=>!tall(row,l)),'never a wall');assert.equal(new Set(row.things.map(x=>x.lane)).size,row.things.length);
+        for(const x of row.things){const d=R.things[x.id];if(d.far)assert.ok(!s.rows.slice(Math.max(0,i-d.far+1),i).some(q=>q.things.some(z=>z.id===x.id)),x.id+' is not seen twice at once');}
+      }
     }
+    assert.ok(longest<last&&longest<60,'each round is over sooner: '+longest.toFixed(0)+'s');last=longest;
   }
-  // Doing nothing: many bumps, late, but always there in the end.
-  for(let seed=0;seed<10;seed++){
-    const {s,t}=play(1,seed,{skill:0}),r=result(s);
-    assert.ok(s.done&&s.late&&t<110,'late after '+t.toFixed(0)+'s');assert.equal(stars(r.correct,r.total),1);assert.equal(level(s),0);assert.match(r.details[0].ref,/GIRM 45/);
+  // Running into something ends the run at once, whatever it is, and the round stays as quick as it was.
+  for(let seed=0;seed<30;seed++){
+    const {s,events}=play(2,seed,{until:5}),r=result(s);
+    assert.ok(s.crash&&s.done&&s.next>=5&&s.next<28);assert.equal(events.filter(e=>e==='crash').length,1);
+    assert.ok(r.correct<r.total&&r.correct===s.next);assert.equal(level(s),2);assert.match(r.details[0].text,R.things[s.crash.thing.id].kind==='low'?/jump/:/go round/);
+    same(tick(s,1/60),s);
   }
-  // Lessons wait for the player, and the clock waits too.
-  let s=create(1,3,true);for(let i=0;i<600;i++)s=tick(s,1/60);
-  assert.equal(s.holding,'side');const left=s.left;s=tick(s,1/60);assert.equal(s.left,left);
-  s=act(s,'left');for(let i=0;i<600;i++)s=tick(s,1/60);assert.equal(s.holding,'jump');assert.equal(s.hits.length,0);
-  s=act(s,'jump');for(let i=0;i<40;i++)s=tick(s,1/60);assert.equal(s.holding,'');assert.equal(s.marks.length,2);assert.equal(s.hits.length,0);
-  assert.equal(play(1,5,{lessons:true}).bumps,0);
-  // The easiest run waits at every obstacle, so it cannot be too fast for anybody.
-  const slow=play(0,2,{skill:0});assert.equal(slow.bumps,0);assert.ok(slow.held>10);assert.equal(slow.s.late,false);
-  assert.throws(()=>create(4,1),/Unsupported/);
+  // Nothing ever makes the runner wait: without a crash the way gets shorter with every step, also in the first round.
+  {let s=create(1,3,true),before=-1;while(!s.done){s=tick(s,1/60);if(!s.crash)assert.ok(s.me>before);before=s.me;}assert.ok(s.crash&&s.next===0);
+    assert.equal(R.things[create(1,3,true).rows[0].things[0].id].kind,'tall');assert.equal(create(1,3,true).rows[1].things.length,3);}
+  // Swerving into the side of something already beside the runner is only a brush.
+  {
+    let s=create(1,1);s={...s,rows:[{at:40,things:[{lane:1,id:'taxi'}]}],coins:[]};let brushed=0;
+    while(!s.done){if(s.me>39&&s.lane===0&&!brushed)s=act(s,'right');s=tick(s,1/60);brushed+=s.events.filter(e=>e.type==='brush').length;}
+    assert.equal(brushed,1);assert.equal(s.crash,null);assert.equal(s.lane,0);
+  }
+  assert.throws(()=>create(0,1),/Unsupported/);assert.throws(()=>create(9,1),/Unsupported/);
 }
 // MG07: every errand can be walked, and the drawn way is really checked
 {

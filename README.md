@@ -131,8 +131,9 @@ the light bulb switches **Hints** on and off in the games that have them.
   lights, hang the signs of the Bible story, from Adam and Eve to Jesus, decorate it all
   the way round, and light it. **Just decorate** leaves the questions out.
 - **Late for Mass!** (MG22): you overslept. Run down the three lanes to church before the
-  clock runs out: swipe left or right to go round things, and up to jump. It starts on your
-  first tap. Pick up the coins that fell out of your collection envelope.
+  clock runs out: swipe up to jump over what is marked green, and left or right to go round
+  what is marked red. You run faster and faster, and each round is quicker; running into
+  something ends the run. Pick up the coins that fell out of your collection envelope.
 
 The games with timing (MG09-MG12, MG14, MG16 and MG17) open at an **Easy** pace, and
 also offer **Full speed** and **No timing**. Every game works with touch, mouse or

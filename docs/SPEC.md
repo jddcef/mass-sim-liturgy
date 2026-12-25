@@ -226,14 +226,14 @@ Bible signs in the order of the Bible, or none in **Just decorate**. Three point
 decorating all round (three heights, four sides) and one for the gift for the poor
 (Directory on Popular Piety 109). Taste is never judged: things only keep clear of each
 other. Both games can be played by dragging, by tapping, or with buttons and keys alone.
-MG22 is a run of 28 obstacles in three lanes. It starts on the first touch. Low things can be
-jumped or passed, tall ones only passed, and no row is ever closed. A bump costs a little
-time and never ends the run; everyone reaches the church. One point for each obstacle passed
-cleanly and four for being on time. The first two obstacles of the first run wait for the
-player, with the clock standing still. After three stars the next run is quicker, after
-coming late it is easier, and the easiest one (also for reduced motion) has no clock and waits
-at every obstacle. The jokes are about oversleeping and the road, never about the Mass; the
-runner walks in at the church, and a latecomer is told they are still welcome.
+MG22 is a run of 28 obstacles in three lanes. Low things (green plate, arrow sign) can be
+jumped or passed, tall ones (red plate, cross sign) only passed, and no row is ever closed.
+Running into anything ends the run; swerving into the side of something already beside the
+runner is only a brush. The pace rises by half on the way, and each round after an arrival
+begins 14% quicker, up to round 8. Nothing ever waits for the player, and the wish for reduced
+motion changes nothing here. One point for each row passed and four for arriving. The light
+bulb switches the signs; the plates always show. The jokes are about oversleeping and the
+road, never about the Mass; at the church the runner slows to a walk.
 MG09-MG12, MG14, MG16 and MG17 have Easy (default), Full speed and No timing modes;
 the pace does not cap stars. Games add no animation loops of their own and pause while a card is open.
 Finishing always counts as completion; performance

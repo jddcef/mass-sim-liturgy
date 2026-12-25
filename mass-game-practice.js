@@ -140,19 +140,27 @@ const PracticeRoom=(()=>{
     byId('practiceHelp').before(b);
   }
   // A game with a clock (`clock:true`, or a choice of pace) shows its scene and waits for the first tap. That tap
-  // only starts the clock: the game does not get it. The pace can be changed here, and after starting over.
+  // only starts the clock: the game does not get it. A tap on a pace starts at that pace.
   function getReady(me){
     me.waiting=me.paused=true;
     const box=node('div','');box.id='practiceReady';
-    const go=button('',()=>{me.waiting=me.paused=false;box.remove();if(byId('practiceSheet').hidden)byId('practiceTask').focus({preventScroll:true});},'practiceGo');
+    const begin=()=>{if(!me.waiting)return;me.waiting=me.paused=false;box.remove();byId('practiceTask').focus({preventScroll:true});};
+    const go=button('',begin,'practiceGo');
+    // Anywhere below the top bar, also when the finger slides a little, which a phone does not count as a click.
+    // The click that a phone sends after the touch must not reach the buttons underneath.
+    const onPace=event=>event.target.closest('.practiceSegments button');
+    box.addEventListener('pointerup',event=>{if(!onPace(event))begin();});
+    box.addEventListener('touchend',event=>{if(!onPace(event)&&event.cancelable)event.preventDefault();});
     go.append(node('span','Tap to start'));box.append(go);
     const low=node('div','','practiceReadyLow'),pace=questionsOf(me.game).find(q=>q.pace);
     if(pace)low.append(segments(me,pace,value=>{
-      start(me.id,false,{[pace.key]:value});byId('practiceReady')?.querySelector('[data-option="'+value+'"]')?.focus({preventScroll:true});
+      if(value!==me.chosen[pace.key])start(me.id,false,{[pace.key]:value});
+      byId('practiceReady')?.querySelector('.practiceGo').click();
     }));
     if(me.game.caution)low.append(node('p',me.game.caution));
     box.append(low);byId('practiceDock').after(box);go.focus({preventScroll:true});
   }
+  function startNow(){byId('practiceReady')?.querySelector('.practiceGo').click();}
   function segments(me,o,choose){
     const group=node('div','','practiceSegments');
     group.setAttribute('role','group');group.setAttribute('aria-label',o.label);
@@ -281,9 +289,9 @@ const PracticeRoom=(()=>{
     try{localStorage.setItem(PRACTICE_STORAGE_KEY,JSON.stringify(records));}
     catch(error){storageError='Your stars could not be saved: '+error.message;}
     try{window.dispatchEvent(new CustomEvent('practiceRecordsChanged',{detail:{id:me.id,stars:count}}));}catch{}
-    playCue(count===3?'fanfare':'ok');say('');byId('practiceChoices').replaceChildren();
+    playCue(result.cue||(count===3?'fanfare':'ok'));say('');byId('practiceChoices').replaceChildren();
     const missed=(result.details||[]).filter(d=>!d.correct);
-    const parts=[stars(count,'large'),node('h3',count===3?'Excellent!':count===2?'Well done!':'Good practice!'),
+    const parts=[stars(count,'large'),node('h3',result.title||(count===3?'Excellent!':count===2?'Well done!':'Good practice!')),
       node('p',result.correct+' out of '+result.total+(count>best&&best?' \u00B7 a new best':''),'practiceScore')];
     if(result.note)parts.push(node('p',result.note,'practiceScore'));
     if(missed.length){
@@ -292,7 +300,10 @@ const PracticeRoom=(()=>{
       parts.push(node('h4','Worth another look'),list);
     }
     if(storageError)parts.push(node('p',storageError,'practiceWarning'));
-    const row=node('div','','practiceSheetButtons'),again=button('Play again',()=>start(me.id),'primary big');
+    const row=node('div','','practiceSheetButtons'),again=button(result.again||'Play again',()=>{
+      // In a quick game the tap on this button is the first tap as well.
+      start(me.id);if(me.game.quick)startNow();
+    },'primary big');
     row.append(again,button('Other games',menu));parts.push(row);
     sheet('card result','Result: '+count+' of 3 stars',...parts);again.focus({preventScroll:true});
   }
