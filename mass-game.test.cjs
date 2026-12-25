@@ -469,10 +469,46 @@ const G=name=>run(name);
   assert.match(result({hung:all.slice(0,5)}).details[0].text,/5 of its 12 parts/);
 }
 
+// MG24: Parish charades
+{
+  const packs=G('PRACTICE_PARTY_PACKS'),draw=G('practicePartyDraw'),pose=G('practicePartyPose'),tilt=G('practicePartyTilt'),raised=G('practicePartyRaised'),score=G('practicePartyScore'),icons=G('GameIcons').PATHS;
+  const plain=t=>t.normalize('NFD').toLowerCase().replace(/[^a-z ]/g,'');
+  for(const p of packs){
+    assert.ok(icons[p.icon]&&p.about&&p.cards.length>=30,p.id);
+    assert.equal(new Set(p.cards.map(c=>c[0])).size,p.cards.length,p.id+' has every word once');
+    for(const [word,hint] of p.cards){
+      assert.ok(word.length<=36&&hint&&hint.length<=70,word);
+      // Whoever explains may not say the word, so the hint does not either.
+      if(!p.act)for(const part of plain(word).split(' '))if(part.length>3&&!['with','after'].includes(part))
+        assert.ok(!plain(hint).split(' ').includes(part),word+' is not in its own hint');
+    }
+  }
+  const act=packs.find(p=>p.act);
+  assert.ok(!act.cards.some(([w])=>/consecrat|elevat|communion|confess|baptis|crucif|bless|host|chalice|priest/i.test(w)),'nothing sacred is acted');
+  assert.ok(!packs.find(p=>p.id==='mix').cards.some(c=>act.cards.includes(c)));
+  same(draw('bible',new Set(),1),draw('bible',new Set(),1));
+  const first=draw('bible',new Set(),1).slice(0,10).map(c=>c.word),rest=draw('bible',new Set(first),2);
+  same(rest.slice(-10).map(c=>c.word).sort(),[...first].sort(),'words already seen come last');
+  assert.throws(()=>draw('bogus',new Set(),1),/Unknown/);
+  // A phone lying on the table, standing upright, and held sideways on the forehead.
+  const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-9,a+' is '+b);
+  near(pose(0,0).face,1);near(pose(180,0).face,-1);near(pose(90,0).face,0);near(pose(90,0).side,0);
+  near(pose(0,-90).side,1);near(pose(0,90).side,-1);
+  assert.ok(raised(pose(0,-85))&&raised(pose(0,88))&&!raised(pose(90,0))&&!raised(pose(10,-45)));
+  // Each nod counts once, and only after the phone has been upright.
+  let ready=false;const marks=[];
+  for(const face of [.9,.1,-.5,-.7,-.9,-.7,-.5,-.65,-.2,0,.5,.7,.9,.1]){const t=tilt(ready,{side:1,face});ready=t.ready;if(t.mark)marks.push(t.mark);}
+  same(marks,['got','pass']);
+  const s=score([{team:0,got:4},{team:1,got:9},{team:0,got:5}],2,60);
+  same([s.totals,s.even,s.leaders,s.best,s.correct,s.total],[[9,9],false,[0,1],9,8,8]);
+  assert.ok(score([{team:0,got:4},{team:1,got:9}],2,60).even);assert.ok(!score([{team:0,got:1}],3,60).even);
+  same([score([{team:0,got:3}],1,90).correct,score([{team:0,got:3}],1,90).total],[3,12]);
+}
+
 // MG04, MG05, MG08, MG13 and expanded practice metadata
 {
   const games=G('PRACTICE_GAMES'),meta=G('PRACTICE_GAME_META'),icons=G('GameIcons').PATHS;
-  same(games.map(g=>g[0]),['MG01','MG02','MG03','MG04','MG05','MG06','MG07','MG08','MG09','MG10','MG11','MG12','MG13','MG14','MG15','MG16','MG17','MG18','MG19']);
+  same(games.map(g=>g[0]),['MG01','MG02','MG03','MG04','MG05','MG06','MG07','MG08','MG09','MG10','MG11','MG12','MG13','MG14','MG15','MG16','MG17','MG18','MG19','MG24']);
   for(const [id] of games){
     assert.ok(meta[id]&&meta[id].tagline&&meta[id].modeLabel&&!meta[id].duration&&icons[meta[id].icon],id+' metadata and icon exist');
   }

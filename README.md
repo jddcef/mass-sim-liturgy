@@ -77,7 +77,7 @@ universal requirements.
 ### Practice room
 
 Choose **Mini-games** at the top of setup (in every menu layout), or directly
-in the simulator header, for nineteen optional 3D games. Each one fills the whole
+in the simulator header, for twenty optional games, nearly all in 3D. Each one fills the whole
 screen: one line at the top says what to do, and large buttons sit under your
 thumbs at the bottom (or on the right when a phone is held sideways). A game
 that has nothing to ask starts at once; the others open a short **how to play** card
@@ -129,6 +129,10 @@ light bulb switches **Hints** on and off during play in the games that have them
 - **Decorate the Christmas tree** (MG19): swipe to turn the tree and wind on the
   lights, hang the signs of the Bible story, from Adam and Eve to Jesus, decorate it all
   the way round, and light it. **Just decorate** leaves the questions out.
+- **Parish charades** (MG24): a party game for one phone. Hold it sideways on your
+  forehead; your friends explain or act the word on it, and you guess before the time is
+  up. Nod the phone down for **Got it** and tilt it up to **Pass**, or use the two
+  buttons. Eight packs of words, up to four teams, 60 or 90 seconds.
 
 The games with timing (MG09-MG12, MG14, MG16 and MG17) open at an **Easy** pace, and
 also offer **Full speed** and **No timing**. Every game works with touch, mouse or

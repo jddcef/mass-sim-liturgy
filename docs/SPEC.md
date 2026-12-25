@@ -65,6 +65,7 @@ Classic scripts load in this order and share globals:
 | `mass-game-practice-bells.js` | Mini-games with sound: MG14 tower bells, MG16 altar bell, MG09 sound desk. |
 | `mass-game-practice-walks.js` | Mini-games about moving and dressing: MG07 route, MG15 colour of the day, MG17 candle. |
 | `mass-game-practice-christmas.js` | Mini-games for Christmas: MG18 nativity scene and MG19 Christmas tree, with their own small figures, joined into few meshes (`bake`). |
+| `mass-game-practice-party.js`, `mass-game-practice-party.css` | MG24 Parish charades: pages, the big card turned to the long side of the phone, tilt (`deviceorientation`) and wake lock. Cards, tilt rules and score are in `mass-game-logic.js`. |
 | `mass-game-ui.js` | Hover tips, search and index card, feedback dialog. |
 | `feedback-config.js` | `FEEDBACK_ENDPOINT` (empty means offline fallback). |
 | `mass-game.js` | Game controller: setup form, phases, questions, the Missal view, scene extras (sacristy, cupboard, doors). |

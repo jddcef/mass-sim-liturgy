@@ -1649,7 +1649,8 @@ const PRACTICE_GAMES=[
   ['MG10','Swing the thurible'],['MG11','Light the candle'],['MG12','Light the charcoal for the thurible'],
   ['MG13','At the altar'],['MG14','Ring the tower bells'],['MG15','Colour of the day'],
   ['MG16','Ring the altar bell'],['MG17','Carry the candle'],
-  ['MG18','Build the nativity scene'],['MG19','Decorate the Christmas tree']
+  ['MG18','Build the nativity scene'],['MG19','Decorate the Christmas tree'],
+  ['MG24','Parish charades']
 ];
 const PRACTICE_GAME_META={
   MG01:{id:'MG01',category:'orientation',categoryLabel:'Church & Order',icon:'church',modeLabel:'Explore',tagline:'Fly around the church and find what you are asked for.'},
@@ -1670,7 +1671,8 @@ const PRACTICE_GAME_META={
   MG16:{id:'MG16',category:'sound',categoryLabel:'Bells & Music',icon:'bell',modeLabel:'Right moment',tagline:'Watch the Priest and ring at just the right moment.'},
   MG17:{id:'MG17',category:'handson',categoryLabel:'Virtual Coordination',icon:'candle',modeLabel:'Keep pace',tagline:'Walk beside the cross and keep your flame alight.'},
   MG18:{id:'MG18',category:'christmas',categoryLabel:'Christmas',icon:'star',modeLabel:'Build it',tagline:'Set out the crib from Advent to the Epiphany.'},
-  MG19:{id:'MG19',category:'christmas',categoryLabel:'Christmas',icon:'tree',modeLabel:'Create',tagline:'Hang the signs of the Bible story, then light the tree.'}
+  MG19:{id:'MG19',category:'christmas',categoryLabel:'Christmas',icon:'tree',modeLabel:'Create',tagline:'Hang the signs of the Bible story, then light the tree.'},
+  MG24:{id:'MG24',category:'together',categoryLabel:'With Friends',icon:'person',modeLabel:'Party game',tagline:'Hold up the phone and guess the word that your friends explain or act.'}
 };
 function practiceHandsOn(id,mode,seed){
   if(!['MG10','MG11','MG12'].includes(id)||!['standard','slow','assisted'].includes(mode))
@@ -2809,6 +2811,165 @@ function recordPractice(raw,id,stars){
   result.games[id]={completed:Math.min(Number.MAX_SAFE_INTEGER,(previous?.completed||0)+1),
     stars:Math.max(previous?.stars||0,stars)};
   return result;
+}
+
+// ---------- MG24: Parish charades ----------
+// A party game for one phone held on the forehead: the others explain or act the word, the holder guesses. Every
+// card is a word and a short line that helps whoever explains it (the hint). Only everyday things and Bible stories
+// are acted, never the sacraments, the consecration or the Passion.
+const PRACTICE_PARTY_PACKS=[
+  {id:'church',name:'In the church',icon:'church',colour:'#1d5a45',about:'Objects and places',cards:[
+    ['Altar','The table where Mass is offered'],['Ambo','The readings are proclaimed here'],
+    ['Tabernacle','The Blessed Sacrament is kept in it'],['Sanctuary lamp','Its light shows that Christ is present'],
+    ['Chalice','It holds the wine that becomes the Blood of Christ'],['Paten','The plate for the large host'],
+    ['Ciborium','A vessel with a lid, for the people\u2019s hosts'],['Cruets','Two small jugs, water and wine'],
+    ['Corporal','A square cloth laid on the altar'],['Purificator','The small cloth that dries the chalice'],
+    ['Pall','A stiff square that covers the chalice'],['Thurible','It swings and smokes'],
+    ['Incense','Grains that make fragrant smoke'],['Holy water','You bless yourself with it at the door'],
+    ['Baptismal font','Where babies become children of God'],['Easter Candle','Tall, lit from the new fire each year'],
+    ['Crucifix','A cross with the figure of Jesus'],['Monstrance','It shows the Host for adoration'],
+    ['Roman Missal','The big book of the prayers of Mass'],['Lectionary','The book of the readings'],
+    ['Collection basket','It goes from bench to bench'],['Altar bell','A server rings it'],
+    ['Bell tower','You hear it all over town'],['Pew','You sit on it, with everybody else'],
+    ['Kneeler','Soft for the knees, loud when it drops'],['Confessional','Where you tell your sins to a priest'],
+    ['Sacristy','The room where the Priest vests'],['Stained-glass window','Bible stories in coloured light'],
+    ['Stations of the Cross','Fourteen pictures along the walls'],['Organ','Music with pipes and pedals'],
+    ['Hymn book','Number 214, all the verses'],['Rosary beads','Five decades on a string'],
+    ['Alb','The long white robe'],['Stole','A long band round the Priest\u2019s neck'],
+    ['Chasuble','The outer vestment, in the colour of the day'],['Mitre','The Bishop\u2019s tall hat']]},
+  {id:'people',name:'Who is it?',icon:'person',colour:'#234f8f',about:'People who serve the Church',cards:[
+    ['Pope','The Bishop of Rome'],['Bishop','He leads a diocese'],['Cardinal','He may help to choose a pope'],
+    ['Priest','He celebrates Mass'],['Deacon','He proclaims the Gospel at Mass'],
+    ['Altar server','Carries the cross, the candles and the book'],['Thurifer','The server with the incense'],
+    ['Reader','Proclaims the first reading'],['Sacristan','Gets everything ready before Mass'],
+    ['Organist','Plays with hands and feet'],['Choir','They sing together'],['Usher','Welcomes you and shows you a seat'],
+    ['Master of ceremonies','Keeps a big celebration in order'],['Catechist','Teaches the faith'],
+    ['Godparent','Stands beside you at your Baptism'],['Nun','A sister who lives in a convent'],
+    ['Monk','He lives and prays in a monastery'],['Hermit','Lives alone to pray'],
+    ['Missionary','Takes the Gospel to far places'],['Seminarian','He is studying to be a priest'],
+    ['Parish secretary','Answers the phone and knows everybody'],['Bride','Often dressed in white'],
+    ['Baby at a baptism','May cry when the water comes'],['Pilgrim','On a long journey to a holy place'],
+    ['Bell-ringer','Pulls the rope'],['Flower arranger','Makes the church beautiful'],
+    ['Swiss Guard','A soldier at the Vatican in a striped uniform'],['Apostle','One of twelve sent by Jesus'],
+    ['Prophet','Speaks in God\u2019s name'],['Martyr','Died for the faith'],['Guardian angel','Watches over you'],
+    ['Hospital chaplain','Visits the sick']]},
+  {id:'mass',name:'At Mass',icon:'book',colour:'#7b2334',about:'Prayers and moments',cards:[
+    ['Entrance procession','They walk up the aisle while we sing'],['Sign of the Cross','Forehead, chest, left shoulder, right'],
+    ['I confess','\u201CThrough my fault\u201D'],['Lord, have mercy','Kyrie, eleison'],
+    ['Gloria','The angels\u2019 song, left out in Lent'],['Collect','The prayer after \u201CLet us pray\u201D, before the readings'],
+    ['First reading','Most often from the Old Testament'],['Psalm','We sing or say the response'],
+    ['Alleluia','Not sung in Lent'],['Gospel','We stand up to hear it'],['Homily','The Priest explains the readings'],
+    ['Creed','\u201CI believe in one God\u201D'],['Prayer of the Faithful','After the Creed, we ask God for what the world needs'],
+    ['Collection','Out come the coins and the notes'],['Presentation of the Gifts','People bring up the bread and wine'],
+    ['Washing of hands','A server pours the water'],['Holy, Holy, Holy','\u201CHeaven and earth are full of your glory\u201D'],
+    ['Eucharistic Prayer','The heart of Mass, at the altar'],['Mystery of faith','\u201CWe proclaim your Death, O Lord\u201D'],
+    ['Our Father','The prayer Jesus taught us'],['Sign of peace','We turn to the people near us'],
+    ['Lamb of God','Sung while the Host is broken'],['Holy Communion','We come up in a line to receive'],
+    ['Silence','Nobody says a word'],['Blessing','Just before we go'],['Dismissal','\u201CGo in peace\u201D'],
+    ['Announcements','Tea after Mass, and whose car is blocking the gate'],['Amen','It means: so be it'],
+    ['Genuflection','Down on the right knee'],['Incensing the altar','Smoke all the way round']]},
+  {id:'saints',name:'Saints',icon:'star',colour:'#8a5a12',about:'Friends of God',cards:[
+    ['St Peter','Fisherman, first pope, holds the keys'],['St Paul','Fell to the ground on the way to Damascus'],
+    ['St Joseph','A carpenter, husband of Mary'],['St Mary Magdalene','First to see the risen Jesus, in the garden'],
+    ['St Francis of Assisi','Preached to the birds'],['St Clare','A friend of Francis, she founded the Poor Clares'],
+    ['St Anthony of Padua','Ask him when you lose your keys'],['St Patrick','Ireland, and a shamrock'],
+    ['St George','The one with the dragon'],['St Nicholas','A bishop, and the first Father Christmas'],
+    ['St Joan of Arc','A French girl in armour'],['St Christopher','Carried a child over a river'],
+    ['St Cecilia','Patron of musicians'],['St Lucy','Pray to her for your eyes'],
+    ['St Stephen','The first martyr; his day is 26 December'],['St Lawrence','Roasted on a gridiron, and he joked about it'],
+    ['St Augustine','A bishop in Africa who wrote his Confessions'],['St Monica','Prayed for years for her son Augustine'],
+    ['St Benedict','Wrote the Rule for monks'],['St Martin of Tours','Cut his cloak in half for a beggar'],
+    ['St Bernadette','Saw Our Lady at Lourdes'],['St Th\u00E9r\u00E8se of Lisieux','The Little Flower'],
+    ['St Martin de Porres','From Peru, often shown with a broom'],['St Josephine Bakhita','A slave from Sudan who became a sister'],
+    ['St Charles Lwanga','A martyr of Uganda'],['Blessed Benedict Daswa','A school principal from Limpopo, killed for his faith'],
+    ['St John Paul II','The pope from Poland'],['St Teresa of Calcutta','Cared for the dying, in a white and blue sari'],
+    ['St Maximilian Kolbe','Gave his life for another man in Auschwitz'],['St Carlo Acutis','A teenager who was good with computers'],
+    ['St Ignatius of Loyola','A soldier who founded the Jesuits'],['St Veronica','Wiped the face of Jesus with a cloth'],
+    ['St Valentine','His day is 14 February'],['St Thomas Aquinas','A great teacher, nicknamed the Dumb Ox']]},
+  {id:'bible',name:'Bible people',icon:'gospels',colour:'#5a3a78',about:'From Adam to Zacchaeus',cards:[
+    ['Adam and Eve','A garden, a snake and some fruit'],['Noah','Animals, two by two'],['Abraham','As many children as the stars'],
+    ['Joseph and his brothers','A fine coat, and a lot of jealousy'],['Moses','He led the people through the sea'],
+    ['Pharaoh','He would not let the people go'],['Samson','Do not cut his hair'],['Ruth','She would not leave her mother-in-law'],
+    ['Samuel','A boy who heard God call in the night'],['King David','A shepherd who played the harp'],
+    ['Goliath','Very tall, beaten by a small stone'],['King Solomon','So wise, and he built the Temple'],
+    ['Elijah','Went up in a chariot of fire'],['Daniel','A night with the lions'],['Jonah','Three days inside a fish'],
+    ['Queen Esther','She went to the king, and saved her people'],['Job','He lost everything but kept his faith'],
+    ['Angel Gabriel','Brought the news to Mary'],['Elizabeth','Cousin of Mary, mother of John'],
+    ['Shepherds of Bethlehem','They heard the angels at night'],['Wise Men','They followed a star'],
+    ['King Herod','He was afraid of a baby in Bethlehem'],['John the Baptist','Ate locusts, baptised in the river'],
+    ['Zacchaeus','Short, so he climbed a tree'],['Martha','Busy in the kitchen'],['Lazarus','He came out of the tomb'],
+    ['Good Samaritan','He stopped to help the wounded man'],['Prodigal son','He spent it all, then came home'],
+    ['Doubting Thomas','He had to see to believe'],['Pontius Pilate','He washed his hands'],
+    ['Simon of Cyrene','He helped to carry the cross'],['Nicodemus','He came to Jesus by night']]},
+  {id:'feasts',name:'Feasts and seasons',icon:'calendar',colour:'#a03c2c',about:'Round the Church\u2019s year',cards:[
+    ['Advent','Four candles on a wreath'],['Christmas','Jesus is born'],['Midnight Mass','Church in the dark, on 24 December'],
+    ['Nativity scene','A stable with small figures'],['Epiphany','The Wise Men arrive with gifts'],
+    ['Baptism of the Lord','In the river Jordan'],['Candlemas','Blessed candles, on 2 February'],
+    ['Ash Wednesday','You go home with a mark on your forehead'],['Lent','Forty days to prepare'],
+    ['Fasting','Eating less, for God'],['Palm Sunday','We wave branches'],['Holy Thursday','The washing of feet'],
+    ['Good Friday','No Mass: we listen, kiss the Cross and receive Communion'],['Easter Vigil','A fire outside, in the night'],
+    ['Easter','Christ is risen'],['Easter egg','Chocolate, and hidden in the garden'],
+    ['Divine Mercy Sunday','A week after Easter'],['Ascension','Jesus goes up to heaven'],
+    ['Pentecost','Wind and tongues of fire'],['Trinity Sunday','Father, Son and Holy Spirit'],
+    ['Corpus Christi','The Blessed Sacrament goes out in procession'],['Assumption','Mary is taken up to heaven'],
+    ['All Saints','Every saint on one day'],['All Souls','We pray for the dead'],
+    ['Christ the King','The last Sunday of the Church\u2019s year'],['Immaculate Conception','Mary, free from sin from her first moment'],
+    ['Ordinary Time','The green weeks'],['Baptism','Water, and a new name'],['First Communion','Often in white, with the family there'],
+    ['Confirmation','The Bishop often comes for it'],['Wedding','Two people say yes, with rings'],
+    ['Ordination','A man becomes a deacon, a priest or a bishop'],['Pilgrimage','A journey to a holy place'],
+    ['Parish bazaar','Cakes, a raffle and second-hand books']]},
+  {id:'act',name:'Act it out',icon:'walk',colour:'#17616e',act:true,about:'No talking!',cards:[
+    ['Ringing the tower bell','Pull that long rope'],['Lighting a tall candle','Stretch!'],
+    ['Blowing out the candles','Mind the wax'],['Carrying the processional cross','Slow, straight and high'],
+    ['Swinging the thurible','Not too high'],['Playing the organ','Hands and feet'],['Conducting the choir','Everybody watch me'],
+    ['Taking up the collection','Along every row'],['Arriving late for Mass','On tiptoe'],
+    ['Looking for a seat','Excuse me, is this one free?'],['Trying not to yawn','It was a short night'],
+    ['Trying to keep a child quiet','Shhh!'],['A phone ringing in church','Where is it?'],
+    ['Finding the page in the hymn book','What number was it?'],['Singing very loudly','With feeling'],
+    ['Sweeping the church','Every corner'],['Arranging the flowers','A little to the left'],
+    ['Polishing the brass','Until it shines'],['Ironing the altar cloth','No creases'],
+    ['A microphone that does not work','Tap, tap'],['Pouring tea after Mass','Milk and sugar?'],
+    ['Waving palm branches','Hosanna!'],['Decorating the Christmas tree','The star goes on top'],
+    ['Riding a camel to Bethlehem','It is a long way'],['Noah building the ark','Hammer, saw, look at the sky'],
+    ['Animals going into the ark','Two by two'],['David and Goliath','One small stone'],
+    ['Jonah and the big fish','Gulp'],['Daniel and the lions','Nice kitty'],['Moses parting the sea','Lift up your staff'],
+    ['Peter catching fish','The net is nearly breaking'],['Zacchaeus up the tree','Can you see him?'],
+    ['A shepherd counting sheep','One has gone missing'],['St George and the dragon','Mind the fire'],
+    ['St Christopher crossing the river','The child gets heavier'],['A church mouse','Small, quick and fond of crumbs']]}
+];
+PRACTICE_PARTY_PACKS.push({id:'mix',name:'A bit of everything',icon:'choices',colour:'#3b3f58',about:'All the packs you explain',
+  cards:PRACTICE_PARTY_PACKS.filter(p=>!p.act).flatMap(p=>p.cards)});
+const PRACTICE_PARTY_TEAMS=['Matthew','Mark','Luke','John'];
+// Three stars for the best turn come at this pace, one word in seven and a half seconds.
+const practicePartyGoal=seconds=>Math.round(seconds/7.5);
+// The words of one turn. Words already seen today come last, so a pack repeats only when it has run out.
+function practicePartyDraw(packId,seen,seed){
+  const pack=PRACTICE_PARTY_PACKS.find(p=>p.id===packId);if(!pack)throw new RangeError('Unknown pack');
+  const mixed=shuffled(pack.cards,seededRandom(seed+'|party')).map(([word,hint])=>({word,hint}));
+  return [...mixed.filter(c=>!seen.has(c.word)),...mixed.filter(c=>seen.has(c.word))];
+}
+// Which way is up for a phone, from the angles it reports (degrees): `side` is 1 when its right-hand edge points up
+// and -1 for the left-hand edge; `face` is 1 when the screen faces the ceiling and -1 when it faces the floor.
+function practicePartyPose(beta,gamma){
+  const b=beta*Math.PI/180,g=gamma*Math.PI/180;
+  return {side:-Math.cos(b)*Math.sin(g),face:Math.cos(b)*Math.cos(g)};
+}
+// One reading of the tilt. A nod down is "got it" and up is "pass", once each time: the phone has to come back
+// upright before the next one counts.
+function practicePartyTilt(ready,pose){
+  if(Math.abs(pose.face)<.34)return {ready:true,mark:null};
+  if(ready&&pose.face<-.62)return {ready:false,mark:'got'};
+  if(ready&&pose.face>.62)return {ready:false,mark:'pass'};
+  return {ready,mark:null};
+}
+const practicePartyRaised=pose=>Math.abs(pose.side)>.8&&Math.abs(pose.face)<.34;
+// `turns` is a list of {team,got}. Only when every team has had as many turns is there a fair winner.
+function practicePartyScore(turns,teams,seconds){
+  const totals=Array(teams).fill(0),played=Array(teams).fill(0);
+  for(const t of turns){totals[t.team]+=t.got;played[t.team]++;}
+  const top=Math.max(...totals),leaders=totals.flatMap((n,i)=>n===top?[i]:[]);
+  const goal=practicePartyGoal(seconds),best=Math.max(0,...turns.map(t=>t.got));
+  return {totals,even:turns.length>0&&played.every(n=>n===played[0]),leaders,best,correct:Math.min(goal,best),total:goal};
 }
 
 // ---------- search index (round 8) ----------
