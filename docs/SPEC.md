@@ -85,7 +85,7 @@ startup must appear **before** the `<script>` tags in the HTML.
 
 ### 4.1 Setup
 
-- **Setup layout**: Card stacks is the default, with grouped roles, illustrated
+- **Setup layout**: Quick start is the default. Card stacks has grouped roles, illustrated
   involvement choices and collapsed advanced settings. Challenge & assistance
   contains decision frequency, minister lapses, Sacristan opening tasks and
   symbols; sound/camera settings are separate. A seasonal browser and grouped

@@ -64,8 +64,8 @@ ordinary Sunday Mass. Pick a different celebration to change its type.
 Corpus Christi is listed under Eucharistic worship; its canopy, lights and
 prayer-station choices appear only for that rite.
 
-**Quick start** is a newer, plainer menu to try beside the others: choose it under
-**Layout**, or open `mass-game.html?menu=quick`. One tap starts a Sunday Mass that
+**Quick start** is the menu a new player sees first; the others are under **Layout**,
+and the one you choose there is remembered. One tap starts a Sunday Mass that
 you watch, serve at or lead as the Priest. **Choose for yourself** asks three
 things (which Mass, who you are, how much help); everything else is behind **More
 options**. A one-tap start does not change the choices you made for yourself.
@@ -257,7 +257,7 @@ Results depend on the viewport, display frame-rate limits and current
 antialiasing. Recheck after a reload if antialiasing changes, and lower detail
 if a different view is slower. Hiding the tab or resizing cancels the check.
 
-On the setup screen, choose between three live-3D mobile-game menu layouts (**Mobile
+On the setup screen, choose between **Quick start** (shown first), three live-3D mobile-game menu layouts (**Mobile
 Lobby**, **Hero Stage**, **Tabbed Hub**) or four classic form sheets (**Card stacks**,
 **Dashboard**, **Step by step**, **Original menu**) anytime using the **Layout**
 switcher (or `?menu=`) without losing any role, celebration or setting choices.
