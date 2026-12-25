@@ -36,7 +36,7 @@ PHONEMES = {
     "Amen.": "ˌɑːmˈɛn,",
 }
 # Responses whose unvoiced tail (a breath or release burst after the last voiced sound) is cut.
-TRIM_TAIL = {"Amen."}
+TRIM_TAIL = {"Amen.", "At the time he was betrayed, he took bread", "For on the night he was betrayed he himself took bread"}
 
 
 def spoken_form(text, language):

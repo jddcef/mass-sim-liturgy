@@ -133,19 +133,15 @@ const G=name=>run(name);
   assert.throws(()=>create('MG10','invalid',1),/Unsupported/);
   for(const id of ['MG10','MG11','MG12']){
     for(const mode of ['standard','slow','assisted']){
-      let s=create(id,mode,42),original=JSON.stringify(s);
+      let s=create(id,mode,42);
       assert.equal(result(s).correct,0);assert.equal(G('practiceStars')(result(s).correct,result(s).total),1);
-      const moved=tick(s,id==='MG10'?.1:1);
-      assert.equal(JSON.stringify(s),original,'ticks do not mutate state');
-      if(id==='MG10'){
-        const expected=mode==='assisted'?0:.5-.5*Math.cos((mode==='slow'?.05:.1)*Math.PI);
-        assert.ok(Math.abs(moved.phase-expected)<1e-12,'MG10 cosine pendulum phase');
-      }else{
-        assert.ok(Math.abs(moved.phase-(mode==='assisted'?0:mode==='slow'?.0225:.05))<1e-12);
-      }
+      if(id==='MG10')same(tick(s,.1),s,'nothing moves until the thurible is swung');
+      if(id==='MG10')s=act(s,'forward');
+      const flying=JSON.stringify(s),moved=tick(s,id==='MG10'?.1:1);
+      assert.equal(JSON.stringify(s),flying,'ticks do not mutate state');
+      if(id==='MG10')assert.ok(Math.abs(moved.phase-(mode==='assisted'?1:.1/G('PRACTICE_SWING').time[mode]))<1e-12,'MG10 swings out');
+      else assert.ok(Math.abs(moved.phase-(mode==='assisted'?0:mode==='slow'?.0225:.05))<1e-12);
       if(mode==='assisted')same(tick(s,100),s,'assisted mode has no clock or drift');
-      for(let i=0;i<5;i++)s=act(s,'step');
-      if(mode==='assisted')assert.equal(s.phase,.5);
       for(let i=0;i<3;i++)s=act(s,'skip');
       assert.ok(result(s).total>0);
       const record=G('recordPractice')({_v:1,games:{MG01:{completed:2,stars:3}}},id,1);
@@ -153,38 +149,48 @@ const G=name=>run(name);
       assert.equal(record.games.MG01.completed,2);
     }
   }
-  const p10=create('MG10','assisted',42);
+  // MG10: one tap swings the thurible out, the next pulls it back.
+  const p10=create('MG10','assisted',42),swingRules=G('PRACTICE_SWING');
   same(p10,create('MG10','assisted',42),'seeded replay');
-  assert.ok(p10.pattern.every(d=>['left','centre','right'].includes(d)),'MG10 uses 3 sanctuary directions');
-  assert.notEqual(JSON.stringify(p10.pattern),JSON.stringify(create('MG10','assisted',43).pattern));
-  for(const [phase,points] of [[0,1],[.299,1],[.30,2],[.70,2],[.701,1],[.99,1]]){
-    let s=create('MG10','standard',42);s.phase=phase;
-    const next=act(s,s.pattern[0]);assert.equal(next.correct,points);
-    assert.equal(s.correct,0,'actions do not mutate state');
+  assert.equal(p10.pattern.length,9);
+  for(let i=0;i<9;i+=3)assert.ok(p10.pattern[i]===p10.pattern[i+1]&&p10.pattern[i]===p10.pattern[i+2],'three swings each (GIRM 277)');
+  same([...new Set(p10.pattern)].sort(),['centre','left','right']);
+  same(Object.keys(G('PRACTICE_INCENSED')).sort(),['centre','left','right']);
+  assert.ok([43,44,45].some(seed=>create('MG10','assisted',seed).pattern.join()!==p10.pattern.join()),'the order changes');
+  same(act(p10,'pull'),p10,'there is nothing to pull back yet');
+  for(const mode of ['standard','slow']){
+    const limit=swingRules.limit[mode],inner=swingRules.inner[mode],out=act(create('MG10',mode,42),'forward');
+    same(act(out,'forward'),out,'a swing in the air cannot be started again');
+    for(const [phase,quality,points] of [[.1,'early',0],[.45,'early',1],[1-limit-.01,'early',1],[1-limit,'good',2],[1-inner,'perfect',2],[1,'perfect',2],
+      [1+inner,'perfect',2],[1+limit,'good',2],[1+limit+.01,'late',1],[1.79,'late',1]]){
+      const state={...out,phase},next=act(state,'pull');
+      assert.equal(next.lastSwing.quality,quality,mode+' '+phase);assert.equal(next.correct,points);
+      assert.equal(next.flying,false);assert.equal(next.index,1);assert.equal(state.correct,0,'actions do not mutate state');
+    }
+    // Nobody pulls: the hot bowl comes back to the hand, once.
+    let s=out,seconds=0;
+    while(s.flying&&seconds<5){s=tick(s,.02);seconds+=.02;}
+    assert.equal(s.lastSwing.quality,'hot');assert.equal(s.correct,0);assert.equal(s.index,1);assert.match(s.message,/^Hot!/);
+    assert.ok(Math.abs(seconds-swingRules.burn*swingRules.time[mode])<.03);
+    same(tick(s,.1),s,'the next swing waits for the player');
   }
-  for(const [phase,points] of [[.219,1],[.22,2],[.78,2],[.781,1]]){
-    const s={...create('MG10','slow',42),phase};
-    assert.equal(act(s,s.pattern[0]).correct,points,'slow timing has wider boundaries');
-  }
+  assert.ok(swingRules.limit.slow*swingRules.time.slow>1.8*swingRules.limit.standard*swingRules.time.standard,'Easy gives much more time');
   for(const [id,correct,attempts,stars] of [
-    ['MG10',11,8,1],['MG10',12,8,2],['MG10',14,8,2],['MG10',15,8,3],
+    ['MG10',11,9,1],['MG10',14,9,2],['MG10',16,9,2],['MG10',17,9,3],
     ['MG11',2,2,1],['MG11',3,4,2],['MG11',3,5,1],['MG12',3,3,3],['MG12',3,4,2]
   ]){
     const points=result({...create(id,'assisted',1),correct,attempts});
     assert.equal(G('practiceStars')(points.correct,points.total),stars,'full round denominator and retry penalties');
   }
   let swing=create('MG10','assisted',42);
-  while(!swing.done){
-    for(let i=0;i<5;i++)swing=act(swing,'step');
-    swing=act(swing,swing.pattern[swing.index]);
-  }
-  same(result(swing),{correct:16,total:16,details:[]});
-  assert.equal(swing.bestStreak,8);
-  same(act(swing,'left'),swing,'completed state ignores input');
+  while(!swing.done)swing=act(act(swing,'forward'),'pull');
+  same(result(swing),{correct:18,total:18,details:[]});
+  assert.equal(swing.bestStreak,9);
+  same(act(swing,'forward'),swing,'completed state ignores input');
   same(tick(swing,.1),swing,'completed state stops animating');
-  let wrong=create('MG10','standard',1);
-  while(!wrong.done)wrong=act(wrong,wrong.pattern[wrong.index]==='left'?'right':'left');
-  assert.equal(result(wrong).correct,0,'wrong direction and off-beat still completes');
+  let burnt=create('MG10','standard',1);
+  for(let i=0;i<2000&&!burnt.done;i++)burnt=burnt.flying?tick(burnt,.05):act(burnt,'forward');
+  assert.equal(burnt.done,true);assert.equal(result(burnt).correct,0,'never pulling back still finishes');
 
   // MG11 3D Candle lighting (progressive Easy -> Hard + Trim boost)
   let candle=create('MG11','assisted',1);
@@ -232,35 +238,37 @@ const G=name=>run(name);
   const pushed=aim(gust,50,32,.1).x-50,pushedSlow=aim({...gust,mode:'slow'},50,32,.1).x-50;
   assert.ok(pushed>pushedSlow&&pushedSlow>0);
 
-  // MG12: hold to brighten, let go in the green
+  // MG12: hold the coal in the candle flame, and take it out when it has caught
   let coal=create('MG12','standard',1);
-  same([...coal.glows].sort(),[45,62,80]);
+  same([...coal.glows].sort(),[50,64,78]);
   assert.ok(coal.band<create('MG12','slow',1).band,'Slow has a wider green zone');
   coal=act(coal,'hold');assert.equal(coal.holding,true);
   const brighter=tick(coal,.1);assert.ok(brighter.glow>coal.glow);
-  assert.ok(tick({...brighter,holding:false},.1).glow<brighter.glow,'it dims when let go');
-  same(act({...coal,glow:7},'release').attempts,0,'a brush of the button is not an attempt');
+  assert.ok(tick({...brighter,holding:false},.1).glow<brighter.glow,'it cools out of the flame');
+  same(act({...coal,glow:7},'release').attempts,0,'brushing past the flame is not an attempt');
   const target=coal.glows[0];
   for(const [glow,ok] of [[target-9,true],[target+9,true],[target-9.1,false],[target+9.1,false]]){
     const next=act({...coal,glow},'release');
     assert.equal(next.index,ok?1:0);assert.equal(next.lastPulse.ok,ok);assert.equal(next.attempts,1);
   }
-  assert.match(act({...coal,glow:target-20},'release').message,/Too dim/);
-  assert.match(act({...coal,glow:target+15},'release').message,/Too bright/);
+  const short=act({...coal,glow:target-20},'release'),long=act({...coal,glow:target+15},'release');
+  assert.match(short.message,/Too soon/);assert.equal(short.lastPulse.why,'short');assert.equal(short.glow,target-20,'a coal that is still warm can go straight back');
+  assert.match(long.message,/Too long/);assert.equal(long.lastPulse.why,'long');assert.equal(long.glow,0,'a fresh coal is cold');
   const over=tick({...coal,glow:99.9},.1);
-  assert.equal(over.glow,0);assert.equal(over.holding,false);assert.equal(over.attempts,1);assert.equal(over.index,0);
-  coal=create('MG12','assisted',1);
-  while(!coal.done){
-    while(coal.glow<coal.glows[coal.index]-coal.band)coal=act(coal,'more');
-    coal=act(coal,'release');
+  assert.equal(over.glow,0);assert.equal(over.holding,false);assert.equal(over.attempts,1);assert.equal(over.index,0);assert.equal(over.lastPulse.why,'long');
+  for(let seed=0;seed<6;seed++){
+    coal=create('MG12','assisted',seed);
+    while(!coal.done){
+      while(coal.glow<coal.glows[coal.index]-coal.band)coal=act(coal,'more');
+      coal=act(coal,'release');
+    }
+    same(result(coal),{correct:3,total:3,details:[]});
   }
-  same(result(coal),{correct:3,total:3,details:[]});
   same(coal.lit,[0,1,2]);
   assert.equal(coal.pulseSeq,3);assert.equal(coal.lastPulse.ok,true);
   const skippedCoal=act(create('MG12','assisted',1),'skip');
   same(skippedCoal.lit,[],'skipping must not light a charcoal symbol');
   assert.equal(act({...create('MG12','assisted',1),glow:100},'more').glow,100);
-  assert.equal(act(create('MG12','assisted',1),'less').glow,0);
   const saved=G('recordPractice')(G('recordPractice')(null,'MG12',3),'MG12',1);
   assert.equal(saved.games.MG12.completed,2);assert.equal(saved.games.MG12.stars,3);
 }
@@ -318,6 +326,32 @@ const G=name=>run(name);
 {
   const days=G('PRACTICE_COLOUR_DAYS'),round=G('practiceColourRound'),answer=G('practiceColourAnswer'),colours=G('PRACTICE_VEST_COLOURS');
   same(colours.map(k=>k),['green','purple','white','red','rose']);
+  const vesting=G('PRACTICE_VESTING'),make=G('practiceVestingRound'),check=G('practiceVestingPick'),score=G('practiceVestingResult');
+  same(vesting.map(v=>v.id),['alb','cincture','stole','chasuble'],'GIRM 336-337');
+  assert.throws(()=>make('design',1),/Unsupported/);
+  for(const mode of ['easy','straight','day'])for(let seed=0;seed<25;seed++){
+    const r=make(mode,seed);same(r,make(mode,seed));
+    same(r.steps.slice(0,4).map(x=>x.kind),['alb','cincture','stole','chasuble']);
+    assert.ok(r.rails.every(l=>l.length===8&&new Set(l.map(x=>x.id)).size===8&&l.every(x=>x.name)),'eight things hang on the rail');
+    // Something right is always on the rail, and something wrong too.
+    r.steps.forEach((x,i)=>{const list=r.rails[x.day].map(item=>check(r,i,item));assert.ok(list.some(a=>a.ok)&&list.some(a=>!a.ok),mode+' '+seed+' '+i);assert.ok(list.every(a=>a.say&&/^GIRM/.test(a.ref)));});
+    const crooked=r.steps.filter(x=>x.way);
+    same([r.steps.length,crooked.length,crooked.filter(x=>x.skew===0).length],{easy:[4,0,0],straight:[4,4,1],day:[7,5,1]}[mode]);
+    assert.ok(crooked.every(x=>x.skew===0||Math.abs(x.skew)>=.45&&Math.abs(x.skew)<=1),'crooked is clearly crooked');
+    if(mode==='easy')assert.equal(new Set(r.rails[0].filter(x=>x.colour).map(x=>x.colour)).size,1,'at the first level every choice of style is right');
+    if(mode==='day'){assert.ok(!r.days[0].also);assert.equal(new Set(r.days.map(d=>d.colour)).size,4);}
+    const full=score(r,r.steps.map(x=>({pick:1,fix:1}))),second=score(r,r.steps.map(x=>({pick:2,fix:2})));
+    assert.equal(full.correct,full.total);assert.equal(second.correct*2,second.total);assert.equal(score(r,[]).correct,0);
+  }
+  {
+    const r=make('straight',3),by=kind=>r.rails[0].find(x=>x.kind===kind);
+    assert.match(check(r,0,by('chasuble')).say,/^Not yet/);assert.match(check(r,2,by('alb')).say,/already wearing an alb/);assert.match(check(r,3,by('dalmatic')).say,/Deacon/);
+    const d=make('day',5),bad=d.rails[1].find(x=>!check(d,4,x).ok);assert.ok(check(d,4,bad).colour);assert.match(check(d,4,bad).say,/^Not \w+ today/);
+    assert.ok(G('practiceStraight')(.1)&&!G('practiceStraight')(-.3));
+    const steps=G('PRACTICE_DESIGN_STEPS'),start=G('PRACTICE_DESIGN_START');
+    same(steps.map(x=>x.id),Object.keys(start));assert.ok(steps.every(x=>x.choices.length>=3&&x.choices.length<=8&&x.choices.some(([id])=>id===start[x.id])));
+  }
+  assert.ok(!vesting.some(v=>v.id==='dalmatic'),'the dalmatic is the Deacon\u2019s (GIRM 338)');
   for(const day of days){
     assert.ok(colours.includes(day.colour)&&/^GIRM 346/.test(day.ref)&&day.why,day.id);
     assert.ok(answer(day,day.colour).correct);assert.ok(!answer(day,day.colour==='red'?'green':'red').correct);
@@ -348,8 +382,14 @@ const G=name=>run(name);
     assert.equal(play(prayer,mode,()=>false).correct,0,'never ringing earns nothing');
     const always=play(prayer,mode,()=>true);assert.equal(stars(always.correct,always.total),1);
     assert.ok(play(prayer,mode,b=>b.ring===true||b.ring==='free').correct===9,'local customs are not marked wrong');
+    // While the words are heard, the moment lasts; it ends soon after them.
+    if(mode!=='assisted'){let s=create(prayer,mode,3);for(let i=0;i<900;i++)s=tick(s,1/30,true);assert.equal(s.index,0);for(let i=0;i<21;i++)s=tick(s,1/30);assert.equal(s.index,1);}
   }
   assert.equal(play('ii','standard',(b,t)=>b.ring===true&&t>2.5).correct,6,'late ringing earns two of three');
+  // Every line has a recording, in the voice of the one who says it.
+  const clips=JSON.parse(fs.readFileSync('audio/audio-manifest.json','utf8')).clips,lines=G('practiceBellLines')();
+  assert.equal(lines.length,16);for(const [role,text] of lines)assert.ok(clips[JSON.stringify(['en',role,text])],role+': '+text);
+  same(G('practiceBellVoices')({words:'One\u2026 two\u2026',reply:'Three.'}),[['P','One two','One\u2026 two\u2026'],['ppl','Three.','Three.']]);same(G('practiceBellVoices')({words:''}),[]);
 }
 // MG17: carrying the candle beside the cross
 {
@@ -478,55 +518,43 @@ const G=name=>run(name);
   }
   assert.throws(()=>G('recordPractice')(null,'MG99',1),/Invalid/);
 
-  // MG13: At the altar (Preparation of the Altar + Fraction & Commingling)
-  const altarModes=G('PRACTICE_ALTAR_MODES'),altarRound=G('practiceAltarRound'),altarAct=G('practiceAltarAction'),altarRes=G('practiceAltarResult');
-  same(Object.keys(altarModes),['full','prep','fraction']);
+  // MG13: At the altar: the gifts, the consecration and the breaking of the Host
+  const altarRound=G('practiceAltarRound'),altarAct=G('practiceAltarAction'),altarRes=G('practiceAltarResult'),altarSteps=G('PRACTICE_ALTAR_STEPS');
+  same(Object.keys(G('PRACTICE_ALTAR_MODES')),['prep','consecration','fraction','full']);
   assert.throws(()=>altarRound('bogus'),/Unsupported/);
-
-  // Prep mode has 4 steps; fraction starts directly at Agnus Dei with prep already placed
-  const prep0=altarRound('prep');
-  assert.equal(prep0.steps.length,4);same(prep0.placed,[]);
-  const frac0=altarRound('fraction');
-  assert.equal(frac0.steps.length,3);same(frac0.placed,['corporal','missal','purificator','vessels']);
-
-  // Full 7-step flow with immutability, wrong-order/wrong-zone, select:, hint, skip, and 3-star completion
-  let full=altarRound('full');
-  const snapshot=JSON.stringify(full);
-  assert.equal(full.steps.length,7);assert.equal(full.done,false);
-
-  // Wrong zone on step 1 (corporal expects zone:centre)
-  const badZone=altarAct(full,'zone:left');
-  assert.equal(JSON.stringify(full),snapshot,'practiceAltarAction must not mutate input state');
-  assert.equal(badZone.index,0);assert.equal(badZone.mistakes,1);assert.equal(badZone.attempts,1);assert.match(badZone.message,/Wrong place/);
-
-  // Wrong gesture during prep (cannot breakHost before prep completes)
-  const badGesture=altarAct(badZone,'action:breakHost');
-  assert.equal(badGesture.index,0);assert.equal(badGesture.mistakes,2);assert.match(badGesture.message,/Not that gesture/);
-
-  // Hint does not penalise mistakes or advance step
-  const hinted=altarAct(full,'hint');
-  assert.equal(hinted.hintsUsed,1);assert.equal(hinted.mistakes,0);assert.equal(hinted.index,0);assert.match(hinted.message,/GIRM/);
-
-  // Selecting wrong item penalises order; selecting right item arms placement
-  assert.equal(altarAct(full,'select:missal').mistakes,1);
-  const pickedCorp=altarAct(full,'select:corporal');
-  assert.equal(pickedCorp.selectedItem,'corporal');assert.equal(pickedCorp.mistakes,0);
-
-  // Perfect completion of all 7 steps yields 7/7 (3 stars)
-  const targets=['zone:centre','zone:left','zone:right','zone:centre','action:breakHost','action:breakParticle','zone:chalice'];
-  for(const t of targets)full=altarAct(full,t);
-  assert.equal(full.done,true);
-  assert.equal(full.hostBroken,true);
-  assert.equal(full.particleBroken,true);
-  assert.equal(full.commingled,true);
-  same(full.placed,['corporal','missal','purificator','vessels']);
-  same(altarRes(full),{correct:7,total:7,details:[]});
-  assert.equal(G('practiceStars')(7,7),3);
-
-  // Idempotent once done, and skip advances step cleanly with mistake penalty
-  same(altarAct(full,'hint'),full);
-  const skippedFrac=altarAct(frac0,'skip');
-  assert.equal(skippedFrac.hostBroken,true);assert.equal(skippedFrac.index,1);assert.equal(skippedFrac.mistakes,1);
+  same(altarRound('prep').steps.map(x=>x.id),['corporal','missal','purificator','chalice','paten','ciborium','offerBread','hosts','wine','water','offerWine','wash','prayer']);
+  same(altarRound('consecration').steps.map(x=>x.id),['epiclesis','body','showHost','blood','showChalice','doxology']);
+  same(altarRound('fraction').steps.map(x=>x.id),['breakHost','particle','commingle','behold']);
+  assert.equal(altarRound('full').steps.length,altarSteps.length);
+  for(const x of altarSteps){assert.ok(x.ask&&x.hint&&x.why&&x.ref,x.id+' needs its words');if(x.kind==='lift')assert.ok(['low','mid','high'].includes(x.height)&&x.lift,x.id);}
+  // Every spoken line has a recording.
+  {const box={window:{}};vm.runInNewContext(fs.readFileSync('audio/audio-manifest.js','utf8'),box);
+    for(const x of altarSteps)for(const [role,text] of [...(x.before||[]),...(x.voice||[])])assert.ok(box.window.MASS_STATIC_AUDIO.clips[JSON.stringify(['en',role,text])],'no recording for: '+text);}
+  // The right way through all of it
+  const altarRight=x=>x.kind==='place'?[...(x.object?['select:'+x.object]:[]),'zone:'+x.zones[0]]:x.kind==='gesture'?['gesture:'+x.gesture]:[...(x.object?['select:'+[].concat(x.object)[0]]:[]),'do'];
+  let altar=altarRound('full');const untouched=JSON.stringify(altar);
+  for(const x of altar.steps)for(const move of altarRight(x))altar=altarAct(altar,move);
+  assert.equal(JSON.stringify(altarRound('full')),untouched);assert.ok(altar.done);
+  same([altarRes(altar).correct,altarRes(altar).total],[23,23]);assert.equal(altarAct(altar,'do'),altar);
+  // The chalice and the paten do not go onto the corporal at once; either side will do for the paten.
+  let prep0=altarRound('prep');for(const id of ['corporal','missal','purificator'])for(const move of altarRight(prep0.steps.find(x=>x.id===id)))prep0=altarAct(prep0,move);
+  prep0=altarAct(prep0,'select:chalice');
+  const early=altarAct(prep0,'zone:centre');assert.equal(early.ok,false);assert.equal(early.index,3);assert.match(early.message,/still empty/);same(early.missed,['chalice']);same(prep0.missed,[]);
+  prep0=altarAct(early,'zone:right');assert.equal(prep0.index,4);
+  assert.match(altarAct(altarAct(prep0,'select:paten'),'zone:centre').message,/First he lifts it up/);
+  for(const side of ['left','right'])assert.equal(altarAct(altarAct(prep0,'select:paten'),'zone:'+side).index,5);
+  // Bread before wine, wine before water, and only a little water
+  prep0=altarAct(altarAct(prep0,'select:paten'),'zone:left');prep0=altarAct(altarAct(prep0,'select:ciborium'),'zone:left');
+  assert.equal(altarAct(prep0,'do'),prep0,'nothing is offered before it is chosen');
+  assert.match(altarAct(prep0,'select:chalice').message,/bread comes first/);
+  prep0=altarAct(altarAct(prep0,'select:paten'),'do');prep0=altarAct(altarAct(prep0,'select:ciborium'),'zone:centre');
+  assert.match(altarAct(prep0,'select:water').message,/First the wine/);
+  prep0=altarAct(altarAct(prep0,'select:wine'),'do');
+  const much=altarAct(altarAct(prep0,'select:water'),'slip:Only a little water.');assert.equal(much.ok,false);assert.equal(much.selected,'water');assert.equal(altarAct(much,'do').index,10);
+  // A step counts as missed once, however often it goes wrong.
+  let gesture=altarRound('consecration');gesture=altarAct(altarAct(gesture,'gesture:open'),'gesture:open');same(gesture.missed,['epiclesis']);
+  gesture=altarAct(gesture,'gesture:over');assert.equal(gesture.index,1);assert.equal(altarRes({...gesture}).correct,5);
+  assert.match(altarAct(altarAct(altarAct(altarRound('fraction'),'do'),'do'),'zone:paten').message,/into the chalice/);
   const rec13=G('recordPractice')(null,'MG13',3);
   assert.equal(rec13.games.MG13.completed,1);assert.equal(rec13.games.MG13.stars,3);
 
@@ -586,17 +614,33 @@ const G=name=>run(name);
   assert.throws(()=>bookRound('X',1),/Unsupported/);
 
   // MG08: Pack away properly
-  const packRound=G('practicePackAwayRound'),packResult=G('practicePackAwayResult');
-  for(const scenario of G('PRACTICE_SCENARIOS')){
-    const items=packRound(scenario.id,'pack-42');
-    same(items,packRound(scenario.id,'pack-42'),'MG08 deterministic replay '+scenario.id);
-    assert.equal(items.length,10);
-    assert.ok(items.some(i=>i.expected==='do')&&items.some(i=>i.expected==='skip')&&items.some(i=>i.expected==='refuse'));
-    const choices=Object.fromEntries(items.map(i=>[i.id,i.expected]));
+  const packRound=G('practicePackAwayRound'),packResult=G('practicePackAwayResult'),drop=G('practicePackAwayDrop');
+  const packPlaces=G('PRACTICE_PACK_PLACES').map(([id])=>id),packItems=G('PRACTICE_PACK_ITEMS'),thing=id=>packItems.find(i=>i.id===id);
+  for(const item of packItems){
+    assert.ok(item.places.length&&item.places.every(id=>packPlaces.includes(id)),item.id);
+    for(const id of Object.keys(item.no||{}))assert.ok(packPlaces.includes(id)&&!item.places.includes(id),item.id+' '+id);
+    for(const id of packPlaces){const d=drop(item,id);assert.equal(d.correct,item.places.includes(id));assert.ok(d.correct||d.text);}
+  }
+  // Holy water goes back to the earth, never into the sewer; the Precious Blood is never poured away at all.
+  same(thing('holyWater').places,['garden','sacrarium']);
+  assert.match(drop(thing('holyWater'),'sink').text,/sewer/);
+  same(thing('firstRinse').places,['garden','sacrarium'],'Redemptionis Sacramentum 120');
+  same(thing('preciousBlood').places,['priest']);
+  for(const id of ['sink','sacrarium','garden'])assert.match(drop(thing('preciousBlood'),id).text,/Never/);
+  assert.equal(drop(thing('charcoal'),'bin').correct,false);
+  assert.throws(()=>drop(thing('bell'),'attic'),/Unsupported/);
+  for(const scenario of G('PRACTICE_SCENARIOS'))for(let seed=0;seed<12;seed++){
+    const items=packRound(scenario.id,'pack-'+seed);
+    same(items,packRound(scenario.id,'pack-'+seed),'MG08 deterministic replay '+scenario.id);
+    assert.equal(items.length,10);assert.equal(new Set(items.map(i=>i.id)).size,10);
+    assert.ok(items.some(i=>i.id==='holyWater')&&items.some(i=>i.id==='preciousBlood'));
+    assert.equal(items.some(i=>i.id==='charcoal'),scenario.id==='incense','hot charcoal only where there was incense');
+    assert.ok(scenario.id!=='weekday'||!items.some(i=>i.id==='procSet'),'no processional cross with one server');
+    const choices=Object.fromEntries(items.map(i=>[i.id,i.places[i.places.length-1]]));
     const perfect=packResult(items,choices);
     assert.equal(perfect.correct,10);assert.equal(perfect.total,10);
-    assert.ok(perfect.details.every(d=>d.ref&&d.text));
-    choices[items[0].id]=items[0].expected==='do'?'refuse':'do';
+    assert.ok(perfect.details.every(d=>d.text));
+    choices[items[0].id]=packPlaces.find(id=>!items[0].places.includes(id));
     assert.equal(packResult(items,choices).correct,9);
     assert.equal(packResult(items,{}).correct,0);
   }
@@ -773,6 +817,11 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
   assert.ok(pack.find(i=>i.id==='thuribleOut').needed);
   assert.ok(pack.find(i=>i.id==='lampOut').trap&&!pack.find(i=>i.id==='lampOut').needed);
   assert.equal(G('sacristanPackAway')(options).find(i=>i.id==='thuribleOut').needed,false);
+  // Leftover holy water goes into the garden or the sacrarium; an ordinary drain is always a mistake.
+  const waterJobs=G('sacristanPackAway')({...options,introductory:'sprinkling'});
+  assert.equal(waterJobs.find(i=>i.id==='holyWaterSink').trap,true);assert.equal(waterJobs.find(i=>i.id==='holyWaterSink').needed,false);
+  for(const id of ['aspersoryBack','emptyStoups','pallAway'])assert.match(waterJobs.find(i=>i.id===id).name,/garden or the sacrarium/,id);
+  assert.equal(waterJobs.find(i=>i.id==='aspersoryBack').needed,true);
 }
 
 // ---- NPC lapses, nudges and M.C. cues ----

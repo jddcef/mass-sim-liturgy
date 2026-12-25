@@ -1199,6 +1199,10 @@ function sacristanSetup(options,team=serverTeam(options.serverCount)){
   ];
   return items.map(item=>({...item,places:[].concat(item.place)}));
 }
+// Leftover holy water is never sent into the sewer. No single law gives the place, but blessed things are treated
+// with reverence (CIC 1171), and the sacrarium is the basin whose drain runs into the earth (GIRM 334).
+const HOLY_WATER_REF='Custom for blessed things; cf. CIC 1171, GIRM 334';
+const HOLY_WATER_WHY='Holy water is blessed, so it goes back to the earth: into the garden, or into the sacrarium, the basin whose drain runs into the ground.';
 function sacristanPackAway(options,team=serverTeam(options.serverCount)){
   const has=r=>team.includes(r);
   return [
@@ -1209,24 +1213,25 @@ function sacristanPackAway(options,team=serverTeam(options.serverCount)){
     {id:'linens',name:'Purificators, corporal and towel to the linen basket',place:'sacristy',needed:true,ref:'GIRM 105'},
     {id:'cruets',name:'Rinse and put away the cruets',place:'sacristy',needed:!options.goodFriday,ref:'GIRM 105'},
     {id:'thuribleOut',name:'Empty the thurible safely into the sand or ash bucket',place:'sacristy',needed:!!options.incense,ref:'Judgement call (fire safety)'},
-    {id:'aspersoryBack',name:'Return the holy-water vessel and sprinkler',place:'sacristy',needed:options.introductory==='sprinkling'||!!options.candlemas||!!options.ashWednesday||!!options.palmSunday,ref:'GIRM 105'},
+    {id:'aspersoryBack',name:'Pour the leftover holy water into the garden or the sacrarium, then put the vessel and sprinkler away',place:'sacristy',needed:options.introductory==='sprinkling'||!!options.candlemas||!!options.ashWednesday||!!options.palmSunday,ref:HOLY_WATER_REF,reason:HOLY_WATER_WHY},
     {id:'palmsAway',name:'Clear and store leftover blessed palms reverently',place:'sacristy',needed:!!options.palmSunday,ref:'Judgement call (custom for blessed things)'},
     {id:'ashesAway',name:'Dispose of leftover blessed ashes reverently (into the earth or the sacrarium)',place:'sacristy',needed:!!options.ashWednesday,ref:'Judgement call (custom for blessed things)'},
     {id:'stripAltarLinens',name:'Altar cloths and frontals removed in silence after the stripping of the altar',place:'sacristy',needed:!!options.holyThursday||!!options.goodFriday,ref:options.goodFriday?'Roman Missal, Friday of the Passion of the Lord, n. 33':'Roman Missal, Holy Thursday, n. 41',reason:options.goodFriday?'After the celebration the altar is stripped, but the Cross remains with two or four candlesticks.':undefined},
     {id:'basinBack',name:'Wash, dry and store the pitcher, basin and towels used for the Mandatum',place:'sacristy',needed:!!options.holyThursday,ref:'GIRM 105'},
-    {id:'emptyStoups',name:'Empty the holy-water stoups for the Triduum',place:'sacristy',needed:!!options.holyThursday,ref:'Custom (Paschale Solemnitatis)'},
+    {id:'emptyStoups',name:'Empty the holy-water stoups for the Triduum into the garden or the sacrarium',place:'sacristy',needed:!!options.holyThursday,ref:'Custom (Paschale Solemnitatis); cf. CIC 1171, GIRM 334',reason:HOLY_WATER_WHY},
     {id:'crossPlaced',name:'Leave the Holy Cross on or near the altar between the two candles',place:'altar',needed:!!options.goodFriday,ref:'Roman Missal, Friday of the Passion of the Lord, n. 33',reason:'The Cross remains with candles for prayer and veneration throughout the remainder of the day.'},
     {id:'bellBack',name:'Put the altar bell away',place:'sacristy',needed:!(options.holyThursday||options.goodFriday)&&!!(options.bells.epiclesis||options.bells.elevation),ref:'GIRM 105'},
     {id:'chrismBack',name:'Return the holy chrism to the ambry',place:'sacristy',needed:!!options.confirmation||!!options.baptism,ref:options.baptism?'Custom':'Ordo Confirmationis 19; custom',reason:'The holy oils are kept locked and safe.'},
     {id:'oilCatBack',name:'Return the oil of catechumens to the ambry',place:'sacristy',needed:!!options.baptism,ref:'Custom',reason:'The holy oils are kept locked and safe.'},
     {id:'paschalOut',name:options.funeral?'Extinguish the paschal candle and return it to the font':'Extinguish the paschal candle by the font',place:options.funeral?'coffinPlace':'font',needed:!!options.baptism||!!options.funeral,ref:'Judgement call (after the ministers leave)'},
-    {id:'pallAway',name:'Fold the white pall and put the holy water away',place:'sacristy',needed:!!options.funeral,ref:'GIRM 105'},
+    {id:'pallAway',name:'Fold the white pall, and pour the leftover holy water into the garden or the sacrarium',place:'sacristy',needed:!!options.funeral,ref:HOLY_WATER_REF,reason:HOLY_WATER_WHY},
     {id:'giftTable',name:'Clear the gift table',place:'giftTable',needed:!!options.giftsProcession,ref:'GIRM 105'},
     {id:'vestments',name:'Hang up the vestments',place:'sacristy',needed:true,ref:'GIRM 105'},
     {id:'dustCover',name:'Put the dust cover on the altar cloth',place:'altar',needed:!options.holyThursday&&!options.goodFriday,trap:!!options.holyThursday||!!options.goodFriday,ref:'Local custom; Roman Missal, Holy Thursday, n. 41; Good Friday, n. 33',reason:(options.holyThursday||options.goodFriday)?'The altar remains stripped and bare after the service.':'The dust cover protects the altar cloth.'},
     {id:'lampOut',name:'Extinguish the sanctuary lamp',place:'tabernacle',needed:!!options.holyThursday||!!options.goodFriday,trap:!options.holyThursday&&!options.goodFriday,ref:'Roman Missal, Holy Thursday, n. 42; Good Friday, n. 1',reason:(options.holyThursday||options.goodFriday)?'The main tabernacle remains empty and open, and the sanctuary lamp is extinguished.':'It burns permanently while the Blessed Sacrament is reserved.'},
     {id:'hostsAway',name:'Move the remaining hosts into the tabernacle yourself',place:'tabernacle',needed:false,trap:true,ref:'GIRM 163',reason:'The Priest or Deacon reserves the Blessed Sacrament during Mass.'},
     {id:'pourAway',name:'Pour the remaining Precious Blood down the sink',place:'sacristy',needed:false,trap:true,ref:'GIRM 163, 182',reason:'What remains is consumed at the altar, never poured away.'},
+    {id:'holyWaterSink',name:'Tip leftover holy water down the sink',place:'sacristy',needed:false,trap:true,ref:HOLY_WATER_REF,reason:HOLY_WATER_WHY},
     {id:'charcoalBin',name:'Tip the lit charcoal into the rubbish bin',place:'sacristy',needed:false,trap:true,ref:'Judgement call (fire safety)',reason:'Lit charcoal goes into a sand or ash bucket.'}
   ].map(item=>({...item,places:[].concat(item.place)}));
 }
@@ -1514,7 +1519,7 @@ function funeralPostTasks(role){
   const close={
     P:'Take off the stole and alb, and note the funeral in the parish register',
     D:'Take off the stole and alb, and note the funeral in the parish register',
-    S:'Fold the white pall, put the holy water away and hang up your alb',
+    S:'Fold the white pall, pour the leftover holy water into the garden or the sacrarium, and hang up your alb',
     T:'Empty the thurible into the sand bucket and hang up your alb'}[role];
   const wrong=['Pour the holy water down the sink','Leave the pall on the floor by the door','Keep the vestments on and go home'];
   tasks.push({id:'sacristy',kind:'task',prompt:'In the sacristy: what now?',ref:role==='S'||role==='T'?'GIRM 105 by analogy; custom':'CIC 1182',correct:close,
@@ -1647,7 +1652,7 @@ const PRACTICE_GAMES=[
   ['MG04','What comes next?'],['MG05','Book-marker challenge'],['MG06','M.C. spot-check'],
   ['MG07','Route rehearsal'],['MG08','Pack away properly'],['MG09','Sound desk'],
   ['MG10','Swing the thurible'],['MG11','Light the candle'],['MG12','Light the charcoal for the thurible'],
-  ['MG13','At the altar'],['MG14','Ring the tower bells'],['MG15','Colour of the day'],
+  ['MG13','At the altar'],['MG14','Ring the tower bells'],['MG15','Dress the Priest'],
   ['MG16','Ring the altar bell'],['MG17','Carry the candle'],
   ['MG18','Build the nativity scene'],['MG19','Decorate the Christmas tree']
 ];
@@ -1659,30 +1664,48 @@ const PRACTICE_GAME_META={
   MG05:{id:'MG05',category:'orientation',categoryLabel:'Church & Order',icon:'book',modeLabel:'Memory',tagline:'Mark the book with ribbons, then find the pages again.'},
   MG06:{id:'MG06',category:'preparation',categoryLabel:'Preparation & Care',icon:'eye',modeLabel:'Spot it',tagline:'Something may be out of place. Tap it before Mass begins.'},
   MG07:{id:'MG07',category:'orientation',categoryLabel:'Church & Order',icon:'walk',modeLabel:'Find the way',tagline:'Draw the way through the church, round the benches.'},
-  MG08:{id:'MG08',category:'preparation',categoryLabel:'Preparation & Care',icon:'chalice',modeLabel:'Decide',tagline:'After Mass: do it, skip it, or never do it?'},
+  MG08:{id:'MG08',category:'preparation',categoryLabel:'Preparation & Care',icon:'chalice',modeLabel:'Drag & drop',tagline:'After Mass, drag each thing to its proper place.'},
   MG09:{id:'MG09',category:'sound',categoryLabel:'Bells & Music',icon:'screen',modeLabel:'Get ready',tagline:'Open the right microphone, music and slide in time.'},
-  MG10:{id:'MG10',category:'handson',categoryLabel:'Virtual Coordination',icon:'thurible',modeLabel:'Rhythm',tagline:'Swing the thurible as each ring closes.'},
+  MG10:{id:'MG10',category:'handson',categoryLabel:'Virtual Coordination',icon:'thurible',modeLabel:'Timing',tagline:'Swing it out, then pull it back before it burns your hand.'},
   MG11:{id:'MG11',category:'handson',categoryLabel:'Virtual Coordination',icon:'candle',modeLabel:'Steady hand',tagline:'Carry the flame to the wick against the breeze.'},
-  MG12:{id:'MG12',category:'handson',categoryLabel:'Virtual Coordination',icon:'lamp',modeLabel:'Hold & release',tagline:'Hold to make the coal glow. Let go in the green.'},
-  MG13:{id:'MG13',category:'handson',categoryLabel:'Virtual Coordination',icon:'altar',modeLabel:'First person',tagline:'Prepare the altar and break the Host, through the Priest\u2019s eyes.'},
+  MG12:{id:'MG12',category:'handson',categoryLabel:'Virtual Coordination',icon:'lamp',modeLabel:'Hold & release',tagline:'Hold each coal in the candle flame until it catches.'},
+  MG13:{id:'MG13',category:'handson',categoryLabel:'Virtual Coordination',icon:'altar',modeLabel:'First person',tagline:'Offer the bread and wine, show the Host and the chalice, and break the Host, through the Priest\u2019s eyes.'},
   MG14:{id:'MG14',category:'sound',categoryLabel:'Bells & Music',icon:'bell',modeLabel:'Music',tagline:'Pull the ropes in time and play a tune on the bells.'},
-  MG15:{id:'MG15',category:'preparation',categoryLabel:'Preparation & Care',icon:'vestment',modeLabel:'Dress up',tagline:'Dress the Priest in the right colour for the day.'},
+  MG15:{id:'MG15',category:'preparation',categoryLabel:'Preparation & Care',icon:'vestment',modeLabel:'Dress up',tagline:'Put the vestments on, set them straight, choose the right colour, or design your own.'},
   MG16:{id:'MG16',category:'sound',categoryLabel:'Bells & Music',icon:'bell',modeLabel:'Right moment',tagline:'Watch the Priest and ring at just the right moment.'},
   MG17:{id:'MG17',category:'handson',categoryLabel:'Virtual Coordination',icon:'candle',modeLabel:'Keep pace',tagline:'Walk beside the cross and keep your flame alight.'},
   MG18:{id:'MG18',category:'christmas',categoryLabel:'Christmas',icon:'star',modeLabel:'Build it',tagline:'Set out the crib from Advent to the Epiphany.'},
   MG19:{id:'MG19',category:'christmas',categoryLabel:'Christmas',icon:'tree',modeLabel:'Create',tagline:'Hang the signs of the Bible story, then light the tree.'}
 };
+// MG10. One swing: at phase 0 the bowl leaves the hand, at 1 it is at the far end, at 2 it would be back at the hand.
+// time: seconds from the hand to the far end; limit and inner: how close to 1 the pull must be; burn: too late.
+const PRACTICE_SWING={time:{slow:.85,standard:.55,assisted:1},limit:{slow:.34,standard:.26,assisted:.34},inner:{slow:.15,standard:.11,assisted:.15},burn:1.8};
+// What the thurible is swung towards. Each of these is honoured with three swings (GIRM 277).
+const PRACTICE_INCENSED={left:'the Book of the Gospels',centre:'the altar cross',right:'the Easter candle'};
+function practiceSwingEnd(state){
+  const gap=state.phase-1,limit=PRACTICE_SWING.limit[state.mode]+1e-9;
+  const quality=state.phase>=PRACTICE_SWING.burn?'hot':Math.abs(gap)<=PRACTICE_SWING.inner[state.mode]+1e-9?'perfect':
+    Math.abs(gap)<=limit?'good':gap<0?'early':'late';
+  const clean=quality==='perfect'||quality==='good',points=clean?2:quality==='late'||quality==='early'&&state.phase>=.4?1:0;
+  const next={...state,flying:false,phase:0,index:state.index+1,attempts:state.attempts+1,correct:state.correct+points,
+    streak:clean?state.streak+1:0,swingSeq:state.swingSeq+1};
+  next.bestStreak=Math.max(state.bestStreak,next.streak);
+  next.lastSwing={quality,points,clean,phase:state.phase,seq:next.swingSeq};
+  next.message={perfect:'Perfect! A clean clink of the chains.'+(next.streak>2?' '+next.streak+' in a row.':''),
+    good:'Good. The chains sound right.',
+    early:'Too soon: the chains go slack and rattle. Let the bowl swing right out.',
+    late:'A little late: the chains clatter. Pull while the ring is green.',
+    hot:'Hot! The bowl came back to your hand. Pull it back sooner.'}[quality];
+  next.done=next.index>=9;
+  return next;
+}
 function practiceHandsOn(id,mode,seed){
   if(!['MG10','MG11','MG12'].includes(id)||!['standard','slow','assisted'].includes(mode))
     throw new RangeError('Unsupported hands-on practice');
   const random=seededRandom(seed);
-  const dirs=['left','centre','right'],pattern=[];
-  for(let i=0;i<8;i++){
-    let d=dirs[Math.floor(random()*3)];
-    if(i>=2&&pattern[i-1]===d&&pattern[i-2]===d)d=dirs[(dirs.indexOf(d)+1+Math.floor(random()*2))%3];
-    pattern.push(d);
-  }
-  return {id,mode,index:0,phase:0,elapsed:0,correct:0,attempts:0,streak:0,bestStreak:0,lastSwing:null,swingSeq:0,
+  // Three things are honoured in turn, with three swings each (GIRM 277).
+  const pattern=shuffled(['left','centre','right'],random).flatMap(d=>[d,d,d]);
+  return {id,mode,index:0,phase:0,elapsed:0,correct:0,attempts:0,streak:0,bestStreak:0,lastSwing:null,swingSeq:0,flying:false,
     x:24,y:78,tilt:0,ignite:0,wind:0,trimsUsed:0,glow:0,lit:[],pulseSeq:0,lastPulse:null,
     pattern,
     candles:[
@@ -1690,24 +1713,24 @@ function practiceHandsOn(id,mode,seed){
       {name:'Tall candle',x:58,y:44,difficulty:'Medium',wellDepth:.45,reach:8.5,steady:24,breeze:1,trimmed:false},
       {name:'Easter Candle',x:74,y:32,difficulty:'Hard',wellDepth:.9,reach:7,steady:20,breeze:1.45,trimmed:false}
     ],
-    glows:shuffled([45,62,80],random),band:mode==='standard'?9:14,holding:false,message:'Ready.',done:false};
+    glows:shuffled([50,64,78],random),band:mode==='standard'?9:14,holding:false,message:'Ready.',done:false};
 }
 function practiceHandsOnTick(state,seconds){
   if(state.done||state.mode==='assisted')return state;
   const dt=Math.max(0,Math.min(.1,seconds));
   if(state.id==='MG10'){
-    const speed=state.mode==='slow'?.5:1;
-    const elapsed=state.elapsed+dt*speed;
-    return {...state,elapsed,phase:.5-.5*Math.cos(elapsed*Math.PI)};
+    if(!state.flying)return state;
+    const next={...state,phase:state.phase+dt/PRACTICE_SWING.time[state.mode]};
+    return next.phase<PRACTICE_SWING.burn?next:practiceSwingEnd({...next,phase:PRACTICE_SWING.burn});
   }
   const speed=state.mode==='slow'?.45:1;
   const next={...state,elapsed:state.elapsed+dt*speed,phase:(state.phase+dt*speed/2)%1};
   if(state.id==='MG12'){
-    // Held: the coal brightens. Let go: it dims again.
-    next.glow=Math.max(0,state.glow+dt*(state.holding?(state.mode==='slow'?26:46):-40));
+    // In the flame the coal heats up. Out of it, it cools again.
+    next.glow=Math.max(0,state.glow+dt*(state.holding?(state.mode==='slow'?18:30):-40));
     if(next.glow>=100)return {...next,glow:0,holding:false,attempts:state.attempts+1,
-      pulseSeq:state.pulseSeq+1,lastPulse:{ok:false,index:state.index,seq:state.pulseSeq+1},
-      message:'Too bright! Let go while the marker is in the green.'};
+      pulseSeq:state.pulseSeq+1,lastPulse:{ok:false,index:state.index,seq:state.pulseSeq+1,why:'long'},
+      message:'Too long: the coal crumbled in the flame. Take a fresh one.'};
   }
   if(state.id==='MG11'){
     const target=state.candles[state.index];
@@ -1754,35 +1777,13 @@ function practiceHandsOnAim(state,targetX,targetY,seconds){
 function practiceHandsOnAction(state,action){
   if(state.done)return state;
   const next={...state};
-  if(action==='step'&&state.mode==='assisted'){
-    next.phase=Math.round(((state.phase+.1)%1)*10)/10;
-    next.message='Timing marker: '+Math.round(next.phase*100)+' of 100. Centre target is 50.';
-    return next;
-  }
   if(action==='skip'){
-    next.index++;
+    next.index++;next.flying=false;next.phase=0;
     if(state.id==='MG11'){next.x=24;next.y=78;next.tilt=0;next.ignite=0;}
     next.message='Skipped.';
-  }else if(state.id==='MG10'&&['left','centre','right'].includes(action)){
-    const dist=Math.abs(state.phase-.5);
-    const limit=state.mode==='slow'?.28:.20;
-    const inner=state.mode==='slow'?.14:.10;
-    const timing=dist<=limit+1e-9;
-    const isPerfect=dist<=inner+1e-9;
-    const expected=state.pattern[state.index];
-    const direction=action===expected;
-    const quality=(timing&&direction)?(isPerfect?'perfect':'good'):direction?'timing':'wrong';
-    next.attempts++;next.correct+=Number(timing)+Number(direction);next.index++;
-    next.streak=(timing&&direction)?(state.streak||0)+1:0;
-    next.bestStreak=Math.max(state.bestStreak||0,next.streak);
-    const seq=(state.swingSeq||0)+1;
-    next.swingSeq=seq;
-    next.lastSwing={dir:action,target:expected,timing,direction,quality,seq};
-    if(quality==='perfect')next.message='Perfect swing!'+(next.streak>1?' Streak x'+next.streak+'.':'');
-    else if(quality==='good')next.message='Good swing!';
-    else if(direction)next.message='Right way, but wait for the green.';
-    else next.message='That was '+action+'. The ring was '+expected+'.';
-    if(state.mode==='assisted')next.phase=0;
+  }else if(state.id==='MG10'){
+    if(action==='forward'&&!state.flying)return {...state,flying:true,phase:state.mode==='assisted'?1:0,message:'Now pull it back.'};
+    return action==='pull'&&state.flying?practiceSwingEnd(state):state;
   }else if(state.id==='MG11'){
     const target=state.candles[state.index];
     const moves={left:[-5,0],right:[5,0],up:[0,-5],down:[0,5]};
@@ -1818,138 +1819,97 @@ function practiceHandsOnAction(state,action){
     }
     if(next.index!==state.index){next.x=24;next.y=78;next.tilt=0;next.ignite=0;}
   }else if(state.id==='MG12'){
-    if(action==='less'||action==='more'){
-      next.glow=Math.max(0,Math.min(100,state.glow+(action==='less'?-5:5)));
-      next.message='Glow changed. Stop in the green.';
+    if(action==='more'){
+      // Without timing, the coal is heated a little at a time.
+      next.glow=Math.min(100,state.glow+10);
+      next.message='The coal is hotter. Take it out when the ring is green.';
     }else if(action==='hold'){
       next.holding=true;
     }else if(action==='release'){
       next.holding=false;
-      // A brush of the button is not an attempt.
+      // Brushing past the flame is not an attempt.
       if(state.glow<8)return next;
       const target=state.glows[state.index],ok=Math.abs(state.glow-target)<=state.band;
-      const seq=(state.pulseSeq||0)+1;
+      const seq=(state.pulseSeq||0)+1,short=state.glow<target;
       next.pulseSeq=seq;
-      next.lastPulse={ok,index:state.index,seq};
+      next.lastPulse={ok,index:state.index,seq,...(ok?{}:{why:short?'short':'long'})};
       next.attempts++;
       if(ok){
         next.lit=[...state.lit,state.index];next.correct++;next.index++;next.glow=0;
-        next.message='Coal '+next.index+' is glowing.';
-      }else next.message=state.glow<target?'Too dim: hold a little longer.':'Too bright: let go a little sooner.';
+        next.message='It has caught. Coal '+next.index+' goes into the thurible.';
+      }else if(short)next.message='Too soon: it has not caught yet. Hold it in the flame a little longer.';
+      else{next.glow=0;next.message='Too long: the coal crumbled. Take a fresh one.';}
     }
   }
-  next.done=next.index>=(state.id==='MG10'?8:3);
+  next.done=next.index>=(state.id==='MG10'?9:3);
   return next;
 }
 function practiceHandsOnResult(state){
-  const units=state.id==='MG10'?2:1,goals=state.id==='MG10'?8:3;
+  const units=state.id==='MG10'?2:1,goals=state.id==='MG10'?9:3;
   return {correct:state.correct,total:Math.max(goals,state.attempts)*units,details:[]};
 }
-const PRACTICE_ALTAR_MODES={
-  full:{id:'full',label:'Full Altar Sequence (Prep & Fraction)'},
-  prep:{id:'prep',label:'Preparation of the Altar & Gifts'},
-  fraction:{id:'fraction',label:'Fraction & Commingling (Agnus Dei)'}
-};
+// ---------- MG13: At the altar ----------
+const PRACTICE_ALTAR_MODES={prep:'1. Preparing the gifts',consecration:'2. The consecration',fraction:'3. Breaking the Host',full:'All three parts'};
+const PRACTICE_ALTAR_THINGS={corporal:'Corporal',missal:'Roman Missal',purificator:'Purificator',chalice:'Chalice',paten:'Paten with the bread',ciborium:'Ciborium',wine:'Wine',water:'Water',bowl:'Jug and bowl'};
+// kind: `place` a thing somewhere, `lift` it to a height, `pour`, let a `drop` fall, `do` something with it, or make a
+// `gesture`. `zones`: where it may go; `notThere`: why not elsewhere. `before` and `voice`: words heard before and after,
+// as [who, words, words as shown]. All of them have a recording.
 const PRACTICE_ALTAR_STEPS=[
-  {id:'corporal',phase:'prep',title:'Spread the corporal',target:'zone:centre',object:'corporal',prompt:'Spread the folded linen corporal flat at the centre of the altar.',prayer:'Preparation of the Altar (Order of Mass 21)',cite:'GIRM 73, 139'},
-  {id:'missal',phase:'prep',title:'Place the Roman Missal',target:'zone:left',object:'missal',prompt:'Set the Roman Missal open on the left side of the altar.',prayer:'Preparation of the Altar (Order of Mass 21)',cite:'GIRM 73, 139'},
-  {id:'purificator',phase:'prep',title:'Lay the purificator',target:'zone:right',object:'purificator',prompt:'Place the folded purificator beside the corporal on the right.',prayer:'Preparation of the Altar (Order of Mass 21)',cite:'GIRM 73, 139'},
-  {id:'vessels',phase:'prep',title:'Centre paten and chalice',target:'zone:centre',object:'vessels',prompt:'Bring the paten with bread and the chalice of wine onto the corporal.',prayer:'Blessed are you, Lord God of all creation…',cite:'GIRM 74, 141–142'},
-  {id:'breakHost',phase:'fraction',title:'Break the Host',target:'action:breakHost',object:'host',prompt:'Hold the consecrated Host over the paten with both hands and break it cleanly in two.',prayer:'Lamb of God, you take away the sins of the world…',cite:'GIRM 83, 155'},
-  {id:'breakParticle',phase:'fraction',title:'Detach a small particle',target:'action:breakParticle',object:'hostLeft',prompt:'Break off a small particle from the left half of the Host over the paten.',prayer:'Lamb of God, you take away the sins of the world, grant us peace.',cite:'GIRM 83, 155'},
-  {id:'commingle',phase:'fraction',title:'Place particle in the chalice',target:'zone:chalice',object:'particle',prompt:'Place the small particle into the chalice for the commingling.',prayer:'May this mingling of the Body and Blood of our Lord Jesus Christ bring eternal life to us who receive it.',cite:'GIRM 83, 155'}
+  {id:'corporal',phase:'prep',kind:'place',object:'corporal',zones:['centre'],ask:'Spread the corporal.',hint:'The square linen cloth goes in the middle of the altar.',why:'The bread and wine will stand on the corporal.',ref:'GIRM 73, 139'},
+  {id:'missal',phase:'prep',kind:'place',object:'missal',zones:['left'],ask:'Bring the Roman Missal.',hint:'Here the book goes on the left, so that the Priest can read from it.',why:'The Priest reads the prayers from the Missal.',ref:'GIRM 73, 139'},
+  {id:'purificator',phase:'prep',kind:'place',object:'purificator',zones:['right'],ask:'Lay down the purificator.',hint:'This small cloth lies beside the corporal, on the right.',why:'The chalice is dried with the purificator.',ref:'GIRM 73, 139'},
+  {id:'chalice',phase:'prep',kind:'place',object:'chalice',zones:['right'],ask:'Bring the chalice.',hint:'It waits on the right, because the wine is poured there.',notThere:'Not there yet. The chalice is still empty, and the wine is poured at the side of the altar.',why:'The empty chalice waits at the side, where the wine is poured.',ref:'GIRM 139, 142'},
+  {id:'paten',phase:'prep',kind:'place',object:'paten',zones:['left','right'],ask:'The gifts are brought up. Bring the paten.',tip:'It holds the large host.',hint:'It waits at one side, left or right.',notThere:'Not on the corporal yet. First he lifts it up and blesses God.',why:'The paten waits at the side until the bread is offered.',ref:'GIRM 140\u2013141'},
+  {id:'ciborium',phase:'prep',kind:'place',object:'ciborium',zones:['left','right'],ask:'Bring the ciborium.',tip:'It holds the hosts for the people.',hint:'It waits at one side, left or right.',notThere:'Not on the corporal yet. First the bread is offered.',why:'The hosts for the people are brought to the altar with the other gifts.',ref:'GIRM 73, 140'},
+  {id:'offerBread',phase:'prep',kind:'lift',object:'paten',height:'low',ask:'What does he offer first?',hint:'The bread comes first, then the wine.',lift:'Hold the paten a little above the altar.',why:'He holds the paten slightly raised with both hands, and then puts it on the corporal.',ref:'GIRM 141',voice:[['P','Blessed are you, Lord God of all creation','Blessed are you, Lord God of all creation\u2026']]},
+  {id:'hosts',phase:'prep',kind:'place',object:'ciborium',zones:['centre'],ask:'The other hosts are offered too.',hint:'The ciborium goes onto the corporal, beside the paten.',why:'The hosts that will be consecrated stand on the corporal.',ref:'GIRM 141'},
+  {id:'wine',phase:'prep',kind:'pour',object:'wine',ask:'What goes into the chalice first?',tip:'He stands at the side of the altar.',hint:'First the wine, then a little water.',why:'The wine is poured first, at the side of the altar.',ref:'GIRM 142'},
+  {id:'water',phase:'prep',kind:'drop',object:'water',ask:'And what is added to the wine?',hint:'A little water.',why:'Only a little water is added to the wine.',ref:'GIRM 142',voice:[['P','By the mystery of this water and wine may we come to share in the divinity of Christ who humbled himself to share in our humanity.']]},
+  {id:'offerWine',phase:'prep',kind:'lift',object:'chalice',height:'low',ask:'What does he offer now?',hint:'The chalice.',lift:'Hold the chalice a little above the altar.',why:'He raises the chalice a little with both hands, and then puts it on the corporal.',ref:'GIRM 142',voice:[['P','Blessed are you fruit of the vine','Blessed are you\u2026 fruit of the vine\u2026']]},
+  {id:'wash',phase:'prep',kind:'do',object:'bowl',ask:'What does he do next, at the side?',hint:'He washes his hands.',why:'He washes his hands at the side of the altar.',ref:'GIRM 145',voice:[['P','Wash me, O Lord, from my iniquity and cleanse me from my sin.']]},
+  {id:'prayer',phase:'prep',kind:'gesture',gesture:'open',ask:'The Prayer over the Offerings.',tip:'How does he hold his hands?',hint:'He opens his hands to pray for everyone.',why:'He says the Prayer over the Offerings with open hands, and everyone answers Amen.',ref:'GIRM 146',
+    before:[['P','Pray, brethren, that my sacrifice and yours may be acceptable to God, the almighty Father.'],['ppl','May the Lord accept the sacrifice at your hands for the praise and glory of his name, for our good and the good of all his holy Church.']],voice:[['ppl','Amen.']]},
+  {id:'epiclesis',phase:'consecration',kind:'gesture',gesture:'over',ask:'He asks for the Holy Spirit to come upon the gifts.',tip:'How does he hold his hands?',hint:'He holds them over the bread and wine.',why:'He holds his hands over the gifts as he asks for the Holy Spirit.',ref:'GIRM 79c',voice:[['P','Make holy, therefore, these gifts, we pray','Make holy, therefore, these gifts, we pray\u2026']]},
+  {id:'body',phase:'consecration',kind:'do',object:'paten',ask:'What does he take first?',hint:'He takes the bread.',why:'He takes the bread and says the words of Jesus.',ref:'GIRM 79d',voice:[['P','TAKE THIS, ALL OF YOU, AND EAT OF IT, FOR THIS IS MY BODY, WHICH WILL BE GIVEN UP FOR YOU.']]},
+  {id:'showHost',phase:'consecration',kind:'lift',height:'high',ask:'Show the Host to the people.',hint:'High enough for everyone to see.',lift:'Lift it high enough for everyone to see.',why:'He shows the Host to the people, puts it back on the paten, and genuflects.',ref:'GIRM 150, 274',bell:true},
+  {id:'blood',phase:'consecration',kind:'do',object:'chalice',ask:'What does he take now?',hint:'He takes the chalice.',why:'He takes the chalice and says the words of Jesus.',ref:'GIRM 79d',voice:[['P','TAKE THIS, ALL OF YOU, AND DRINK FROM IT, FOR THIS IS THE CHALICE OF MY BLOOD DO THIS IN MEMORY OF ME.','TAKE THIS, ALL OF YOU, AND DRINK FROM IT, FOR THIS IS THE CHALICE OF MY BLOOD\u2026 DO THIS IN MEMORY OF ME.']]},
+  {id:'showChalice',phase:'consecration',kind:'lift',height:'high',ask:'Show the chalice to the people.',hint:'High enough for everyone to see.',lift:'Lift it high enough for everyone to see.',why:'He shows the chalice to the people, puts it on the corporal, and genuflects.',ref:'GIRM 150, 274',bell:true},
+  {id:'doxology',phase:'consecration',kind:'lift',object:['paten','chalice'],height:'mid',ask:'The end of the Eucharistic Prayer. What does he lift up?',tip:'Tap it.',hint:'The paten with the Host and the chalice, both together.',lift:'Lift them both up.',why:'He lifts up the paten with the Host and the chalice together, and everyone answers Amen.',ref:'GIRM 151',voice:[['P','Through him, and with him, and in him, O God, almighty Father, in the unity of the Holy Spirit, all glory and honor is yours, for ever and ever.'],['ppl','Amen.']]},
+  {id:'breakHost',phase:'fraction',kind:'do',ask:'Lamb of God\u2026 Break the Host.',tip:'Tap it, or swipe across it.',hint:'He breaks the Host in two over the paten.',why:'He breaks the Host over the paten while the Lamb of God is sung.',ref:'GIRM 83, 155',voice:[['ppl','Lamb of God, you take away the sins of the world grant us peace.','Lamb of God, you take away the sins of the world\u2026 grant us peace.']]},
+  {id:'particle',phase:'fraction',kind:'do',ask:'Break off a small piece.',tip:'Tap the left half.',hint:'A small piece comes from one of the halves.',why:'He breaks a small piece from the Host.',ref:'GIRM 83, 155'},
+  {id:'commingle',phase:'fraction',kind:'place',zones:['chalice'],ask:'Where does the small piece go?',tip:'Tap the place.',hint:'It goes into the chalice.',notThere:'Not there. It goes into the chalice.',why:'He puts the small piece into the chalice: the Body and Blood of the Lord are one.',ref:'GIRM 83, 155',voice:[['P','May this mingling of the Body and Blood of our Lord Jesus Christ bring eternal life to us who receive it.']]},
+  {id:'behold',phase:'fraction',kind:'lift',height:'low',over:'chalice',ask:'Show the people the Lamb of God.',hint:'He holds the Host a little above the chalice.',lift:'Hold the broken Host together, a little above the chalice.',why:'He genuflects, and holds the Host a little above the paten or the chalice, facing the people.',ref:'GIRM 157',voice:[['P','Behold the Lamb of God, behold him who takes away the sins of the world. Blessed are those called to the supper of the Lamb.'],['ppl','Lord, I am not worthy that you should enter under my roof, but only say the word and my soul shall be healed.']]}
 ];
-function applyAltarStepState(next,step){
-  if(step.phase==='prep'&&!next.placed.includes(step.id))next.placed=[...next.placed,step.id];
-  else if(step.id==='breakHost')next.hostBroken=true;
-  else if(step.id==='breakParticle')next.particleBroken=true;
-  else if(step.id==='commingle')next.commingled=true;
-}
-function practiceAltarRound(mode='full'){
+function practiceAltarRound(mode='prep'){
   if(!Object.hasOwn(PRACTICE_ALTAR_MODES,mode))throw new RangeError('Unsupported altar practice mode');
-  const steps=PRACTICE_ALTAR_STEPS
-    .filter(s=>mode==='full'||s.phase===mode)
-    .map(s=>({...s}));
-  const initialPlaced=mode==='fraction'?['corporal','missal','purificator','vessels']:[];
-  return {
-    id:'MG13',
-    mode,
-    steps,
-    index:0,
-    placed:initialPlaced,
-    hostBroken:false,
-    particleBroken:false,
-    commingled:false,
-    selectedItem:null,
-    attempts:0,
-    correct:0,
-    mistakes:0,
-    hintsUsed:0,
-    lastFeedback:'',
-    done:false,
-    message:steps[0].prompt
-  };
+  return {id:'MG13',mode,steps:PRACTICE_ALTAR_STEPS.filter(s=>mode==='full'||s.phase===mode),index:0,selected:null,missed:[],ok:null,message:'',done:false};
 }
+// action: 'select:thing', 'zone:place', 'gesture:open' or 'gesture:over', 'do' when the lifting, pouring or breaking is
+// done, and 'slip:words' when it went wrong. The first try at each step counts.
 function practiceAltarAction(state,action){
-  if(state.done)return {...state};
-  const step=state.steps[state.index];
-  const next={...state,placed:[...state.placed],steps:state.steps};
-  if(action==='hint'){
-    next.hintsUsed++;
-    next.lastFeedback='hint';
-    next.message='Hint: '+step.prompt+' ('+step.cite+')';
-    return next;
+  if(state.done)return state;
+  const step=state.steps[state.index],[verb,what]=[action.split(':')[0],action.slice(action.indexOf(':')+1)],things=[].concat(step.object||[]);
+  const miss=message=>({...state,ok:false,message,missed:state.missed.includes(step.id)?state.missed:[...state.missed,step.id]});
+  const pass=()=>{const index=state.index+1;return {...state,ok:true,index,selected:null,message:step.why,done:index>=state.steps.length};};
+  if(verb==='slip')return miss(what);
+  if(verb==='select'){
+    if(!things.length||state.selected)return state;
+    return things.includes(what)?{...state,ok:null,selected:what,message:''}:miss('Not that yet. '+step.hint);
   }
-  if(action==='skip'){
-    applyAltarStepState(next,step);
-    next.attempts++;
-    next.mistakes++;
-    next.index++;
-    next.selectedItem=null;
-    next.lastFeedback='skip';
-    next.done=next.index>=next.steps.length;
-    next.message='Skipped: '+step.title+'.';
-    return next;
+  if(verb==='zone'){
+    if(step.kind!=='place'||things.length&&!state.selected)return state;
+    return step.zones.includes(what)?pass():miss(step.notThere&&(what==='centre'||!things.length)?step.notThere:'Not there. '+step.hint);
   }
-  if(typeof action==='string'&&action.startsWith('select:')){
-    const item=action.slice(7);
-    if(item===step.object){
-      next.selectedItem=item;
-      next.lastFeedback='selected';
-      next.message='Good. Now tap where it goes.';
-      return next;
-    }
-    next.attempts++;
-    next.mistakes++;
-    next.lastFeedback='bad';
-    next.message='Not that one yet. Next: '+step.title.toLowerCase()+' ('+step.cite+').';
-    return next;
+  if(verb==='gesture'){
+    if(step.kind!=='gesture')return state;
+    return step.gesture===what?pass():miss('Not like that. '+step.hint);
   }
-  if((action===step.target||action==='step')&&(!state.selectedItem||state.selectedItem===step.object)){
-    applyAltarStepState(next,step);
-    next.attempts++;
-    next.correct++;
-    next.index++;
-    next.selectedItem=null;
-    next.lastFeedback='ok';
-    next.done=next.index>=next.steps.length;
-    next.message=next.done?'Altar rite complete: '+step.title+'.':'Completed: '+step.title+' ('+step.cite+').';
-    return next;
-  }
-  next.attempts++;
-  next.mistakes++;
-  next.lastFeedback='bad';
-  if(typeof action==='string'&&action.startsWith('zone:')&&step.target.startsWith('zone:')){
-    next.message='Wrong place on the altar — '+step.prompt+' ('+step.cite+')';
-  }else if(typeof action==='string'&&action.startsWith('action:')){
-    next.message='Not that gesture yet — '+step.title+' ('+step.cite+').';
-  }else{
-    next.message='First complete: '+step.title+' ('+step.cite+').';
-  }
-  return next;
+  if(verb==='do'&&!['place','gesture'].includes(step.kind)&&(!things.length||state.selected))return pass();
+  return state;
 }
 function practiceAltarResult(state){
-  return {correct:state.correct,total:Math.max(state.steps.length,state.attempts),details:[]};
+  const details=state.steps.map(s=>({correct:!state.missed.includes(s.id),text:s.why,ref:s.ref}));
+  return {correct:details.filter(d=>d.correct).length,total:details.length,details};
 }
 const PRACTICE_SCENARIOS=[
   {id:'weekday',name:'Weekday Mass - one altar server',fields:{serverCount:1,deacon:false,incense:false,lectorProcession:false,giftsProcession:false}},
@@ -2209,34 +2169,61 @@ function practiceBookFindAnswer(target,chosenKey){
   const correct=chosenKey===target.key;
   return {correct,target:target.key,text:target.title+' is in '+target.part+'.',ref:target.ref};
 }
-const PRACTICE_PACK_BINS=[
-  ['do','Do / Put away'],
-  ['skip','Not used in this Mass'],
-  ['refuse','Refuse / Never do']
+// ---------- MG08: Pack away properly ----------
+// Where things go in the sacristy after Mass. Some places are there to be avoided.
+const PRACTICE_PACK_PLACES=[
+  ['shelf','Book shelf'],['cupboard','Cupboard'],['rail','Vestment rail'],
+  ['priest','The Priest'],['sink','Sink'],['sacrarium','Sacrarium'],['garden','Garden'],
+  ['stand','Cross stand'],['basket','Linen basket'],['bucket','Sand bucket'],['bin','Rubbish bin']
+];
+const PACK_EARTH=['garden','sacrarium'],PACK_SEWER='The sink drains into the sewer. ';
+// no: what to say for a place that is wrong for a reason worth knowing. always: dealt in every round.
+const PRACTICE_PACK_ITEMS=[
+  {id:'holyWater',name:'Leftover holy water',places:PACK_EARTH,always:true,ref:HOLY_WATER_REF,reason:HOLY_WATER_WHY,
+    no:{sink:PACK_SEWER+'Holy water is blessed, so it goes back to the earth.',cupboard:'Pour the water out first. Where may blessed water go?'}},
+  {id:'preciousBlood',name:'A chalice with some of the Precious Blood left',places:['priest'],always:true,ref:'GIRM 163; Redemptionis Sacramentum 107',
+    reason:'What is left of the Precious Blood is consumed by the Priest or another minister. It is never poured away.',
+    no:{sink:'Never! The Precious Blood is never poured away.',sacrarium:'Never, not even into the sacrarium. The Precious Blood is not poured away.',garden:'Never! The Precious Blood is not poured on the ground.',
+      cupboard:'Not yet: it must be consumed and the chalice purified first. Who does that?'}},
+  {id:'hosts',name:'A ciborium with some Hosts left',places:['priest'],ref:'GIRM 163',
+    reason:'The Priest consumes the Hosts or takes them to the tabernacle.',
+    no:{cupboard:'The Blessed Sacrament is kept only in the tabernacle. Who takes it there?',sacrarium:'Never! The Blessed Sacrament is never put into the sacrarium.'}},
+  {id:'charcoal',name:'Hot charcoal from the thurible',places:['bucket'],when:o=>o.incense,always:true,ref:'Judgement call (fire safety)',
+    reason:'In sand it can cool safely.',no:{bin:'Hot charcoal would set the bin on fire!',garden:'Dry leaves could catch fire. Let it cool safely first.',cupboard:'It is still burning hot!'}},
+  {id:'firstRinse',name:'Water from the first wash of the altar linens',places:PACK_EARTH,ref:'Redemptionis Sacramentum 120',
+    reason:'The first washing is done by hand, and that water goes into the sacrarium or the ground. After that they are washed as usual.',
+    no:{sink:PACK_SEWER+'This water touched the linens used at the altar, so it goes into the earth.'}},
+  {id:'linens',name:'Used purificators and corporal',places:['basket'],ref:'Redemptionis Sacramentum 120; GIRM 105',reason:'They are washed by hand first, apart from other washing.',
+    no:{bin:'These are altar linens. They are washed and used again.',cupboard:'They were used at this Mass. They need washing first.'}},
+  {id:'flowerWater',name:'Old water from the flower vases',places:['sink','garden'],ref:'',reason:'It is ordinary water, so the sink will do. The garden is glad of it too.',
+    no:{sacrarium:'The sacrarium is kept for blessed things and for water used to clean the holy vessels and linens.'}},
+  {id:'vestments',name:'The vestments',places:['rail'],ref:'GIRM 105',reason:'Hung up, they stay free of creases.',no:{basket:'They are not washed after every Mass. Hang them up.'}},
+  {id:'books',name:'The Missal, Lectionary and Book of the Gospels',places:['shelf'],ref:'GIRM 105',reason:'The Lectionary and the Book of the Gospels are treated with special care.'},
+  {id:'vessels',name:'The clean chalice, paten and ciborium',places:['cupboard'],ref:'GIRM 163, 183, 279',reason:'They were purified at Mass, so they can be washed, dried and locked away.'},
+  {id:'cruets',name:'The rinsed cruets',places:['cupboard'],ref:'GIRM 105',reason:'Clean and dry, they are ready for the next Mass.'},
+  {id:'bell',name:'The altar bell',places:['cupboard'],when:o=>o.bells.epiclesis||o.bells.elevation,ref:'GIRM 105',reason:'It will be needed at the next Mass.'},
+  {id:'boat',name:'The incense boat',places:['cupboard'],when:o=>o.incense,ref:'GIRM 105',reason:'Incense must stay dry.'},
+  {id:'procSet',name:'The processional cross and candles',places:['stand'],when:(o,team)=>team.includes('X')||team.includes('C1'),ref:'GIRM 105',reason:'The cross stands upright, ready to lead the next procession.'},
+  {id:'newsletters',name:'Last week\u2019s newsletters',places:['bin'],ref:'',reason:'Plain paper is just rubbish.'}
 ];
 function practicePackAwayRound(scenarioId,seed){
-  const options=practiceOptions(scenarioId);
-  const random=seededRandom(seed);
-  const pool=new Set(['candlesOut','procBack','booksBack','vessels','linens','cruets','thuribleOut',
-    'aspersoryBack','giftTable','vestments','dustCover','lampOut','hostsAway','pourAway','charcoalBin']);
-  const all=sacristanPackAway(options).filter(item=>pool.has(item.id))
-    .map(item=>({...item,expected:item.trap?'refuse':item.needed?'do':'skip'}));
-  const refuseItems=shuffled(all.filter(i=>i.expected==='refuse'),random).slice(0,3);
-  const skipItems=shuffled(all.filter(i=>i.expected==='skip'),random).slice(0,2);
-  const doCount=Math.max(0,10-refuseItems.length-skipItems.length);
-  const doItems=shuffled(all.filter(i=>i.expected==='do'),random).slice(0,doCount);
-  return shuffled([...doItems,...skipItems,...refuseItems],random);
+  const options=practiceOptions(scenarioId),team=serverTeam(options.serverCount),random=seededRandom(seed);
+  const used=PRACTICE_PACK_ITEMS.filter(item=>!item.when||item.when(options,team));
+  const always=used.filter(item=>item.always),rest=shuffled(used.filter(item=>!item.always),random);
+  return shuffled([...always,...rest.slice(0,10-always.length)],random);
 }
+function practicePackAwayDrop(item,placeId){
+  const place=PRACTICE_PACK_PLACES.find(([id])=>id===placeId);
+  if(!place)throw new RangeError('Unsupported sacristy place');
+  const correct=item.places.includes(placeId);
+  return {correct,text:correct?item.reason:item.no?.[placeId]||
+    (placeId==='priest'?'The Priest does not need this. Try another place.':'It does not go there. Try another place.')};
+}
+// choices: the first place tried for each thing.
 function practicePackAwayResult(items,choices){
-  const map=choices||{};
-  const binNames=Object.fromEntries(PRACTICE_PACK_BINS);
-  const details=items.map(item=>{
-    const chosen=map[item.id]||'';
-    const correct=chosen===item.expected;
-    return {id:item.id,correct,expected:item.expected,
-      text:item.name+' \u2192 '+binNames[item.expected]+(item.reason?' ('+item.reason+')':''),
-      ref:item.ref};
-  });
+  const names=Object.fromEntries(PRACTICE_PACK_PLACES);
+  const details=items.map(item=>({id:item.id,correct:item.places.includes(choices?.[item.id]),
+    text:item.name+' \u2192 '+item.places.map(id=>names[id]).join(' or ')+(item.reason?'. '+item.reason:''),ref:item.ref}));
   return {correct:details.filter(d=>d.correct).length,total:details.length,details};
 }
 // ---------- MG14: Ring the tower bells ----------
@@ -2359,13 +2346,104 @@ function practiceBellDays(seed){
   return shuffled([pick(true),pick(false)],random);
 }
 
-// ---------- MG15: Colour of the day ----------
+// ---------- MG15: Dress the Priest ----------
 const PRACTICE_VEST_COLOURS=['green','purple','white','red','rose'];
 const PRACTICE_VESTING=[
-  {id:'alb',name:'Alb',why:'The white alb goes over everyday clothes, tied with a cincture.',ref:'GIRM 336'},
-  {id:'stole',name:'Stole',why:'The stole goes over the alb.',ref:'GIRM 337'},
+  {id:'alb',name:'Alb',why:'The alb goes on first, over his other clothes.',ref:'GIRM 336'},
+  {id:'cincture',name:'Cincture',why:'The cincture ties the alb at the waist. Some albs fit without one.',ref:'GIRM 336'},
+  {id:'stole',name:'Stole',why:'The stole goes over the alb.',ref:'GIRM 337, 340'},
   {id:'chasuble',name:'Chasuble',why:'The chasuble is worn over the alb and stole.',ref:'GIRM 337'}
 ];
+// Hangs beside the Priest's own vestments, but is not for him to wear.
+const PRACTICE_VEST_OTHER={id:'dalmatic',name:'Dalmatic',why:'The dalmatic is the vestment of the Deacon.',ref:'GIRM 338'};
+const PRACTICE_VEST_MODES=[['easy','1. Put them on'],['straight','2. Make them straight'],['day','3. Colour of the day'],['design','Design your own']];
+const PRACTICE_ALBS=[['plain','Plain alb'],['crosses','Alb with crosses'],['band','Alb with a woven band'],['lace','Alb with lace']];
+const PRACTICE_CINCTURES=[['white','White cincture'],['gold','Gold cincture'],['both','White and gold cincture']];
+const PRACTICE_STOLES=[['ends','Gold ends'],['crosses','Crosses'],['grain','Wheat and grapes'],['fringe','Long fringe']];
+const PRACTICE_CHASUBLES=[['gothic','Gothic: wide'],['bell','Bell: very full'],['roman','Roman: open sides']];
+const PRACTICE_BANDS=[['plain','No bands'],['column','One band'],['cross','A cross'],['y','A Y shape'],['twin','Two bands']];
+const PRACTICE_SYMBOLS=[['none','No symbol'],['cross','Cross'],['ihs','IHS: Jesus'],['chirho','Chi-Rho: Christ'],['alpha','Alpha and Omega'],['grain','Wheat and grapes'],['dove','Dove: Holy Spirit'],['marian','Mary']];
+const PRACTICE_CLOTHS={
+  green:{name:'Green',use:'Green is for Ordinary Time.',ref:'GIRM 346c'},
+  purple:{name:'Violet',use:'Violet is for Advent and Lent, and it may be worn at Masses for the Dead.',ref:'GIRM 346d'},
+  white:{name:'White',use:'White is for the Easter and Christmas seasons, feasts of the Lord and of Our Lady, angels, and saints who were not martyrs.',ref:'GIRM 346a'},
+  red:{name:'Red',use:'Red is for Palm Sunday, Good Friday, Pentecost, Apostles and martyrs.',ref:'GIRM 346b'},
+  rose:{name:'Rose',use:'Rose may be used on two Sundays, Gaudete and Laetare, where it is the practice.',ref:'GIRM 346f'},
+  gold:{name:'Gold',use:'Festive, more precious vestments may be used on more solemn days, even if they are not of the colour of the day.',ref:'GIRM 346g'},
+  black:{name:'Black',use:'Black may be worn at Masses for the Dead, where it is allowed.',ref:'GIRM 346e'}
+};
+// How a vestment hangs once it is on: `turn` twists it round him, `level` lets one side hang lower, `ends` makes one
+// end longer. The value runs from -1 to 1; more than 0 means too far to the right, or too low on the right, as seen.
+const PRACTICE_STRAIGHT=.15;
+const practiceStraight=value=>Math.abs(value)<=PRACTICE_STRAIGHT;
+function practiceVestingRound(mode,seed){
+  if(!['easy','straight','day'].includes(mode))throw new RangeError('Unsupported vesting practice');
+  const random=seededRandom(seed+'|vesting|'+mode),pick=list=>list[Math.floor(random()*list.length)];
+  // Four of the five colours; the first day is one on which only one colour is right.
+  let days=mode==='day'?practiceColourRound(seed,5):[];
+  if(days.length){days=[...days.filter(d=>!d.also),...days.filter(d=>d.also)];const first=days.shift();days=[first,...shuffled(days,random).slice(0,3)];}
+  // One set of one colour for the first two levels: not white, which would be hard to see against the alb.
+  const set=pick(PRACTICE_VEST_COLOURS.filter(c=>c!=='white'));
+  const make=(kind,colour=set,style)=>{
+    if(kind==='alb'){const [id,name]=style||pick(PRACTICE_ALBS);return {kind,style:id,name};}
+    if(kind==='cincture'){const [id,name]=pick(PRACTICE_CINCTURES);return {kind,style:id,name};}
+    const word=PRACTICE_CLOTHS[colour].name;
+    if(kind==='stole')return {kind,colour,style:pick(PRACTICE_STOLES)[0],name:word+' stole'};
+    if(kind==='dalmatic')return {kind,colour,name:word+' dalmatic'};
+    const [cut,label]=style||pick(PRACTICE_CHASUBLES);
+    return {kind:'chasuble',colour,cut,bands:pick(PRACTICE_BANDS.slice(1))[0],symbol:pick(PRACTICE_SYMBOLS)[0],name:word+' chasuble, '+label.split(':')[0]};
+  };
+  const wrong=(day,n)=>shuffled(PRACTICE_VEST_COLOURS.filter(c=>c!==day.colour&&!day.also?.includes(c)),random).slice(0,n);
+  const rail=i=>{
+    const day=days[i];let list;
+    if(!day){const albs=shuffled(PRACTICE_ALBS,random),cuts=shuffled(PRACTICE_CHASUBLES,random);
+      list=[make('alb',set,albs[0]),make('alb',set,albs[1]),make('cincture'),make('stole'),make('stole'),make('chasuble',set,cuts[0]),make('chasuble',set,cuts[1]),make('dalmatic')];}
+    else if(i===0)list=[make('alb'),make('cincture'),make('stole',day.colour),make('stole',wrong(day,1)[0]),make('chasuble',day.colour),...wrong(day,3).map(c=>make('chasuble',c))];
+    else list=[...PRACTICE_VEST_COLOURS,...shuffled(PRACTICE_VEST_COLOURS,random).slice(0,3)].map(c=>make('chasuble',c));
+    return shuffled(list,random).map((x,n)=>({...x,id:i+'-'+n}));
+  };
+  const kinds=PRACTICE_VESTING.map(v=>v.id),steps=[...kinds.map(kind=>({kind,day:0})),...days.slice(1).map((d,i)=>({kind:'chasuble',day:i+1}))];
+  // At the harder levels most things go on crooked, but one of them is straight already.
+  const crooked=mode==='easy'?[]:steps.filter(x=>mode==='straight'||['stole','chasuble'].includes(x.kind)),lucky=pick(crooked.length?crooked:[null]);
+  for(const x of crooked){
+    x.way=x.kind==='alb'?'level':x.kind==='chasuble'?random()<.65?'turn':'level':'ends';
+    x.skew=x===lucky?0:(random()<.5?-1:1)*(.45+random()*.5);
+  }
+  return {id:'MG15',mode,colour:set,days,steps,rails:days.length?days.map((d,i)=>rail(i)):[rail(0)]};
+}
+function practiceVestingPick(round,index,item){
+  const step=round.steps[index],day=round.days[step.day],rule=PRACTICE_VESTING.find(v=>v.id===step.kind);
+  if(item.kind==='dalmatic')return {ok:false,say:PRACTICE_VEST_OTHER.why,ref:PRACTICE_VEST_OTHER.ref};
+  if(item.kind!==step.kind){
+    const worn=round.steps.slice(0,index).some(x=>x.kind===item.kind);
+    return {ok:false,say:worn?'He is already wearing '+(item.kind==='alb'?'an alb':'a '+item.kind)+'.':'Not yet. Something else goes on before the '+item.kind+'.',ref:rule.ref};
+  }
+  if(!day||!item.colour)return {ok:true,say:rule.why,ref:rule.ref};
+  const cloth=PRACTICE_CLOTHS[item.colour];
+  if(!practiceColourAnswer(day,item.colour).correct)return {ok:false,colour:true,say:'Not '+cloth.name.toLowerCase()+' today. '+cloth.use,ref:cloth.ref};
+  return {ok:true,say:item.kind==='stole'?rule.why+' It has the colour of the day.':day.why,ref:day.ref};
+}
+// tries: for each step, how many tries the choice and the straightening took.
+function practiceVestingResult(round,tries){
+  const worth=n=>n===1?2:n===2?1:0,details=[];
+  round.steps.forEach((x,i)=>{
+    const t=tries[i]||{},day=round.days[x.day],rule=PRACTICE_VESTING.find(v=>v.id===x.kind),coloured=day&&['stole','chasuble'].includes(x.kind);
+    details.push({correct:t.pick===1,points:worth(t.pick),text:coloured?day.name+': '+day.why:rule.why,ref:coloured?day.ref:rule.ref});
+    if(x.way)details.push({correct:t.fix===1,points:worth(t.fix),text:{alb:'The hem of the alb is level all round',cincture:'The two ends of the cincture hang equally low',stole:'Both sides of the stole hang equally low',chasuble:x.way==='turn'?'The middle of the chasuble is in the middle of his chest':'The chasuble hangs equally low on both sides'}[x.kind],ref:''});
+  });
+  return {correct:details.reduce((n,d)=>n+d.points,0),total:details.length*2,details};
+}
+// ---------- design your own ----------
+const PRACTICE_DESIGN_STEPS=[
+  {id:'alb',ask:'Choose an alb',choices:PRACTICE_ALBS},
+  {id:'cincture',ask:'Choose a cincture',choices:PRACTICE_CINCTURES},
+  {id:'colour',ask:'Choose the colour',choices:Object.entries(PRACTICE_CLOTHS).map(([id,c])=>[id,c.name])},
+  {id:'stole',ask:'Decorate the stole',choices:PRACTICE_STOLES},
+  {id:'cut',ask:'Choose the shape of the chasuble',choices:PRACTICE_CHASUBLES},
+  {id:'bands',ask:'Choose the bands',choices:PRACTICE_BANDS},
+  {id:'symbol',ask:'Choose a symbol',choices:PRACTICE_SYMBOLS}
+];
+const PRACTICE_DESIGN_START={alb:'plain',cincture:'white',colour:'white',stole:'ends',cut:'gothic',bands:'column',symbol:'none'};
 const PRACTICE_COLOUR_DAYS=[
   {id:'ordinary',name:'A Sunday in Ordinary Time',colour:'green',why:'Green is the colour of Ordinary Time.',ref:'GIRM 346c'},
   {id:'weekday',name:'A weekday in Ordinary Time',colour:'green',why:'Green is the colour of Ordinary Time.',ref:'GIRM 346c'},
@@ -2408,23 +2486,33 @@ function practiceAltarBell(prayer,mode,seed){
   const two=prayer==='ii',random=seededRandom(seed+'|'+prayer);
   const early='Not yet. He has only taken it into his hands. Wait until he shows it.',words='Not during these words. Wait until he lifts it up to show it.';
   const parts=[
-    {id:'preface',words:'Lift up your hearts.',action:'The Preface begins.',pose:'orans',ring:false,why:'The bell is not rung at the Preface.',dur:4.5},
-    {id:'sanctus',words:'Holy, Holy, Holy Lord God of hosts\u2026',action:'Everyone sings the Sanctus.',pose:'pray',ring:false,why:'The Missal does not ask for the bell here.',dur:5},
-    {id:'holy',words:two?'You are indeed Holy, O Lord, the fount of all holiness.':'You are indeed Holy, O Lord\u2026',action:'The Priest prays with open hands.',pose:'orans',ring:false,why:'Not yet. Wait until he holds his hands over the gifts.',dur:4.5},
+    {id:'preface',words:'Lift up your hearts.',reply:'We lift them up to the Lord.',action:'The Preface begins.',pose:'orans',ring:false,why:'The bell is not rung at the Preface.',dur:4.5},
+    {id:'sanctus',by:'ppl',words:'Holy, Holy, Holy Lord God of hosts\u2026 Hosanna in the highest.',action:'Everyone sings the Sanctus.',pose:'pray',ring:false,why:'The Missal does not ask for the bell here.',dur:5},
+    {id:'holy',words:two?'You are indeed Holy, O Lord, the fount of all holiness.':'You are indeed Holy, O Lord.',action:'The Priest prays with open hands.',pose:'orans',ring:false,why:'Not yet. Wait until he holds his hands over the gifts.',dur:4.5},
     {id:'epiclesis',words:two?'Make holy, therefore, these gifts, we pray\u2026':'\u2026by the same Spirit graciously make holy these gifts\u2026',action:'He holds his hands over the bread and wine.',pose:'over',ring:true,why:'A little before the consecration, the bell is a signal to the people.',ref:'GIRM 150',dur:5},
-    {id:'bread',words:two?'At the time he was betrayed\u2026 he took bread\u2026':'For on the night he was betrayed he himself took bread\u2026',action:'He takes the bread into his hands.',pose:'bread',ring:false,why:early,dur:4.5},
-    {id:'body',words:'TAKE THIS, ALL OF YOU, AND EAT OF IT\u2026',action:'He bows and says the words of Jesus.',pose:'breadBow',ring:false,why:words,dur:5.5},
+    {id:'bread',words:two?'At the time he was betrayed,\u2026 he took bread\u2026':'For on the night he was betrayed he himself took bread\u2026',action:'He takes the bread into his hands.',pose:'bread',ring:false,why:early,dur:4.5},
+    {id:'body',words:'TAKE THIS, ALL OF YOU, AND EAT OF IT, FOR THIS IS MY BODY, WHICH WILL BE GIVEN UP FOR YOU.',action:'He bows and says the words of Jesus.',pose:'breadBow',ring:false,why:words,dur:5.5},
     {id:'showHost',words:'',action:'He shows the Host to the people.',pose:'host',ring:true,why:'The bell may be rung as the Priest shows the Host.',ref:'GIRM 150',dur:5},
     {id:'genuflect1',words:'',action:'He genuflects.',pose:'genuflect',ring:'free',dur:3},
     {id:'wine',words:'In a similar way, when supper was ended, he took the chalice\u2026',action:'He takes the chalice into his hands.',pose:'cup',ring:false,why:early,dur:4.5},
-    {id:'blood',words:'TAKE THIS, ALL OF YOU, AND DRINK FROM IT\u2026',action:'He bows and says the words of Jesus.',pose:'cupBow',ring:false,why:words,dur:5.5},
+    {id:'blood',words:'TAKE THIS, ALL OF YOU, AND DRINK FROM IT, FOR THIS IS THE CHALICE OF MY BLOOD\u2026 DO THIS IN MEMORY OF ME.',action:'He bows and says the words of Jesus.',pose:'cupBow',ring:false,why:words,dur:5.5},
     {id:'showChalice',words:'',action:'He shows the chalice to the people.',pose:'chalice',ring:true,why:'The bell may be rung as the Priest shows the chalice.',ref:'GIRM 150',dur:5},
     {id:'genuflect2',words:'',action:'He genuflects.',pose:'genuflect',ring:'free',dur:3},
-    {id:'mystery',words:'The mystery of faith.',action:'Everyone answers.',pose:'pray',ring:false,why:'Now the people answer. The bell is silent.',dur:5},
-    {id:'doxology',words:'Through him, and with him, and in him\u2026',action:'He lifts up the paten and the chalice.',pose:'both',ring:false,why:'He lifts them, but this is not the moment for the bell. The people answer Amen.',dur:6}
+    {id:'mystery',words:'The mystery of faith.',reply:'We proclaim your Death, O Lord, and profess your Resurrection until you come again.',action:'Everyone answers.',pose:'pray',ring:false,why:'Now the people answer. The bell is silent.',dur:5},
+    {id:'doxology',words:'Through him, and with him, and in him, O God, almighty Father, in the unity of the Holy Spirit, all glory and honor is yours, for ever and ever.',action:'He lifts up the paten and the chalice.',pose:'both',ring:false,why:'He lifts them, but this is not the moment for the bell. The people answer Amen.',dur:6}
   ];
   const beats=parts.map(p=>({...p,dur:p.dur*(.85+random()*.45)*(mode==='standard'?.85:1.15)}));
   return {id:'MG16',prayer,mode,beats,index:0,time:0,points:0,wrong:[],rung:beats.map(()=>''),message:'',ok:null,seq:0,done:false};
+}
+// What is heard in one moment, as [who speaks, the words]: the text on the screen without its dots.
+const bellSpoken=text=>text.replace(/\u2026/g,' ').replace(/\s+/g,' ').trim();
+function practiceBellVoices(beat){
+  return [beat.words&&[beat.by||'P',bellSpoken(beat.words),beat.words],beat.reply&&['ppl',bellSpoken(beat.reply),beat.reply]].filter(Boolean);
+}
+// Every line of the game, for the recordings.
+function practiceBellLines(){
+  const lines=Object.keys(PRACTICE_BELL_PRAYERS).flatMap(prayer=>practiceAltarBell(prayer,'slow',0).beats.flatMap(practiceBellVoices));
+  return [...new Map([...lines,['ppl','Amen.']].map(([role,text])=>[role+text,[role,text]])).values()];
 }
 const ALTAR_BELL_PROMPT={slow:2.4,standard:1.5,assisted:Infinity};
 function altarBellNext(state){
@@ -2436,9 +2524,11 @@ function altarBellNext(state){
   next.done=next.index>=state.beats.length;
   return next;
 }
-function practiceAltarBellTick(state,seconds){
+// `speaking`: the words of this moment are still being heard, so the next one waits for them.
+function practiceAltarBellTick(state,seconds,speaking=false){
   if(state.done||state.mode==='assisted')return state;
   const next={...state,time:state.time+Math.max(0,Math.min(.25,seconds))};
+  if(speaking)next.time=Math.max(state.time,Math.min(next.time,state.beats[state.index].dur-.6));
   return next.time>=state.beats[state.index].dur?altarBellNext(next):next;
 }
 function practiceAltarBellAct(state,action){
@@ -3568,14 +3658,15 @@ function normaliseMenuLayout(id){
 if(typeof module!=='undefined')module.exports={GAME_LEVELS,defaultGameLevel,normaliseExposition,EXPOSITION_ROLES,normaliseBaptismRite,BAPTISM_ROLES,normaliseFuneralRite,FUNERAL_ROLES,normaliseCorpusRite,CORPUS_ROLES,RITE_ROLES,isDevotionRite,devotionPreTasks,devotionPostTasks,isGuided,setCrossPlaces,autoAnswer,GAME_ROLES,GAME_PLACES,normaliseGameOptions,deriveDuties,buildDecision,checkAnswer,scoreDecision,planLapses,deriveCues,sacristanSetup,sacristanPackAway,sacristanOpening,cupboardOrder,hintDelay,SACRISTAN_ARRIVAL,CUPBOARD,deriveSoundCues,preProcessionBell,rewindCues,buildBook,preMassTasks,postMassTasks,setPewLayout,inPews,routeBetween,buildSearchIndex,searchEntries,nextUseFor,SEARCH_CATEGORIES,SEARCH_OBJECTS,GAME_PRESETS,applyPreset,matchingPreset,presetForOptions,PATH_BRANCHES,CELEBRATIONS,SENIORITY_RANKS,MARK_NAMES,MARK_STARS,TWO_STAR_PERCENT,THREE_STAR_PERCENT,celebrationById,celebrationAvailable,celebrationForPreset,emptyProgress,normaliseProgress,markFor,recordCelebration,celebrationStatus,seniorityFor,nextRank,nextRecommended,liturgicalBreviary,LITURGICAL_COLOUR_HEX,LITURGICAL_LATIN_NAME,GIRM_COLOUR_RATIONALE};
 if(typeof module!=='undefined')Object.assign(module.exports,{PRACTICE_STORAGE_KEY,PRACTICE_SCENARIOS,
   PRACTICE_GAMES,PRACTICE_GAME_META,practiceHandsOn,practiceHandsOnTick,practiceHandsOnAim,practiceHandsOnAction,practiceHandsOnResult,
-  PRACTICE_ALTAR_MODES,PRACTICE_ALTAR_STEPS,practiceAltarRound,practiceAltarAction,practiceAltarResult,
+  PRACTICE_ALTAR_MODES,PRACTICE_ALTAR_THINGS,PRACTICE_ALTAR_STEPS,practiceAltarRound,practiceAltarAction,practiceAltarResult,
   practiceOptions,practiceScenarioBrief,practiceTableau,practiceChurchRound,practiceSacristyRound,practiceSacristyCards,practiceInspectionRound,practiceInspectionAnswer,practiceProcessionRound,
   practiceSacristyResult,practiceProcessionResult,PRACTICE_SEQUENCE_SCENARIOS,practiceSequenceRound,practiceSequenceAnswer,
   PRACTICE_BOOK_ROLES,PRACTICE_RIBBON_COLOURS,practiceBookRound,practiceBookRibbonResult,practiceBookFindAnswer,
-  PRACTICE_PACK_BINS,practicePackAwayRound,practicePackAwayResult,
+  PRACTICE_PACK_PLACES,PRACTICE_PACK_ITEMS,practicePackAwayRound,practicePackAwayDrop,practicePackAwayResult,
+  PRACTICE_SWING,PRACTICE_INCENSED,
   PRACTICE_BELL_TUNES,PRACTICE_BELL_DAYS,practiceBells,practiceBellsTick,practiceBellsPull,practiceBellsRelease,practiceBellsResult,practiceBellDays,
-  PRACTICE_VEST_COLOURS,PRACTICE_VESTING,PRACTICE_COLOUR_DAYS,practiceColourRound,practiceColourAnswer,
-  PRACTICE_BELL_PRAYERS,practiceAltarBell,practiceAltarBellTick,practiceAltarBellAct,practiceAltarBellResult,
+  PRACTICE_VEST_COLOURS,PRACTICE_VESTING,PRACTICE_VEST_OTHER,PRACTICE_VEST_MODES,PRACTICE_CLOTHS,PRACTICE_STRAIGHT,practiceStraight,practiceVestingRound,practiceVestingPick,practiceVestingResult,PRACTICE_DESIGN_STEPS,PRACTICE_DESIGN_START,PRACTICE_COLOUR_DAYS,practiceColourRound,practiceColourAnswer,
+  PRACTICE_BELL_PRAYERS,practiceBellVoices,practiceBellLines,practiceAltarBell,practiceAltarBellTick,practiceAltarBellAct,practiceAltarBellResult,
   practiceCandleWalk,practiceCandleTick,practiceCandleTurn,practiceCandleResult,
   PRACTICE_FLOOR,PRACTICE_FLOOR_EXTRAS,PRACTICE_ERRANDS,practiceRouteRound,practiceRouteCheck,practiceRouteBest,practiceRouteResult,
   PRACTICE_DESK_CHANNELS,PRACTICE_DESK_MOMENTS,practiceDeskRound,practiceDeskAnswer,

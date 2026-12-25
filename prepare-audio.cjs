@@ -3,7 +3,7 @@ const vm=require('node:vm');
 const path=require('node:path');
 const {clipFile}=require('./audio-names.cjs');
 const context=vm.createContext({console});
-for(const file of ['mass-rite.js','mass-scenarios.js','mass-speech.js']){
+for(const file of ['mass-rite.js','mass-scenarios.js','mass-speech.js','mass-game-logic.js']){
   vm.runInContext(fs.readFileSync(path.join(__dirname,file),'utf8'),context);
 }
 const jobs=vm.runInContext(`
@@ -28,6 +28,11 @@ const jobs=vm.runInContext(`
         unique.set(key,job);
       }
     }
+  }
+  // The lines of the mini-game Ring the altar bell that are not in the simulator's own script.
+  for(const [role,text] of practiceBellLines()){
+    const key=JSON.stringify(['en',role,text]);
+    if(!unique.has(key))unique.set(key,{language:'en',role,text,english:text,steps:[/betrayed/.test(text)?27:/supper/.test(text)?28:26],title:'Mini-game: Ring the altar bell'});
   }
   [...unique.values()];
 `,context);

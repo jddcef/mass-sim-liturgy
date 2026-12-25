@@ -2106,6 +2106,11 @@ const PeopleModels=(()=>{
       const t=phase+(app.phase||0);b[B.chest].rotation.x+=.012*Math.sin(1.6*t);b[B.hips].rotation.z=.008*Math.sin(.6*t);
       if(app.vest==='lay'&&!action)b[B.head].rotation.y=.12*Math.sin(.23*t);
     }
+    // extra.look: [turn of the body, turn of the head on it, how far up it looks], for someone who looks round.
+    if(extra.look){
+      const [body,head,up=0]=extra.look;
+      rot(b[B.spine],0,body*.45,0,'YXZ');rot(b[B.chest],0,body*.55,0,'YXZ');rot(b[B.neck],-up*.4,head*.4,0,'YXZ');rot(b[B.head],-up*.6,head*.6,0,'YXZ');
+    }
     const table=POSES;
     table.relaxed[0][0]=figure._rig?.sx+.02||.2;
     table.hold[0][1]=sitting?1.08:1.12;
@@ -2126,6 +2131,9 @@ const PeopleModels=(()=>{
       if(key==='held')p=robed?table.breast:table.relaxed;
       const grip=held&&held.hands[m];if(grip)p=grip;
       let W=p[0],D=p[1],N=p[2],curl=p[3];
+      // extra.hands: {1: left, -1: right}, each like POSES with a fifth value: how much of the way to it, 0 to 1.
+      const own=!grip&&!['bless','sign'].includes(key)&&extra.hands&&extra.hands[m];
+      if(own){const k=own[4]??1,to=(a,b)=>a.map((v,i)=>lerp(v,b[i],k));W=to(W,own[0]);D=to(D,own[1]);N=to(N,own[2]);curl=lerp(curl,own[3],k);}
       if(!grip&&key==='bless'&&m<0){
         let segment=0;
         while(segment<BLESS_TIMES.length-2&&cycle>BLESS_TIMES[segment+1])segment++;

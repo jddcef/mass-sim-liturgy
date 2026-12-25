@@ -830,6 +830,72 @@
   {
     "language": "en",
     "role": "P",
+    "text": "by the same Spirit graciously make holy these gifts",
+    "english": "by the same Spirit graciously make holy these gifts",
+    "steps": [
+      26
+    ],
+    "title": "Mini-game: Ring the altar bell",
+    "file": "audio/en/26-priest-by-the-same-spirit-graciously-make-holy-0c4014e9.mp3"
+  },
+  {
+    "language": "en",
+    "role": "P",
+    "text": "Make holy, therefore, these gifts, we pray",
+    "english": "Make holy, therefore, these gifts, we pray",
+    "steps": [
+      26
+    ],
+    "title": "Mini-game: Ring the altar bell",
+    "file": "audio/en/26-priest-make-holy-therefore-these-gifts-we-pray-4d5513a6.mp3"
+  },
+  {
+    "language": "en",
+    "role": "P",
+    "text": "You are indeed Holy, O Lord.",
+    "english": "You are indeed Holy, O Lord.",
+    "steps": [
+      26
+    ],
+    "title": "Mini-game: Ring the altar bell",
+    "file": "audio/en/26-priest-you-are-indeed-holy-o-lord-1ac33285.mp3"
+  },
+  {
+    "language": "en",
+    "role": "P",
+    "text": "You are indeed Holy, O Lord, the fount of all holiness.",
+    "english": "You are indeed Holy, O Lord, the fount of all holiness.",
+    "steps": [
+      26
+    ],
+    "title": "Mini-game: Ring the altar bell",
+    "file": "audio/en/26-priest-you-are-indeed-holy-o-lord-the-fount-of-865cc119.mp3"
+  },
+  {
+    "language": "en",
+    "role": "P",
+    "text": "At the time he was betrayed, he took bread",
+    "english": "At the time he was betrayed, he took bread",
+    "steps": [
+      27
+    ],
+    "title": "Mini-game: Ring the altar bell",
+    "file": "audio/en/27-priest-at-the-time-he-was-betrayed-he-took-brea-fcf9e6b1.mp3"
+  },
+  {
+    "language": "en",
+    "role": "P",
+    "text": "For on the night he was betrayed he himself took bread",
+    "english": "For on the night he was betrayed he himself took bread",
+    "steps": [
+      27
+    ],
+    "title": "Mini-game: Ring the altar bell",
+    "file": "audio/en/27-priest-for-on-the-night-he-was-betrayed-he-hims-099b55d8.mp3"
+  },
+  {
+    "language": "en",
+    "role": "P",
     "text": "TAKE THIS, ALL OF YOU, AND EAT OF IT, FOR THIS IS MY BODY, WHICH WILL BE GIVEN UP FOR YOU.",
     "english": "TAKE THIS, ALL OF YOU, AND EAT OF IT, FOR THIS IS MY BODY, WHICH WILL BE GIVEN UP FOR YOU.",
     "steps": [
@@ -837,6 +903,17 @@
     ],
     "title": "Consecration: the Host",
     "file": "audio/en/27-priest-take-this-all-of-you-and-eat-of-it-for-t-c3e8ac31.mp3"
+  },
+  {
+    "language": "en",
+    "role": "P",
+    "text": "In a similar way, when supper was ended, he took the chalice",
+    "english": "In a similar way, when supper was ended, he took the chalice",
+    "steps": [
+      28
+    ],
+    "title": "Mini-game: Ring the altar bell",
+    "file": "audio/en/28-priest-in-a-similar-way-when-supper-was-ended-h-d207b60f.mp3"
   },
   {
     "language": "en",

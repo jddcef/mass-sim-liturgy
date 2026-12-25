@@ -1,11 +1,8 @@
 'use strict';
-// Mini-games about moving and dressing: finding the way through the church, the colour of the day and carrying
-// a candle in procession. They follow the same pattern as mass-game-practice-games.js; the rules and answers
-// live in mass-game-logic.js.
+// Mini-games about moving: finding the way through the church, and carrying a candle in procession.
+// They follow the same pattern as mass-game-practice-games.js; the rules and answers live in mass-game-logic.js.
 Object.assign(PracticeGames,(()=>{
-  const {F,P,GOLD,GO,BAD,CALM_NOTE,paceOption,vestFor}=PracticeGames.tools,{cite}=PracticeGames;
-  const TINTS={green:'#2f7a4c',purple:'#633a8c',white:'#f6f1e2',red:'#b0262c',rose:'#dc8fa6'};
-  const COLOUR_NAMES={green:'Green',purple:'Violet',white:'White',red:'Red',rose:'Rose'};
+  const {F,P,GO,BAD,CALM_NOTE,paceOption,vestFor}=PracticeGames.tools;
 
   // ---------- MG07: Route rehearsal ----------
   const routes={
@@ -179,91 +176,6 @@ Object.assign(PracticeGames,(()=>{
     }
   };
 
-  // ---------- MG15: Colour of the day ----------
-  const colours={
-    how:['Help the Priest to vest: alb, stole, chasuble.','Read which day it is.','Tap the vestment in the colour of that day.'],
-    note:'Colours follow the General Instruction of the Roman Missal, n. 346. Your diocese may have its own feasts and customs, so check the calendar in the sacristy.',
-    start(c){
-      const S=c.S,V=S.V,days=practiceColourRound(c.seed),wood=S.mat('#7a5433','wood');
-      PracticeStage.church(S,{wall:-1.75,step:false,windows:false,crucifix:4.55});
-      // A long wardrobe with the five colours on a rail.
-      const GAP=.66,X=i=>(i-2)*GAP,RAIL=2.98;
-      S.box(S.scene,3.7,2.1,.08,S.mat('#5b3d25','wood'),0,2.35,-1.62);
-      for(const s of [-1,1])S.box(S.scene,.1,2.2,.62,wood,s*1.85,2.35,-1.34);
-      for(const y of [1.27,3.42])S.box(S.scene,3.84,.1,.66,wood,0,y,-1.34);
-      S.tube(S.scene,.022,.022,3.66,S.mat('#b9bec4','silver'),0,RAIL,-1.25,0,0,Math.PI/2);
-      S.box(S.scene,3.84,1.2,.6,wood,0,.6,-1.36);
-      for(const s of [-1,0,1]){S.box(S.scene,1.14,.94,.02,S.mat('#9c6a40','wood'),s*1.24,.62,-1.05);S.ball(S.scene,.03,S.mat(GOLD,'gold'),s*1.24+.42,.62,-1.03);}
-      const robes=PRACTICE_VEST_COLOURS.map((id,i)=>{
-        const g=S.group(S.scene,X(i),RAIL-1.42,-1.22),v=P.vestments(S,TINTS[id]);v.scale.setScalar(1.45);g.add(v);g.rotation.y=(i-2)*-.05;
-        S.tap(g,()=>choose(id));
-        const spot=S.spot(V(X(i),RAIL-1.12,-1.0),COLOUR_NAMES[id],()=>choose(id),{kind:'place'});
-        return {id,g,spot,home:g.position.clone()};
-      });
-      const priest=S.person({role:'P',vest:'lay',colour:'#26262b',seed:'vesting',x:0,z:.95}),looks={lay:priest};
-      const vested=S.person({...vestFor('Priest'),seed:'vesting',x:0,z:.95}),albed=S.person({role:'P',vest:'alb',seed:'vesting',x:0,z:.95});
-      if(albed.figure.cincture)albed.figure.cincture.visible=true;
-      looks.alb=albed;looks.chasuble=vested;
-      // The stole, over the alb.
-      const stole=S.group(S.scene,0,0,.95),stoleCloth=S.ownMat({color:TINTS.green,roughness:.9},false);
-      for(const s of [-1,1]){S.box(stole,.085,.98,.012,stoleCloth,s*.085,.98,.2,-.05,0,s*.02);S.box(stole,.085,.05,.016,S.mat('#e4c36d','gold'),s*.095,.55,.225);S.box(stole,.03,.12,.016,S.mat('#e4c36d','gold'),s*.095,.68,.219);}
-      S.ring(stole,.105,.028,stoleCloth,0,1.475,.05,1.2,0,0);
-      function wear(name){for(const [id,p] of Object.entries(looks))p.root.visible=id===(name==='stole'?'alb':name);stole.visible=name==='stole';}
-      wear('lay');for(const p of Object.values(looks))p.turn=0;
-      S.view({at:[0,1.72,-.35],dir:[0,.17,1],w:3.75,h:4.1,d:.75},1);S.orbit.maxYaw=.35;S.orbit.maxPitch=.12;
-      let index=-1,worn=0,first=true,busy=false,correct=0;
-      const details=[],total=days.length+PRACTICE_VESTING.length;
-      const things=()=>PRACTICE_VESTING.filter((v,i)=>i>=worn);
-      function vest(){
-        const missed={};
-        c.progress(0,total);for(const r of robes)r.spot.mark('off');
-        const ask=()=>{
-          first=true;c.progress(worn,total);c.task(worn===0?'What does the Priest put on first?':'And next?','');
-          const list=things();c.dock((worn===0?[list[2],list[0],list[1]]:list.slice().reverse()).map(v=>({text:v.name,act:b=>{
-            if(busy)return;
-            const right=PRACTICE_VESTING[worn];
-            if(v!==right){first=false;missed[right.id]=true;b.disabled=true;b.classList.add('wrong');c.cue('bad');c.say('Not yet.','bad');return;}
-            busy=true;if(first)correct++;details.push({correct:first,text:right.why.replace(/\.$/,''),ref:right.ref});
-            c.cue('ok');c.say(right.why+cite(right.ref),'ok');worn++;spin(()=>wear(right.id));c.progress(worn,total);c.dock([]);
-            c.later(1900,()=>{busy=false;c.say('');if(worn<3)ask();else{for(const r of robes)r.spot.mark('off',false);c.wide();next();}});
-          }})),{columns:list.length});
-        };
-        ask();
-      }
-      // He turns round once, and comes back wearing it.
-      function spin(change){
-        let done=false;const base=0;
-        S.tween(760,k=>{const a=base+k*Math.PI*2;for(const p of Object.values(looks)){p.root.rotation.y=a;p.dirty=true;}stole.rotation.y=a;if(k>.5&&!done){done=true;change();S.burst(V(0,1.2,1.1),undefined,14);}});
-      }
-      function next(){
-        index++;first=true;busy=false;
-        c.progress(PRACTICE_VESTING.length+index,total);
-        c.task(days[index].name,'Which colour does the Priest wear?');
-      }
-      function choose(id){
-        if(index<0||busy||index>=days.length)return;
-        busy=true;
-        const day=days[index],r=practiceColourAnswer(day,id),wearing=r.correct?id:day.colour;
-        const mine=robes.find(x=>x.id===id),right=robes.find(x=>x.id===wearing);
-        if(r.correct)correct++;details.push({correct:r.correct,text:r.text,ref:r.ref});
-        c.cue(r.correct?'ok':'bad');mine.spot.mark(r.correct?'right':'wrong');right.spot.mark('right');
-        c.say((r.correct?'Yes, '+COLOUR_NAMES[id].toLowerCase()+'. ':'It is '+COLOUR_NAMES[day.colour].toLowerCase()+'. ')+day.why+cite(day.ref),r.correct?'ok':'bad');
-        // The vestment leaves the rail and he puts it on.
-        S.fly(right.g,{at:V(0,.35,1.1),scale:.85,lift:.25},620,()=>{right.g.visible=false;PeopleModels.setColour(vested.figure,TINTS[wearing]);spin(()=>wear('chasuble'));});
-        c.progress(PRACTICE_VESTING.length+index+1,total);
-        const go=()=>{
-          c.say('');for(const x of robes)x.spot.mark('right',false).mark('wrong',false);
-          right.g.visible=true;right.g.position.copy(right.home);right.g.scale.setScalar(1);
-          if(index+1<days.length){c.wide();next();}else c.finish({correct,total,details});
-        };
-        // Next comes when he is wearing it.
-        if(r.correct)c.later(3000,go);else c.later(1450,()=>c.next(go));
-      }
-      vest();
-      return {update(){for(const [i,r] of robes.entries())if(r.g.visible&&!busy)r.g.rotation.z=Math.sin(S.clock*1.1+i)*.012;}};
-    }
-  };
-
   // ---------- MG17: Carry the candle ----------
   const candle={
     how:['You carry the candle on the left of the cross. Hold \u201CWalk\u201D to walk, and let go to slow down.','Stay on the green carpet, level with the cross.','When a draught blows, hold \u201CShield\u201D to cup your hand round the flame.'],
@@ -371,5 +283,5 @@ Object.assign(PracticeGames,(()=>{
       };
     }
   };
-  return {MG07:routes,MG15:colours,MG17:candle};
+  return {MG07:routes,MG17:candle};
 })());
