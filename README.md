@@ -147,6 +147,10 @@ the light bulb switches **Hints** on and off in the games that have them.
   clock runs out: swipe up to jump over what is marked green, and left or right to go round
   what is marked red. You run faster and faster, and each round is quicker; running into
   something ends the run. Pick up the coins that fell out of your collection envelope.
+- **Did you know?** (MG23): a quiz about the Mass, the church, the Church's year, the
+  Saints and the Bible. Play alone, or with up to six people who pass one phone round.
+  Every answer comes with a short fact, and every right answer lights a candle. The
+  light bulb takes two wrong answers away; tap the clock to switch it off.
 
 **Side quests:** one of these games may also be offered in the main game, just before Mass and just
 after it, to suit your role. The altar server can also watch for the Priest's signs during the

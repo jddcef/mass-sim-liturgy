@@ -1011,3 +1011,14 @@ Texts are from the Roman Missal ([The Sacred Paschal Triduum](https://www.magist
 | R394 | How is the pace chosen? | By itself: half as fast again at the church as at home, and each round after an arrival 14% quicker, for eight rounds. | Easy, Full speed and No timing | User request |
 | R396 | How does one see what to jump and what to go round? | A green plate and an arrow sign for low things, a red plate and a cross for tall ones: shape and colour both. A dark road, pale surroundings, stronger colours and a dark edge round every obstacle. The light bulb switches the signs, not the plates. | Arrows on the road for the free lanes, as in the first version | User report |
 | R395 | How is it steered? | Swipes count as soon as they are clear, before the finger is lifted. Tapping a side of the road, three buttons and the arrow keys do the same. | Swipes only | Developer |
+
+## Round 72: Did you know?
+
+| # | Question | Choice | Alternatives considered | Source |
+|---|---|---|---|---|
+| R400 | What is the trivia game (MG23) about, and what does it teach? | 58 questions in six topics: the Mass, the church, vestments, the Church's year, Saints, and the Bible. Every answer, right or wrong, is followed by one short fact. Each question keeps its source in the data; it is shown only with "Show sources" (PR #46). | Facts without questions; questions without explanations | User request; sources in `SOURCES.md`, round 72 |
+| R401 | How do several people play on one phone? | Two to six players, each with a colour, take turns. A screen between turns says who gets the phone, and the question and the clock appear only after that player taps. Everyone has the same number of questions. | Buzzers on a shared screen; typing names first | User request (several players on one device); the rest is a developer choice |
+| R402 | What must be chosen before play? | Only the number of players, with one tap. There is no cover card, and the round arrow starts a new round with the same players. | A card with topic, pace and level | User request |
+| R403 | How do the clock and the hints work? | Thirty seconds, shown as a bar that runs out. Tapping the clock switches it off for good or on again. The shared light bulb takes two wrong answers away: free alone, one point instead of two together, and off again for the next player. | No clock; a hint that names the topic | Developer |
+| R404 | What does the scene show? | A candle for every right answer, on a stand under a coloured window. Together, each player has a column in their colour, and an answer with a hint gives a smaller flame. The stand is a scoreboard, not a rite. | A plain list of points | Developer |
+| R405 | How are rounds kept fresh? | Questions already seen on the device wait until the others have been asked, then the oldest come first. The topics take turns. | Pure chance | Developer |

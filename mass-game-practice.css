@@ -122,6 +122,25 @@
 #practiceRoom #practiceChoices button.hold.pressed { background:#c04d12; color:#fff; border-color:#8f3608; transform:translateY(2px); box-shadow:0 0 22px #ff8a3c; }
 .ribbonDot { flex:none; width:14px; height:26px; border-radius:2px; clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%); }
 
+/* the clock of a question: a bar that runs out, and a button that switches it off */
+#practiceClock { display:flex; align-items:center; gap:8px; width:min(520px,100%); }
+#practiceClock.idle { visibility:hidden; }
+#practiceClock i { flex:1; height:12px; border-radius:6px; overflow:hidden; background:#fffaf0; box-shadow:0 0 0 1px #5a472a88; }
+#practiceClock b { display:block; height:100%; transform-origin:left; background:#2f8a50; }
+#practiceClock.hurry b { background:#d2452d; }
+#practiceClock.off b { background:#b9b0a0; }
+#practiceRoom #practiceClock button { pointer-events:auto; min-width:52px; min-height:44px; padding:0 8px; border-radius:22px; border:1px solid #a1824e; background:#fffaf0; font-weight:800; font-variant-numeric:tabular-nums; }
+#practiceRoom #practiceClock.hurry button { background:#ffdcd3; border-color:#b9422c; }
+#practiceRoom #practiceChoices button.right { background:#d6f3dd; border-color:#2f8a50; }
+#practiceRoom #practiceChoices button.right:disabled, #practiceRoom #practiceChoices button.wrong:disabled { opacity:1; }
+#practiceRoom #practiceChoices button.answer:disabled { opacity:.35; }
+.practiceSpot.tag.player { box-shadow:0 1px 4px #0006; }
+.practiceSpot.tag.player.now { outline:3px solid #fff; }
+.practiceBoard { margin:12px 0 0; padding:0; list-style:none; display:grid; gap:6px; }
+.practiceBoard li { display:flex; align-items:center; gap:10px; padding:9px 12px; border-radius:10px; background:#f7efdd; font-size:1.05rem; }
+.practiceBoard i { flex:none; width:20px; height:20px; border-radius:50%; }
+.practiceBoard span { margin-left:auto; font-weight:700; }
+
 /* cards: hub, how to play, results */
 #practiceSheet { position:absolute; z-index:4; overflow:auto; overscroll-behavior:contain; }
 #practiceSheet.hub { inset:0; z-index:2; padding:calc(max(8px,env(safe-area-inset-top)) + 54px) var(--edge) max(20px,env(safe-area-inset-bottom)); background:#efe6d3; }
@@ -186,6 +205,7 @@
   #practiceTask { max-width:calc(100% - 336px); padding:5px 14px 6px; }
   #practiceInstruction { font-size:1rem; }
   #practiceDetail { font-size:.78rem; }
+  #practiceTask:has(+ #practiceClock), #practiceClock { max-width:calc(100% - 430px); }
   #practiceDock { left:auto; width:min(270px,36%); top:62px; justify-content:flex-end; }
   #practiceChoices, #practiceChoices[data-columns] { grid-template-columns:1fr; gap:6px; }
   #practiceChoices[data-columns]:has(> :nth-child(6)) { grid-template-columns:1fr 1fr; }

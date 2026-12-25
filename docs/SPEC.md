@@ -69,6 +69,7 @@ Classic scripts load in this order and share globals:
 | `mass-game-practice-watch.js` | Mini-game MG20 Watch the Priest, with figures whose joints swing towards goals (`actor`) and eyes that move. |
 | `mass-game-practice-palm.js` | Mini-game MG21 Fold a palm cross; the shape of the strip comes from `practicePalmShape`. |
 | `mass-game-practice-run.js` | Mini-game MG22 Late for Mass!: a road in pieces that move past the runner, obstacles taken from a pool, and the arrival at church. |
+| `mass-game-practice-trivia.js` | MG23 Did you know?: the quiz for one to six players, its clock and its candle stand. The questions are in `PRACTICE_TRIVIA` in `mass-game-logic.js`. |
 | `mass-game-ui.js` | Hover tips, search and index card, feedback dialog. |
 | `feedback-config.js` | `FEEDBACK_ENDPOINT` (empty means offline fallback). |
 | `mass-game.js` | Game controller: setup form, phases, questions, the Missal view, scene extras (sacristy, cupboard, doors). |
@@ -264,6 +265,13 @@ begins 14% quicker, up to round 8. Nothing ever waits for the player, and the wi
 motion changes nothing here. One point for each row passed and four for arriving. The light
 bulb switches the signs; the plates always show. The jokes are about oversleeping and the
 road, never about the Mass; at the church the runner slows to a walk.
+MG23 asks ten questions alone, five each for two to four players and four each for five
+or six. Questions already seen on the device (`massTriviaSeen`) come back only when the
+others have run out. Alone, a hint is free. Together, a right answer earns two points, or
+one with a hint, and the result is a scoreboard (`result.board`): no stars are recorded,
+because they belong to one player. The 30-second clock starts after a tap, stops while the
+answer is explained, and can be switched off. Each question keeps its source (`ref`), shown only with
+"Show sources" (PR #46).
 MG09-MG12, MG14, MG16, MG17 and MG20 have Easy (default), Full speed and No timing modes;
 the pace does not cap stars. Games add no animation loops of their own and pause while a card is open.
 Finishing always counts as completion; performance

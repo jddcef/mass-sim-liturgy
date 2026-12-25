@@ -69,7 +69,7 @@ const PracticeRoom=(()=>{
     if(storageError)head.append(node('p',storageError,'practiceWarning'));
     const filters=node('div','','practiceFilters');filters.setAttribute('role','group');filters.setAttribute('aria-label','Kinds of game');
     const grid=node('div','','practiceHubGrid');
-    for(const [id,name] of [['all','All'],['orientation','Church and order'],['preparation','Preparing'],['handson','Hands-on'],['sound','Bells and music'],['christmas','Christmas']]){
+    for(const [id,name] of [['all','All'],['orientation','Church and order'],['preparation','Preparing'],['handson','Hands-on'],['sound','Bells and music'],['christmas','Christmas'],['together','With friends']]){
       const b=button(name,()=>{category=id;paint();});b.dataset.cat=id;filters.append(b);
     }
     function paint(){
@@ -112,6 +112,7 @@ const PracticeRoom=(()=>{
     if(id==='MG20')return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#e4dcc9"/><rect x="152" y="46" width="68" height="28" fill="#cdbd9f"/><rect x="148" y="41" width="72" height="8" fill="#fffdf5"/><path d="M84 74 Q86 44 106 41 Q128 44 130 74Z" fill="#2f7a4c"/><path d="M104 42 V74" stroke="#e4c36d" stroke-width="4"/><circle cx="107" cy="27" r="14" fill="#e3b994"/><path d="M93 27 Q92 11 108 12 Q121 13 120 22 Q108 17 101 22 Q99 28 96 33Z" fill="#5b3b24"/><ellipse cx="111" cy="27" rx="3.600" ry="2.600" fill="#fff"/><circle cx="110" cy="27.400" r="1.700" fill="#2b2116"/><path d="M94 58 Q80 56 72 46" fill="none" stroke="#fdfbf4" stroke-width="8" stroke-linecap="round"/><circle cx="69" cy="43" r="4.500" fill="#e3b994"/><g fill="none" stroke="#c58a12" stroke-width="3" stroke-linecap="round"><path d="M56 36 Q50 43 54 51"/><path d="M47 31 Q38 43 44 56"/></g><path d="M14 24 Q26 12 38 24 Q26 36 14 24Z" fill="#fff" stroke="#1e569c" stroke-width="2.500"/><circle cx="26" cy="24" r="4.500" fill="#1e569c"/></svg>';
     if(id==='MG21')return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#7a5030"/><path d="M0 24 H220 M0 50 H220" stroke="#5d3a20" stroke-width="2"/><g stroke="#6f8f2c" stroke-width="1.500"><path d="M20 8 H31 V68 H20Z" fill="#cfd57e"/><path d="M66 10 H77 V68 H66Z" fill="#cfd57e"/><path d="M66 30 L77 41 H112 V30Z" fill="#b4c65a"/><path d="M160 5 H172 V70 H160Z" fill="#cfd57e"/><path d="M138 22 H194 V34 H138Z" fill="#dfe19a"/><path d="M159 20 H173 V36 H159Z" fill="#b4c65a"/></g><path d="M41 38 H54 M49 33 L55 38 L49 43 M118 38 H130 M125 33 L131 38 L125 43" fill="none" stroke="#fff3cf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     if(id==='MG22')return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#bfe0f1"/><path d="M0 40 L40 34 L62 14 H128 L146 34 L220 40 V74 H0Z" fill="#8ba3b4"/><path d="M58 15 Q95 7 132 15 Q95 21 58 15Z" fill="#fff"/><path d="M0 40 H220 V74 H0Z" fill="#9cc487"/><path d="M88 40 H132 L190 74 H30Z" fill="#7d8287"/><path d="M103 42 L84 74 M117 42 L136 74" stroke="#f7f4e8" stroke-width="2" stroke-dasharray="7 5"/><path d="M99 41 V27 L110 19 L121 27 V41Z" fill="#fdfaf1"/><path d="M110 9 V19 M106 12.500 H114" stroke="#c79a2e" stroke-width="2.200"/><path d="M107 41 V33 Q110 29 113 33 V41Z" fill="#ffd97a"/><rect x="146" y="46" width="16" height="22" rx="2" fill="#2e6e4a"/><rect x="144" y="43" width="20" height="5" rx="2" fill="#23553a"/><circle cx="84" cy="34" r="6" fill="#8a5a34"/><path d="M80 41 L89 42 L88 55 L78 54Z" fill="#c8322b"/><path d="M80 54 L70 60 L62 56 M87 54 L93 62 L88 70" fill="none" stroke="#2b3a55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M81 44 L72 49 L68 43 M88 44 L96 49 L101 43" fill="none" stroke="#c8322b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g fill="#f3c232" stroke="#b98a18"><circle cx="112" cy="52" r="4"/><circle cx="117" cy="60" r="4.500"/></g></svg>';
+    if(id==='MG23')return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#26304f"/><path d="M58 8 H162 a10 10 0 0 1 10 10 V38 a10 10 0 0 1-10 10 H120 L108 60 L104 48 H58 a10 10 0 0 1-10-10 V18 a10 10 0 0 1 10-10Z" fill="#fffaf0"/><text x="110" y="40" text-anchor="middle" font-size="32" font-weight="bold" fill="#1e569c">?</text><g fill="#fff7e2"><rect x="16" y="42" width="10" height="26"/><rect x="194" y="42" width="10" height="26"/><rect x="34" y="52" width="8" height="16"/><rect x="178" y="52" width="8" height="16"/></g><g fill="#ff9f2e"><path d="M21 26 Q14 35 21 40 Q28 35 21 26Z"/><path d="M199 26 Q192 35 199 40 Q206 35 199 26Z"/><path d="M38 39 Q33 46 38 50 Q43 46 38 39Z"/><path d="M182 39 Q177 46 182 50 Q187 46 182 39Z"/></g><g><circle cx="72" cy="30" r="6" fill="#c8433a"/><circle cx="148" cy="30" r="6" fill="#2f8a50"/></g></svg>';
     return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#1c1816"/><path d="M54 34 H166 L150 64 H70 Z" fill="#c79e43" stroke="#856522" stroke-width="2"/><ellipse cx="110" cy="34" rx="56" ry="10" fill="#3a332d" stroke="#ecc55d" stroke-width="2.5"/><circle cx="82" cy="34" r="10" fill="#ff982b"/><circle cx="110" cy="31" r="11" fill="#e54d1b"/><circle cx="138" cy="34" r="10" fill="#52565e"/><circle cx="110" cy="31" r="17" fill="none" stroke="#4ee08a" stroke-width="2"/></svg>';
   }
 
@@ -194,7 +195,7 @@ const PracticeRoom=(()=>{
     layout();
     const live=action=>(...args)=>{if(round===me&&!me.ended&&!me.paused)action(...args);};
     me.play=game.start({
-      S:me.stage,option:chosen.option||'',pace:chosen.pace||'',seed:me.seed,get hints(){return !!chosen.hints;},task,say,cue:playCue,leave:menu,
+      S:me.stage,option:chosen.option||'',pace:chosen.pace||'',seed:me.seed,get hints(){return !!chosen.hints;},setHints(on){chosen.hints=on;showHints(me);},task,say,cue:playCue,leave:menu,
       progress,
       dock:(list,opts)=>dock(list.map(b=>({...b,act:b.act&&live(b.act),hold:b.hold&&live(b.hold)})),opts),
       pressed(on,which){
@@ -292,15 +293,26 @@ const PracticeRoom=(()=>{
   function finish(result){
     const me=round;if(!me||me.ended)return;
     me.ended=true;
-    const count=practiceStars(result.correct,result.total),best=records.games[me.id]?.stars||0;
-    records=recordPractice(records,me.id,count);storageError='';
-    try{localStorage.setItem(PRACTICE_STORAGE_KEY,JSON.stringify(records));}
-    catch(error){storageError='Your stars could not be saved: '+error.message;}
-    try{window.dispatchEvent(new CustomEvent('practiceRecordsChanged',{detail:{id:me.id,stars:count}}));}catch{}
+    // Several players share a `board` instead of stars, which belong to one player's records.
+    const board=result.board,count=board?3:practiceStars(result.correct,result.total),best=records.games[me.id]?.stars||0;
+    if(!board){
+      records=recordPractice(records,me.id,count);storageError='';
+      try{localStorage.setItem(PRACTICE_STORAGE_KEY,JSON.stringify(records));}
+      catch(error){storageError='Your stars could not be saved: '+error.message;}
+      try{window.dispatchEvent(new CustomEvent('practiceRecordsChanged',{detail:{id:me.id,stars:count}}));}catch{}
+    }
     playCue(result.cue||(count===3?'fanfare':'ok'));say('');byId('practiceChoices').replaceChildren();
     const missed=(result.details||[]).filter(d=>!d.correct);
     const parts=[stars(count,'large'),node('h3',result.title||(count===3?'Excellent!':count===2?'Well done!':'Good practice!')),
-      node('p',result.correct+' out of '+result.total+(count>best&&best?' \u00B7 a new best':''),'practiceScore')];
+      node('p',result.score||result.correct+' out of '+result.total+(count>best&&best?' \u00B7 a new best':''),'practiceScore')];
+    if(board){
+      const list=node('ol','','practiceBoard');
+      for(const p of board){
+        const row=node('li'),dot=node('i');dot.style.background=p.colour;
+        row.append(dot,node('strong',p.name),node('span',p.points+(p.points===1?' point':' points')));list.append(row);
+      }
+      parts.splice(0,1);parts.push(list);
+    }
     if(result.note)parts.push(node('p',result.note,'practiceScore'));
     if(missed.length){
       const list=node('ul','','practiceReview');
@@ -314,7 +326,7 @@ const PracticeRoom=(()=>{
     },quest?'':'primary big');
     const on=button(quest?quest.back:'Other games',menu,quest?'primary big':'');
     row.append(...(quest?[on,again]:[again,on]));parts.push(row);
-    sheet('card result','Result: '+count+' of 3 stars',...parts);(quest?on:again).focus({preventScroll:true});
+    sheet('card result',board?'Result: '+result.title:'Result: '+count+' of 3 stars',...parts);(quest?on:again).focus({preventScroll:true});
   }
 
   // ---------- opening and closing ----------
