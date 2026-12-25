@@ -792,7 +792,7 @@ const PracticeGames=(()=>{
           holder.position.copy(slots[i].position).add(V(0,.2,1.6));holder.scale.setScalar(size*.5);
           S.fly(holder,{at:slots[i].position.clone(),scale:size},420+i*70,()=>{t.state='table';});
           S.tap(holder,()=>{});holder.userData.thing=t;
-          t.spot=S.spot(t.mid,'',()=>pick(t),{kind:'grip',aria:'Pick up: '+item.name});t.spot.loose=true;
+          t.spot=S.spot(t.mid,'',()=>pick(t),{kind:'handle',aria:'Pick up: '+item.name});t.spot.loose=true;
           t.spot.el.onfocus=()=>{if(t.spot.el.matches(':focus-visible')&&!chosen)label(t);};t.spot.el.onblur=()=>{if(!chosen&&!drag)label(null);};
           return t;
         });
