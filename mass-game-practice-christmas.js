@@ -313,18 +313,18 @@ Object.assign(PracticeGames,(()=>{
       let index=0,item=null,show=null,busy=true,stage='build',drag=null,correct=0,tune=null,manger=null,starItem=null;
       const wide={at:[0,1.56,.1],dir:[0,.17,1],w:3.95,h:4.85,d:.9};
       S.view(wide,1);S.orbit.maxYaw=.42;S.orbit.maxPitch=.16;
-      // The places, each with a ring to aim at.
+      // The places, each with a ring to aim at. The labels are small and stand clear of the rings, also on a phone.
       const spots={
-        above:{name:'Sky',label:V(0,3.62,-.6),rings:[V(0,3.22,-.6)],up:true},
-        roof:{name:'Roof',label:V(0,2.56,.16),rings:[V(0,land.ridge+.16,.2)],up:true},
-        back:{name:'Back of the stable',label:V(0,1.12,-1.2),rings:[V(-.86,.02,-1.05),V(.86,.02,-1.05)]},
-        beside:{name:'Beside the manger',label:V(-.62,.62,-.2),rings:[V(-.62,.02,-.2),V(.62,.02,-.2)]},
-        middle:{name:'Middle',label:V(.02,.3,.0),rings:[V(0,.02,-.12)]},
-        field:{name:'Field',label:V(-1.15,.28,1.0),rings:[V(-1.2,.02,.9),V(1.15,.02,.9)]}
+        above:{name:'Sky',label:V(0,3.68,-.6),rings:[V(0,3.22,-.6)],up:true},
+        roof:{name:'Roof',label:V(.66,land.ridge+.2,.2),rings:[V(0,land.ridge+.16,.2)],up:true},
+        back:{name:'Back of the stable',label:V(0,1.42,-1.2),rings:[V(-.86,.02,-1.05),V(.86,.02,-1.05)]},
+        beside:{name:'Beside the manger',label:V(-.66,.88,-.2),rings:[V(-.62,.02,-.2),V(.62,.02,-.2)]},
+        middle:{name:'Middle',label:V(0,.44,-.12),rings:[V(0,.02,-.12)]},
+        field:{name:'Field',label:V(-1.2,.34,.9),rings:[V(-1.2,.02,.9),V(1.15,.02,.9)]}
       };
       const ringShape=S.own(new THREE.RingGeometry(.24,.3,36)),ringMat=S.ownMat({color:'#ffe9a8',transparent:true,opacity:.6,depthWrite:false,side:THREE.DoubleSide});
       for(const [id,p] of Object.entries(spots)){
-        p.spot=S.spot(p.label,p.name,()=>choose(id),{kind:'place'});
+        p.spot=S.spot(p.label,p.name,()=>choose(id),{kind:'place small'});
         p.marks=p.rings.map(r=>{
           const m=new THREE.Mesh(ringShape,ringMat);m.position.copy(r);if(!p.up)m.rotation.x=-Math.PI/2;S.scene.add(m);
           const pad=S.part(m,new THREE.CircleGeometry(.36,20),S.ownMat({transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));S.tap(pad,()=>choose(id));return m;
