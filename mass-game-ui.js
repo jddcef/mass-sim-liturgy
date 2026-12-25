@@ -83,7 +83,7 @@ function searchTarget(entry){
 function previewEntry(entry){
   const target=searchTarget(entry);
   if(!target)return;
-  if(!search.saved)search.saved={position:camera3d.position.clone(),target:controls.target.clone(),mode:cameraMode,follow:followPosition};
+  if(!search.saved)search.saved={...cameraGoal(),mode:cameraMode,follow:followPosition};
   setHighlight(target.highlight);
   focusCameraOn(target.position,entry.kind==='place'?7:5);
 }
@@ -95,8 +95,8 @@ function endPreview(){
   if(!saved||firstPersonActive())return;
   if(saved.mode==='free'){
     gameView.tween={fromPosition:camera3d.position.clone(),fromTarget:controls.target.clone(),toPosition:saved.position,toTarget:saved.target,started:performance.now(),duration:700};
-  }else setCamera(saved.mode);
-  followPosition=saved.follow;
+    followPosition=saved.follow;
+  }else setCamera(saved.mode); // whoever it follows may have walked on meanwhile
 }
 function indexCard(entry){
   const card=el('div',{className:'indexCard'});

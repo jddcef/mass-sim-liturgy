@@ -71,8 +71,8 @@ const MassTrailer=(()=>{
       playing3d:typeof playing3d!=='undefined'?playing3d:false,
       cameraMode:typeof cameraMode!=='undefined'?cameraMode:'overview',
       followPosition:typeof followPosition!=='undefined'&&followPosition?followPosition.clone():null,
-      camPos:typeof camera3d!=='undefined'&&camera3d?camera3d.position.clone():null,
-      target:typeof controls!=='undefined'&&controls?controls.target.clone():null,
+      camPos:typeof camera3d!=='undefined'&&camera3d?cameraGoal().position:null,
+      target:typeof controls!=='undefined'&&controls?cameraGoal().target:null,
       fov:typeof camera3d!=='undefined'&&camera3d?camera3d.fov:45,
       controlsEnabled:typeof controls!=='undefined'&&controls?controls.enabled:true,
       damping:typeof controls!=='undefined'&&controls?controls.enableDamping:true,
@@ -178,6 +178,7 @@ const MassTrailer=(()=>{
       setPlaying(!!state.playing3d);
     }
     syncViewportSize();
+    snapScene=true; // another moment: nobody is led over from the last one
     if(typeof renderFrame==='function')renderFrame(0);
     if(state.focus?.isConnected&&typeof state.focus.focus==='function'){
       try{state.focus.focus({preventScroll:true});}catch{}
@@ -201,6 +202,7 @@ const MassTrailer=(()=>{
     const idx=STEPS.findIndex(s=>s.key===shot.stepKey);
     cur3d=idx>=0?idx:0;
     progress3d=shot.uStart;
+    snapScene=true; // another moment: nobody is led over from the last one
     if(typeof renderFrame==='function')renderFrame(0);
   }
 

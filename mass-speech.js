@@ -41,6 +41,7 @@ const BORROWED_VOICES={K:'L',BP:'L2',GP:'E'};
 const speaksAloud=role=>SPEECH_ROLES.includes(role)||Object.hasOwn(BORROWED_VOICES,role);
 const QUIET_CUE=/^\((?:quietly|low voice)\)/i;
 let speechBusy=false,speechGeneration=0,speechUtterance=null,speechTimer=null,speechWindowEnd=null;
+let spokenBy=null; // the role whose voice is heard now
 let spokenCaption='',localVoices=[];
 const spokenCues=new Set();
 const voiceSelections=new Map();
@@ -122,7 +123,7 @@ function resetSpeech(){
   speechGeneration++;
   speechBusy=false;
   speechWindowEnd=null;
-  spokenCaption='';
+  spokenCaption='';spokenBy=null;
   spokenCues.clear();
   if(speechTimer!==null){clearTimeout(speechTimer);speechTimer=null;}
   if(speechUtterance&&window.speechSynthesis)window.speechSynthesis.cancel();
@@ -151,7 +152,7 @@ function finishSpeech(generation){
   speechBusy=false;
   speechUtterance=null;
   recording=null;
-  spokenCaption='';
+  spokenCaption='';spokenBy=null;
   if(speechTimer!==null){clearTimeout(speechTimer);speechTimer=null;}
 }
 
@@ -169,7 +170,7 @@ function playRecording(text,role,holdTimeline,quiet){
   audio.playbackRate=sung?1:Number($('speechRate').value);
   if(quiet)audio.volume=.55;
   speechBusy=holdTimeline;
-  spokenCaption=ROLE_NAMES[role]+': '+text;
+  spokenCaption=ROLE_NAMES[role]+': '+text;spokenBy=role;
   const failed=message=>{
     if(generation!==speechGeneration)return;
     audio.pause();
@@ -198,7 +199,7 @@ function speakText(text,role,holdTimeline,quiet){
   if(quiet){utterance.volume=.45;utterance.pitch=.9;}
   speechBusy=holdTimeline;
   speechUtterance=utterance;
-  spokenCaption=ROLE_NAMES[role]+': '+text;
+  spokenCaption=ROLE_NAMES[role]+': '+text;spokenBy=role;
   utterance.onend=()=>finishSpeech(generation);
   utterance.onerror=event=>{
     if(generation!==speechGeneration)return;

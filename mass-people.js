@@ -186,11 +186,13 @@ const PeopleModels=(()=>{
 
   // Skeleton, in model space (metres, figure facing +z, its left = +x). Bind pose: arms hanging straight.
   const BONES=['hips','spine','chest','neck','head','clavL','armL','foreL','handL','fingL','clavR','armR','foreR','handR','fingR',
-    'thighL','shinL','footL','thighR','shinR','footR','swingL','swingR'];
+    'thighL','shinL','footL','thighR','shinR','footR','swingL','swingR','mouth'];
   // The swing bones follow the upper arms without their twist: cloth hangs from them, and the shoulders blend into them.
-  const PARENT=[-1,0,1,2,3,2,5,6,7,8,2,10,11,12,13,0,15,16,0,18,19,5,10];
+  const PARENT=[-1,0,1,2,3,2,5,6,7,8,2,10,11,12,13,0,15,16,0,18,19,5,10,4];
   const B=Object.fromEntries(BONES.map((name,i)=>[name,i]));
   const SIDE={1:{clav:5,arm:6,fore:7,hand:8,fing:9,thigh:15,shin:16,foot:17,swing:21},[-1]:{clav:10,arm:11,fore:12,hand:13,fing:14,thigh:18,shin:19,foot:20,swing:22}};
+  // The mouth is drawn wide open and pressed together by its bone (talk()).
+  const MOUTH_Y=1.694,MOUTH_SHUT=.17;
   function rig(app){
     const female=app.sex==='female',build=app.build||{};
     const sx=(female?.17:.185)*(build.shoulder||1)*Math.sqrt(build.w||1),hx=female?.095:.09;
@@ -200,6 +202,7 @@ const PeopleModels=(()=>{
       P[s.clav]=[m*.025,1.47,0];P[s.arm]=P[s.swing]=[m*sx,1.465,0];P[s.fore]=[m*sx,1.165,0];P[s.hand]=[m*sx,.915,0];P[s.fing]=[m*sx,.81,0];
       P[s.thigh]=[m*hx,.93,0];P[s.shin]=[m*hx,.51,0];P[s.foot]=[m*hx,.08,0];
     }
+    P[B.mouth]=[0,MOUTH_Y,0];
     return {P,sx,hx,shoulderY:1.465,elbowY:1.165,wristY:.915,knuckleY:.81};
   }
 
@@ -746,7 +749,7 @@ const PeopleModels=(()=>{
       let c=skin;
       if(rank){
         const ax=Math.abs(p.x),front=smooth(.3,.8,Math.cos(theta));
-        c=mixC(c,lips,front*smooth(.027,.015,ax)*gauss(v+.066,.0075));
+        c=mixC(c,lips,.6*front*smooth(.027,.015,ax)*gauss(v+.066,.0075));
         const bu=clamp((ax-.015)/.04,0,1),bv=.0225+.004*Math.sin(Math.PI*bu);
         c=mixC(c,brow,(rank===1?.85:.45)*front*smooth(.012,.017,ax)*smooth(.06,.054,ax)*gauss(v-bv,.0035));
         if(rank>=2){
@@ -820,6 +823,23 @@ const PeopleModels=(()=>{
     }
   }
 
+  // The mouth: dark inside, with lips round it, just in front of the face. It bends with the face from side to side only,
+  // so that it stays clear of the lips' relief however far it is open.
+  function mouth(ctx){
+    const {b,app,level,S}=ctx,rank=level.rank,at=ctx.headAt,small=app.age==='child'?.85:1,w=.027*small,h=.0145*small;
+    const inside=lin('#3a1210'),lip=mixC(S.skin.c,lin('#a8423e'),.42),cols=[8,12,16,20][rank];
+    const front=x=>{
+      let z=-1;const theta=Math.asin(clamp(x/.074,-1,1));
+      for(const v of [-.08,-.073,-.066,-.06,-.054]){const p=at(theta,v);z=Math.max(z,p.z);}
+      return z+.002;
+    };
+    const ROWS=[[0,inside],[.72,inside],[.72,lip],[1,lip]];
+    b.grid(3,cols,(V,_,t,i)=>{
+      const [r,c]=ROWS[i],q=2*Math.PI*t,x=w*r*Math.sin(q);
+      V.at(x,MOUTH_Y+h*r*Math.cos(q),front(x)).colour(c,SKIN);V.hx=0;V.hy=0;V.hz=1;
+      V.bone(B.mouth,1);
+    },{hint:true});
+  }
   // Eyebrows (Detailed+): thin raised strips over the brow ridge, thicker towards the nose.
   function brows(ctx){
     const {level,S}=ctx;if(level.rank<2)return;
@@ -1598,6 +1618,9 @@ const PeopleModels=(()=>{
     block('head','base',[0,1.56,0],[.075,.1,.075],S.skin,B.neck);
     block('head','base',[0,1.735,.015],[.18,.24,.17],S.skin,B.head);
     block('head','base',[0,1.845,.01],[.19,.045,.18],S.hair,B.head);
+    const dark=slot('#241a14',SKIN);
+    for(const m of [1,-1])block('head','base',[m*.042,1.765,.1],[.022,.022,.006],dark,B.head);
+    block('head','base',[0,MOUTH_Y,.1],[.07,.04,.008],slot('#4a1c1a',SKIN),B.mouth);
     for(const m of [1,-1]){
       const s=SIDE[m],sleeve=vested?S.robe:S.main;
       block('limbs','base',[m*ctx.rig.sx,1.315,0],[.095,.3,.11],sleeve,s.arm);
@@ -1630,7 +1653,7 @@ const PeopleModels=(()=>{
     const b=new Build(level),ctx={b,app,rig:rig(app),S:slots(app),shape:bodyShape(app),headAt:headShape(app,level),
       level,style:HAIR_STYLES[app.hair?.style]||HAIR_STYLES.short};
     clothe(ctx);into(ctx,'limbs');hands(ctx);
-    into(ctx,'head');head(ctx);ears(ctx);eyes(ctx);brows(ctx);hair(ctx);beard(ctx);glasses(ctx);
+    into(ctx,'head');head(ctx);ears(ctx);eyes(ctx);mouth(ctx);brows(ctx);hair(ctx);beard(ctx);glasses(ctx);
     accessories(ctx);
     return {parts:finish(b),ctx,triangles:b.triangles};
   }
@@ -1792,6 +1815,7 @@ const PeopleModels=(()=>{
     figure.cincture.setColour=hex=>{figure.cinctureColour=hexOf(hex);paintLayer(figure,'cincture',figure.cinctureColour);};
     figure.handCandle=handProp('candle');figure.handPalm=handProp('palm');
     info.bones[B.handR].add(figure.handCandle,figure.handPalm);
+    talk(figure,0);
     rebuild(figure,level);
     return figure;
   }
@@ -1858,9 +1882,12 @@ const PeopleModels=(()=>{
     if(!queue.includes(figure))queue.push(figure);
     queue.sort((a,b)=>(a.crowd?1:0)-(b.crowd?1:0));
   }
-  function pump(budget=8){
+  // At most `budget` figures and, after the first, about `ms` milliseconds of work, so that a change of detail does
+  // not stall the picture.
+  function pump(budget=8,ms=Infinity){
     let used=0;
-    while(queue.length&&(used===0||used<budget)){
+    const clock=()=>typeof performance==='undefined'?0:performance.now(),end=clock()+ms;
+    while(queue.length&&(used===0||used<budget&&clock()<end)){
       const figure=queue.shift();if(!figure||figure.disposed||figure.root.userData.gfxHidden||figure.level===figure.target)continue;
       rebuild(figure,figure.target);used++;
     }
@@ -1877,7 +1904,7 @@ const PeopleModels=(()=>{
   const temp={v:new T3.Vector3(),a:new T3.Vector3(),b:new T3.Vector3(),c:new T3.Vector3(),d:new T3.Vector3(),
     e0:new T3.Vector3(),e1:new T3.Vector3(),e2:new T3.Vector3(),e3:new T3.Vector3(),e4:new T3.Vector3(),
     q:new T3.Quaternion(),q2:new T3.Quaternion(),q3:new T3.Quaternion(),q4:new T3.Quaternion(),identity:new T3.Quaternion(),
-    matrix:new T3.Matrix4(),e:new T3.Euler(),W:[0,0,0],D:[0,0,0]};
+    matrix:new T3.Matrix4(),e:new T3.Euler(),W:[0,0,0],D:[0,0,0],D2:new T3.Vector3()};
   const POSES={
     prayer:[[.028,1.2,.2],[-.05,.8,.6],[-1,0,0],.05],
     clasped:[[.05,1,.17],[-.8,-.4,.3],[-.2,.4,-1],.6],
@@ -1978,7 +2005,8 @@ const PeopleModels=(()=>{
     }else if(rest.includes('missal')){
       // The Missal lies flat across both hands and the vessels stand on it.
       take('missal');put('missal',0,1.08,.42);for(const m of [1,-1])hand(m,m*.12,1.08,.36,UNDER,true);
-      rest.forEach((name,i)=>put(name,name==='corporal'?0:(i%2?1:-1)*.05*(rest.length-1),1.16+(name==='corporal'?0:.012),.42));
+      const vessels=rest.filter(name=>name!=='corporal');
+      rest.forEach(name=>put(name,name==='corporal'?0:(vessels.indexOf(name)-(vessels.length-1)/2)*.2,1.16+(name==='corporal'?0:.012),.42));
     }else{
       // One in each hand; a third rests between them.
       const order=rest.slice().sort((a,b)=>(HELD[b].grip==='stem')-(HELD[a].grip==='stem'));
@@ -2143,14 +2171,121 @@ const PeopleModels=(()=>{
       }
       aim(figure,m,W,D,N,curl);
     }
-    const propActive=!!(extra.handCandle||extra.handPalm);
     figure.handCandle.visible=!!extra.handCandle;figure.handPalm.visible=!!extra.handPalm;
-    if(propActive){
-      const right=b[B.handR],q=right.getWorldQuaternion(temp.q).invert();
-      figure.handCandle.quaternion.copy(q);figure.handPalm.quaternion.copy(q);
-    }
+    keepUpright(figure);
     root.userData.peopleBox=sitting?BOXES.sit:kneeling||genuflect?BOXES.kneel:BOXES.stand;
+    figure.stance=sitting?'sit':genuflect?'genuflect':kneeling?'kneel':'stand';
+    figure.gesture=[figure.stance,walking,key,action,extra.peace||0,held?Object.keys(held.at):''].join('|');
   }
-  return {levels:PEOPLE_LEVELS,appearance:peopleAppearance,buildParts,createFigure,pose,holdPlan,placeHeld,placeWorn,HELD,POSES,CORPORAL_FOLDED,recolour,setColour:recolour,rebuild,schedule,pump,pending,dispose,setEnvironment,BONES,SIDE,EYE:[0,1.76,.1],SEAT:.535,BOXES};
+  // Opens the mouth: 0 shut, 1 wide open. It keeps this until the next call.
+  function talk(figure,open){
+    if(figure&&!figure.disposed)figure.bones[B.mouth].scale.y=MOUTH_SHUT+(1-MOUTH_SHUT)*clamp(open,0,1);
+  }
+  function keepUpright(figure){
+    if(!figure.handCandle.visible&&!figure.handPalm.visible)return;
+    const q=figure.bones[B.handR].getWorldQuaternion(temp.q).invert();
+    figure.handCandle.quaternion.copy(q);figure.handPalm.quaternion.copy(q);
+  }
+  // ---- From one pose to the next ------------------------------------------------------------------------------------
+  // pose() sets a figure at once. settle(), called once per frame after the last pose(), leads over from what was shown
+  // before: when the gesture changes it notes how far the joints are from the new pose and lets that difference fade
+  // away. Continuous movement (steps, a blessing) is therefore never delayed. Turns are eased as well.
+  const STANCE_TIME=.9,GESTURE_TIME=.85,ARMS_TIME=1.3,STEP_TIME=.4,TURN_RATE=7,TURN_MOST=5; // seconds, 1/s, radians per second
+  const settleQ=new T3.Quaternion(),settleO=new T3.Quaternion();
+  const turnBetween=(from,to)=>Math.atan2(Math.sin(to-from),Math.cos(to-from));
+  function unsettle(figure){if(figure)figure.motion=null;}
+  // Stretches the hands that hold `name` in this plan out to where the object is seen (a point in the world), leaning
+  // forward when the arms are too short. weight: 0 the pose as it is, 1 the hands on the object. Call it after settle().
+  const armBones=[1,-1].flatMap(m=>['clav','swing','arm','fore','hand','fing'].map(part=>SIDE[m][part]));
+  const reachV=new T3.Vector3(),reachQ=new T3.Quaternion(),LEAN_MOST=.5,ARM_FULL=.6,FOLLOW_TIME=.4,ARM_SPEED=5;
+  function reach(figure,plan,name,point,weight,dt,onTable=0){
+    const spot=plan&&plan.at[name],hands=plan&&Object.keys(plan.hands).map(Number);
+    if(!spot||!hands.length||!figure.motion)return;
+    const b=figure.bones,chest=b[B.chest],m=figure.motion;
+    chest.updateWorldMatrix(true,false);
+    const far=chest.worldToLocal(reachV.copy(point)),over=Math.hypot(far.x*.6,far.y+.05,far.z)-ARM_FULL;
+    // What is out of reach is not reached for.
+    weight*=1-clamp((over-.45)/.4,0,1);
+    const lean=weight*clamp(over*1.1,0,LEAN_MOST)*(far.z>0?1:0);
+    m.lean=(m.lean||0)+(lean-(m.lean||0))*(1-Math.exp(-7*dt));
+    b[B.spine].quaternion.multiply(reachQ.setFromAxisAngle(reachV.set(1,0,0),m.lean));
+    chest.updateWorldMatrix(true,false);
+    const at=chest.worldToLocal(temp.D2.copy(point)),before=armBones.map(i=>b[i].quaternion.clone());
+    for(const side of hands){
+      const [W,D,N,curl]=plan.hands[side];
+      // Under a plate that lies on the table there is no room for a hand: it takes hold of the rim.
+      const under=W[1]-spot.p[1],high=under+(Math.max(under,.03)-under)*onTable;
+      aim(figure,side,[side*(at.x+side*W[0]-spot.p[0]),at.y+1.3+high,at.z+W[2]-spot.p[2]],D,N,curl);
+    }
+    armBones.forEach((i,k)=>b[i].quaternion.copy(before[k].slerp(b[i].quaternion,weight)));
+  }
+  // While hands reach for one thing after another they follow a little behind, so that they never jump between them.
+  function followArms(figure,dt,busy){
+    const m=figure.motion;if(!m)return;
+    const b=figure.bones;
+    if(!busy&&m.lean>.001){
+      // Straightens up again.
+      m.lean*=Math.exp(-7*dt);
+      b[B.spine].quaternion.multiply(reachQ.setFromAxisAngle(reachV.set(1,0,0),m.lean));
+    }
+    if(busy||m.arms){
+      m.armsLeft=busy?FOLLOW_TIME:m.armsLeft-dt;
+      // From where the arms were seen last.
+      if(!m.arms)m.arms=(m.armsSeen||armBones.map(i=>b[i].quaternion)).map(q=>q.clone());
+      const rate=1-Math.exp(-11*dt),k=busy?rate:Math.max(rate,Math.min(1,dt/Math.max(1e-6,dt,m.armsLeft+dt)));
+      let behind=0;
+      armBones.forEach((i,n)=>{
+        const far=m.arms[n].angleTo(b[i].quaternion),step=Math.min(far*k,ARM_SPEED*dt);
+        behind=Math.max(behind,far-step);
+        b[i].quaternion.copy(m.arms[n].rotateTowards(b[i].quaternion,step));
+      });
+      if(!busy&&m.armsLeft<=0&&behind<.02)m.arms=null;
+    }
+    m.armsSeen??=armBones.map(()=>new T3.Quaternion());
+    armBones.forEach((i,n)=>m.armsSeen[n].copy(b[i].quaternion));
+  }
+  // For a turn that is already animated: shown as given.
+  function turnTo(figure,angle){
+    figure.root.rotation.y=angle;
+    if(figure.motion)figure.motion.yaw=figure.motion.yawTo=angle;
+  }
+  // Returns true while the figure is still on the way. snap: show the pose at once.
+  function settle(figure,dt,snap=false){
+    if(!figure||figure.disposed)return false;
+    const b=figure.bones,root=figure.root,hips=b[B.hips].position;
+    let m=figure.motion;
+    if(!m||snap||Math.hypot(root.position.x-m.x,root.position.z-m.z)>3){
+      m=figure.motion={shown:new Float32Array(b.length*4),off:new Float32Array(b.length*4),hips:hips.clone(),offHips:new T3.Vector3(),
+        gesture:figure.gesture,stance:figure.stance,at:0,time:0,yaw:root.rotation.y,yawTo:root.rotation.y,x:0,z:0};
+    }else{
+      if(m.gesture!==figure.gesture){
+        for(let i=0;i<b.length;i++)settleO.fromArray(m.shown,i*4).premultiply(settleQ.copy(b[i].quaternion).invert()).toArray(m.off,i*4);
+        m.offHips.subVectors(m.hips,hips);
+        m.time=/\|true\|/.test(figure.gesture)||/\|true\|/.test(m.gesture)?STEP_TIME:m.stance!==figure.stance?STANCE_TIME:/\|orans\|/.test(m.gesture+figure.gesture)?ARMS_TIME:GESTURE_TIME;
+        // A congregation does not move like one man.
+        m.at=figure.crowd?-.04*(figure.app.seed%9):0;
+        m.gesture=figure.gesture;m.stance=figure.stance;
+      }
+      if(m.time){
+        m.at+=dt;
+        const rest=1-smooth(0,m.time,m.at);
+        if(rest<=0)m.time=0;
+        else{
+          for(let i=0;i<b.length;i++)b[i].quaternion.multiply(settleO.identity().slerp(settleQ.fromArray(m.off,i*4),rest));
+          hips.addScaledVector(m.offHips,rest);
+          keepUpright(figure);
+        }
+      }
+      // Whoever sets no new direction keeps turning towards the last one.
+      if(root.rotation.y!==m.yaw)m.yawTo=root.rotation.y;
+      const left=turnBetween(m.yaw,m.yawTo),most=TURN_MOST*dt;
+      m.yaw=Math.abs(left)<.002?m.yawTo:m.yaw+clamp(left*(1-Math.exp(-TURN_RATE*dt)),-most,most);
+      root.rotation.y=m.yaw;
+    }
+    for(let i=0;i<b.length;i++)b[i].quaternion.toArray(m.shown,i*4);
+    m.hips.copy(hips);m.x=root.position.x;m.z=root.position.z;
+    return m.time>0||m.yaw!==m.yawTo;
+  }
+  return {levels:PEOPLE_LEVELS,appearance:peopleAppearance,buildParts,createFigure,pose,talk,settle,unsettle,reach,followArms,turnTo,holdPlan,placeHeld,placeWorn,HELD,POSES,CORPORAL_FOLDED,recolour,setColour:recolour,rebuild,schedule,pump,pending,dispose,setEnvironment,BONES,SIDE,EYE:[0,1.76,.1],HEAD_HEIGHT:1.6,SEAT:.535,BOXES};
 })();
 if(typeof module!=='undefined')module.exports={PeopleModels,PEOPLE_LEVELS,PEOPLE_FOR_DETAIL,choosePeopleLevel,PeopleDetail,peopleAppearance,peopleSeed,peopleRandom};

@@ -317,7 +317,7 @@ function isObjectVisible(obj){
   for(let cur=obj;cur;cur=cur.parent)if(!cur.visible)return false;
   return true;
 }
-function updateWallFade(){
+function updateWallFade(dt=1/60,snap=false){
   if(!fadingWalls.length)return;
   const from=camera3d.position,to=controls.target;
   const length=from.distanceTo(to);
@@ -327,9 +327,11 @@ function updateWallFade(){
     if(!isObjectVisible(wall.mesh))continue;
     if(!wall.box)wall.box=new THREE.Box3().setFromObject(wall.mesh);
     const blocking=wall.box.containsPoint(from)||(!!ray.intersectBox(wall.box,hit)&&hit.distanceTo(from)<length-.05);
-    const opacity=blocking?.14:1;
-    const m=wall.mesh.material;
-    if(m.opacity!==opacity){m.opacity=opacity;m.depthWrite=!blocking;m.needsUpdate=true;}
+    const goal=blocking?.14:1,m=wall.mesh.material;
+    if(m.opacity===goal)continue;
+    const opacity=m.opacity+(goal-m.opacity)*(snap?1:1-Math.exp(-9*dt));
+    m.opacity=Math.abs(goal-opacity)<.01?goal:opacity;
+    m.depthWrite=m.opacity===1;
   }
 }
 const pewGroups=[];
@@ -1130,7 +1132,53 @@ function applyParishCameraAndShadows(){
   }
 }
 
+// ---------- camera moves ----------
+// Where the picture was last taken from, so that a new camera glides there instead of cutting. While it glides, the
+// place it is going to is kept in `to` and put back before anything works out the next frame.
+let cameraShown=null,cameraGlide=null,cameraSpeed=null;
+// Whoever asked their device for less motion gets no camera flights. People and things still move as they always do:
+// a movement that is left out is a jump, and phones set this wish when they save power.
+const calmMotion=()=>typeof window!=='undefined'&&!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const cameraPose=()=>({position:camera3d.position.clone(),target:controls.target.clone()});
+// Where the camera is going, or where it is: this is the view to come back to later.
+const cameraGoal=()=>cameraGlide?.to?{position:cameraGlide.to.position.clone(),target:cameraGlide.to.target.clone()}:cameraPose();
+function releaseCamera(){
+  const glide=cameraGlide;
+  if(!glide?.to)return;
+  const moved=camera3d.position.distanceTo(cameraShown.position)+controls.target.distanceTo(cameraShown.target);
+  if(moved<1e-9){camera3d.position.copy(glide.to.position);controls.target.copy(glide.to.target);}
+  else Object.assign(glide,{from:cameraShown,at:0}); // it was sent somewhere else
+  glide.to=null;
+}
+// The viewer took hold of the camera: it stays where it is seen.
+function holdCamera(){cameraGlide=null;cameraSpeed=null;}
+// Call this before moving the camera: the next frames lead over from the last picture.
+function glideCamera(seconds=.9){
+  if(!cameraShown||calmMotion())return;
+  releaseCamera();
+  cameraGlide={from:cameraShown,at:0,seconds,to:null};
+}
+function showCamera(dt,fixed){
+  if(fixed)cameraGlide=null;
+  const glide=cameraGlide;
+  if(glide){
+    // A long way takes longer.
+    glide.at+=dt/(1+Math.min(1,glide.from.position.distanceTo(camera3d.position)/20));
+    const u=Math.min(1,glide.at/glide.seconds),e=u*u*(3-2*u);
+    if(u>=1)cameraGlide=null;
+    else{
+      glide.to=cameraPose();
+      camera3d.position.lerpVectors(glide.from.position,glide.to.position,e);
+      controls.target.lerpVectors(glide.from.target,glide.to.target,e);
+      camera3d.lookAt(controls.target);
+    }
+  }
+  cameraShown=cameraPose();
+}
+
 function setCamera(mode){
+  glideCamera();
+  cameraSpeed=null;
   cameraMode=mode;
   $('camera').value=mode;
   followPosition=null;
@@ -1215,14 +1263,24 @@ function activityView(){
   };
 }
 
-function updateFollow(dt){
+function updateFollow(dt,snap){
   if(cameraMode==='action'){
     const view=activityView();
-    const blend=1-Math.exp(-3*dt);
-    camera3d.position.lerp(view.position,blend);
-    controls.target.lerp(view.target,blend);
+    if(snap){
+      camera3d.position.copy(view.position);controls.target.copy(view.target);cameraSpeed=null;
+      return;
+    }
+    // A critically damped spring: the camera sets off and arrives gently.
+    cameraSpeed=cameraSpeed||{position:new THREE.Vector3(),target:new THREE.Vector3()};
+    const pull=3.6,fade=Math.exp(-pull*dt);
+    for(const [at,goal,speed] of [[camera3d.position,view.position,cameraSpeed.position],[controls.target,view.target,cameraSpeed.target]]){
+      const away=at.clone().sub(goal),push=speed.clone().addScaledVector(away,pull);
+      at.copy(goal).addScaledVector(away.addScaledVector(push,dt),fade);
+      speed.addScaledVector(push,-pull*dt).multiplyScalar(fade);
+    }
     return;
   }
+  cameraSpeed=null;
   if(!figures[cameraMode])return;
   const target=figures[cameraMode].root.position.clone().add(new THREE.Vector3(0,1,0));
   if(followPosition){
@@ -1266,9 +1324,10 @@ function updatePeople(step,phase){
     if(forward)person.figure.root.position.copy(onFloor(forward.spot));
     else if(realSeat)person.figure.root.position.set(realSeat.x,0,realSeat.z);
     else person.figure.root.position.copy(world(person.home));
-    person.figure.root.rotation.y=Math.PI;
+    person.figure.root.rotation.y=forward?forward.heading:Math.PI;
     const peace=step.special?.type==='peace'&&progress3d>=step.special.a&&progress3d<=step.special.b;
-    pose(person.figure,walking||receiving?'stand':posture,receiving||bow?'bows':genuflect&&!walking?'genuflects':'',phase+i,walking,false,
+    pose(person.figure,walking||receiving?'stand':posture,receiving||bow?'bows':genuflect&&!walking?'genuflects':'',
+      walking&&!standingStill?forward.walked/WALK_PACE+i:phase+i,walking&&!standingStill,false,
       {pew:true,handCandle:candles,handPalm:palms,peace:peace?(i%2?1:-1):0});
     if(peace){
       person.figure.root.rotation.y=Math.PI+(i%2?-.7:.7);
@@ -1297,10 +1356,14 @@ function planHeld(step,propStates){
   }
   const blessing=(step.blessWith||[]).find(([a,b])=>progress3d>=a&&progress3d<=b);
   if(blessing){
-    // Benediction: the monstrance traces the Sign of the Cross, up and down then left and right.
+    // Benediction: the monstrance is raised, traces the Sign of the Cross, up and down then left and right, and is
+    // lowered again.
     const k=(progress3d-blessing[0])/(blessing[1]-blessing[0]);
+    const soft=x=>{const t=Math.max(0,Math.min(1,x));return t*t*(3-2*t);},held=soft(k/.12)*soft((1-k)/.12);
+    const height=.12+.2*(k<.48?Math.cos(Math.PI*soft((k-.1)/.38)):soft((k-.48)/.1)-1);
+    const across=k<.58?0:.18*Math.sin(Math.PI*2*soft((k-.58)/.32));
     for(const name of ['monstrance','lunette'])if(propStates[name].by)
-      lifts[propStates[name].by]=k<.5?[0,.12+.2*Math.cos(Math.PI*k*2),0]:[.18*Math.sin(Math.PI*(k-.5)*4),.12,0];
+      lifts[propStates[name].by]=[across*held,height*held,0];
   }
   return {names,lifts};
 }
@@ -1334,25 +1397,182 @@ function objectHeight(name,state,p){
 
 // Puts down or carries along an object: with its bearer, sliding between two places, or where it stands.
 function placeObject(name,state,p,positions,spots){
-  const where=({by,at})=>!by?floorAt(at):name==='coffin'||name==='drape'?coffinSpot(cur3d,by,progress3d):besideBearer(spots[by],name);
+  const where=({by,at})=>!by?propSpot(name,at):name==='coffin'||name==='drape'?coffinSpot(cur3d,by,progress3d):besideBearer(spots[by],name);
   const {slide}=state,object=objects[name];
-  object.position.copy(onFloor(slide?lerp(where(slide.from),floorAt(slide.to),slide.k):where(state)));
+  // Put down out of the hands: the hands take it all the way (moveObject), so it is meant to be there already.
+  const put=slide&&inHands(name,slide.from.by)&&slide.from.by&&name!=='coffin'&&name!=='drape';
+  object.position.copy(onFloor(!slide?where(state):put?propSpot(name,slide.to):lerp(where(slide.from),propSpot(name,slide.to),slide.k)));
   if(!slide){object.position.y=objectHeight(name,state,p);return;}
+  const high=objectHeight(name,state,slide.to);
+  if(put){object.position.y=high;return;}
   const low=objectHeight(name,state,resolveProp(slide.from,positions,name));
-  object.position.y=low+(objectHeight(name,state,slide.to)-low)*slide.k;
+  object.position.y=low+(high-low)*slide.k;
 }
 // Seconds of movement shown so far, for swinging, breathing and smoke; swayAt is the moment last drawn.
 let swayTime=0,swayAt=0;
+// While the clock of the rite waits for a spoken line, whoever was walking stands instead of freezing in mid-step.
+// When the viewer pauses or a question is open, the picture stays as it is (R310).
+let heldTime=0,standingStill=false;
+
+// ---------- from one frame to the next ----------
+// After a jump in time everything is shown at its new place at once; otherwise figures and objects lead over from where
+// they were seen last.
+let snapScene=true;
+const objectMotion=new Map();
+// How long a hand takes to get there, to lift or lower something, and to let go, in seconds.
+const REACH_TIME=.5,MOVE_TIME=.75,RELEASE_TIME=.5;
+const GONE_TIME=.35;
+const softly=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);};
+// Objects stand where the rite puts them (their goal); this shows them on the way there. held: the plan of the hands
+// that hold it now, by whom.
+function restObject(name,holder,held){
+  const object=objects[name],m={holder,held:held||null,by:held?.role,position:object.position.clone(),turn:object.quaternion.clone(),scale:object.scale.x,
+    from:new THREE.Vector3(),fromTurn:new THREE.Quaternion(),fromScale:0,left:0,at:0,wait:0,taker:null,giver:null};
+  objectMotion.set(name,m);
+  return m;
+}
+function settleObject(name,holder,held,dt,snap){
+  const object=objects[name],m=objectMotion.get(name);
+  if(!object.visible){
+    // Put away or brought out: it shrinks and grows in a moment instead of blinking.
+    if(m&&!snap&&(m.gone=(m.gone??GONE_TIME)-dt)>0){
+      object.visible=true;object.position.copy(m.position);object.quaternion.copy(m.turn);object.scale.setScalar(m.scale*m.gone/GONE_TIME);
+    }else{if(m)object.scale.setScalar(m.scale);objectMotion.delete(name);}
+    return;
+  }
+  if(!m||snap||m.gone!==undefined){
+    const fresh=restObject(name,holder,held);
+    if(!snap){fresh.fromScale=-.98*object.scale.x;fresh.left=1;object.scale.setScalar(.02*object.scale.x);}
+    return;
+  }
+  if(m.holder!==holder){
+    m.holder=holder;
+    const changed=m.by!==held?.role;
+    m.from.subVectors(m.position,object.position);
+    m.fromTurn.copy(object.quaternion).invert().multiply(m.turn);
+    m.fromScale=m.scale-object.scale.x;
+    m.left=1;m.at=0;
+    if(changed){m.giver=m.held;m.taker=held||null;m.start=m.position.clone();m.lifted=false;}
+    // Straight from the table it is taken up once the hand is there; one thing after another.
+    m.wait=changed&&held&&!m.giver?REACH_TIME+.4*[...objectMotion.values()].filter(o=>o!==m&&o.taker&&o.taker.role===held.role&&o.at<o.wait&&!o.giver).length:0;
+    // From much further away nobody can have handed it over: it grows at its new place rather than fly through the church.
+    if(m.from.length()>1.9){m.from.set(0,0,0);m.fromTurn.identity();m.fromScale=-.98*object.scale.x;m.giver=m.taker=null;m.wait=0;}
+  }
+  m.by=held?.role;m.held=held||null;
+  if(m.left>0||m.giver||m.taker){
+    m.at+=dt;
+    m.left=1-Math.max(0,Math.min(1,(m.at-m.wait)/MOVE_TIME));
+    const rest=softly(m.left);
+    // On the table until the hand has it, even if whoever takes it is still moving.
+    if(m.wait&&m.at<m.wait&&m.start)object.position.copy(m.start);
+    else{
+      if(m.wait&&m.start&&!m.lifted){m.from.subVectors(m.start,object.position);m.lifted=true;}
+      // Lifted over the edge of the table, never through it: up first when put down, down last when taken up.
+      const [x,y]=m.from.y<-.02?[softly((m.left-.05)/.65),softly((m.left-.4)/.6)]:m.from.y>.02?[softly((m.left-.35)/.65),softly(m.left/.6)]:[rest,rest];
+      object.position.x+=m.from.x*x;object.position.z+=m.from.z*x;
+      object.position.y+=m.from.y*y+(m.giver||m.taker?.05*Math.sin(Math.PI*rest):0);
+    }
+    object.quaternion.multiply(new THREE.Quaternion().slerp(m.fromTurn,rest));
+    object.scale.setScalar(object.scale.x+m.fromScale*rest);
+    if(m.at>m.wait+MOVE_TIME+RELEASE_TIME)m.giver=m.taker=null;
+    if(!m.left)m.lifted=false;
+  }
+  m.position.copy(object.position);m.turn.copy(object.quaternion);m.scale=object.scale.x;
+}
+// In the game `figures.player` is a second name for a figure that is already there under its own role or in the pews.
+const sameAsRole=role=>role==='player';
+// The hands go with what they take up or put down.
+function reachForObjects(dt){
+  const best=new Map();
+  // onTable: 1 while it stands on something, 0 in the hands.
+  const want=(held,name,weight,onTable)=>{
+    if(!held||weight<=0||!figures[held.role]?.root.visible)return;
+    const known=best.get(held.role);
+    if(!known||weight>known.weight+.001)best.set(held.role,{name,weight,plan:held.plan,onTable});
+  };
+  for(const [name,m] of objectMotion){
+    if(m.taker&&m.left>0)want(m.taker,name,softly(m.at/Math.max(.2,m.wait||MOVE_TIME)),m.giver?0:softly(m.left));
+    if(m.giver)want(m.giver,name,m.taker?softly(m.left):softly((m.wait+MOVE_TIME+RELEASE_TIME-m.at)/RELEASE_TIME),m.taker?0:1-softly(m.left));
+  }
+  for(const [role,figure] of Object.entries(figures)){
+    if(!figure.root.visible||sameAsRole(role))continue;
+    const to=best.get(role);
+    if(to)PeopleModels.reach(figure,to.plan,to.name,objects[to.name].getWorldPosition(new THREE.Vector3()),to.weight,dt,to.onTable);
+    PeopleModels.followArms(figure,dt,!!to);
+  }
+}
+// Mouths move while their owners speak or sing: the voice that is heard, otherwise whoever's line it is.
+const mouthOpen=new WeakMap();
+function moveMouths(dt,step,speaking){
+  const lines=speaking.filter(([role,text,,b])=>(spokenBy?role===spokenBy:progress3d<b)&&!/silen/i.test(text));
+  const people=lines.find(([role])=>role==='ppl'),song=line=>/♪/.test(line[1]);
+  const voice=(figure,line)=>{
+    let open=0;
+    if(line&&figure.root.visible){
+      // Syllables of uneven length; sung ones are longer. No two people move alike.
+      const t=swayTime*(song(line)?.45:1),own=figure.app.seed%97;
+      open=Math.max(0,.3+.45*Math.sin(t*12.5+own)+.35*Math.sin(t*7.7+own*2));
+    }
+    const was=mouthOpen.get(figure)||0;
+    if(!open&&!was)return;
+    const now=was+(open-was)*(1-Math.exp(-22*dt));
+    mouthOpen.set(figure,now<.01&&!open?0:now);
+    PeopleModels.talk(figure,now<.01&&!open?0:now);
+  };
+  for(const [role,figure] of Object.entries(figures)){
+    if(sameAsRole(role))continue;
+    // The Priest sings along, but does not answer himself.
+    voice(figure,lines.find(line=>line[0]===role)||people&&(role!=='P'||song(people))&&people);
+  }
+  for(const person of congregation)voice(person.figure,people);
+}
+function settleScene(dt,propStates,hostRaised){
+  const snap=snapScene||!!performanceCheck,seconds=dt*Math.max(1,Number($('rate').value)||1);
+  snapScene=false;
+  // In the game the player can be one of the congregation, and must not be led over twice.
+  // While the Mass is paused only those go on whom the game itself is moving, such as the player on the way to a place.
+  const inGame=typeof game!=='undefined'&&game,paused=!playing3d&&(!inGame||game.phase==='mass');
+  const moved=role=>!!inGame&&!!game.overrides?.[role];
+  const live=new Set(Object.keys(figures).filter(moved).map(role=>figures[role]));
+  for(const figure of new Set([...Object.values(figures),...congregation.map(person=>person.figure)])){
+    if(figure.root.visible)PeopleModels.settle(figure,paused&&!live.has(figure)?0:seconds,snap);
+    else PeopleModels.unsettle(figure);
+  }
+  // The hands may be on their way: what they hold goes with them.
+  for(const role of Object.keys(heldPlans))placeHeldObjects(role);
+  if(propStates.mitre.by==='P'&&objects.mitre.visible)PeopleModels.placeWorn(figures.P,objects.mitre);
+  // Led over whenever it comes into other hands, or is held in another way.
+  const inHand={};
+  for(const [role,plan] of Object.entries(heldPlans))for(const name of Object.keys(plan.at))inHand[name]={role,plan};
+  const holderOf=name=>{const {by,at,slide}=propStates[name],hand=inHand[name];return hand?hand.role+figures[hand.role].gesture:by||String(slide?slide.from.by?slide.to:'slide':at);};
+  for(const name of Object.keys(PROP_DEF))settleObject(name,holderOf(name),inHand[name],paused&&!moved(propStates[name].by)?0:seconds,snap);
+  // The host lies on the paten, unless the Priest holds it up by itself.
+  if(!hostRaised){
+    objects.host.visible=objects.bread.visible;
+    objects.host.position.copy(objects.bread.position).add(new THREE.Vector3(0,.055*objects.bread.scale.x,0));
+    objects.host.scale.copy(objects.bread.scale);
+  }
+  const hostMotion=objectMotion.get('host');
+  if(hostRaised||hostMotion&&(hostMotion.holder!=='paten'||hostMotion.left||hostMotion.giver))settleObject('host',hostRaised?'P'+figures.P.gesture:'paten',hostRaised?inHand.host:null,paused&&!moved('P')?0:seconds,snap);
+  else if(objects.host.visible)restObject('host','paten',null);
+  reachForObjects(paused?0:seconds);
+  if(objects.corpusCanopy?.visible)objects.corpusCanopy.rotation.y=figures.P.root.rotation.y;
+}
+function setText(id,text){if($(id).textContent!==text)$(id).textContent=text;}
 function renderFrame(dt=1/60){
   if(!performanceCheck&&typeof PracticeRoom!=='undefined'&&PracticeRoom.takeover(dt))return;
-  PeopleModels.pump(8);
+  releaseCamera();
+  PeopleModels.pump(8,6);
   const step=STEPS[cur3d];
   const corpus=scenario.options.rite==='corpus';
-  if(tabernacleDoor)tabernacleDoor.rotation.y=(step.tabernacle||[]).some(([a,b])=>progress3d>=a&&progress3d<=b)?-1.2:0;
+  const doorTurn=(step.tabernacle||[]).some(([a,b])=>progress3d>=a&&progress3d<=b)?-1.2:0;
+  if(tabernacleDoor)tabernacleDoor.rotation.y+=(doorTurn-tabernacleDoor.rotation.y)*(snapScene?1:1-Math.exp(-6*dt));
   const elapsed=stepStart[cur3d]+step.dur*progress3d;
   // The clock of the rite slows down while it waits for somebody walking, and stops while a line is spoken; swinging,
   // breathing and smoke go on. When the viewer pauses they stop too.
   if(elapsed!==swayAt||playing3d&&speechBusy)swayTime+=dt*(playing3d?Number($('rate').value)||1:1);
+  heldTime=elapsed!==swayAt?0:playing3d?heldTime+dt:heldTime;
+  standingStill=heldTime>.1;
   swayAt=elapsed;
   const positions={},spots={},propStates={};
   const actionTexts=[];
@@ -1393,7 +1613,7 @@ function renderFrame(dt=1/60){
     const hold=held.names[role]&&PeopleModels.holdPlan(held.names[role],
       {action,sitting:seated||layInPew&&posture==='sit',lift:held.lifts[role],pastor:role==='P'});
     if(hold)heldPlans[role]=hold;
-    pose(figure,layInPew?posture:seated?'sit':kneelingServer||kneeling?'kneel':'stand',action,walking?walked/WALK_PACE:swayTime,walking,orans,
+    pose(figure,layInPew?posture:seated?'sit':kneelingServer||kneeling?'kneel':'stand',action,walking&&!standingStill?walked/WALK_PACE:swayTime,walking&&!standingStill,orans,
       {pew:layInPew,handCandle:carryingLight,hold});
     if(figure.veil)figure.veil.visible=(step.veil?.[role]||[]).some(([a,b])=>progress3d>=a&&progress3d<=b);
     if(action)actionTexts.push(ROLE_NAMES[role]+': '+action);
@@ -1411,7 +1631,7 @@ function renderFrame(dt=1/60){
     const state=propStates[name];
     const p=resolveProp(state,positions,name);
     const object=objects[name];
-    object.visible=!state.h&&(!state.by||scenario.visible.has(state.by))&&(p[1]<842||corpus);
+    object.visible=!state.h&&(!state.by||scenario.visible.has(state.by)&&figures[state.by].root.visible)&&(p[1]<842||corpus);
     placeObject(name,state,p,positions,spots);
     object.rotation.set(0,0,0);
     if(name==='missal'){
@@ -1435,6 +1655,28 @@ function renderFrame(dt=1/60){
     objects.host.rotation.set(0,0,0);
   }
   const smoking=scenario.options.incense&&(step.smoke||[]).some(([,a,b])=>progress3d>=a&&progress3d<=b);
+  objects.bell.visible=scenario.options.servers;
+  objects.bell.rotation.z=(step.bell||[]).some(([a,b])=>progress3d>=a&&progress3d<=b)?Math.sin(swayTime*50)*.35:0;
+  const speaking=(step.say||[]).filter(([, ,a,b])=>progress3d>=a&&progress3d<=b);
+  moveMouths(dt,step,speaking);
+  const caption=speechCaption(speaking);
+  if($('caption').textContent!==caption)$('caption').textContent=caption;
+  const posture=postureAt(cur3d,progress3d).name;
+  // The page is only touched where something changed; otherwise the browser would lay it out again for every frame.
+  setText('posture3d',{stand:'Standing',sit:'Seated',kneel:'Kneeling'}[posture]+(step.special?.type==='communion'?'; communicants approach standing.':step.special?.type==='ashes'?'; the faithful come forward for the ashes.':'.'));
+  setText('actions3d',actionTexts.join(' / '));
+  const place=String(Math.round(elapsed/TOTAL*10000));
+  if($('timeline').value!==place)$('timeline').value=place;
+  const format=seconds=>`${Math.floor(seconds/60)}:${String(Math.floor(seconds%60)).padStart(2,'0')}`;
+  setText('time',`${format(elapsed)} / ${format(TOTAL)}`);
+  $('previous').disabled=cur3d===0&&progress3d===0;
+  const showLabels=$('labels').checked&&!(typeof MassTrailer!=='undefined'&&MassTrailer.isActive());
+  sceneLabels.forEach(l=>{l.visible=showLabels;});
+  objects.bell.position.copy(world([660,245]));
+  if(typeof gameBeforeRender==='function')gameBeforeRender(dt,positions,spots);
+  const snapped=snapScene,atOnce=snapped||calmMotion();
+  settleScene(dt,propStates,hostRaised);
+  // The smoke rises from where the thurible is seen.
   smokeParticles.forEach((particle,i)=>{
     particle.visible=smoking;
     if(!smoking)return;
@@ -1444,25 +1686,9 @@ function renderFrame(dt=1/60){
     particle.scale.setScalar(1+t*2.5);
     particle.material.opacity=(1-t)*.22;
   });
-  objects.bell.visible=scenario.options.servers;
-  objects.bell.rotation.z=(step.bell||[]).some(([a,b])=>progress3d>=a&&progress3d<=b)?Math.sin(swayTime*50)*.35:0;
-  const speaking=(step.say||[]).filter(([, ,a,b])=>progress3d>=a&&progress3d<=b);
-  const caption=speechCaption(speaking);
-  if($('caption').textContent!==caption)$('caption').textContent=caption;
-  const posture=postureAt(cur3d,progress3d).name;
-  $('posture3d').textContent={stand:'Standing',sit:'Seated',kneel:'Kneeling'}[posture]+(step.special?.type==='communion'?'; communicants approach standing.':step.special?.type==='ashes'?'; the faithful come forward for the ashes.':'.');
-  $('actions3d').textContent=actionTexts.join(' / ');
-  $('timeline').value=Math.round(elapsed/TOTAL*10000);
-  const format=seconds=>`${Math.floor(seconds/60)}:${String(Math.floor(seconds%60)).padStart(2,'0')}`;
-  $('time').textContent=`${format(elapsed)} / ${format(TOTAL)}`;
-  $('previous').disabled=cur3d===0&&progress3d===0;
-  const showLabels=$('labels').checked&&!(typeof MassTrailer!=='undefined'&&MassTrailer.isActive());
-  sceneLabels.forEach(l=>{l.visible=showLabels;});
-  objects.bell.position.copy(world([660,245]));
-  if(typeof gameBeforeRender==='function')gameBeforeRender(dt,positions,spots);
   updateTraining();
   const trailerActive=typeof MassTrailer!=='undefined'&&MassTrailer.isActive();
-  if(!performanceCheck&&!trailerActive)updateFollow(dt);
+  if(!performanceCheck&&!trailerActive)updateFollow(dt,atOnce);
   if(!trailerActive)controls.update();
   if(performanceCheck){
     camera3d.position.set(18,17,23);controls.target.set(0,1,-1);camera3d.fov=45;
@@ -1471,7 +1697,8 @@ function renderFrame(dt=1/60){
   }else if(trailerActive){
     MassTrailer.overrideCamera(dt);
   }else if(typeof gameCameraOverride==='function')gameCameraOverride(dt);
-  updateWallFade();
+  showCamera(dt,snapped||!!performanceCheck||trailerActive||typeof PracticeRoom!=='undefined'&&PracticeRoom.isOpen());
+  updateWallFade(dt,snapped);
   updateSanctuaryRipples(performance.now());
   if(typeof updateParishPreview==='function')updateParishPreview(dt);
   // Returns how much of the church the frame left visible (1 unless highlight mode faded it).
@@ -1527,6 +1754,7 @@ function showStep(){
 }
 function jump(index,u=0){
   resetSpeech();
+  snapScene=true;
   cur3d=Math.max(0,Math.min(STEPS.length-1,index));
   progress3d=Math.max(0,Math.min(1,u));
   showStep();
@@ -1646,7 +1874,7 @@ function startPerformanceCheck(){
   const post=renderer.capabilities.isWebGL2&&renderer.extensions.has('EXT_color_buffer_float');
   const candidates=GRAPHICS_CHECK_CANDIDATES.filter(candidate=>post||!GRAPHICS_PROFILES[candidate.detail].post);
   const saved={profile:graphicsProfile,people:peopleLevel.id,playing:playing3d,wasAttract,
-    position:camera3d.position.clone(),target:controls.target.clone(),fov:camera3d.fov,
+    ...cameraGoal(),fov:camera3d.fov,
     enabled:controls.enabled,damping:controls.enableDamping,inert:[]};
   if(typeof pauseGameForPerformance==='function')saved.resumeGame=pauseGameForPerformance();
   setPlaying(false);controls.enabled=false;controls.enableDamping=false;
@@ -1782,6 +2010,7 @@ function initialise(){
   });
   camera3d=new THREE.PerspectiveCamera(45,1,.1,120);
   controls=new THREE.OrbitControls(camera3d,renderer.domElement);
+  controls.addEventListener('start',holdCamera);
   controls.enableDamping=true;
   controls.dampingFactor=.08;
   controls.minDistance=1.2;controls.maxDistance=55;
@@ -1915,6 +2144,8 @@ function initialise(){
   function frame(now){
     const frameMs=now-previousTime,dt=Math.min(.1,frameMs/1000);
     previousTime=now;
+    // Asked for first, so that an error in one frame cannot stop the picture for good.
+    requestAnimationFrame(frame);
     if(!performanceCheck&&!(typeof PracticeRoom!=='undefined'&&PracticeRoom.isOpen())&&typeof MassTrailer!=='undefined'&&MassTrailer.isActive()){
       MassTrailer.update(dt);
     }else if(playing3d&&!speechBusy){
@@ -1934,7 +2165,6 @@ function initialise(){
     renderFrame(dt);
     samplePerformanceCheck(now);
     tuneAutoDetail(frameMs);
-    requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
 }

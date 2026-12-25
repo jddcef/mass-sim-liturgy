@@ -899,3 +899,37 @@ Texts are from the Roman Missal ([The Sacred Paschal Triduum](https://www.magist
 | R317 | What does decorating the tree teach (MG19)? | Six of fourteen signs of the Bible story, asked in the order of the Bible and hung wherever the player likes, as on a Jesse tree. The lights are explained as a sign of Christ, a star or an angel is right for the top, and the gift not to forget is one for the poor. A **Just decorate** choice leaves the signs out. | Free decorating only; a quiz without a tree | User request; [Directory on Popular Piety 109](https://www.magisterium.com/docs/4fba701f-fda0-47a5-a2de-2e210d81f770/ref/109); [St John Paul II, 18 December 1999](https://www.magisterium.com/docs/39dcb6bd-189e-4514-9df8-fd564c203933/ref/2) |
 | R318 | How can free decorating earn stars without judging taste? | Only by going all the way round: the tree has twelve parts (three heights, four sides) and up to three points for how many have something on them. The count is always in view. Things never touch each other: each keeps the room its own size needs. A palette button hangs one on the emptiest place in front and the tree turns on, so buttons alone can fill it. | Marks for symmetry or colour; no stars | Developer |
 | R319 | How are the figures made, and where does the code live? | As small painted statues, like those of a real crib, not as the game's people. Each is joined into two or three meshes, which keeps the full scene near sixty draw calls. Scenes are in a new classic script, `mass-game-practice-christmas.js`; the hub gains the filter "Christmas". The carols are the tunes already used in MG14, as a soft music box. | Reusing the Mass figures in robes (wrong clothes, heavier); downloaded models (size, licences) | Developer |
+
+## Round 64: Everything moves smoothly
+
+> Check the graphics and the animations: things should not jump but move smoothly, and nothing should be slow.
+
+| # | Question | Choice | Alternatives considered | Source |
+|---|---|---|---|---|
+| R325 | How do people get from one posture, gesture or direction to the next? | `PeopleModels.settle` leads over from the pose last shown: about 0.9 s for sitting, kneeling and genuflecting, 0.45 s for the hands, and turns of at most 5 radians a second. The congregation follows within a third of a second of one another. The gestures, their order and the clock of the rite are unchanged. After a skip or a jump on the timeline, and when the device asks for reduced motion, everything is shown at once. | Delaying every joint (steps and blessings would lag and shrink); recorded animations | User request |
+| R326 | How do objects change hands? | Over half a second, when they are within 1.6 m; from further away they grow at their new place instead of flying through the church. | Flying any distance; popping as before | User request |
+| R327 | How does the camera change? | It glides to every new view, longer for a longer way, and stops as soon as the viewer takes hold of it. | Cutting, as before | User request |
+| R328 | How do communicants walk? | They look the way they go, also back to the bench, and their steps match the distance. Whoever walks while a line is spoken stands and waits instead of freezing in mid-step. | Facing the altar all the time, as before | User request |
+| R329 | How is the Sign of the Cross traced with the monstrance? | The same strokes in the same order, but the monstrance is raised first, passes from the upright to the crossbeam and is lowered again without a jump. | Two separate strokes, as before | User request |
+
+## Round 67: Hands do the moving
+
+> The arms open and shut with no movement in between, and the bread placed on the altar jumps from the Priest's hand to the table. Why don't things move naturally? Objects should always be carried by someone, the player's own view should follow kneeling and sitting, and people should fade in and out of the highlight.
+
+| # | Question | Choice | Alternatives considered | Source |
+|---|---|---|---|---|
+| R342 | How do things come into a hand or onto the altar? | `PeopleModels.reach`: the hands go to the object first, then lift it over the edge of the table and carry it to the body. Putting down goes the other way round, and the hands let go only once it stands. Gestures of the arms take 0.85 s. Replaces the half-second slide of R326; what is further away than 1.9 m still grows at its new place. | A longer slide without hands | User request |
+| R343 | Who brings an object that the rite leaves out of reach? | Its bearer walks there and back (`errandsOf` and `goOnErrand` in `mass-walks.js`), clear of the furniture and of everybody else. These steps are only seen: questions and answers know nothing of them. Things stand near the edge of the altar and the credence, where hands reach them (`propSpot`). Good Friday is not covered yet. | Writing every step into the rite; letting things travel alone | User request |
+| R344 | Which carrying was missing in the rite itself? | A gift bearer brings the wine as well; the ciborium for the Deacon or the extraordinary minister goes to the altar with the chalice at the preparation; the chalice is fetched on the way from the tabernacle to the credence; without servers the cruets stay on the altar until the washing of hands. The extraordinary minister gives the ciborium back to the Priest. | Vessels that appear when needed | GIRM 73, 118, 139, 140, 162, 163 |
+| R345 | Where is the player's own view while kneeling or sitting? | It follows the head down, but not below 1.42 m above the floor, so that the bench in front does not hide the altar. | Always at standing height, as before | User request |
+| R346 | How do people come into the highlight? | They and the veil over the church fade within 0.45 s; whoever stands in the way of the player's own view fades within 0.3 s. | Switching from one frame to the next, as before | User request |
+
+## Round 69: Arms that still snapped, and mouths
+
+> At the greeting the arms still snap closed and open. The characters do not have mouths; perhaps they need them?
+
+| # | Question | Choice | Alternatives considered | Source |
+|---|---|---|---|---|
+| R347 | What does a device's wish for reduced motion change? | Only the camera: it cuts instead of gliding. People, their hands, things and the highlight move as usual, because a movement that is left out is a jump. Phones may also set this wish while saving power. Replaces the last part of R325. | Showing every pose at once, as before | User request |
+| R348 | How long do the Priest's arms take to open and close? | 1.3 s. Other gestures stay at 0.85 s (R342). | 0.85 s for all | User request |
+| R349 | Do people have mouths? | Yes, on every People level; Blocks also get eyes. A mouth moves while its owner speaks or sings: the voice that is heard, otherwise whoever's line it is. The Priest sings with the people but does not answer himself. The mouth belongs to the figure's own mesh, so it costs no extra draw call. | Painted lips only, as before; mouths matched to the sound of each recording | User request |
