@@ -195,6 +195,24 @@ const RealParishSpace=(()=>{
     return [px,py];
   }
 
+  // The plan point nearest to p, within `reach` metres, where a fixture and the people round it fit inside the walls and
+  // clear of the boxes [left,right,back,front] of other furniture; null when there is none.
+  // room: metres needed to the left, to the right, behind and in front, and how far it stays behind the step.
+  function fitInside(p,space,[left,right,behind,before,step],boxes=[],reach=3){
+    const at=planToWorld(p,space);
+    const fits=(x,z)=>z+step<=space.zStep&&[x-left,x,x+right].every(px=>[z-behind,z,z+before].every(pz=>pointInPolygon(px,pz,space.polygon)))&&
+      !boxes.some(([l,r,b,f])=>x-left<r&&x+right>l&&z-behind<f&&z+before>b);
+    if(fits(...at))return p;
+    for(let far=.05;far<=reach;far+=.05)for(let i=0;i<24;i++){
+      const x=at[0]+far*Math.cos(i*Math.PI/12),z=at[1]+far*Math.sin(i*Math.PI/12);
+      if(!fits(x,z))continue;
+      // Where the walls step in or out, a spot beside the step has no place of its own on the plan.
+      const plan=worldToPlan(x,z,space),back=planToWorld(plan,space);
+      if(Math.hypot(back[0]-x,back[1]-z)<.02)return plan;
+    }
+    return null;
+  }
+
   function generatePews(space,naveStyle='aisles'){
     const pews=[];
     const seats=[];
@@ -253,7 +271,7 @@ const RealParishSpace=(()=>{
     return {pews,seats};
   }
 
-  return {polygonBounds,pointInPolygon,horizontalSpans,spanAt,create,planToWorld,worldToPlan,generatePews};
+  return {polygonBounds,pointInPolygon,horizontalSpans,spanAt,create,planToWorld,worldToPlan,fitInside,generatePews};
 })();
 
 if(typeof module!=='undefined')module.exports={RealParishSpace};

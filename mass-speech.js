@@ -35,8 +35,13 @@ const languagePacks=new Map([
   ['la',{version:1,id:'la',name:'Latin (partial responses)',lang:'la',texts:LATIN_TEXTS}]
 ]);
 const SPEECH_ROLES=['P','D','L','L2','Ps','E','ppl'];
+// The candidate, parent and godparent have recordings of their own. With live voices they borrow the voice
+// chosen for somebody who does not answer beside them, so that the list of voices stays short.
+const BORROWED_VOICES={K:'L',BP:'L2',GP:'E'};
+const speaksAloud=role=>SPEECH_ROLES.includes(role)||Object.hasOwn(BORROWED_VOICES,role);
 const QUIET_CUE=/^\((?:quietly|low voice)\)/i;
 let speechBusy=false,speechGeneration=0,speechUtterance=null,speechTimer=null,speechWindowEnd=null;
+let spokenBy=null; // the role whose voice is heard now
 let spokenCaption='',localVoices=[];
 const spokenCues=new Set();
 const voiceSelections=new Map();
@@ -44,6 +49,7 @@ let speechInitialised=false;
 let recording=null;
 
 function staticClip(text,role){
+  if(isSung(text))return SUNG_CHANTS[text];
   const manifest=window.MASS_STATIC_AUDIO;
   if(!manifest||manifest.version!==1)return null;
   const voiceRole=role==='L2'?'L':role==='E'?'P':role;
@@ -76,16 +82,31 @@ function validateLanguagePack(pack){
   return {version:1,id:pack.id,name:pack.name.trim(),lang:pack.lang,texts};
 }
 
+// Latin chants in the English script. A speech voice cannot sing them, and no pre-generated or live voice says them
+// well, so they stay silent (the caption shows the words) until there is a sung recording.
+const LATIN_CHANTS=/^(?:Crucem tuam|Ecce lignum|Pange, lingua|Tantum ergo|Ubi caritas|Venite, adoremus)/;
+// Real singing, for every script and voice setting. Whose recording it is and under what terms: docs/SOURCES.md, "Sung recordings".
+const SUNG_CHANTS={
+  'Ecce lignum Crucis, in quo salus mundi pependit.':'audio/sung/ecce-lignum-crucis.mp3',
+  'Venite, adoremus.':'audio/sung/venite-adoremus.mp3'
+};
+const isSung=text=>Object.hasOwn(SUNG_CHANTS,text);
+// Captions that only say what is sung ("Entrance Antiphon", "a hymn may be sung") are not words to speak.
+const CHANT_NAMES=/^\s*♪?\s*(?:Entrance (?:Chant|Antiphon)|Offertory Chant|Communion Chant|(?:Opening|Closing) hymn|Hymn at the exposition|Eucharistic hymn\b[^♪]*|Acclamation|an? (?:suitable\s+)?(?:chant|hymn|song|acclamation)\b[^♪]*)\s*♪?\s*$/i;
 function cleanEnglishSpeech(text){
-  if(/^\s*♪\s*(?:Entrance Chant|Offertory Chant|Communion Chant|Closing hymn)\s*♪\s*$/i.test(text))return null;
+  if(CHANT_NAMES.test(text))return null;
   const cleaned=text.replace(/^\((?:quietly|low voice)\)\s*/i,'').replace(/\([^)]*\)/g,'').replace(/[✠…♪]/g,' ').replace(/\s+/g,' ').trim();
   if(text.startsWith('(')&&!/^\((?:quietly|low voice)\)/i.test(text))return null;
+  if(LATIN_CHANTS.test(cleaned)&&!isSung(cleaned))return null;
   return cleaned||null;
 }
 
 function speechText(source,pack){
   if(pack.id==='en')return cleanEnglishSpeech(source);
-  return Object.hasOwn(pack.texts,source)?pack.texts[source]:null;
+  if(Object.hasOwn(pack.texts,source))return pack.texts[source];
+  // The Latin script has these chants in Latin already.
+  const chant=pack.id==='la'?cleanEnglishSpeech(source):null;
+  return chant&&isSung(chant)?chant:null;
 }
 
 function selectedPack(){
@@ -94,7 +115,7 @@ function selectedPack(){
 
 function voiceKey(voice){return voice.voiceURI+'|'+voice.lang+'|'+voice.name;}
 function selectedVoice(role){
-  const select=$('voice-'+role);
+  const select=$('voice-'+(BORROWED_VOICES[role]||role));
   return select?localVoices.find(v=>voiceKey(v)===select.value):null;
 }
 
@@ -102,7 +123,7 @@ function resetSpeech(){
   speechGeneration++;
   speechBusy=false;
   speechWindowEnd=null;
-  spokenCaption='';
+  spokenCaption='';spokenBy=null;
   spokenCues.clear();
   if(speechTimer!==null){clearTimeout(speechTimer);speechTimer=null;}
   if(speechUtterance&&window.speechSynthesis)window.speechSynthesis.cancel();
@@ -131,7 +152,7 @@ function finishSpeech(generation){
   speechBusy=false;
   speechUtterance=null;
   recording=null;
-  spokenCaption='';
+  spokenCaption='';spokenBy=null;
   if(speechTimer!==null){clearTimeout(speechTimer);speechTimer=null;}
 }
 
@@ -144,10 +165,12 @@ function playRecording(text,role,holdTimeline,quiet){
   const generation=speechGeneration;
   const audio=new Audio(path);
   recording=audio;
-  audio.playbackRate=Number($('speechRate').value);
+  // Singing keeps its own pace, and may take longer than its few words suggest.
+  const sung=isSung(text);
+  audio.playbackRate=sung?1:Number($('speechRate').value);
   if(quiet)audio.volume=.55;
   speechBusy=holdTimeline;
-  spokenCaption=ROLE_NAMES[role]+': '+text;
+  spokenCaption=ROLE_NAMES[role]+': '+text;spokenBy=role;
   const failed=message=>{
     if(generation!==speechGeneration)return;
     audio.pause();
@@ -157,13 +180,13 @@ function playRecording(text,role,holdTimeline,quiet){
   };
   audio.onended=()=>finishSpeech(generation);
   audio.onerror=()=>failed('Recording could not be loaded: '+path+'. Keep the audio folder beside the page. The cue was skipped.');
-  speechTimer=setTimeout(()=>failed('Recording timed out: '+path+'. The cue was skipped.'),Math.max(20000,text.length*180/audio.playbackRate));
+  speechTimer=setTimeout(()=>failed('Recording timed out: '+path+'. The cue was skipped.'),Math.max(sung?90000:20000,text.length*180/audio.playbackRate));
   audio.play().catch(error=>failed('Recording playback failed: '+error.message+'. Use Play or the voice-test button to allow audio.'));
   return true;
 }
 
 function speakText(text,role,holdTimeline,quiet){
-  if(useStaticAudio())return playRecording(text,role,holdTimeline,quiet);
+  if(useStaticAudio()||isSung(text))return playRecording(text,role,holdTimeline,quiet);
   const voice=selectedVoice(role);
   if(!voice){
     $('speechStatus').textContent='No local voice selected for '+ROLE_NAMES[role]+'. Choose a voice for this language; the cue is not spoken.';
@@ -176,7 +199,7 @@ function speakText(text,role,holdTimeline,quiet){
   if(quiet){utterance.volume=.45;utterance.pitch=.9;}
   speechBusy=holdTimeline;
   speechUtterance=utterance;
-  spokenCaption=ROLE_NAMES[role]+': '+text;
+  spokenCaption=ROLE_NAMES[role]+': '+text;spokenBy=role;
   utterance.onend=()=>finishSpeech(generation);
   utterance.onerror=event=>{
     if(generation!==speechGeneration)return;
@@ -199,16 +222,18 @@ function speakText(text,role,holdTimeline,quiet){
   return true;
 }
 
-function interceptSpeech(nextElapsed){
+function interceptSpeech(nextElapsed,pace=time=>time){
   if(!speechInitialised||!$('speechEnabled').checked)return nextElapsed;
   const now=stepStart[cur3d]+progress3d*STEPS[cur3d].dur;
   // The timeline was held while the line was spoken, so its caption window is already used up:
   // continue from the end of that window (at most a few seconds) instead of replaying it in silence.
   if(speechWindowEnd!==null){
     let target=Math.min(speechWindowEnd,now+4,TOTAL);
-    speechWindowEnd=null;
     if(typeof gameTimeLimit==='function')target=Math.min(target,gameTimeLimit(target));
-    if(target>nextElapsed)nextElapsed=target;
+    // Whoever is walking meanwhile walks on at the usual pace, so this may take more than one frame.
+    const reached=pace(target);
+    speechWindowEnd=reached<target-1e-6?target:null;
+    if(reached>nextElapsed)nextElapsed=reached;
   }
   const pack=selectedPack();
   for(let i=cur3d;i<STEPS.length;i++){
@@ -226,7 +251,7 @@ function interceptSpeech(nextElapsed){
       spokenCues.add(id);
       const text=speechText(event.source,pack);
       if(!text)continue;
-      if(!SPEECH_ROLES.includes(event.role))continue;
+      if(!speaksAloud(event.role))continue;
       if(speakText(text,event.role,true,QUIET_CUE.test(event.source))){speechWindowEnd=end;return Math.max(now,start);}
     }
   }
@@ -252,7 +277,7 @@ function refreshSpeechStatus(){
   const count=[...sources].filter(text=>speechText(text,pack)).length;
   const voiceCount=localVoices.length;
   if(useStaticAudio()){
-    const translated=words.map(([role,source])=>({role,text:speechText(source,pack)})).filter(c=>c.text);
+    const translated=words.map(([role,source])=>({role,text:speechText(source,pack)})).filter(c=>c.text&&speaksAloud(c.role));
     const unique=new Map(translated.map(c=>[JSON.stringify([c.role,c.text]),c]));
     const included=[...unique.values()].filter(c=>staticClip(c.text,c.role)).length;
     const experimental=pack.id==='la'&&window.MASS_STATIC_AUDIO?.latinExperimental;

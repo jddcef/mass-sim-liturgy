@@ -55,6 +55,7 @@
       <input id="timeline" type="range" min="0" max="10000" value="0" aria-label="Mass timeline">
       <output id="time">0:00</output>
       <select id="rate" aria-label="Playback speed"><option value=".5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option><option value="3">3x</option></select>
+      <label title="How fast people walk. At any choice a long way is walked faster than a few steps, and the Mass waits for whoever is walking.">Walking <select id="walkPace"><option value="calm">Calm</option><option value="natural" selected>Natural</option><option value="brisk">Brisk</option></select></label>
     </div>
     <div id="stepHeading"><span id="part3d"></span><h2 id="title3d"></h2></div>
   </main>
@@ -142,7 +143,7 @@
         <label>Sanctuary lamp style <select id="app_lampStyle" name="app_lampStyle"><option value="auto" selected>Auto (chosen each game)</option><option value="brass">Brass holder, red glass</option><option value="ornate">Ornate pierced brass bowl</option><option value="modern">Modern glass cylinder</option><option value="lantern">Wrought-iron lantern</option></select></label>
         <label>Sanctuary lamp position <select id="app_lampPlace" name="app_lampPlace"><option value="tabernacle" selected>Near the tabernacle</option><option value="custom">Keep custom layout position</option></select></label>
         <label>Sanctuary floor <select id="app_floor" name="app_floor"><option value="sandstone" selected>Sandstone</option><option value="terracotta">Terracotta</option><option value="slate">Slate</option><option value="marble">Pale marble</option></select></label>
-        <label>Priest and Deacon vestments <select id="app_vestment" name="app_vestment"><option value="season" selected>By season (next Sunday)</option><option value="green">Green</option><option value="purple">Violet</option><option value="white">White</option><option value="red">Red</option><option value="rose">Rose</option><option value="gold">Gold</option></select></label>
+        <label>Priest and Deacon vestments <select id="app_vestment" name="app_vestment"><option value="season" selected>By day and season</option><option value="green">Green</option><option value="purple">Violet</option><option value="white">White</option><option value="red">Red</option><option value="rose">Rose</option><option value="gold">Gold</option></select></label>
         <small id="vestmentNote" class="small"></small>
         <label>Altar servers' robes <select id="app_serverRobe" name="app_serverRobe"><option value="#fbfbf6" selected>White</option><option value="#efe6cf">Cream</option><option value="#9e2a2f">Red</option><option value="#2b2b2e">Black</option><option value="#2f4f86">Blue</option></select></label>
         <label>Altar servers' cinctures (girdles) <select id="app_cincture" name="app_cincture"><option value="#ffffff" selected>White</option><option value="#b3262d">Red</option><option value="#2f5fa8">Blue</option><option value="#2e7d4f">Green</option><option value="#d4af37">Gold</option><option value="#222222">Black</option><option value="none">None</option></select></label>
@@ -176,6 +177,7 @@
 <script src="parishes-adct.js"></script>
 <script src="mass-parish-space.js"></script>
 <script src="mass-features.js"></script>
+<script src="mass-walks.js"></script>
 <script src="audio/audio-manifest.js"></script>
 <script src="mass-speech.js"></script>
 <script src="mass-game-icons.js"></script>

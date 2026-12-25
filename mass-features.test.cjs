@@ -144,6 +144,8 @@ vm.runInContext(`
   assert.equal(speechBusy,false);
   const greeting=STEPS[cur3d].say.find(s=>s[1]==='The Lord be with you.');
   const windowEnd=stepStart[cur3d]+greeting[3]*STEPS[cur3d].dur;
+  // Whoever is still walking then is not carried to the end of the window at once: time only goes as far as they get.
+  assert.equal(interceptSpeech(proposed,time=>Math.min(time,held+.05)),proposed);
   // The spoken line's caption window was used up while the timeline was held, so it is skipped.
   assert.equal(interceptSpeech(proposed),Math.max(proposed,Math.min(windowEnd,held+4)));
   assert.equal(utterances.length,1);
@@ -185,6 +187,23 @@ vm.runInContext(`
   window.MASS_STATIC_AUDIO.clips[JSON.stringify(['la','P','Corpus Christi.'])]='audio/test-communion.mp3';
   assert.equal(staticClip('Verbum Domini.','L2'),'audio/test-reader.mp3');
   assert.equal(staticClip('Corpus Christi.','E'),'audio/test-communion.mp3');
+  // A chant is sung at its own pace, in the Latin script and with live voices too, and has time to finish.
+  $('speechRate').value='1.5';
+  for(const [language,source] of [['la','static'],['en','static'],['en','live']]){
+    resetSpeech();
+    $('speechLanguage').value=language;$('audioSource').value=source;
+    const line=speechText('♪ Ecce lignum Crucis, in quo salus mundi pependit. ♪',selectedPack()),live=utterances.length;
+    assert.equal(line,'Ecce lignum Crucis, in quo salus mundi pependit.');
+    assert.equal(speakText(line,'P',true),true);
+    const sung=recordings[recordings.length-1];
+    assert.equal(sung.src,'audio/sung/ecce-lignum-crucis.mp3');
+    assert.equal(sung.playbackRate,1);
+    assert.equal(utterances.length,live,'not spoken by a live voice');
+    assert.equal(speechText('♪ Ubi caritas et amor, Deus ibi est… ♪',selectedPack()),null);
+    sung.onended();
+    assert.equal(speechBusy,false);
+  }
+  $('speechRate').value='1';$('speechLanguage').value='la';$('audioSource').value='static';
   // Quiet (secret) prayers play softer; skipping ends the line in progress.
   assert.ok(QUIET_CUE.test('(quietly) Wash me, O Lord.'));
   assert.ok(!QUIET_CUE.test('The Lord be with you.'));

@@ -71,8 +71,8 @@ const MassTrailer=(()=>{
       playing3d:typeof playing3d!=='undefined'?playing3d:false,
       cameraMode:typeof cameraMode!=='undefined'?cameraMode:'overview',
       followPosition:typeof followPosition!=='undefined'&&followPosition?followPosition.clone():null,
-      camPos:typeof camera3d!=='undefined'&&camera3d?camera3d.position.clone():null,
-      target:typeof controls!=='undefined'&&controls?controls.target.clone():null,
+      camPos:typeof camera3d!=='undefined'&&camera3d?cameraGoal().position:null,
+      target:typeof controls!=='undefined'&&controls?cameraGoal().target:null,
       fov:typeof camera3d!=='undefined'&&camera3d?camera3d.fov:45,
       controlsEnabled:typeof controls!=='undefined'&&controls?controls.enabled:true,
       damping:typeof controls!=='undefined'&&controls?controls.enableDamping:true,
@@ -97,7 +97,7 @@ const MassTrailer=(()=>{
         hex=VESTMENT_COLOURS[vestmentOverride].hex;
       }else{
         const a=typeof readAppearance==='function'?readAppearance():{vestment:'season'};
-        const day=typeof liturgicalDay==='function'&&typeof nextSunday==='function'?liturgicalDay(nextSunday(new Date())):{hex:'#2e7d4f'};
+        const day=typeof vestmentDay==='function'?vestmentDay(scen?.options):{hex:'#2e7d4f'};
         hex=a.vestment==='season'?day.hex:(typeof VESTMENT_COLOURS!=='undefined'&&VESTMENT_COLOURS[a.vestment]?.hex)||day.hex;
       }
       recolour(figures.P,hex);
@@ -156,7 +156,6 @@ const MassTrailer=(()=>{
     }
     if(state.hadGame&&typeof game!=='undefined'){
       const elapsed=performance.now()-state.pauseStarted;
-      if(game.active)game.active.started+=elapsed;
       if(typeof gameView!=='undefined'){
         if(gameView.tween)gameView.tween.started+=elapsed;
         if(gameView.speaker)gameView.speaker.started+=elapsed;
@@ -179,6 +178,7 @@ const MassTrailer=(()=>{
       setPlaying(!!state.playing3d);
     }
     syncViewportSize();
+    snapScene=true; // another moment: nobody is led over from the last one
     if(typeof renderFrame==='function')renderFrame(0);
     if(state.focus?.isConnected&&typeof state.focus.focus==='function'){
       try{state.focus.focus({preventScroll:true});}catch{}
@@ -202,6 +202,7 @@ const MassTrailer=(()=>{
     const idx=STEPS.findIndex(s=>s.key===shot.stepKey);
     cur3d=idx>=0?idx:0;
     progress3d=shot.uStart;
+    snapScene=true; // another moment: nobody is led over from the last one
     if(typeof renderFrame==='function')renderFrame(0);
   }
 
@@ -565,10 +566,11 @@ const MassTrailer=(()=>{
     if(!preset)return;
     if(typeof prepareCelebration==='function'&&byId('gamePreset')){
       close();
+      // Open the menu first: it brings back the player's own setup, and this celebration goes on top.
+      if(typeof showSetup==='function')showSetup();
       byId('gamePreset').value=preset;
       if(typeof choosePreset==='function')choosePreset(preset);
       if(typeof syncPreset==='function')syncPreset();
-      if(typeof showSetup==='function')showSetup();
       window.SetupMenus?.showCelebration?.();
       byId('gamePreset').closest('fieldset')?.scrollIntoView({block:'start',behavior:'smooth'});
       if(typeof toast==='function')toast((TRAILER_SHOTS.find(s=>s.preset===preset)?.title||'Celebration')+' selected — choose a role and press Start.');

@@ -188,6 +188,7 @@ function normaliseGameOptions(role,raw={}){
     if(o.bishop){o.bishop=false;notes.push('Holy Thursday is modelled with the parish Priest presiding, so the Bishop was switched off.');}
     if(!o.gloria){o.gloria=true;notes.push('The Gloria is sung solemnly with bells on Holy Thursday (Roman Missal, Holy Thursday, n. 7).');}
     if(o.creed){o.creed=false;notes.push('The Creed is not said on Holy Thursday (Roman Missal, Holy Thursday, n. 13).');}
+    if(o.reservedCommunion){o.reservedCommunion=false;notes.push('The tabernacle is empty, so no hosts are fetched from it: all are consecrated at this Mass, for today and for Good Friday (Roman Missal, Holy Thursday, n. 2).');}
     if(o.eucharisticPrayer!=='I'){o.eucharisticPrayer='I';notes.push('Eucharistic Prayer I (the Roman Canon) is used on Holy Thursday with its proper formulas (Roman Missal, Holy Thursday, nn. 33–35).');}
     if(o.bells.epiclesis||o.bells.elevation){
       o.bells={...o.bells,epiclesis:false,elevation:false};
@@ -197,14 +198,19 @@ function normaliseGameOptions(role,raw={}){
   o.goodFriday=!!o.goodFriday;
   if(o.goodFriday&&(o.nativity||o.candlemas||o.ashWednesday||o.palmSunday||o.holyThursday)){o.goodFriday=false;notes.push('Good Friday is a different day from Christmas, Candlemas, Ash Wednesday, Palm Sunday and Holy Thursday, so it was switched off.');}
   if(o.goodFriday&&(role==='MB'||role==='CB')){o.goodFriday=false;notes.push('Good Friday is modelled with the parish Priest presiding, so it was switched off for the Bishop\u2019s bearers.');}
+  if(o.goodFriday&&role==='U'){o.goodFriday=false;notes.push('No collection is taken up on Good Friday, so Good Friday was switched off for the collection usher (Roman Missal, Good Friday, nn. 22\u201323).');}
+  if(o.goodFriday&&role==='T'){o.goodFriday=false;notes.push('No incense is used on Good Friday, so Good Friday was switched off for the thurifer.');}
   if(o.goodFriday){
     // Good Friday: Celebration of the Passion of the Lord (Roman Missal).
     if(o.confirmation){o.confirmation=false;notes.push('Confirmation is not celebrated as a ritual Mass on Good Friday (GIRM 372), so it was switched off.');}
     if(o.bishop){o.bishop=false;notes.push('Good Friday is modelled with the parish Priest presiding, so the Bishop was switched off.');}
     if(o.gloria){o.gloria=false;notes.push('The Gloria is omitted in the Passion of the Lord (strict liturgical silence).');}
     if(o.creed){o.creed=false;notes.push('The Creed is not said on Good Friday.');}
+    if(o.incense){o.incense=false;notes.push('No incense is used on Good Friday, and the Passion is read without candles or incense, so it was switched off.');}
     if(o.giftsProcession){o.giftsProcession=false;notes.push('There is no presentation of the gifts on Good Friday.');}
+    if(o.collection){o.collection=false;notes.push('No collection is taken up during the Celebration of the Passion: Communion follows at once when the Blessed Sacrament is brought to the altar (Roman Missal, Good Friday, nn. 22\u201323).');}
     if(o.bothKinds){o.bothKinds=false;notes.push('Communion is from the reserved Sacrament consecrated on Holy Thursday.');}
+    if(o.reservedCommunion){o.reservedCommunion=false;notes.push('The tabernacle is empty: the Blessed Sacrament is brought from the place of repose (Roman Missal, Good Friday, n. 22).');}
     if(o.bells.start||o.bells.epiclesis||o.bells.elevation){
       o.bells={start:false,epiclesis:false,elevation:false};
       notes.push('All bells remain strictly silent on Good Friday.');
@@ -414,7 +420,7 @@ const GAME_PRESETS={
     incense:true,bothKinds:false,gloria:true,creed:false,secondReading:true,giftsProcession:true,solemnBlessing:false,introductory:'A',music:'sung',eucharisticPrayer:'I',
     bellStart:true,bellEpiclesis:false,bellElevation:false,bishop:false,confirmation:false,nativity:false,candlemas:false,ashWednesday:false,palmSunday:false,holyThursday:true,goodFriday:false,baptism:false,funeral:false}},
   goodFriday:{name:'Good Friday (Celebration of the Passion of the Lord)',blurb:'Celebration of the Passion of the Lord: silent entrance and prostration before the bare altar, the Passion of St John without candles or incense, the Solemn Intercessions, the Adoration of the Holy Cross, and Holy Communion from the reserved Sacrament.',fields:{
-    deacon:true,serverCount:'5',lector:true,readerCount:'2',lectorProcession:false,collection:true,emhc:false,reservedCommunion:true,deaconCommunion:true,
+    deacon:true,serverCount:'5',lector:true,readerCount:'2',lectorProcession:false,collection:false,emhc:false,reservedCommunion:true,deaconCommunion:true,
     incense:false,bothKinds:false,gloria:false,creed:false,secondReading:true,giftsProcession:false,solemnBlessing:false,introductory:'A',music:'sung',eucharisticPrayer:'I',
     bellStart:false,bellEpiclesis:false,bellElevation:false,bishop:false,confirmation:false,nativity:false,candlemas:false,ashWednesday:false,palmSunday:false,holyThursday:false,goodFriday:true,baptism:false,funeral:false}},
 
@@ -628,6 +634,8 @@ function celebrationStatus(progress,id){
   }
   return {id,available:celebrationAvailable(celebration),mark,stars:MARK_STARS[mark],best,completedRoles:roles,triedRoles:Object.keys(entry?.roles||{})};
 }
+// Every star on the Path: the best mark of each celebration, added up.
+const pathStars=progress=>CELEBRATIONS.reduce((sum,c)=>sum+celebrationStatus(progress,c.id).stars,0);
 const isCompleted=(progress,id)=>celebrationStatus(progress,id).stars>0;
 function seniorityFor(progress){
   let rank=SENIORITY_RANKS[0];
@@ -862,7 +870,7 @@ function deriveDuties(role,steps=STEPS,options={}){
       }
       for(const [text,a,b] of step.acts?.[actor]||[]){
         if(!text)continue;
-        duties.push({...base,type:'act',t:a,end:b,text,answer:text});
+        duties.push({...base,type:'act',t:a,end:b,text,answer:text,...(step.alsoRight?.[text]?{alsoRight:step.alsoRight[text]}:{})});
       }
       if(actor==='S'&&step.key!==0){
         for(const [a,b] of step.bell||[]){
@@ -884,9 +892,13 @@ function deriveDuties(role,steps=STEPS,options={}){
       }
     }
     if(role==='PEW'){
-      let previous=i>0?postureList(i-1).slice(-1)[0][0]:'stand';
+      let previous=i>0?postureList(i-1).slice(-1)[0][0]:'stand',asked=false;
       for(const [name,t] of postureList(i)){
-        if(name!==previous)duties.push({...base,type:'posture',t,end:Math.min(1,t+.08),text:name,answer:name});
+        // Where the people may keep either posture throughout, they are asked once and either is right.
+        if(name!==previous&&!(step.postureAlso&&asked)){
+          duties.push({...base,type:'posture',t,end:Math.min(1,t+.08),text:name,answer:name,...(step.postureAlso?{also:step.postureAlso}:{})});
+          asked=true;
+        }
         previous=name;
       }
     }
@@ -929,6 +941,13 @@ function actPool(actor){
 
 // The EMHC speaks one line at Mass, so its own lines offer nothing else to choose from (GIRM 161).
 const EXTRA_SAY_DISTRACTORS={E:['Receive the Body of Christ.','This is the Body of Christ.','Amen.']};
+// The same gesture has several names, for example "profound bow" and "bows to the altar" (GIRM 274-275), so another name for
+// what is right is never offered as a wrong answer. What others do ("... while all kneel") does not count.
+const SAME_GESTURE=[/\bgenuflects?\b/,/\bbows?\b/,/^kneels\b/,/\bsits\b/,/\brings the bell\b/,/\bincenses the altar\b/,/\bhands extended\b|\bextends (his )?hands\b/];
+function sameGesture(a,b){
+  const own=text=>String(text).split(' while ')[0];
+  return SAME_GESTURE.some(gesture=>gesture.test(own(a))&&gesture.test(own(b)));
+}
 function pickDistractors(correct,pool,count,random,avoid=[]){
   const banned=new Set([correct,...avoid].map(x=>String(x).toLowerCase()));
   const result=[];
@@ -951,7 +970,8 @@ function buildDecision(duty,level,seed=1,allDuties=[]){
   const random=seededRandom(seed+'|'+duty.id);
   const rules=GAME_LEVELS[level]||GAME_LEVELS.choice;
   const prompt={move:'Where do you go now?',act:'What do you do now?',say:duty.role==='PEW'?'What do you say or sing now?':'What do you say now?',posture:'What posture now?'}[duty.type];
-  const simultaneous=allDuties.filter(d=>d.step===duty.step&&d.type===duty.type&&Math.abs(d.t-duty.t)<.12).map(d=>d.answer);
+  // What the same person does at about the same moment, or is still doing, is not a wrong answer either.
+  const simultaneous=allDuties.filter(d=>d.step===duty.step&&d.type===duty.type&&(Math.abs(d.t-duty.t)<.12||d.type==='act'&&d.t<duty.t&&d.end>duty.t)).map(d=>d.answer);
   const decision={id:duty.id,kind:duty.type,duty,prompt,correct:duty.answer,timer:decisionTimer(level,duty.type),ref:duty.ref,title:duty.title,level,attempts:rules.attempts,input:'options',options:[]};
   const want=rules.options?rules.options-1:0;
   let distractors=[];
@@ -981,15 +1001,29 @@ function buildDecision(duty,level,seed=1,allDuties=[]){
     if(level==='expert')decision.input='book';
   }else{
     const actor=GAME_ROLES[duty.role]?.actor||duty.role;
-    const pool=actPool(actor);
+    const right=[duty.answer,...simultaneous,...(duty.alsoRight||[])];
+    const pool=actPool(actor).filter(text=>!right.some(name=>sameGesture(name,text)));
     if(level==='expert'){
       decision.input='palette';
       distractors=pickDistractors(duty.answer,pool,11,random,simultaneous).map(label=>({label}));
     }else distractors=pickDistractors(duty.answer,pool,want,random,simultaneous).map(label=>({label}));
+    if(duty.alsoRight&&!isGuided(level)){
+      // Another right answer takes the place of a wrong one.
+      distractors=[...duty.alsoRight.map(label=>({label,correct:true})),...distractors.slice(duty.alsoRight.length)];
+      decision.correctValues=[duty.answer,...duty.alsoRight];
+      decision.explain='Right here: '+decision.correctValues.join(', or ')+'.';
+    }
   }
   const correctOption={label:duty.answer,correct:true,...(duty.type==='move'?{at:duty.to}:{})};
-  decision.options=isGuided(level)?[correctOption]:shuffled([correctOption,...distractors.map(d=>({...d,correct:false}))],random);
-  if(duty.type==='posture'&&!isGuided(level))decision.options=['stand','sit','kneel'].map(label=>({label,correct:label===duty.answer}));
+  decision.options=isGuided(level)?[correctOption]:shuffled([correctOption,...distractors.map(d=>({correct:false,...d}))],random);
+  if(duty.type==='posture'){
+    const right=duty.also||[duty.answer];
+    if(!isGuided(level))decision.options=['stand','sit','kneel'].map(label=>({label,correct:right.includes(label)}));
+    if(duty.also){
+      decision.correctValues=right;
+      decision.explain='The people may '+right.join(' or ')+' throughout.';
+    }
+  }
   return decision;
 }
 
@@ -1011,7 +1045,7 @@ function checkAnswer(decision,answer){
 
 const SCORE_RULES={first:100,retry:40,expert:150,expertRetry:60,timeBonus:50,nudge:80,lateNudge:0,wrongNudge:-20};
 function createScoreboard(){
-  return {points:0,possible:0,decisions:0,correct:0,firstTry:0,wrong:0,timeouts:0,lapsesCaught:0,lapsesMissed:0,log:[]};
+  return {points:0,possible:0,skipped:0,decisions:0,correct:0,firstTry:0,wrong:0,timeouts:0,lapsesCaught:0,lapsesMissed:0,log:[]};
 }
 // One finished decision. attempt is 1-based; remaining is the timer fraction left (0-1).
 function scoreDecision({level,correct,attempt=1,remaining=0,timedOut=false}){
@@ -1026,12 +1060,17 @@ function maxScore(level){
   const base=level==='expert'?SCORE_RULES.expert:SCORE_RULES.first;
   return isGuided(level)?Math.round(base/4):base+(level==='timed'?SCORE_RULES.timeBonus:0);
 }
+// The most a decision can bring. One with its own scoring, like the pack-away checklist, says so in `possible`.
+function maxPoints(decision){
+  if(decision.noScore)return 0;
+  return decision.possible??(decision.kind==='nudge'?SCORE_RULES.nudge:maxScore(decision.level));
+}
 function recordResult(board,decision,result){
   const points=decision.kind==='nudge'
     ?(result.correct?SCORE_RULES.nudge:0)
     :scoreDecision({level:decision.level,...result});
   board.points+=points;
-  board.possible+=decision.kind==='nudge'?SCORE_RULES.nudge:maxScore(decision.level);
+  board.possible+=maxPoints(decision);
   board.decisions++;
   if(result.correct){board.correct++;if((result.attempt||1)<=1)board.firstTry++;}
   else if(result.timedOut)board.timeouts++;
@@ -1044,8 +1083,12 @@ function penalise(board,points,reason,ref){
   board.points+=points;
   board.log.push({title:reason,kind:'penalty',correct:false,points,ref});
 }
+// A duty done for the player while questions were off.
+function recordSkipped(board,decision){board.skipped+=maxPoints(decision);}
+// The percentage is of the whole celebration: what was done for the player counts as not answered, at its full worth.
 function gradeBoard(board){
-  const percent=board.possible?Math.max(0,Math.round(board.points/board.possible*100)):0;
+  const possible=board.possible+board.skipped;
+  const percent=possible?Math.max(0,Math.round(board.points/possible*100)):0;
   const verdict=percent>=90?'Exemplary: ready to serve at a solemn Mass.':percent>=75?'Well done: a few points to revise.':percent>=50?'Good start: practise the marked steps.':'Keep practising with Guided involvement.';
   return {percent,verdict};
 }
@@ -1100,7 +1143,7 @@ function deriveCues(visible,steps=STEPS,detail='key'){
   const all=[];
   for(const role of roles){
     for(const duty of deriveDuties(role,steps)){
-      if(duty.type==='say'||/^kneels/.test(duty.text)||duty.text==='profound bow'||duty.text==='bows')continue;
+      if(duty.type==='say'||/^kneels/.test(duty.text)||duty.text==='profound bow'||duty.text===TABERNACLE_REVERENCE||duty.text==='bows')continue;
       if(duty.key===40)continue;
       all.push({...duty,role});
     }
@@ -1108,7 +1151,8 @@ function deriveCues(visible,steps=STEPS,detail='key'){
   all.sort((a,b)=>a.step-b.step||a.t-b.t);
   const cues=[];
   for(const duty of all){
-    const same=cues.find(c=>c.step===duty.step&&Math.abs(c.t-duty.t)<.04&&c.type===duty.type&&(c.text===duty.text||c.type==='move'));
+    const same=cues.find(c=>c.step===duty.step&&Math.abs(c.t-duty.t)<.04&&c.type===duty.type&&describeCue(c)===describeCue(duty));
+    // Several may set out at the same moment, but only those who go to the place that was named are right.
     if(same){if(!same.correctRoles.includes(duty.role))same.correctRoles.push(duty.role);continue;}
     if(detail==='key'&&cues.some(c=>c.step===duty.step)&&
       !(duty.key===20&&/incenses the Priest/.test(duty.text)))continue;
@@ -1138,26 +1182,27 @@ function sacristanSetup(options,team=serverTeam(options.serverCount)){
   const has=r=>team.includes(r);
   const ep=options.eucharisticPrayer||'II';
   const items=[
-    {id:'altarCloth',name:'White cloth on the altar',place:'altar',needed:true,ref:'GIRM 117, 304'},
-    {id:'altarCandles',name:'Candles on or near the altar, lit',place:'altar',needed:true,ref:'GIRM 117, 307'},
-    {id:'altarCross',name:'Cross set up on its stand near the altar',place:['crossStand','altar'],needed:!has('X'),ref:'GIRM 117, 122, 308',reason:'Without a cross-bearer the cross is already in place beside the altar.'},
-    {id:'procCross',name:'Processional cross ready in the sacristy',place:'sacristy',needed:has('X'),ref:'GIRM 120b, 122',reason:'It is carried in the procession and then placed near the altar.'},
-    {id:'procCandles',name:'Two processional candles ready, lit',place:'sacristy',needed:has('C1'),ref:'GIRM 117, 120b'},
-    {id:'gospels',name:'Book of the Gospels ready for the procession',place:'sacristy',needed:options.deacon||options.lector&&options.lectorProcession,ref:'GIRM 117, 120d, 172, 194',reason:'Carried by the Deacon (or by a lector who joins the procession if there is no Deacon).'},
-    {id:'gospelsAltar',name:'Book of the Gospels placed on the altar',place:'altar',needed:!options.deacon&&!(options.lector&&options.lectorProcession),ref:'GIRM 117',reason:'With nobody to carry it, it may be placed on the altar beforehand.'},
+    {id:'altarCloth',name:'White cloth on the altar',place:'altar',needed:!options.goodFriday,trap:!!options.goodFriday,ref:options.goodFriday?'Roman Missal, Friday of the Passion of the Lord, n. 3':'GIRM 117, 304',reason:options.goodFriday?'The altar is completely bare at the start: without a cross, candles or cloths.':undefined},
+    {id:'altarClothGF',name:'White altar cloth folded on the credence, spread just before Communion',place:'credence',needed:!!options.goodFriday,ref:'Roman Missal, Friday of the Passion of the Lord, n. 22',reason:'A cloth is spread on the altar, with the corporal and the Missal, only when the Blessed Sacrament is brought back.'},
+    {id:'altarCandles',name:'Candles on or near the altar, lit',place:'altar',needed:!options.goodFriday,trap:!!options.goodFriday,ref:options.goodFriday?'Roman Missal, Friday of the Passion of the Lord, n. 3':'GIRM 117, 307',reason:options.goodFriday?'The altar is completely bare at the start: without a cross, candles or cloths.':undefined},
+    {id:'altarCross',name:'Cross set up on its stand near the altar',place:['crossStand','altar'],needed:!has('X')&&!options.goodFriday,ref:'GIRM 117, 122, 308',reason:'Without a cross-bearer the cross is already in place beside the altar.'},
+    {id:'procCross',name:'Processional cross ready in the sacristy',place:'sacristy',needed:has('X')&&!options.goodFriday,ref:'GIRM 120b, 122',reason:'It is carried in the procession and then placed near the altar.'},
+    {id:'procCandles',name:options.goodFriday?'Two candles ready in the sacristy to accompany the Cross':'Two processional candles ready, lit',place:'sacristy',needed:has('C1'),ref:options.goodFriday?'Roman Missal, Friday of the Passion of the Lord, n. 15':'GIRM 117, 120b',reason:options.goodFriday?'The ministers enter in silence; the candles accompany the veiled Cross for the Showing.':undefined},
+    {id:'gospels',name:'Book of the Gospels ready for the procession',place:'sacristy',needed:!options.goodFriday&&(options.deacon||options.lector&&options.lectorProcession),ref:'GIRM 117, 120d, 172, 194',reason:'Carried by the Deacon (or by a lector who joins the procession if there is no Deacon).'},
+    {id:'gospelsAltar',name:'Book of the Gospels placed on the altar',place:'altar',needed:!options.goodFriday&&!options.deacon&&!(options.lector&&options.lectorProcession),ref:'GIRM 117',reason:'With nobody to carry it, it may be placed on the altar beforehand.'},
     {id:'lectionary',name:'Lectionary on the ambo, marked',place:'ambo',needed:true,ref:'GIRM 118b'},
     {id:'faithfulCandles',name:'Candles for the faithful, given out at the door as people arrive',place:['procession','stoup'],needed:!!options.candlemas,ref:'Roman Missal, Presentation of the Lord, nn. 2, 13',reason:'The faithful hold them, lit, for the blessing and the procession.'},
     {id:'palms',name:'Branches of palm (or other trees) for the faithful and ministers, with holy water ready',place:['procession','stoup'],needed:!!options.palmSunday,ref:'Roman Missal, Palm Sunday, nn. 2, 13',reason:'The faithful hold them for the blessing and the procession.'},
-    {id:'passionTexts',name:'Passion narrative marked in the Lectionary or Passion booklets',place:'ambo',needed:!!options.palmSunday,ref:'Roman Missal, Palm Sunday, n. 21',reason:'The Passion is proclaimed in parts at the ambo.'},
+    {id:'passionTexts',name:'Passion narrative marked in the Lectionary or Passion booklets',place:'ambo',needed:!!options.palmSunday||!!options.goodFriday,ref:options.goodFriday?'Roman Missal, Friday of the Passion of the Lord, n. 9':'Roman Missal, Palm Sunday, n. 21',reason:'The Passion is proclaimed in parts at the ambo.'},
     {id:'ashes',name:'Vessel of ashes (from last year\u2019s blessed palms)',place:'credence',needed:!!options.ashWednesday,ref:'Roman Missal, Ash Wednesday',reason:'The Priest blesses them after the Homily and gives them to the faithful.'},
     {id:'pitcherBasin',name:'Pitcher of water, basin and towels for the Washing of Feet (Mandatum)',place:'credence',needed:!!options.holyThursday,ref:'Roman Missal, Holy Thursday, n. 11',reason:'The Priest washes the feet of the chosen faithful after the Homily.'},
     {id:'gremialTowel',name:'Linen gremial or towel for the Priest during the Mandatum',place:'sacristy',needed:!!options.holyThursday,ref:'Roman Missal, Holy Thursday, n. 11; custom',reason:'The Priest puts aside his chasuble and puts on the towel.'},
-    {id:'humeralVeil',name:'White humeral veil for the transfer of the Most Blessed Sacrament',place:'credence',needed:!!options.holyThursday,ref:'Roman Missal, Holy Thursday, n. 37',reason:'The Priest wears it when carrying the ciborium to the Altar of Repose.'},
+    {id:'humeralVeil',name:'White humeral veil for the transfer of the Most Blessed Sacrament',place:'credence',needed:!!options.holyThursday||!!options.goodFriday,ref:options.goodFriday?'Roman Missal, Friday of the Passion of the Lord, n. 22':'Roman Missal, Holy Thursday, n. 37',reason:options.goodFriday?'The Deacon or the Priest wears it when he brings the Blessed Sacrament back to the altar for Communion.':'The Priest wears it when carrying the ciborium to the Altar of Repose.'},
     {id:'veiledCross',name:'Crucifix draped in a violet veil (ready for the Adoration of the Holy Cross)',place:'sacristy',needed:!!options.goodFriday,ref:'Roman Missal, Friday of the Passion of the Lord, n. 15',reason:'The Cross is brought in procession from the sacristy for the Ostensio Crucis.'},
     {id:'commCandles',name:'Two candlesticks for Communion from the Altar of Repose',place:'credence',needed:!!options.goodFriday,ref:'Roman Missal, Friday of the Passion of the Lord, n. 21'},
     {id:'ciboriumRepose',name:'Additional altar breads consecrated for Communion on Good Friday',place:options.giftsProcession?'giftTable':'credence',needed:!!options.holyThursday,ref:'Roman Missal, Holy Thursday, n. 2',reason:'Enough hosts must be consecrated for Communion today and tomorrow; the tabernacle was completely empty.'},
     {id:'proclamation',name:'Text of the Christmas Proclamation (Roman Martyrology) for the cantor',place:'ambo',needed:!!options.nativity,ref:'Martyrologium Romanum, 25 December; Directory on Popular Piety 111',reason:'The cantor sings it at the ambo before Mass begins.'},
-    {id:'missal',name:'Roman Missal marked ('+(options.candlemas?'rite of the candles, ':'')+(options.palmSunday?'commemoration of the entrance, ':'')+(options.ashWednesday?'blessing of ashes, ':'')+(options.holyThursday?'Evening Mass of the Lord\u2019s Supper, Mandatum, proper Roman Canon, ':'')+(options.goodFriday?'Celebration of the Passion of the Lord, Passion of St John, Solemn Intercessions, Adoration of the Cross, Communion, ':'')+(options.funeral?'Mass for the Dead, reception and final commendation, ':'')+'Collect, Preface, EP '+ep+(options.solemnBlessing?', Solemn Blessing':'')+')',place:['credence','chair','bookStand'],needed:true,ref:'GIRM 118a'},
+    {id:'missal',name:'Roman Missal marked ('+(options.candlemas?'rite of the candles, ':'')+(options.palmSunday?'commemoration of the entrance, ':'')+(options.ashWednesday?'blessing of ashes, ':'')+(options.holyThursday?'Evening Mass of the Lord\u2019s Supper, Mandatum, proper Roman Canon, ':'')+(options.goodFriday?'Celebration of the Passion of the Lord, Passion of St John, Solemn Intercessions, Adoration of the Cross, Communion, ':'')+(options.funeral?'Mass for the Dead, reception and final commendation, ':'')+(options.goodFriday?'Prayer after Communion, Prayer over the People':'Collect, Preface, EP '+ep+(options.solemnBlessing?', Solemn Blessing':''))+')',place:['credence','chair','bookStand'],needed:true,ref:'GIRM 118a'},
     {id:'chalice',name:'Chalice with purificator, paten and pall',place:'credence',needed:!options.goodFriday,ref:'GIRM 118c'},
     {id:'corporal',name:'Corporal',place:'credence',needed:true,ref:'GIRM 118c; Roman Missal, Friday of the Passion of the Lord, n. 21'},
     {id:'water',name:'Cruet of water',place:'credence',needed:!options.goodFriday,ref:'GIRM 118c'},
@@ -1198,16 +1243,16 @@ function sacristanPackAway(options,team=serverTeam(options.serverCount)){
   const has=r=>team.includes(r);
   return [
     {id:'candlesOut',name:'Extinguish the altar candles',place:'altar',needed:true,ref:'Judgement call (after the ministers leave)'},
-    {id:'procBack',name:'Return the processional cross and candles to the sacristy',place:'sacristy',needed:has('X')||has('C1'),ref:'GIRM 105'},
+    {id:'procBack',name:'Return the processional cross and candles to the sacristy',place:'sacristy',needed:(has('X')||has('C1'))&&!options.goodFriday,ref:'GIRM 105'},
     {id:'booksBack',name:'Return the Missal, Lectionary and Book of the Gospels',place:'sacristy',needed:true,ref:'GIRM 105'},
-    {id:'vessels',name:'Wash the chalice, paten and ciborium (already purified at Mass)',place:'sacristy',needed:true,ref:'GIRM 163, 183, 279'},
+    {id:'vessels',name:options.goodFriday?'Wash the Communion plate (no chalice or paten was used today)':'Wash the chalice, paten and ciborium (already purified at Mass)',place:'sacristy',needed:true,ref:options.goodFriday?'Roman Missal, Friday of the Passion of the Lord, nn. 21, 29':'GIRM 163, 183, 279'},
     {id:'linens',name:'Purificators, corporal and towel to the linen basket',place:'sacristy',needed:true,ref:'GIRM 105'},
     {id:'cruets',name:'Rinse and put away the cruets',place:'sacristy',needed:!options.goodFriday,ref:'GIRM 105'},
     {id:'thuribleOut',name:'Empty the thurible safely into the sand or ash bucket',place:'sacristy',needed:!!options.incense,ref:'Judgement call (fire safety)'},
     {id:'aspersoryBack',name:'Return the holy-water vessel and sprinkler',place:'sacristy',needed:options.introductory==='sprinkling'||!!options.candlemas||!!options.ashWednesday||!!options.palmSunday,ref:'GIRM 105'},
     {id:'palmsAway',name:'Clear and store leftover blessed palms reverently',place:'sacristy',needed:!!options.palmSunday,ref:'Judgement call (custom for blessed things)'},
     {id:'ashesAway',name:'Dispose of leftover blessed ashes reverently (into the earth or the sacrarium)',place:'sacristy',needed:!!options.ashWednesday,ref:'Judgement call (custom for blessed things)'},
-    {id:'stripAltarLinens',name:'Altar cloths and frontals removed in silence after the stripping of the altar',place:'sacristy',needed:!!options.holyThursday,ref:'Roman Missal, Holy Thursday, n. 41'},
+    {id:'stripAltarLinens',name:'Altar cloths and frontals removed in silence after the stripping of the altar',place:'sacristy',needed:!!options.holyThursday||!!options.goodFriday,ref:options.goodFriday?'Roman Missal, Friday of the Passion of the Lord, n. 33':'Roman Missal, Holy Thursday, n. 41',reason:options.goodFriday?'After the celebration the altar is stripped, but the Cross remains with two or four candlesticks.':undefined},
     {id:'basinBack',name:'Wash, dry and store the pitcher, basin and towels used for the Mandatum',place:'sacristy',needed:!!options.holyThursday,ref:'GIRM 105'},
     {id:'emptyStoups',name:'Empty the holy-water stoups for the Triduum',place:'sacristy',needed:!!options.holyThursday,ref:'Custom (Paschale Solemnitatis)'},
     {id:'crossPlaced',name:'Leave the Holy Cross on or near the altar between the two candles',place:'altar',needed:!!options.goodFriday,ref:'Roman Missal, Friday of the Passion of the Lord, n. 33',reason:'The Cross remains with candles for prayer and veneration throughout the remainder of the day.'},
@@ -1300,31 +1345,24 @@ function rewindCues(cues,time){
   for(const cue of cues||[])if(cue.time>=time-1e-6)cue.rung=false;
 }
 
-// The player's book: today's texts plus omitted ones, grouped by part.
+// The player's book: every text of today's rite, those of added rites too, plus omitted ordinary ones, grouped by part.
 function buildBook(sayRole,steps=STEPS){
   const used=new Set(steps.map(s=>s.key));
-  const pages=[];
+  const entries=steps.map(step=>({step,key:step.key,today:true}));
   // Rites other than Mass have string keys: their book holds only their own texts.
-  const source=typeof steps[0]?.key==='string'?steps:ORIGINAL_STEPS;
-  if(source===steps){
-    for(const step of steps){
-      const lines=(step.say||[]).filter(([who])=>who===sayRole).map(([,text])=>text);
-      if(!lines.length)continue;
-      let page=pages.find(p=>p.part===step.part);
-      if(!page){page={part:step.part,sections:[]};pages.push(page);}
-      page.sections.push({key:step.key,title:step.title,ref:step.ref,lines,today:true,note:''});
-    }
-    return pages;
-  }
-  ORIGINAL_STEPS.forEach((step,key)=>{
-    const today=steps.find(s=>s.key===key);
-    const source=today||step;
-    const lines=(source.say||[]).filter(([who])=>who===sayRole).map(([,text])=>text);
-    if(!lines.length)return;
-    let page=pages.find(p=>p.part===source.part);
-    if(!page){page={part:source.part,sections:[]};pages.push(page);}
-    page.sections.push({key,title:source.title,ref:source.ref,lines,today:used.has(key),note:used.has(key)?'':'(when prescribed / not used today)'});
+  if(typeof steps[0]?.key!=='string')ORIGINAL_STEPS.forEach((step,key)=>{
+    if(used.has(key))return;
+    const next=entries.findIndex(entry=>entry.key>key);
+    entries.splice(next<0?entries.length:next,0,{step,key,today:false});
   });
+  const pages=[];
+  for(const {step,key,today} of entries){
+    const lines=(step.say||[]).filter(([who])=>who===sayRole).map(([,text])=>text);
+    if(!lines.length)continue;
+    let page=pages.find(p=>p.part===step.part);
+    if(!page){page={part:step.part,sections:[]};pages.push(page);}
+    page.sections.push({key,title:step.title,ref:step.ref,lines,today,note:today?'':'(when prescribed / not used today)'});
+  }
   return pages;
 }
 function findInBook(book,text){
@@ -1342,7 +1380,9 @@ function preMassTasks(role,options,team=serverTeam(options.serverCount),startPos
   if(['S','X','C1','T'].includes(role))vest('GIRM 339','Alb (or cassock and surplice)',['Dalmatic','Stole over the alb','Chasuble']);
   if(role==='L'||role==='L2')tasks.push({id:'prepare',kind:'task',prompt:'Before Mass, what should you check?',ref:'GIRM 118b; 196',correct:'Find and read through today\'s reading in the Lectionary',options:[
     'Find and read through today\'s reading in the Lectionary','Mark the Preface in the Missal','Light the thurible','Put on a stole'].map(label=>({label,correct:label.startsWith('Find')}))});
-  const carry={MB:['Nothing: the Bishop wears the mitre in the procession','CB 128; Pontificales ritus 18'],CB:['Nothing: the Bishop carries the pastoral staff in the procession','CB 128; Pontificales ritus 19'],D:['Book of the Gospels','GIRM 172'],X:['Processional cross','GIRM 120b'],C1:['A lit processional candle','GIRM 120b'],T:['Thurible with burning incense','GIRM 120a, 276'],L:options.deacon||!options.lectorProcession?null:['Book of the Gospels (slightly elevated)','GIRM 194']}[role];
+  const carry=options.goodFriday&&['D','X','C1','L'].includes(role)&&(role!=='L'||options.lectorProcession)
+    // Good Friday begins in silence at a bare altar: no Book, cross or candles are carried in.
+    ?['Nothing: the ministers go to the altar in silence','Roman Missal, Good Friday, nn. 3, 5']:{MB:['Nothing: the Bishop wears the mitre in the procession','CB 128; Pontificales ritus 18'],CB:['Nothing: the Bishop carries the pastoral staff in the procession','CB 128; Pontificales ritus 19'],D:['Book of the Gospels','GIRM 172'],X:['Processional cross','GIRM 120b'],C1:['A lit processional candle','GIRM 120b'],T:['Thurible with burning incense','GIRM 120a, 276'],L:options.deacon||!options.lectorProcession?null:['Book of the Gospels (slightly elevated)','GIRM 194']}[role];
   if(carry){
     const pool=['Book of the Gospels','Processional cross','A lit processional candle','Thurible with burning incense','The Roman Missal','The chalice','Nothing'];
     const correct=carry[0];
@@ -1356,8 +1396,11 @@ function preMassTasks(role,options,team=serverTeam(options.serverCount),startPos
     const wrong=[[...order].reverse(),['Priest',...order.filter(x=>x!=='Priest')]].map(list=>list.join(' → '));
     const choices=[...new Set([correct,...wrong])];
     if(choices.length>1)tasks.push({id:'order',kind:'task',prompt:'Line up the procession. Which order is correct?',ref:'GIRM 120, 172',correct,options:shuffled(choices,seededRandom('mcorder')).map(label=>({label,correct:label===correct}))});
-    tasks.push({id:'credence',kind:'task',prompt:'Final check of the credence table. What must be there?',ref:'GIRM 118c',correct:'Chalice, corporal, purificator, water, lavabo set',options:[
-      'Chalice, corporal, purificator, water, lavabo set','The Book of the Gospels','The thurible','The Lectionary'].map(label=>({label,correct:label.startsWith('Chalice')}))});
+    tasks.push({id:'credence',kind:'task',prompt:'Final check of the credence table. What must be there?',...(options.goodFriday
+      ?{ref:'Roman Missal, Good Friday, n. 22',correct:'Altar cloth, corporal and Missal, to spread before Communion',options:[
+        'Altar cloth, corporal and Missal, to spread before Communion','Chalice, wine and water','The Book of the Gospels','The thurible'].map(label=>({label,correct:label.startsWith('Altar cloth')}))}
+      :{ref:'GIRM 118c',correct:'Chalice, corporal, purificator, water, lavabo set',options:[
+        'Chalice, corporal, purificator, water, lavabo set','The Book of the Gospels','The thurible','The Lectionary'].map(label=>({label,correct:label.startsWith('Chalice')}))})});
   }
   if(role==='E'||role==='U')tasks.push({id:'prepare',kind:'task',prompt:'Check your ministry before Mass.',ref:role==='E'?'GIRM 162':'GIRM 105c',
     correct:role==='E'?'Confirm authorisation and the Communion station; wait in your pew':'Prepare the collection basket and wait in your pew',
@@ -1382,8 +1425,11 @@ function preMassTasks(role,options,team=serverTeam(options.serverCount),startPos
   if(role==='PEW'){
     tasks.push({id:'stoup',kind:'place',prompt:'You arrive at the church. Where do you go first?',ref:'Custom: signing oneself with holy water on entering',places:['stoup'],correct:'the holy-water stoup by the door',
       options:[{label:'the holy-water stoup by the door',correct:true},{label:"the celebrant's chair",correct:false},{label:'the credence table',correct:false}]});
-    tasks.push({id:'reverence',kind:'task',prompt:'Before entering your pew, what do you do?',ref:'GIRM 274 (by analogy); custom',correct:'Genuflect toward the tabernacle',options:[
-      'Genuflect toward the tabernacle','Ring the altar bell','Bow to the ambo','Light a candle on the altar'].map(label=>({label,correct:label.startsWith('Genuflect')}))});
+    // On Holy Thursday and Good Friday the tabernacle is empty, so the reverence is made to the altar.
+    const empty=options.holyThursday||options.goodFriday,reverence=empty?'Bow to the altar':'Genuflect toward the tabernacle';
+    tasks.push({id:'reverence',kind:'task',prompt:'Before entering your pew, what do you do?',
+      ref:empty?'Roman Missal, '+(options.holyThursday?'Holy Thursday, n. 2':'Good Friday, n. 3')+'; custom':'GIRM 274 (by analogy); custom',correct:reverence,explain:empty?'The tabernacle is empty today.':'',options:[
+      reverence,empty?'Genuflect toward the tabernacle':'Ring the altar bell','Bow to the ambo','Light a candle on the altar'].map(label=>({label,correct:label===reverence}))});
     tasks.push({id:'pew',kind:'pew',prompt:'Find a place in a pew.',ref:'Judgement call',correct:'any pew',options:[]});
   }else if(role!=='SAC'&&startPos&&startPos[1]<300){
     // Ministers who do not walk in the procession wait in the sanctuary.
@@ -1392,7 +1438,8 @@ function preMassTasks(role,options,team=serverTeam(options.serverCount),startPos
       options:shuffled([{label:place.name,correct:true},{label:'the back of the church (procession line)',correct:false},{label:'the ambo',correct:false},{label:"the celebrant's chair",correct:false}],seededRandom(role+'line'))});
   }else if(role!=='SAC'){
     const target=startPos||(role==='MC'?MC_START:[500,770]);
-    tasks.push({id:'line',kind:'place',prompt:'Go to your place in the entrance procession at the back of the church.',ref:'GIRM 120',target,places:['procession'],correct:'the back of the church (procession line)',
+    tasks.push({id:'line',kind:'place',prompt:options.goodFriday?'Go to the back of the church, to walk to the altar in silence with the others.':'Go to your place in the entrance procession at the back of the church.',
+      ref:options.goodFriday?'Roman Missal, Good Friday, n. 5':'GIRM 120',target,places:['procession'],correct:'the back of the church (procession line)',
       options:shuffled([{label:'the back of the church (procession line)',correct:true},{label:"the celebrant's chair",correct:false},{label:'the credence table',correct:false},{label:'the ambo',correct:false}],seededRandom(role+'line'))});
   }
   return tasks;
@@ -1411,16 +1458,17 @@ function postMassTasks(role,options){
       options:shuffled([correct,'Leave the last hymn looping','Switch off mid-verse as the Priest reaches the door','Start the next Mass\'s slides now'],seededRandom('avclose')).map(label=>({label,correct:label===correct}))}];
   }
   if(role==='PEW'){
-    tasks.push({id:'leave',kind:'task',prompt:'Mass has ended. When do you leave?',ref:'GIRM 90, 169 (judgement call on custom)',correct:'After the ministers have gone out (and the hymn has ended)',
-      options:shuffled(['After the ministers have gone out (and the hymn has ended)','Straight after receiving Communion','During the final Blessing','Before the Dismissal, to beat the traffic'],seededRandom('pewleave')).map(label=>({label,correct:label.startsWith('After the ministers')}))});
+    const leave=options.goodFriday?'After the ministers have gone out, in silence, having genuflected to the Cross':'After the ministers have gone out (and the hymn has ended)';
+    tasks.push({id:'leave',kind:'task',prompt:options.goodFriday?'The celebration has ended. When do you leave?':'Mass has ended. When do you leave?',ref:options.goodFriday?'Roman Missal, Good Friday, n. 32 (judgement call on custom)':'GIRM 90, 169 (judgement call on custom)',correct:leave,
+      options:shuffled([leave,'Straight after receiving Communion','During the final Blessing','Before the Dismissal, to beat the traffic'],seededRandom('pewleave')).map(label=>({label,correct:label.startsWith('After the ministers')}))});
     return tasks;
   }
   if(role==='SAC')return tasks;
-  tasks.push({id:'where',kind:'place',prompt:'The procession has left the church. Where do you go?',ref:'GIRM 169, 186',places:['sacristy'],correct:'the sacristy',
+  tasks.push({id:'where',kind:'place',prompt:options.goodFriday?'The ministers have left in silence. Where do you go?':'The procession has left the church. Where do you go?',ref:'GIRM 169, 186',places:['sacristy'],correct:'the sacristy',
     options:shuffled([{label:'the sacristy',correct:true},{label:'the altar',correct:false},{label:'the ambo',correct:false},{label:"the celebrant's chair",correct:false}],seededRandom(role+'where'))});
   const close={
     P:['Bow to the cross with the ministers, then take off the vestments','Count the collection','Pour away what remains in the chalice','Leave the vestments on the altar'],
-    D:['Bow to the cross, then help put the Book of the Gospels away and unvest','Consume the remaining hosts in the sacristy','Extinguish the sanctuary lamp','Leave straight away in the dalmatic'],
+    D:[options.goodFriday?'Take off the vestments in silence; the altar is stripped later':'Bow to the cross, then help put the Book of the Gospels away and unvest','Consume the remaining hosts in the sacristy','Extinguish the sanctuary lamp','Leave straight away in the dalmatic'],
     MC:['Bow to the cross, thank the ministers and check that everything is put away','Ring the altar bell again','Relight the candles for the next Mass','Leave the books open on the ambo'],
     L:['Bow to the cross with the others, then return the Lectionary if it is your job','Take the Lectionary home','Leave the Book of the Gospels on the floor','Ring the sacristy bell']
   }[role]||['Bow to the cross, put your item away safely and hang up your alb'+(options.incense&&role==='T'?' (charcoal into the sand bucket)':''),'Leave the thurible on the altar','Keep the alb on and go home','Blow out the sanctuary lamp'];
@@ -1640,9 +1688,14 @@ const PRACTICE_STORAGE_KEY='massGamePractice';
 const PRACTICE_GAMES=[
   ['MG01','Know your church'],['MG02','Sacristy scramble'],['MG03','Line up the procession'],
   ['MG04','What comes next?'],['MG05','Book-marker challenge'],['MG06','M.C. spot-check'],
-  ['MG08','Pack away properly'],
+  ['MG07','Route rehearsal'],['MG08','Pack away properly'],['MG09','Sound desk'],
   ['MG10','Swing the thurible'],['MG11','Light the candle'],['MG12','Light the charcoal for the thurible'],
-  ['MG13','At the altar']
+  ['MG13','At the altar'],['MG14','Ring the tower bells'],['MG15','Colour of the day'],
+  ['MG16','Ring the altar bell'],['MG17','Carry the candle'],
+  ['MG18','Build the nativity scene'],['MG19','Decorate the Christmas tree'],
+  ['MG20','Watch the Priest'],['MG21','Fold a palm cross'],
+  ['MG22','Late for Mass!'],['MG23','Did you know?'],['MG24','Parish charades'],
+  ['MG25','Dress the altar servers']
 ];
 const PRACTICE_GAME_META={
   MG01:{id:'MG01',category:'orientation',categoryLabel:'Church & Order',icon:'church',modeLabel:'Explore',tagline:'Fly around the church and find what you are asked for.'},
@@ -1651,11 +1704,25 @@ const PRACTICE_GAME_META={
   MG04:{id:'MG04',category:'orientation',categoryLabel:'Church & Order',icon:'choices',modeLabel:'Quiz',tagline:'Watch a moment of the Mass, then say what happens next.'},
   MG05:{id:'MG05',category:'orientation',categoryLabel:'Church & Order',icon:'book',modeLabel:'Memory',tagline:'Mark the book with ribbons, then find the pages again.'},
   MG06:{id:'MG06',category:'preparation',categoryLabel:'Preparation & Care',icon:'eye',modeLabel:'Spot it',tagline:'Something may be out of place. Tap it before Mass begins.'},
+  MG07:{id:'MG07',category:'orientation',categoryLabel:'Church & Order',icon:'walk',modeLabel:'Find the way',tagline:'Draw the way through the church, round the benches.'},
   MG08:{id:'MG08',category:'preparation',categoryLabel:'Preparation & Care',icon:'chalice',modeLabel:'Decide',tagline:'After Mass: do it, skip it, or never do it?'},
+  MG09:{id:'MG09',category:'sound',categoryLabel:'Bells & Music',icon:'screen',modeLabel:'Get ready',tagline:'Open the right microphone, music and slide in time.'},
   MG10:{id:'MG10',category:'handson',categoryLabel:'Virtual Coordination',icon:'thurible',modeLabel:'Rhythm',tagline:'Swing the thurible as each ring closes.'},
   MG11:{id:'MG11',category:'handson',categoryLabel:'Virtual Coordination',icon:'candle',modeLabel:'Steady hand',tagline:'Carry the flame to the wick against the breeze.'},
   MG12:{id:'MG12',category:'handson',categoryLabel:'Virtual Coordination',icon:'lamp',modeLabel:'Hold & release',tagline:'Hold to make the coal glow. Let go in the green.'},
-  MG13:{id:'MG13',category:'handson',categoryLabel:'Virtual Coordination',icon:'altar',modeLabel:'First person',tagline:'Prepare the altar and break the Host, through the Priest\u2019s eyes.'}
+  MG13:{id:'MG13',category:'handson',categoryLabel:'Virtual Coordination',icon:'altar',modeLabel:'First person',tagline:'Prepare the altar and break the Host, through the Priest\u2019s eyes.'},
+  MG14:{id:'MG14',category:'sound',categoryLabel:'Bells & Music',icon:'bell',modeLabel:'Music',tagline:'Pull the ropes in time and play a tune on the bells.'},
+  MG15:{id:'MG15',category:'preparation',categoryLabel:'Preparation & Care',icon:'vestment',modeLabel:'Dress up',tagline:'Dress the Priest in the right colour for the day.'},
+  MG16:{id:'MG16',category:'sound',categoryLabel:'Bells & Music',icon:'bell',modeLabel:'Right moment',tagline:'Watch the Priest and ring at just the right moment.'},
+  MG17:{id:'MG17',category:'handson',categoryLabel:'Virtual Coordination',icon:'candle',modeLabel:'Keep pace',tagline:'Walk beside the cross and keep your flame alight.'},
+  MG18:{id:'MG18',category:'christmas',categoryLabel:'Christmas',icon:'star',modeLabel:'Build it',tagline:'Set out the crib from Advent to the Epiphany.'},
+  MG19:{id:'MG19',category:'christmas',categoryLabel:'Christmas',icon:'tree',modeLabel:'Create',tagline:'Hang the signs of the Bible story, then light the tree.'},
+  MG20:{id:'MG20',category:'handson',categoryLabel:'Virtual Coordination',icon:'eye',modeLabel:'Stay alert',tagline:'He needs you, and says so with a look, a nod or a hand. Did you see it?'},
+  MG21:{id:'MG21',category:'handson',categoryLabel:'Virtual Coordination',icon:'cross',modeLabel:'Fold it',tagline:'Turn one strip of palm into a cross for Palm Sunday.'},
+  MG22:{id:'MG22',category:'orientation',categoryLabel:'Church & Order',icon:'timer',modeLabel:'Run and jump',tagline:'You overslept! Dodge, jump and get to church on time.'},
+  MG23:{id:'MG23',category:'together',categoryLabel:'With Friends',icon:'choices',modeLabel:'Quiz',tagline:'Play alone, or pass one phone round. Every answer teaches you something.'},
+  MG24:{id:'MG24',category:'together',categoryLabel:'With Friends',icon:'person',modeLabel:'Party game',tagline:'Hold up the phone and guess the word that your friends explain or act.'},
+  MG25:{id:'MG25',category:'preparation',categoryLabel:'Preparation & Care',icon:'vestment',modeLabel:'Dress up',tagline:'Tie the cincture, straighten the albs and check the whole group.'}
 };
 function practiceHandsOn(id,mode,seed){
   if(!['MG10','MG11','MG12'].includes(id)||!['standard','slow','assisted'].includes(mode))
@@ -2224,6 +2291,1338 @@ function practicePackAwayResult(items,choices){
   });
   return {correct:details.filter(d=>d.correct).length,total:details.length,details};
 }
+// ---------- MG14: Ring the tower bells ----------
+// Tunes are written in scale degrees: "5," is below the key note, "2'" above it; ":2" is two beats; "~" is a
+// bell kept swinging. All are older than 1900: Beethoven 1824, Wade's Adeste fideles 1751, Gruber 1818 and the
+// Genevan psalter 1551. "L1" names a bell instead, for ringing that is not a tune.
+const PRACTICE_BELL_TUNES={
+  angelus:{name:'The Angelus',bells:1,root:55,bpm:60,easy:.92,
+    score:'L1:2 L1:2 L1:7 / L1:2 L1:2 L1:7 / L1:2 L1:2 L1:7 / L1:1.5 L1:1.5 L1:1.5 L1:1.5 L1:1.5 L1:1.5 L1:1.5 L1:1.5 L1:4',
+    words:['The Angel of the Lord declared unto Mary: and she conceived of the Holy Spirit. Hail Mary\u2026',
+      'Behold the handmaid of the Lord: be it done unto me according to your word. Hail Mary\u2026',
+      'And the Word was made flesh: and dwelt among us. Hail Mary\u2026','Let us pray\u2026']},
+  call:{name:'Call to Mass',bells:4,root:60,bpm:104,easy:.74,lanePitches:[0,2,4,7],
+    score:'L1:2 L1:2 L1:2 L1:2 / L2 L1 L2 L1 L2 L1 L2 L1 / L3 L2 L1:2 L3 L2 L1:2 L3 L2 L1:2 / L4 L3 L2 L1 L4 L3 L2 L1 L4 L3 L2 L1 / L3 L4 L1 L2 L3 L4 L1 L2 / L4 L3 L2 L1 L4 L3 L2 L1:5~'},
+  joyful:{name:'Joyful, joyful',bells:4,root:62,bpm:112,easy:.72,
+    score:'3 3 4 5 5 4 3 2 1 1 2 3 3:1.5 2:.5 2:2 / 3 3 4 5 5 4 3 2 1 1 2 3 2:1.5 1:.5 1:2 / 2 2 3 1 2 3:.5 4:.5 3 1 2 3:.5 4:.5 3 2 1 2 5,:2 / 3 3 4 5 5 4 3 2 1 1 2 3 2:1.5 1:.5 1:5~'},
+  faithful:{name:'O come, all ye faithful',bells:4,root:67,bpm:112,easy:.72,
+    score:"1 1:2 5, 1 2:2 5,:2 / 3 2 3 4 3:2 2 1 / 1:2 7, 6, 7, 1 2 3 7,:2 6,:1.5 5,:.5 5,:3 / 1 1 7, 1 2 1:2 5, 3 3 2 3 4 3:2 2 / 3 4 3 2 1 7,:2 1 4 3:2 2:1.5 1:.5 1:5~"},
+  silent:{name:'Silent night',bells:4,root:58,bpm:92,easy:.8,
+    score:"5:1.5 6:.5 5 3:3 5:1.5 6:.5 5 3:3 / 2':2 2' 7:3 1':2 1' 5:3 / 6:2 6 1':1.5 7:.5 6 5:1.5 6:.5 5 3:3 / 6:2 6 1':1.5 7:.5 6 5:1.5 6:.5 5 3:3 / 2':2 2' 4':1.5 2':.5 7 1':3 3':3 / 1' 5 3 5:1.5 4:.5 2 1:5~"},
+  praise:{name:'Praise God (Old Hundredth)',bells:4,root:67,bpm:96,easy:.78,
+    score:'1 1 7, 6, 5, 1 2 3:2 / 3 3 3 2 1 4 3 2:2 / 1 2 3 2 1 6, 7, 1:2 / 5 3 1 2 4 3 2 1:5~'}
+};
+const BELL_MODES={
+  slow:{perfect:.13,good:.28,lead:2.6},standard:{perfect:.08,good:.18,lead:1.9},assisted:{perfect:9,good:9,lead:2.2}
+};
+function bellScore(tune){
+  const steps=[0,2,4,5,7,9,11],notes=[];
+  let beat=0;
+  tune.score.split('/').forEach((part,section)=>{
+    for(const token of part.trim().split(/\s+/)){
+      const [,name,beats,hold]=/^([^:~]+)(?::([\d.]+))?(~)?$/.exec(token),length=Number(beats||1);
+      const note={beat,beats:length,section,hold:!!hold};
+      if(name[0]==='L'){note.lane=Number(name[1])-1;note.midi=tune.root+(tune.lanePitches?.[note.lane]||0);}
+      else note.midi=tune.root+steps[name[0]-1]+12*((name.match(/'/g)||[]).length-(name.match(/,/g)||[]).length);
+      notes.push(note);beat+=length;
+    }
+  });
+  if(notes[0].lane===undefined){
+    // Four ropes for more than four notes: lower notes on the left, shared out by how often they are rung.
+    const pitches=[...new Set(notes.map(n=>n.midi))].sort((a,b)=>a-b);
+    let before=0;
+    const lane=new Map(pitches.map((p,i)=>{
+      const count=notes.filter(n=>n.midi===p).length,middle=(before+count/2)/notes.length;before+=count;
+      return [p,pitches.length<=4?i:Math.min(3,Math.floor(middle*4))];
+    }));
+    for(const n of notes)n.lane=lane.get(n.midi);
+  }
+  return {notes,beats:beat};
+}
+function practiceBells(tuneId,mode){
+  const tune=Object.hasOwn(PRACTICE_BELL_TUNES,tuneId)&&PRACTICE_BELL_TUNES[tuneId],rules=Object.hasOwn(BELL_MODES,mode)&&BELL_MODES[mode];
+  if(!tune||!rules)throw new RangeError('Unsupported bell practice');
+  const seconds=60/(tune.bpm*(mode==='standard'?1:tune.easy)),{notes}=bellScore(tune);
+  // At the easy pace the quick notes in between ring by themselves.
+  const all=notes.map((n,i)=>({i,t:n.beat*seconds,lane:n.lane,midi:n.midi,section:n.section,
+    hold:n.hold&&mode!=='assisted'?(n.beats-1.5)*seconds:0,auto:mode==='slow'&&n.beats<1}));
+  return {id:'MG14',tune:tuneId,mode,bells:tune.bells,notes:all,sections:Math.max(...all.map(n=>n.section))+1,lead:rules.lead,
+    time:-rules.lead-.6,marks:all.map(()=>''),streak:0,best:0,strays:0,peals:0,holding:null,last:null,seq:0,done:false};
+}
+const bellPending=state=>state.notes.find(n=>!n.auto&&!state.marks[n.i]);
+function practiceBellsTick(state,seconds){
+  if(state.done)return state;
+  const rules=BELL_MODES[state.mode],next={...state,time:state.time+Math.max(0,Math.min(.25,seconds))};
+  if(state.mode==='assisted'){
+    // The music waits for the player.
+    const wait=bellPending(state);
+    if(wait)next.time=Math.min(next.time,wait.t);
+  }
+  for(const n of state.notes){
+    if(next.marks[n.i])continue;
+    if(n.auto?next.time>=n.t:next.time>n.t+rules.good){
+      if(next.marks===state.marks)next.marks=state.marks.slice();
+      next.marks[n.i]=n.auto?'auto':'missed';
+      next.seq++;next.last={kind:next.marks[n.i],lane:n.lane,midi:n.midi,i:n.i};
+      if(!n.auto)next.streak=0;
+    }
+  }
+  if(next.holding&&next.time>=next.holding.until){next.peals++;next.holding=null;}
+  if(!next.holding&&next.marks.every(Boolean)&&next.time>state.notes[state.notes.length-1].t+.6)next.done=true;
+  return next;
+}
+function practiceBellsPull(state,lane){
+  if(state.done)return state;
+  const rules=BELL_MODES[state.mode],next={...state,seq:state.seq+1};
+  let note=null;
+  if(state.mode==='assisted'){const wait=bellPending(state);if(wait&&wait.lane===lane&&state.time>=wait.t-state.lead)note=wait;}
+  else note=state.notes.find(n=>n.lane===lane&&!n.auto&&!state.marks[n.i]&&Math.abs(state.time-n.t)<=rules.good);
+  if(!note){
+    next.strays++;next.streak=0;
+    next.last={kind:'stray',lane};return next;
+  }
+  const off=state.time-note.t,kind=Math.abs(off)<=rules.perfect?'perfect':'good';
+  next.marks=state.marks.slice();next.marks[note.i]=kind;
+  if(state.mode==='assisted')next.time=Math.max(state.time,note.t);
+  next.streak++;next.best=Math.max(state.best,next.streak);
+  next.last={kind,lane,midi:note.midi,i:note.i,early:off<0};
+  if(note.hold)next.holding={i:note.i,lane,midi:note.midi,until:note.t+note.hold};
+  return next;
+}
+function practiceBellsRelease(state,lane){
+  if(!state.holding||state.holding.lane!==lane)return state;
+  return {...state,holding:null};
+}
+function practiceBellsResult(state){
+  const asked=state.notes.filter(n=>!n.auto),holds=asked.filter(n=>n.hold).length;
+  const hit=asked.filter(n=>/perfect|good/.test(state.marks[n.i])).length;
+  // A few stray pulls are forgiven; hammering every rope is not.
+  return {correct:hit+state.peals,total:asked.length+holds+Math.max(0,state.strays-4),details:[]};
+}
+const PRACTICE_BELL_DAYS=[
+  {id:'sunday',when:'Sunday morning, before Mass.',ring:true,why:'Bells call the people together for Mass.',ref:'Book of Blessings, blessing of bells'},
+  {id:'vigil',when:'The Easter Vigil. The Gloria begins.',ring:true,why:'The bells ring again at the Gloria of the Easter Vigil.',ref:'Roman Missal, Easter Vigil'},
+  {id:'thursday',when:'Holy Thursday evening. The Gloria begins.',ring:true,why:'Bells are rung during this Gloria. After it they are silent.',ref:'Roman Missal, Holy Thursday, n. 7'},
+  {id:'friday',when:'Good Friday afternoon, before the service.',ring:false,why:'After the Gloria of Holy Thursday the bells are silent until the Gloria of the Easter Vigil, unless the Bishop decides otherwise.',ref:'Roman Missal, Holy Thursday, n. 7'},
+  {id:'saturday',when:'Holy Saturday morning.',ring:false,why:'The bells wait for the Gloria of the Easter Vigil.',ref:'Roman Missal, Holy Thursday, n. 7'}
+];
+function practiceBellDays(seed){
+  const random=seededRandom(seed+'|days'),pick=ring=>shuffled(PRACTICE_BELL_DAYS.filter(d=>d.ring===ring),random)[0];
+  return shuffled([pick(true),pick(false)],random);
+}
+
+// ---------- MG15: Colour of the day ----------
+const PRACTICE_VEST_COLOURS=['green','purple','white','red','rose'];
+const PRACTICE_VESTING=[
+  {id:'alb',name:'Alb',why:'The white alb goes over everyday clothes, tied with a cincture.',ref:'GIRM 336'},
+  {id:'stole',name:'Stole',why:'The stole goes over the alb.',ref:'GIRM 337'},
+  {id:'chasuble',name:'Chasuble',why:'The chasuble is worn over the alb and stole.',ref:'GIRM 337'}
+];
+const PRACTICE_COLOUR_DAYS=[
+  {id:'ordinary',name:'A Sunday in Ordinary Time',colour:'green',why:'Green is the colour of Ordinary Time.',ref:'GIRM 346c'},
+  {id:'weekday',name:'A weekday in Ordinary Time',colour:'green',why:'Green is the colour of Ordinary Time.',ref:'GIRM 346c'},
+  {id:'advent1',name:'First Sunday of Advent',colour:'purple',why:'Violet is used in Advent.',ref:'GIRM 346d'},
+  {id:'gaudete',name:'Third Sunday of Advent (Gaudete)',colour:'rose',also:['purple'],why:'Rose may be used on this Sunday, where it is the practice. Violet is right too.',ref:'GIRM 346f'},
+  {id:'christmas',name:'Christmas Day',colour:'white',why:'White is used in the Christmas season.',ref:'GIRM 346a'},
+  {id:'johnEvangelist',name:'St John the Evangelist, 27 December',colour:'white',why:'Feasts of the Evangelists are red, but this one is white.',ref:'GIRM 346a'},
+  {id:'ash',name:'Ash Wednesday',colour:'purple',why:'Violet is used in Lent.',ref:'GIRM 346d'},
+  {id:'laetare',name:'Fourth Sunday of Lent (Laetare)',colour:'rose',also:['purple'],why:'Rose may be used on this Sunday, where it is the practice. Violet is right too.',ref:'GIRM 346f'},
+  {id:'palm',name:'Palm Sunday',colour:'red',why:'Red is used on Palm Sunday of the Lord\u2019s Passion.',ref:'GIRM 346b'},
+  {id:'holyThursday',name:'Holy Thursday, Mass of the Lord\u2019s Supper',colour:'white',why:'White is used for celebrations of the Lord other than of his Passion.',ref:'GIRM 346a'},
+  {id:'goodFriday',name:'Good Friday',colour:'red',why:'Red is used on Good Friday.',ref:'GIRM 346b'},
+  {id:'easter',name:'Easter Sunday',colour:'white',why:'White is used in the Easter season.',ref:'GIRM 346a'},
+  {id:'pentecost',name:'Pentecost Sunday',colour:'red',why:'Red is used on Pentecost Sunday.',ref:'GIRM 346b'},
+  {id:'corpus',name:'The Body and Blood of Christ',colour:'white',why:'White is used for celebrations of the Lord other than of his Passion.',ref:'GIRM 346a'},
+  {id:'baptist',name:'Birth of St John the Baptist, 24 June',colour:'white',why:'He was a martyr, but his birthday is kept in white.',ref:'GIRM 346a'},
+  {id:'peterPaul',name:'Saints Peter and Paul, 29 June',colour:'red',why:'Red is used on the feasts of the Apostles.',ref:'GIRM 346b'},
+  {id:'lwanga',name:'St Charles Lwanga and Companions, 3 June',colour:'red',why:'They were martyrs of Uganda. Red is used for martyrs.',ref:'GIRM 346b'},
+  {id:'assumption',name:'The Assumption of Mary',colour:'white',why:'White is used for celebrations of the Blessed Virgin Mary.',ref:'GIRM 346a'},
+  {id:'francis',name:'St Francis of Assisi, 4 October',colour:'white',why:'White is used for saints who were not martyrs.',ref:'GIRM 346a'},
+  {id:'allSaints',name:'All Saints, 1 November',colour:'white',why:'White is used on the Solemnity of All Saints.',ref:'GIRM 346a'},
+  {id:'allSouls',name:'All Souls, 2 November',colour:'purple',also:['white'],why:'Violet may be worn at Masses for the Dead. Some countries also allow white or black.',ref:'GIRM 346d\u2013e'},
+  {id:'king',name:'Christ the King',colour:'white',why:'White is used for celebrations of the Lord other than of his Passion.',ref:'GIRM 346a'}
+];
+function practiceColourRound(seed,count=8){
+  const random=seededRandom(seed+'|colours'),deck=shuffled(PRACTICE_COLOUR_DAYS,random);
+  // Every colour comes up at least once.
+  const first=PRACTICE_VEST_COLOURS.map(colour=>deck.find(d=>d.colour===colour));
+  return shuffled([...first,...deck.filter(d=>!first.includes(d)).slice(0,count-first.length)],random);
+}
+function practiceColourAnswer(day,colour){
+  return {correct:day.colour===colour||!!day.also?.includes(colour),colour:day.colour,text:day.name+': '+day.why,ref:day.ref};
+}
+
+// ---------- MG16: Ring the altar bell ----------
+const PRACTICE_BELL_PRAYERS={ii:'Eucharistic Prayer II',iii:'Eucharistic Prayer III'};
+// `pose` is what the Priest does; `ring`: true, false, or 'free' where local customs differ.
+function practiceAltarBell(prayer,mode,seed){
+  if(!Object.hasOwn(PRACTICE_BELL_PRAYERS,prayer)||!['slow','standard','assisted'].includes(mode))throw new RangeError('Unsupported altar bell practice');
+  const two=prayer==='ii',random=seededRandom(seed+'|'+prayer);
+  const early='Not yet. He has only taken it into his hands. Wait until he shows it.',words='Not during these words. Wait until he lifts it up to show it.';
+  const parts=[
+    {id:'preface',words:'Lift up your hearts.',action:'The Preface begins.',pose:'orans',ring:false,why:'The bell is not rung at the Preface.',dur:4.5},
+    {id:'sanctus',words:'Holy, Holy, Holy Lord God of hosts\u2026',action:'Everyone sings the Sanctus.',pose:'pray',ring:false,why:'The Missal does not ask for the bell here.',dur:5},
+    {id:'holy',words:two?'You are indeed Holy, O Lord, the fount of all holiness.':'You are indeed Holy, O Lord\u2026',action:'The Priest prays with open hands.',pose:'orans',ring:false,why:'Not yet. Wait until he holds his hands over the gifts.',dur:4.5},
+    {id:'epiclesis',words:two?'Make holy, therefore, these gifts, we pray\u2026':'\u2026by the same Spirit graciously make holy these gifts\u2026',action:'He holds his hands over the bread and wine.',pose:'over',ring:true,why:'A little before the consecration, the bell is a signal to the people.',ref:'GIRM 150',dur:5},
+    {id:'bread',words:two?'At the time he was betrayed\u2026 he took bread\u2026':'For on the night he was betrayed he himself took bread\u2026',action:'He takes the bread into his hands.',pose:'bread',ring:false,why:early,dur:4.5},
+    {id:'body',words:'TAKE THIS, ALL OF YOU, AND EAT OF IT\u2026',action:'He bows and says the words of Jesus.',pose:'breadBow',ring:false,why:words,dur:5.5},
+    {id:'showHost',words:'',action:'He shows the Host to the people.',pose:'host',ring:true,why:'The bell may be rung as the Priest shows the Host.',ref:'GIRM 150',dur:5},
+    {id:'genuflect1',words:'',action:'He genuflects.',pose:'genuflect',ring:'free',dur:3},
+    {id:'wine',words:'In a similar way, when supper was ended, he took the chalice\u2026',action:'He takes the chalice into his hands.',pose:'cup',ring:false,why:early,dur:4.5},
+    {id:'blood',words:'TAKE THIS, ALL OF YOU, AND DRINK FROM IT\u2026',action:'He bows and says the words of Jesus.',pose:'cupBow',ring:false,why:words,dur:5.5},
+    {id:'showChalice',words:'',action:'He shows the chalice to the people.',pose:'chalice',ring:true,why:'The bell may be rung as the Priest shows the chalice.',ref:'GIRM 150',dur:5},
+    {id:'genuflect2',words:'',action:'He genuflects.',pose:'genuflect',ring:'free',dur:3},
+    {id:'mystery',words:'The mystery of faith.',action:'Everyone answers.',pose:'pray',ring:false,why:'Now the people answer. The bell is silent.',dur:5},
+    {id:'doxology',words:'Through him, and with him, and in him\u2026',action:'He lifts up the paten and the chalice.',pose:'both',ring:false,why:'He lifts them, but this is not the moment for the bell. The people answer Amen.',dur:6}
+  ];
+  const beats=parts.map(p=>({...p,dur:p.dur*(.85+random()*.45)*(mode==='standard'?.85:1.15)}));
+  return {id:'MG16',prayer,mode,beats,index:0,time:0,points:0,wrong:[],rung:beats.map(()=>''),message:'',ok:null,seq:0,done:false};
+}
+const ALTAR_BELL_PROMPT={slow:2.4,standard:1.5,assisted:Infinity};
+function altarBellNext(state){
+  const beat=state.beats[state.index],next={...state,index:state.index+1,time:0};
+  if(beat.ring===true&&!state.rung[state.index]){
+    next.rung=state.rung.slice();next.rung[state.index]='missed';next.seq++;next.ok=false;
+    next.message='The bell was missed. '+beat.why;
+  }
+  next.done=next.index>=state.beats.length;
+  return next;
+}
+function practiceAltarBellTick(state,seconds){
+  if(state.done||state.mode==='assisted')return state;
+  const next={...state,time:state.time+Math.max(0,Math.min(.25,seconds))};
+  return next.time>=state.beats[state.index].dur?altarBellNext(next):next;
+}
+function practiceAltarBellAct(state,action){
+  if(state.done)return state;
+  if(action==='silent')return altarBellNext(state);
+  const beat=state.beats[state.index],next={...state,seq:state.seq+1},was=state.rung[state.index];
+  if(beat.ring===true){
+    // Ringing again in the same moment changes nothing: many places ring three times.
+    if(!was){
+      const prompt=state.time<=ALTAR_BELL_PROMPT[state.mode];
+      next.points+=prompt?3:2;next.rung=state.rung.slice();next.rung[state.index]=prompt?'prompt':'late';
+      next.message=(prompt?'':'A little late, but right. ')+beat.why;next.ok=true;
+    }
+  }else if(beat.ring==='free'){next.message='Some places ring here as well.';next.ok=true;}
+  else if(!was){
+    next.rung=state.rung.slice();next.rung[state.index]='wrong';next.wrong=[...state.wrong,beat.id];next.message=beat.why;next.ok=false;
+  }
+  return state.mode==='assisted'?{...altarBellNext(next),message:next.message,ok:next.ok}:next;
+}
+function practiceAltarBellResult(state){
+  const asked=state.beats.map((b,i)=>({b,mark:state.rung[i]})).filter(({b,mark})=>b.ring===true||mark==='wrong');
+  return {correct:state.points,total:state.beats.filter(b=>b.ring===true).length*3+state.wrong.length,
+    details:asked.map(({b,mark})=>({correct:/prompt|late/.test(mark),text:b.action.replace(/\.$/,'')+': '+(mark==='wrong'?'no bell. ':'ring. ')+b.why,ref:b.ref||'GIRM 150'}))};
+}
+
+// ---------- MG17: Carry the candle ----------
+const CANDLE_AISLE=21,CANDLE_STRETCHES=12;
+function practiceCandleWalk(mode,seed){
+  if(!['slow','standard','assisted'].includes(mode))throw new RangeError('Unsupported candle practice');
+  const random=seededRandom(seed+'|candle'),pace=mode==='standard'?1:.78;
+  // How the cross goes: a list of [metres, speed]; speed 0 is a stop, and its first number is then in seconds.
+  const plan=[[1.6,.75]];
+  let made=1.6;
+  const kinds=shuffled(['stop','slow','quick','slow','stop','quick'],random);
+  for(let i=0;made<CANDLE_AISLE-2.4;i++){
+    const kind=kinds[i%kinds.length],length=Math.min(CANDLE_AISLE-2-made,1.4+random()*1.5);
+    if(kind==='stop')plan.push([1.4+random(),0]);
+    plan.push([length,kind==='quick'?1.25:kind==='slow'?.6:.95]);made+=length;
+  }
+  plan.push([CANDLE_AISLE-made,.6]);
+  const draughts=[.22,.47,.74].map((k,i)=>({at:CANDLE_AISLE*(k+random()*.08),side:random()<.5?-1:1,length:1.9+random()*.6,id:i}));
+  // Without timing: what the cross does turn by turn.
+  const turns=shuffled([0,1,1,2,'draught',1,0,2,'draught',1,2,0],random);
+  if(turns[0]===0)turns.push(turns.shift());
+  return {id:'MG17',mode,pace,plan,part:0,partAt:0,cross:0,me:0,speed:0,crossSpeed:0,shield:false,flame:1,out:0,draughts,draught:null,
+    zone:mode==='standard'?.42:.6,stretch:0,inside:0,ticks:0,lost:false,marks:[],outs:0,turns,turn:0,done:false};
+}
+function practiceCandleTick(state,seconds,{walk=false,shield=false}={}){
+  if(state.done||state.mode==='assisted')return state;
+  const dt=Math.max(0,Math.min(.1,seconds)),s={...state,shield};
+  // The cross-bearer.
+  let part=s.plan[s.part],want=part?part[1]*s.pace:0;
+  s.crossSpeed+=(want-s.crossSpeed)*Math.min(1,dt*3.2);
+  if(part){
+    if(part[1]){const step=s.crossSpeed*dt;s.cross+=step;s.partAt+=step;}else s.partAt+=dt;
+    if(s.partAt>=part[0]){s.part++;s.partAt=0;}
+  }
+  // The player. A shielding hand slows the walk a little; relighting stops it.
+  if(s.out>0){s.out=Math.max(0,s.out-dt);if(!s.out)s.flame=1;}
+  const top=s.out?0:walk?(shield?1.05:1.55)*s.pace:0;
+  s.speed+=(top-s.speed)*Math.min(1,dt*(walk?2.6:4.2));
+  s.me=Math.min(s.me+s.speed*dt,CANDLE_AISLE+.3);
+  // Draughts from the side doors.
+  const due=s.draughts.find(d=>s.cross>=d.at);
+  if(due&&!s.draught){s.draughts=s.draughts.filter(d=>d!==due);s.draught={...due,left:due.length,warn:s.mode==='slow'?1:.6};}
+  if(s.draught){
+    s.draught={...s.draught};
+    if(s.draught.warn>0)s.draught.warn-=dt;
+    else{
+      s.draught.left-=dt;
+      if(!shield&&!s.out)s.flame-=dt*(s.mode==='slow'?.55:.8);
+      if(s.draught.left<=0)s.draught=null;
+    }
+  }
+  if(!s.draught&&!s.out)s.flame=Math.min(1,s.flame+dt*.35);
+  if(s.flame<=0&&!s.out){s.flame=0;s.out=1.3;s.outs++;s.lost=true;}
+  // One mark for each stretch of the aisle.
+  s.ticks++;if(Math.abs(s.me-s.cross)<=s.zone)s.inside++;
+  const over=s.part>=s.plan.length;
+  if(s.cross>=(s.stretch+1)*CANDLE_AISLE/CANDLE_STRETCHES||over&&s.stretch<CANDLE_STRETCHES){
+    s.marks=[...s.marks,s.inside/s.ticks>=.6&&!s.lost];s.stretch++;s.inside=s.ticks=0;s.lost=false;
+  }
+  s.done=over&&s.stretch>=CANDLE_STRETCHES;
+  return s;
+}
+// Turn by turn: 0, 1 or 2 steps to stay level with the cross, or 'shield' in a draught.
+function practiceCandleTurn(state,choice){
+  if(state.done||state.mode!=='assisted')return state;
+  const want=state.turns[state.turn],right=want==='draught'?choice==='shield':choice===want,step=typeof want==='number'?want:0;
+  return {...state,cross:state.cross+step,me:state.cross+step,marks:[...state.marks,right],turn:state.turn+1,
+    outs:state.outs+Number(want==='draught'&&!right),done:state.turn+1>=state.turns.length};
+}
+function practiceCandleResult(state){
+  return {correct:state.marks.filter(Boolean).length,total:state.mode==='assisted'?state.turns.length:CANDLE_STRETCHES,
+    details:state.outs?[{correct:false,text:'Your flame went out '+(state.outs===1?'once':state.outs+' times')+'. Cup a hand round it as soon as you feel a draught',ref:''}]:[]};
+}
+
+// ---------- MG22: Late for Mass! ----------
+// A run through three lanes to the church. Everything is measured in metres along the road; lanes are -1, 0 and 1.
+// `low` things can be jumped or passed, `tall` ones only passed. `far` keeps a thing at least that many rows apart.
+const PRACTICE_RUN={rows:28,gap:1.5,lead:26,out:30,spare:6,arrive:4,air:.64,rise:1,clear:.28,body:.3,speed:7.8,faster:1.14,within:.5,levels:8,
+  things:{
+    dog:{kind:'low',half:.35,where:[0,2],say:'Sorry, Wagter! Go back to sleep.'},
+    puddle:{kind:'low',half:.45,where:[0,1,2],row:true,say:'Splash! One wet Sunday sock.'},
+    naartjies:{kind:'low',half:.35,where:[0,1],row:true,say:'Naartjies everywhere!'},
+    cement:{kind:'low',half:.45,where:[0,2],row:true,say:'Wet cement. That footprint is there for ever.'},
+    penguin:{kind:'low',half:.25,where:[1],crosses:true,say:'Sorry, penguin. You are better dressed than I am.'},
+    bin:{kind:'tall',half:.35,where:[0,1,2],say:'Who puts the bin out on a Sunday?'},
+    taxi:{kind:'tall',half:2.3,where:[0,1],far:3,say:'\u201CChurch? Hop in!\u201D No time, driver!'},
+    auntie:{kind:'tall',half:.35,where:[0,2],far:9,say:'\u201CAnd how is your mother?\u201D After Mass, Auntie!'},
+    braai:{kind:'tall',half:.6,where:[0,1],far:9,say:'\u201CA chop for the road?\u201D Not before Communion, Uncle!',ref:'Can. 919 \u00A71'},
+    baboon:{kind:'tall',half:.4,where:[1,2],far:3,say:'The baboon has your sandwich. You were fasting anyway.'},
+    ostrich:{kind:'tall',half:.4,where:[1,2],far:3,say:'The ostrich was here first.'}
+  }};
+const practiceRunStage=(at,length)=>Math.min(2,Math.floor(at/length*3));
+// The run gets quicker all the way to the church, and each round begins quicker than the last.
+const practiceRunPace=(state,at)=>state.base*(1+PRACTICE_RUN.within*Math.max(0,Math.min(1,at/state.length)));
+function practiceRun(level,seed,lessons=false){
+  const R=PRACTICE_RUN;
+  if(!Number.isInteger(level)||level<1||level>R.levels)throw new RangeError('Unsupported run');
+  const random=seededRandom(seed+'|run'),pick=list=>list[Math.floor(random()*list.length)];
+  const base=R.speed*Math.pow(R.faster,level-1),between=i=>(R.gap-.06*(level-1))*(1-.18*i/R.rows);
+  let length=R.lead+R.out;for(let i=0;i<R.rows;i++)length+=base*(1+R.within*i/R.rows)*between(i);
+  const state={base,length};
+  const rows=[],coins=[],last={};let at=R.lead,way=0,previous='';
+  const choose=(kind,i,test=()=>true)=>{
+    const stage=practiceRunStage(at,length),fits=([id,t])=>t.kind===kind&&t.where.includes(stage)&&i-(last[id]??-99)>=(t.far||0)&&test(t);
+    const all=Object.entries(R.things).filter(fits),fresh=all.filter(([id])=>id!==previous),id=pick(fresh.length?fresh:all)[0];
+    last[id]=i;return id;
+  };
+  for(let i=0;i<R.rows;i++){
+    const things=[],lesson=lessons&&i<2?i:-1,roll=random(),others=[-1,0,1].filter(l=>l!==way);
+    let next=way;
+    if(lesson===1||lesson<0&&roll<.2){
+      // The whole road: only a jump helps.
+      const id=choose('low',i,t=>t.row);for(const lane of [-1,0,1])things.push({lane,id});
+    }else if(lesson<0&&roll<.38){
+      // A low thing where the player runs, with something tall beside it.
+      const id=choose('low',i),thing={lane:way,id};if(R.things[id].crosses)thing.from=way||pick([-1,1]);
+      if(R.things[id].crosses)thing.from=-thing.from;
+      things.push(thing,{lane:pick(others),id:choose('tall',i)});
+    }else if(lesson===0||roll<.68)things.push({lane:way,id:choose('tall',i)});
+    else{
+      // One gap in the wall.
+      next=pick(others);for(const lane of [-1,0,1])if(lane!==next)things.push({lane,id:choose('tall',i)});
+    }
+    const blocked=lane=>things.some(t=>t.lane===lane&&R.things[t.id].kind==='tall'),low=things.some(t=>t.lane===next&&R.things[t.id].kind==='low');
+    if(blocked(next))next=pick(others.filter(l=>!blocked(l)&&Math.abs(l-way)===1).concat(others.filter(l=>!blocked(l))).slice(0,2));
+    // Coins that rolled out of the collection envelope show a good way.
+    if(low)for(const k of [-1,0,1])coins.push({at:at+k*1.05,lane:next,y:1.25-Math.abs(k)*.3});
+    else if(i>1&&random()<.6)for(let k=0;k<4;k++)coins.push({at:at-1.5+k*1.15,lane:next,y:.55});
+    previous=things[things.length-1].id;rows.push({at,things});way=next;
+    at+=practiceRunPace(state,at)*between(i)*(lesson<0?1:1.25);
+  }
+  length=state.length=at+R.out;
+  // The time the whole way takes, and a little more.
+  let par=0;for(let d=0;d<length;d+=.5)par+=.5/Math.min(practiceRunPace(state,d),3+d*1.2);
+  return {id:'MG22',level,base,length,rows,coins,me:0,speed:0,lane:0,x:0,air:-1,next:0,brushed:-1,got:[],
+    limit:par+R.spare,left:par+R.spare,crash:null,done:false,events:[]};
+}
+// Where a thing stands across the road when it is `gap` metres ahead: some cross it, and are across in good time.
+function practiceRunX(thing,gap){
+  if(thing.from===undefined)return thing.lane;
+  const k=Math.max(0,Math.min(1,(18-gap)/11));return thing.from+(thing.lane-thing.from)*k;
+}
+function practiceRunAct(state,move){
+  if(state.done)return state;
+  if(move==='left'||move==='right'){
+    const lane=Math.max(-1,Math.min(1,state.lane+(move==='left'?-1:1)));
+    return lane===state.lane?state:{...state,lane};
+  }
+  if(move!=='jump')return state;
+  // A jump asked for just before landing is made on landing.
+  if(state.air>=0)return PRACTICE_RUN.air-state.air<.2?{...state,again:true}:state;
+  return {...state,air:0,jumps:(state.jumps||0)+1};
+}
+const practiceRunHeight=air=>air<0?0:PRACTICE_RUN.rise*4*(air/PRACTICE_RUN.air)*(1-air/PRACTICE_RUN.air);
+function practiceRunTick(state,seconds){
+  if(state.done)return state;
+  const R=PRACTICE_RUN,dt=Math.max(0,Math.min(.05,seconds)),s={...state,events:[]};
+  const note=(type,extra={})=>s.events.push({type,...extra});
+  if(s.air>=0){s.air+=dt;if(s.air>=R.air){s.air=-1;note('land');if(s.again){s.air=0;s.again=false;}}}
+  // Lane changes glide; about a fifth of a second for one lane.
+  const step=dt*5.4,away=s.lane-s.x;s.x=Math.abs(away)<=step?s.lane:s.x+Math.sign(away)*step;
+  const row=s.rows[s.next],half=t=>R.things[t.id].half,tall=t=>R.things[t.id].kind==='tall',was=s.me;
+  s.left=Math.max(0,s.left-dt);
+  s.speed=Math.min(practiceRunPace(s,s.me),s.speed+dt*9);s.me+=s.speed*dt;
+  const y=practiceRunHeight(s.air);
+  if(row&&s.brushed!==s.next){
+    const hit=row.things.find(t=>Math.abs(row.at-s.me)<half(t)+R.body&&Math.abs(practiceRunX(t,row.at-s.me)-s.x)<.5&&(tall(t)||y<R.clear));
+    if(hit&&tall(hit)&&was>row.at-half(hit)-R.body){
+      // Already beside it: the runner only brushes against its side, and is put back.
+      s.brushed=s.next;s.speed*=.7;
+      s.lane=[-1,0,1].filter(l=>!row.things.some(t=>t.lane===l&&tall(t))).sort((a,b)=>Math.abs(a-s.x)-Math.abs(b-s.x))[0];
+      note('brush',{thing:hit});
+    }else if(hit){
+      // Into it: that is the end of this run.
+      s.crash={thing:hit,row:s.next};s.done=true;s.speed=0;note('crash',s.crash);return s;
+    }
+  }
+  const caught=[];
+  s.coins.forEach((c,i)=>{if(Math.abs(c.at-s.me)<.6&&Math.abs(c.lane-s.x)<.5&&Math.abs(c.y-(y+.7))<.85&&!s.got.includes(i))caught.push(i);});
+  if(caught.length){s.got=[...s.got,...caught];for(const coin of caught)note('coin',{coin});}
+  if(row&&s.me>row.at+Math.max(...row.things.map(half))+R.body){note('pass',{row:s.next});s.next++;}
+  if(s.me>=s.length)s.done=true;
+  return s;
+}
+function practiceRunResult(state){
+  const R=PRACTICE_RUN,home=!state.crash&&state.done,kind=state.crash&&R.things[state.crash.thing.id].kind;
+  return {correct:state.next+(home?R.arrive:0),total:state.rows.length+R.arrive,
+    details:kind?[{correct:false,text:kind==='low'?'Green means jump: swipe up a moment before you reach it':'Red means go round: swipe left or right in good time'}]:[]};
+}
+// Whoever reaches the church starts the next round quicker.
+const practiceRunLevel=state=>state.done&&!state.crash?Math.min(PRACTICE_RUN.levels,state.level+1):state.level;
+
+// ---------- MG07: Route rehearsal ----------
+// The training church on the simulator's floor plan: [left, top, right, bottom].
+const PRACTICE_FLOOR={bounds:[60,30,940,880],
+  blocks:[{id:'benchesL',name:'the benches',box:[150,350,450,715]},{id:'benchesR',name:'the benches',box:[550,350,850,715]},
+    {id:'altar',name:'the altar',box:[415,138,585,202]},{id:'ambo',name:'the ambo',box:[168,190,232,250]},
+    {id:'chair',name:'the chair',box:[465,30,535,78]},{id:'credence',name:'the credence table',box:[810,92,906,146]},
+    {id:'seats',name:'the servers\u2019 seats',box:[600,30,790,68]},
+    {id:'gifts',name:'the gifts table',box:[586,752,656,792]},{id:'font',name:'the font',box:[298,762,362,822]}]};
+const PRACTICE_FLOOR_EXTRAS={
+  centre:{id:'queue',name:'the people in the centre aisle',note:'People are standing in the centre aisle.',box:[462,430,538,640]},
+  left:{id:'pram',name:'the pram',note:'A pram is standing in the left aisle.',box:[60,505,150,585]},
+  right:{id:'flowers',name:'the flowers',note:'There are flowers in the right aisle.',box:[850,480,940,560]}
+};
+const PRACTICE_ERRANDS=[
+  {id:'gifts',from:[700,100],to:[621,825],who:'server',task:'Walk from the servers\u2019 seats to the gifts table.',place:'Gifts table',extras:['centre','right','']},
+  {id:'doors',from:[915,215],to:[500,835],who:'server',task:'Go from the sacristy door to the main doors for the procession.',place:'Main doors',extras:['right','centre']},
+  {id:'reader',from:[500,372],to:[262,268],who:'reader',task:'Go up to the ambo to read.',place:'Ambo',extras:['']},
+  {id:'hymnbook',from:[895,770],to:[105,400],who:'usher',task:'Take a hymn book to the family by the left wall.',place:'Family',extras:['','left']},
+  {id:'cruets',from:[858,180],to:[625,170],who:'server',task:'Bring the cruets to the side of the altar.',place:'Altar',extras:['']},
+  {id:'visitor',from:[500,835],to:[105,315],who:'usher',task:'Show the visitor to the space at the front left.',place:'Front left',extras:['left','centre','']},
+  {id:'unwell',from:[895,320],to:[500,835],who:'usher',task:'Someone feels unwell. Walk with them to the main doors.',place:'Main doors',extras:['right','centre']},
+  {id:'bringUp',from:[621,825],to:[500,275],who:'server',task:'Lead the gifts up to the altar.',place:'Altar',extras:['','centre']},
+  {id:'candles',from:[840,205],to:[205,290],who:'server',task:'Carry a candle to the ambo for the Gospel.',place:'Ambo',extras:['']},
+  {id:'collection',from:[105,330],to:[860,825],who:'usher',task:'Take the collection basket to the back on the right.',place:'Back right',extras:['left','centre']}
+];
+// A finger is not exact: a drawn way may pass closer to things than the way that is shown.
+const ROUTE_ROOM=7,ROUTE_CLEAR=20,ROUTE_REACH=52;
+const inBox=([x,y],[l,t,r,b],room=0)=>x>l-room&&x<r+room&&y>t-room&&y<b+room;
+function routeBlock(errand,point,room=ROUTE_ROOM){
+  const [l,t,r,b]=PRACTICE_FLOOR.bounds;
+  if(point[0]<l+room-1||point[0]>r-room+1||point[1]<t||point[1]>b)return {id:'wall',name:'the wall'};
+  return [...PRACTICE_FLOOR.blocks,...(errand.extra?[errand.extra]:[])].find(o=>inBox(point,o.box,room))||null;
+}
+function practiceRouteRound(seed,count=6){
+  const random=seededRandom(seed+'|routes');
+  return shuffled(PRACTICE_ERRANDS,random).slice(0,count).map(e=>{
+    const extra=PRACTICE_FLOOR_EXTRAS[shuffled(e.extras,random)[0]]||null;
+    return {...e,extra};
+  });
+}
+// Walks along a drawn line and reports the first thing it runs into.
+function practiceRouteCheck(errand,path){
+  if(!path?.length||distance(path[0],errand.from)>ROUTE_REACH)return {ok:false,reason:'start',at:errand.from};
+  const points=[errand.from,...path];
+  for(let i=1;i<points.length;i++){
+    const a=points[i-1],b=points[i],n=Math.max(1,Math.ceil(distance(a,b)/6));
+    for(let k=1;k<=n;k++){
+      const p=[a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n],hit=routeBlock(errand,p);
+      // The errand may end or begin right beside a piece of furniture.
+      if(hit&&distance(p,errand.to)>ROUTE_REACH*.5&&distance(p,errand.from)>ROUTE_REACH*.5)return {ok:false,reason:'hit',hit,at:p,part:i};
+    }
+  }
+  const end=points[points.length-1];
+  if(distance(end,errand.to)>ROUTE_REACH)return {ok:false,reason:'short',at:end};
+  return {ok:true};
+}
+// A good way through, found on a grid and then straightened.
+function practiceRouteBest(errand){
+  const cell=20,[l,t,r,b]=PRACTICE_FLOOR.bounds,cols=Math.floor((r-l)/cell),rows=Math.floor((b-t)/cell);
+  const at=i=>[l+(i%cols+.5)*cell,t+(Math.floor(i/cols)+.5)*cell],near=p=>{
+    let best=-1,d=Infinity;for(let i=0;i<cols*rows;i++){const q=distance(at(i),p);if(q<d&&!routeBlock(errand,at(i),ROUTE_CLEAR)){d=q;best=i;}}return best;};
+  const start=near(errand.from),goal=near(errand.to),cost=new Map([[start,0]]),before=new Map(),open=new Set([start]);
+  while(open.size){
+    let now=-1;for(const i of open)if(now<0||cost.get(i)<cost.get(now))now=i;
+    open.delete(now);if(now===goal)break;
+    const x=now%cols,y=Math.floor(now/cols);
+    for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){
+      const nx=x+dx,ny=y+dy,i=ny*cols+nx;
+      if(!dx&&!dy||nx<0||ny<0||nx>=cols||ny>=rows||routeBlock(errand,at(i),ROUTE_CLEAR))continue;
+      if(dx&&dy&&(routeBlock(errand,at(y*cols+nx),ROUTE_CLEAR)||routeBlock(errand,at(ny*cols+x),ROUTE_CLEAR)))continue;
+      const c=cost.get(now)+Math.hypot(dx,dy);
+      if(c<(cost.get(i)??Infinity)-1e-9){cost.set(i,c);before.set(i,now);open.add(i);}
+    }
+  }
+  if(!cost.has(goal))return null;
+  const full=[errand.to];for(let i=goal;i!==undefined;i=before.get(i))full.unshift(at(i));
+  full.unshift(errand.from);
+  const clear=(p,q)=>{const n=Math.ceil(distance(p,q)/6);for(let k=0;k<=n;k++){const m=[p[0]+(q[0]-p[0])*k/n,p[1]+(q[1]-p[1])*k/n];if(routeBlock(errand,m,ROUTE_CLEAR-1)&&distance(m,errand.to)>26&&distance(m,errand.from)>26)return false;}return true;};
+  const path=[full[0]];
+  for(let i=0;i<full.length-1;){let j=full.length-1;while(j>i+1&&!clear(full[i],full[j]))j--;path.push(full[j]);i=j;}
+  return path;
+}
+function practiceRouteResult(errands,tries){
+  const details=errands.map((e,i)=>({correct:tries[i]===1,points:tries[i]===1?2:tries[i]===2?1:0,
+    text:e.task.replace(/\.$/,'')+': '+(e.extra?e.extra.note.replace(/\.$/,'').replace(/^./,m=>m.toLowerCase())+', so choose another way':'keep to the aisles and go round the furniture'),ref:''}));
+  return {correct:details.reduce((sum,d)=>sum+d.points,0),total:errands.length*2,details};
+}
+
+// ---------- MG09: Sound desk ----------
+const PRACTICE_DESK_CHANNELS=[{id:'priest',name:'Priest'},{id:'ambo',name:'Ambo'},{id:'music',name:'Music'}];
+const PRACTICE_DESK_MOMENTS=[
+  {id:'entrance',name:'Entrance hymn',cue:'Everyone sings as the procession comes in.',live:['music'],slide:'Entrance hymn',ref:'GIRM 47\u201348'},
+  {id:'greeting',name:'Greeting',cue:'The Priest greets the people from the chair.',live:['priest'],off:'Nobody can hear the Priest!',ref:'GIRM 50'},
+  {id:'gloria',name:'Gloria',cue:'Everyone sings the Gloria with the music.',live:['music'],slide:'Gloria',ref:'GIRM 53'},
+  {id:'collect',name:'Collect',cue:'The Priest prays from the chair.',live:['priest'],off:'Nobody can hear the prayer!',ref:'GIRM 54'},
+  {id:'reading',name:'First Reading',cue:'The lector reads at the ambo.',live:['ambo'],off:'Nobody can hear the lector!',ref:'GIRM 128'},
+  {id:'psalm',name:'Responsorial Psalm',cue:'The psalm is sung at the ambo without music.',live:['ambo'],slide:'Psalm response',ref:'GIRM 61'},
+  {id:'gospel',name:'The Gospel',cue:'The Gospel is proclaimed at the ambo.',live:['ambo'],off:'Nobody can hear the Gospel!',ref:'GIRM 58, 60'},
+  {id:'creed',name:'Creed',cue:'The Priest leads the Creed from the chair.',live:['priest'],slide:'Creed',ref:'GIRM 68, 137'},
+  {id:'prayers',name:'Prayer of the Faithful',cue:'The lector reads the intentions at the ambo.',live:['ambo'],off:'Nobody can hear the intentions!',ref:'GIRM 71'},
+  {id:'offertory',name:'Offertory hymn',cue:'Everyone sings while the gifts are brought up.',live:['music'],slide:'Offertory hymn',ref:'GIRM 74'},
+  {id:'prayer',name:'Eucharistic Prayer',cue:'The Priest prays at the altar.',live:['priest'],off:'Nobody can hear the Eucharistic Prayer!',ref:'GIRM 32, 78'},
+  {id:'father',name:'The Lord\u2019s Prayer',cue:'The Priest leads. Everyone prays without music.',live:['priest'],slide:'The Lord\u2019s Prayer',ref:'GIRM 81'},
+  {id:'communion',name:'Communion hymn',cue:'Everyone sings during Communion.',live:['music'],slide:'Communion hymn',ref:'GIRM 86'},
+  {id:'silence',name:'Silence after Communion',cue:'Everyone prays quietly.',live:[],on:'It should be silent now.',ref:'GIRM 45, 88'},
+  {id:'blessing',name:'Final blessing',cue:'The Priest blesses the people.',live:['priest'],off:'Nobody can hear the blessing!',ref:'GIRM 90'},
+  {id:'recessional',name:'Closing hymn',cue:'Everyone sings as the ministers leave.',live:['music'],slide:'Closing hymn',ref:'Judgement call (parish music practice)'}
+];
+function practiceDeskRound(seed,count=8){
+  const random=seededRandom(seed+'|desk'),order=new Map(PRACTICE_DESK_MOMENTS.map((m,i)=>[m.id,i]));
+  const pick=(list,n)=>shuffled(list,random).slice(0,n),chosen=new Set([PRACTICE_DESK_MOMENTS[order.get('silence')]]);
+  for(const [channel,n] of [['music',3],['ambo',2],['priest',2]])for(const m of pick(PRACTICE_DESK_MOMENTS.filter(m=>m.live[0]===channel),n))chosen.add(m);
+  const list=[...chosen].slice(0,count).sort((a,b)=>order.get(a.id)-order.get(b.id));
+  const slides=PRACTICE_DESK_MOMENTS.filter(m=>m.slide).map(m=>m.slide);
+  // One microphone squeals during the round.
+  const live=list.filter(m=>m.live.length&&m.live[0]!=='music'),squeal=live[Math.floor(random()*live.length)]?.id||'';
+  return list.map(m=>({...m,squeal:m.id===squeal,slides:m.slide?shuffled([m.slide,...pick(slides.filter(s=>s!==m.slide),2)],random):[]}));
+}
+function practiceDeskAnswer(moment,up,slide){
+  const missing=moment.live.filter(id=>!up.includes(id)),extra=up.filter(id=>!moment.live.includes(id)),slideOk=!moment.slide||slide===moment.slide;
+  const name=id=>PRACTICE_DESK_CHANNELS.find(ch=>ch.id===id).name;
+  const faders=!missing.length&&!extra.length;
+  const say=missing.length?moment.off||(missing[0]==='music'?'Where is the music?':'Nobody can hear!')
+    :extra.length?moment.on||(extra[0]==='music'?'The music is still playing!':'The '+(extra[0]==='ambo'?'ambo':'Priest\u2019s')+' microphone is still open!'):'';
+  const want=moment.live.length?'only '+moment.live.map(name).join(' and ')+' up':'everything down';
+  return {faders,slide:slideOk,correct:Number(faders)+Number(slideOk&&!!moment.slide),total:moment.slide?2:1,say,
+    text:moment.name+': '+want+(moment.slide?', with the words of the '+moment.slide.replace(/^The /,''):''),ref:moment.ref};
+}
+// ---------- MG18: Build the nativity scene ----------
+// Which figure goes where, and what waits. The order follows Pope Francis, Admirabile signum (2019): the Child is
+// laid in the manger at Christmas (n. 8) and the Wise Men come as the Epiphany draws near (n. 9).
+const PRACTICE_CRIB_PLACES={above:'above the stable',roof:'on the roof',back:'at the back of the stable',
+  beside:'beside the manger',middle:'in the middle',field:'out in the field',later:'kept for later'};
+const PRACTICE_CRIB_FIGURES=[
+  {id:'manger',name:'the manger',places:['middle'],clue:'Everyone will gather round it.',why:'Animals eat from a manger. It became the first bed of Jesus.',ref:'Luke 2:7'},
+  {id:'mary',name:'Mary',places:['beside'],clue:'She will stay close to her Child.',why:'Mary looks at her Child and shows him to everyone who comes.',ref:'Admirabile signum 7'},
+  {id:'joseph',name:'Joseph',places:['beside'],clue:'He protects the Child and his Mother.',why:'Joseph watches over Jesus and Mary.',ref:'Admirabile signum 7'},
+  {id:'ox',name:'the ox',places:['back'],clue:'It lives here, and makes room for its guests.',why:'Saint Francis had an ox and a donkey at the first crib, in Greccio in 1223.',ref:'Admirabile signum 2'},
+  {id:'donkey',name:'the donkey',places:['back'],clue:'It rests indoors, next to the ox.',why:'Isaiah says that the ox and the donkey know the crib of their master.',ref:'Isaiah 1:3'},
+  {id:'shepherds',name:'the shepherds',places:['field'],clue:'They were keeping watch over their flock at night.',why:'The shepherds were in the fields when the angel came. They were the first to hear the news.',ref:'Luke 2:8\u201311'},
+  {id:'sheep',name:'the sheep',places:['field'],clue:'They stay near the shepherds.',why:'All creation rejoices at the coming of the Messiah.',ref:'Admirabile signum 5'},
+  {id:'angel',name:'the angel',places:['roof','above'],clue:'The angel brings good news from heaven.',why:'The angel told the shepherds that a Saviour was born for them.',ref:'Luke 2:10\u201311'},
+  {id:'star',name:'the star',places:['above','roof'],clue:'People far away must be able to see it.',why:'The star led the Wise Men to the place where the Child was.',ref:'Matthew 2:9'},
+  {id:'jesus',name:'the Child Jesus',places:['later'],clue:'It is still Advent.',why:'We lay the Child Jesus in the manger at Christmas.',ref:'Admirabile signum 8'},
+  {id:'kings',name:'the Wise Men',places:['later'],clue:'It is still Advent, and they have a long way to come.',why:'The Wise Men come as the Epiphany draws near.',ref:'Admirabile signum 9'}
+];
+const PRACTICE_CRIB_GIFTS=[
+  {id:'gold',name:'Gold',asks:'Which gift honours Jesus as King?',why:'Gold honours Jesus as King.',ref:'Admirabile signum 9'},
+  {id:'incense',name:'Frankincense',asks:'Which gift honours Jesus as God?',why:'Incense honours Jesus as God.',ref:'Admirabile signum 9'},
+  {id:'myrrh',name:'Myrrh',asks:'Which gift shows that Jesus became man, and would die for us?',why:'Myrrh was used at burials. It honours his humanity.',ref:'Admirabile signum 9'}
+];
+// Everyone may come to the crib: these visitors are all right (Admirabile signum 6).
+const PRACTICE_CRIB_VISITORS=[{id:'water',name:'Water carrier'},{id:'baker',name:'Baker'},{id:'drummer',name:'Musician'},{id:'children',name:'Children'},{id:'poor',name:'Someone poor'}];
+function practiceCribRound(seed){
+  const random=seededRandom(seed+'|crib'),later=shuffled(PRACTICE_CRIB_FIGURES.filter(f=>f.places[0]==='later'),random);
+  const [manger,...others]=PRACTICE_CRIB_FIGURES.filter(f=>f.places[0]!=='later');
+  const list=[manger,...shuffled(others,random)];
+  // The two that must wait come up among the others, never at the very start.
+  list.splice(2+Math.floor(random()*3),0,later[0]);
+  list.splice(6+Math.floor(random()*4),0,later[1]);
+  return list;
+}
+function practiceCribAnswer(figure,place){
+  const correct=figure.places.includes(place),goal=correct?place:figure.places[0];
+  return {correct,goal,text:figure.name.charAt(0).toUpperCase()+figure.name.slice(1)+': '+PRACTICE_CRIB_PLACES[goal]+'. '+figure.why,ref:figure.ref};
+}
+function practiceCribGifts(seed){return shuffled(PRACTICE_CRIB_GIFTS,seededRandom(seed+'|gifts'));}
+
+// ---------- MG19: Decorate the Christmas tree ----------
+// Signs of the Bible story, in its own order. The tree itself recalls the tree in Eden and the Cross (Directory on
+// Popular Piety 109). Hanging the story on a tree is a custom, often called a Jesse tree.
+const PRACTICE_TREE_SIGNS=[
+  {id:'apple',name:'Apple',asks:'Adam and Eve ate the fruit of the tree.',why:'Painters often show that fruit as an apple.',ref:'Genesis 3:6'},
+  {id:'ark',name:'Ark',asks:'Noah and the animals were saved from the flood.',why:'God kept Noah and his family safe in the ark.',ref:'Genesis 7:7'},
+  {id:'ram',name:'Ram',asks:'Abraham did not have to give up his son Isaac.',why:'God gave Abraham a ram to offer in place of Isaac.',ref:'Genesis 22:13'},
+  {id:'ladder',name:'Ladder',asks:'Jacob dreamed of angels going up and down.',why:'Jacob saw a ladder that reached to heaven.',ref:'Genesis 28:12'},
+  {id:'coat',name:'Coat',asks:'Jacob gave his son Joseph a special present.',why:'His brothers were jealous of the fine coat.',ref:'Genesis 37:3\u20134'},
+  {id:'tablets',name:'Stone tablets',asks:'Moses came down the mountain with God\u2019s commandments.',why:'The Ten Commandments were written on two tablets of stone.',ref:'Exodus 31:18'},
+  {id:'harp',name:'Harp',asks:'David, the shepherd boy, played music for the king.',why:'David played the harp for King Saul.',ref:'1 Samuel 16:23'},
+  {id:'shoot',name:'Green shoot',asks:'Isaiah promised new life from the family of Jesse.',why:'A shoot grows from the stump of Jesse, the father of David. Jesus was born of that family.',ref:'Isaiah 11:1'},
+  {id:'fish',name:'Big fish',asks:'Jonah spent three days in the deep.',why:'Jonah prayed to God from inside a great fish.',ref:'Jonah 2'},
+  {id:'lily',name:'Lily',asks:'Mary said yes to the angel Gabriel.',why:'Artists put a lily beside Mary when the angel comes to her.',ref:'Luke 1:26\u201338'},
+  {id:'hammer',name:'Hammer',asks:'Joseph, the husband of Mary, worked with his hands.',why:'Jesus was known as the carpenter\u2019s son.',ref:'Matthew 13:55'},
+  {id:'shell',name:'Shell',asks:'John the Baptist baptised people in the river.',why:'A shell is often used to pour the water at Baptism.',ref:'Mark 1:4\u20135'},
+  {id:'wheat',name:'Wheat',asks:'Jesus called himself the living bread.',why:'Bethlehem, where he was born, means \u201Chouse of bread\u201D.',ref:'John 6:51'},
+  {id:'candle',name:'Candle',asks:'Jesus is the light of the world.',why:'Christ is the true light, who gives light to everyone.',ref:'John 1:9; 8:12'}
+];
+const PRACTICE_TREE_GIFTS=[
+  {id:'poor',name:'Something for the poor',right:true},{id:'big',name:'The biggest box'},{id:'self',name:'One for myself'}
+];
+const PRACTICE_TREE_GIFT={asks:'Which gift should every family remember?',why:'Among the gifts there should be something for the poor. They belong to every Christian family.',ref:'Directory on Popular Piety 109'};
+function practiceTreeRound(seed,count=6){
+  const random=seededRandom(seed+'|tree'),order=new Map(PRACTICE_TREE_SIGNS.map((s,i)=>[s.id,i]));
+  return shuffled(PRACTICE_TREE_SIGNS,random).slice(0,count).sort((a,b)=>order.get(a.id)-order.get(b.id))
+    .map(sign=>({...sign,choices:shuffled([sign,...shuffled(PRACTICE_TREE_SIGNS.filter(s=>s!==sign),random).slice(0,2)],random).map(s=>s.id)}));
+}
+// A thing on the tree hangs at an angle `a` round the trunk and a height `h` from 0 (lowest branches) to 1 (top).
+// `sizes` is how far each thing reaches from the point where it hangs, so that no two ever touch.
+const PRACTICE_TREE={levels:3,sides:4,low:.03,high:.86,
+  sizes:{sign:.21,red:.13,gold:.13,blue:.13,straw:.17,bow:.19,bell:.16},
+  radius:h=>1.1*(1-h)+.08,rise:2.65};
+const treeGap=(p,q)=>{
+  const turn=Math.atan2(Math.sin(p.a-q.a),Math.cos(p.a-q.a));
+  return Math.hypot(turn*PRACTICE_TREE.radius((p.h+q.h)/2),(p.h-q.h)*PRACTICE_TREE.rise);
+};
+// How much of the tree is decorated, looking from all four sides at the bottom, the middle and the top.
+function practiceTreeParts(hung){
+  const {levels,sides}=PRACTICE_TREE,seen=new Set();
+  for(const {a,h} of hung){
+    const turn=((a+Math.PI/sides)/(2*Math.PI)%1+1)%1;
+    seen.add(Math.min(levels-1,Math.max(0,Math.floor(h/.9*levels)))+':'+Math.floor(turn*sides)%sides);
+  }
+  return {done:seen.size,total:levels*sides};
+}
+// Where a thing really ends up: as near as possible to the place asked for, without covering another.
+function practiceTreeHang(hung,{a,h},size){
+  const {low,high}=PRACTICE_TREE,want={a,h:Math.max(low,Math.min(high,h)),size};
+  const free=p=>hung.every(q=>treeGap(p,q)>=size+q.size);
+  if(free(want))return want;
+  for(let r=.06;r<1.2;r+=.06)for(let i=0;i<12;i++){
+    const t=i*Math.PI/6,height=want.h+Math.sin(t)*r/PRACTICE_TREE.rise;
+    if(height<low||height>high)continue;
+    const p={a:a+Math.cos(t)*r/PRACTICE_TREE.radius(height),h:height,size};
+    if(free(p))return p;
+  }
+  // Crowded all round: the nearest free place anywhere on the tree, or null when it is full.
+  let best=null,nearest=Infinity;
+  for(let height=low;height<=high;height+=.025)for(let i=0;i<90;i++){
+    const p={a:a+i*Math.PI/45,h:height,size},far=treeGap(p,want);
+    if(far<nearest&&free(p)){nearest=far;best=p;}
+  }
+  return best;
+}
+// The emptiest place on the side that faces the player, for hanging with a button. Bare parts of the tree come first.
+function practiceTreeFree(hung,front,size){
+  const done=practiceTreeParts(hung).done;
+  let best=null,most=-1;
+  for(let i=0;i<8;i++)for(let k=-2;k<=2;k++){
+    const p={a:front+k*.36+(i%2)*.18,h:.07+i*.105},near=Math.min(9,...hung.map(q=>treeGap(p,q)-size-q.size));
+    const room=near-Math.abs(k)*.01-Math.abs(i-3)*.004+(near>=0&&practiceTreeParts([...hung,p]).done>done?1:0);
+    if(room>most){most=room;best=p;}
+  }
+  return best;
+}
+function practiceTreeResult({signs=[],hung=[],gift=null}){
+  const details=signs.map(s=>({correct:s.correct,text:s.name+': '+s.asks+' '+s.why,ref:s.ref}));
+  const parts=practiceTreeParts(hung),spread=Math.floor(parts.done/parts.total*3+1e-9);
+  if(spread<3)details.push({correct:false,text:'Go all the way round the tree: '+parts.done+' of its '+parts.total+' parts had something on them'});
+  if(gift)details.push({correct:gift.correct,text:PRACTICE_TREE_GIFT.why,ref:PRACTICE_TREE_GIFT.ref});
+  return {correct:signs.filter(s=>s.correct).length+spread+Number(!!gift?.correct),total:signs.length+3+(gift?1:0),details};
+}
+// ---------- MG20: Watch the Priest ----------
+// What he may need. `missed` is what happens when nobody comes.
+const PRACTICE_WATCH_NEEDS={
+  come:{name:'Go to him',done:'You go to him quietly.',missed:'He had to stop and wait for a server.'},
+  book:{name:'Bring the book',done:'You bring the Missal and put it in front of him.',missed:'He had no book for the prayer, and everyone waited.'},
+  light:{name:'See to the light',done:'You go to the switch, and the lamp is on again.',missed:'He had to read in the dark.'},
+  sound:{name:'See to the sound',done:'You tell the sound desk, and the microphone works again.',missed:'The people at the back heard nothing.'}
+};
+// Every sign begins with a look at the player: that is what sets it apart from the gestures of the Mass.
+const PRACTICE_WATCH_SIGNS=[
+  {id:'nod',need:'come',how:'nod',text:'He looked at you and nodded'},
+  {id:'beckon',need:'come',how:'hand',text:'He looked at you and called you with his fingers'},
+  {id:'tilt',need:'come',how:'head',text:'He looked at you and tilted his head: come here'},
+  {id:'bookEyes',need:'book',how:'eyes',text:'His eyes went to you, then down to the empty book stand'},
+  {id:'bookHead',need:'book',how:'head',text:'He looked at you, then down to where the book should be'},
+  {id:'bookHands',need:'book',how:'hand',text:'He looked at you and opened his hands like a book'},
+  {id:'lightEyes',need:'light',how:'eyes',text:'His eyes went to you, then up to the dark lamp'},
+  {id:'lightHead',need:'light',how:'head',text:'He looked at you, then up to the dark lamp'},
+  {id:'lightHand',need:'light',how:'hand',text:'He looked at you and pointed up to the lamp with an open hand'},
+  {id:'ear',need:'sound',how:'hand',text:'He looked at you and put his hand to his ear'},
+  {id:'mic',need:'sound',how:'head',text:'He looked at you, then at the microphone, and shook his head'}
+];
+// The gestures that belong to the Mass, and are not signs to a server.
+const PRACTICE_WATCH_GESTURES={
+  open:'He opened his hands to pray. That belongs to the Mass.',
+  bowHead:'He bowed his head at the name of Jesus. That belongs to the Mass.',
+  bow:'He bowed during the Creed, as everyone does. That belongs to the Mass.',
+  ambo:'He looked at the reader, not at you.',
+  people:'He looked at the people, not at you.',
+  page:'He turned a page of the Missal.',
+  cleanse:'He was cleansing the chalice.',
+  bless:'He was blessing the people.'
+};
+const PRACTICE_WATCH_BEATS=[
+  {id:'greeting',place:'chair',part:'Greeting',words:'\u201CThe Lord be with you.\u201D',gesture:'open',needs:[]},
+  {id:'gloria',place:'chair',part:'Gloria',words:'\u201CGlory to God in the highest\u2026\u201D',gesture:'bowHead',needs:['book','come','sound','light']},
+  {id:'collect',place:'chair',part:'Collect',words:'\u201CLet us pray.\u201D',gesture:'open',needs:[],quiet:true,why:'He was praying the Collect with open hands. He does not give signs while he prays.',ref:'GIRM 127'},
+  {id:'reading',place:'chair',sit:true,part:'First Reading',words:'\u201CA reading from the Book of the Prophet Isaiah.\u201D',gesture:'ambo',needs:['sound','light','come']},
+  {id:'psalm',place:'chair',sit:true,part:'Responsorial Psalm',words:'\u201CThe Lord is my shepherd\u2026\u201D',gesture:'people',needs:['light','come','sound']},
+  {id:'creed',place:'chair',part:'Creed',words:'\u201CI believe in one God\u2026\u201D',gesture:'bow',needs:['come','light','sound'],ref:'GIRM 137'},
+  {id:'intercessions',place:'chair',part:'Prayer of the Faithful',words:'\u201CLord, hear our prayer.\u201D',gesture:'people',needs:['come','sound','light']},
+  {id:'gifts',place:'altar',part:'Preparation of the Gifts',words:'(The collection is taken up.)',gesture:'page',needs:['book','light','come','sound'],lead:3},
+  {id:'eucharistic',place:'altar',part:'Eucharistic Prayer',words:'\u201CLift up your hearts.\u201D',gesture:'open',needs:[],quiet:true,why:'This is the Eucharistic Prayer. He gives no signs now: listen with reverence and in silence.',ref:'GIRM 78'},
+  {id:'cleansing',place:'altar',part:'After Communion',words:'(He cleanses the vessels.)',gesture:'cleanse',needs:['come','light','sound']},
+  {id:'notices',place:'altar',part:'Notices',words:'\u201CThere are a few notices.\u201D',gesture:'people',needs:['sound','come','light']},
+  {id:'blessing',place:'altar',part:'Blessing',words:'\u201CMay almighty God bless you\u2026\u201D',gesture:'bless',needs:[],quiet:true,ref:'GIRM 167'}
+];
+const PRACTICE_WATCH_PLACES={desk:'Go to the sound desk',switch:'Go to the light switches',sacristy:'Go to the sacristy',choir:'Go to the choir',usher:'Speak to an usher',door:'Open a side door'};
+// What he whispers. `beats`: only at these moments.
+const PRACTICE_WATCH_MESSAGES=[
+  {to:'desk',text:'My microphone whistles. Ask them to turn it down a little.'},
+  {to:'switch',text:'The people cannot see their books. More light, please.'},
+  {to:'choir',text:'Only two verses of the next hymn, please.'},
+  {to:'usher',text:'A lady in the second bench is not well. Someone must help her.'},
+  {to:'door',text:'It is very hot in here. Let in some air, please.'},
+  {to:'sacristy',text:'The intercessions are still on the vesting table. Please fetch them.',beats:['gloria','reading','psalm']},
+  {to:'sacristy',text:'We need one more ciborium. It is in the cupboard.',beats:['gifts']},
+  {to:'sacristy',text:'I left my notices on the vesting table. Please fetch them.',beats:['cleansing']}
+];
+const PRACTICE_WATCH_DISTRACTIONS=['friend','child','bird'];
+const WATCH_WINDOW={slow:4.6,standard:2.7},WATCH_REST=1.1,WATCH_AWAY=2.8,WATCH_CALM=1.6;
+// The longest a sign can last: seen at the second time, or missed.
+const watchSpan=mode=>2*(WATCH_WINDOW[mode]||WATCH_WINDOW.slow)+WATCH_REST;
+// `before`: the plan of the round just played, so that the next one is as unlike it as can be.
+function practiceWatch(mode,seed,before=null){
+  if(!['slow','standard','assisted'].includes(mode))throw new RangeError('Unsupported watching practice');
+  const random=seededRandom(seed+'|watch'),count=mode==='standard'?7:6,pick=list=>list[Math.floor(random()*list.length)];
+  const open=PRACTICE_WATCH_BEATS.filter(b=>b.needs.length).map(b=>b.id);
+  // Which moments have a sign, and for what: all four needs come up, and none more than twice (three times at full speed).
+  const draw=()=>{
+    let p;
+    do{
+      p=Object.fromEntries(shuffled(open,random).slice(0,count).map(id=>[id,pick(PRACTICE_WATCH_BEATS.find(b=>b.id===id).needs)]));
+    }while(Object.keys(PRACTICE_WATCH_NEEDS).some(need=>{const n=Object.values(p).filter(x=>x===need).length;return !n||n>(count>6?3:2);}));
+    return p;
+  };
+  let plan=draw();
+  if(before){
+    const alike=p=>open.filter(id=>p[id]===before[id]).length;
+    for(let i=0;i<40&&alike(plan);i++){const other=draw();if(alike(other)<alike(plan))plan=other;}
+  }
+  const signs=shuffled(PRACTICE_WATCH_SIGNS,random),messages=shuffled(PRACTICE_WATCH_MESSAGES,random),kinds=shuffled(PRACTICE_WATCH_DISTRACTIONS,random);
+  const take=(list,test)=>{const i=list.findIndex(test);return i<0?null:list.splice(i,1)[0];};
+  let distracted=0;
+  const beats=PRACTICE_WATCH_BEATS.map(b=>{
+    const need=plan[b.id],beat={...b,gesture:need==='book'&&b.gesture==='page'?'people':b.gesture,sign:null,distraction:null},lead=(b.lead||0)+1.3;
+    if(need){
+      beat.sign=take(signs,s=>s.need===need)||pick(PRACTICE_WATCH_SIGNS.filter(s=>s.need===need));
+      if(need==='come'){
+        const m=take(messages,x=>!x.beats||x.beats.includes(b.id));
+        beat.message={to:m.to,text:m.text,options:shuffled([m.to,...shuffled(Object.keys(PRACTICE_WATCH_PLACES).filter(k=>k!==m.to),random).slice(0,2)],random)};
+      }
+    }
+    // The gesture of the Mass and the sign come in either order, clear of each other.
+    // The player sees how much of the moment is left, so a moment that could have a sign keeps room for one either
+    // way: its length must not give the sign away.
+    const span=watchSpan(mode),room=b.needs.length>0,first=lead+random()*1.8,signFirst=room&&random()<.4;
+    const signAt=signFirst?first:first+3.6+random()*2.4;
+    beat.gestureAt=signFirst?first+span+.6:first;
+    beat.signAt=need?signAt:null;
+    beat.dur=(!room||signFirst?beat.gestureAt+3.4:signAt+span+.8)+random()*1.2;
+    // Something else asks for attention, often just before a sign; never while he prays.
+    if(!b.quiet&&b.id!=='greeting'&&(need?random()<.7:true)&&distracted<5)
+      beat.distraction={kind:kinds[distracted++%kinds.length],at:need&&random()<.6?Math.max(b.lead||.4,beat.signAt-1.3):lead+random()*2};
+    return beat;
+  });
+  // Without timing: one movement after the other, the player says which are signs.
+  const turns=[];
+  if(mode==='assisted'){
+    const keep=new Set([...shuffled(['greeting','collect','blessing',...open],random).slice(0,4),'eucharistic']);
+    for(const [i,b] of beats.entries()){
+      const own=[...(keep.has(b.id)?[{beat:i,sign:false}]:[]),...(b.sign?[{beat:i,sign:true}]:[])];
+      turns.push(...(b.gestureAt>b.signAt?own.reverse():own));
+    }
+  }
+  return {id:'MG20',mode,plan,beats,turns,turn:0,index:turns.length?turns[0].beat:0,time:0,phase:'watch',signal:null,distraction:null,away:0,looks:0,
+    points:0,calm:0,gesture:-9,marks:[],falses:[],message:'',ok:null,done:false};
+}
+function practiceWatchTick(state,seconds){
+  if(state.done||state.mode==='assisted'||state.phase!=='watch')return state;
+  const dt=Math.max(0,Math.min(.1,seconds)),s={...state},beat=s.beats[s.index];
+  s.away=Math.max(0,s.away-dt);s.calm=Math.max(0,s.calm-dt);
+  if(s.distraction){const left=s.distraction.left-dt;s.distraction=left>0?{...s.distraction,left}:null;}
+  // The moment goes on during a sign, so the time left shows nothing about it.
+  const before=s.time;s.time+=dt;
+  const now=at=>at!==null&&before<at&&s.time>=at;
+  if(now(beat.gestureAt))s.gesture=beat.gestureAt;
+  if(beat.distraction&&now(beat.distraction.at))s.distraction={kind:beat.distraction.kind,left:4.5};
+  if(s.signal){
+    const signal=s.signal={...s.signal,left:s.signal.left-dt};
+    if(signal.left<=0){
+      // Not seen: he waits a moment and gives a clearer sign. After that it is missed.
+      if(signal.stage===1)s.signal={stage:2,left:WATCH_WINDOW[s.mode]+WATCH_REST};
+      else return practiceWatchMiss(s);
+    }
+    return s;
+  }
+  if(now(beat.signAt))s.signal={stage:1,left:WATCH_WINDOW[s.mode]};
+  else if(s.time>=beat.dur){
+    if(s.index+1<s.beats.length)Object.assign(s,{index:s.index+1,time:0,gesture:-9});else s.done=true;
+    // Nothing keeps the player from a prayer.
+    if(s.beats[s.index].quiet)Object.assign(s,{distraction:null,away:0});
+  }
+  return s;
+}
+function practiceWatchMiss(state){
+  const beat=state.beats[state.index],need=PRACTICE_WATCH_NEEDS[beat.sign.need];
+  return {...state,phase:'missed',signal:null,distraction:null,away:0,ok:false,message:beat.sign.text+'. '+need.missed,
+    marks:[...state.marks,{beat:state.index,points:0,missed:true}]};
+}
+// action: 'notice', 'part' (without timing: no sign), 'look' (at the distraction), 'back', 'need:…', 'errand:…' or 'resume'.
+function practiceWatchAct(state,action){
+  if(state.done)return state;
+  const beat=state.beats[state.index],untimed=state.mode==='assisted',turn=state.turns[state.turn];
+  const [verb,value]=action.split(':');
+  const settle=(right,message)=>{
+    const points=state.earned+(right?1:0);
+    return {...state,phase:'resolved',signal:null,points:state.points+points,ok:right,message,marks:[...state.marks,{beat:state.index,points,missed:false,right}]};
+  };
+  if(state.phase==='watch'){
+    if(verb==='look'&&state.distraction)return {...state,away:WATCH_AWAY,looks:state.looks+1,distraction:null};
+    if(verb==='back')return {...state,away:0};
+    if(verb==='part'&&untimed){
+      if(turn.sign)return practiceWatchMiss(state);
+      return {...state,phase:'resolved',points:state.points+1,ok:true,message:beat.why||PRACTICE_WATCH_GESTURES[beat.gesture]};
+    }
+    if(verb!=='notice'||state.away>0)return state;
+    if(untimed?turn.sign:state.signal)
+      return {...state,phase:'answer',distraction:null,earned:untimed||state.signal.stage===1?2:1,ok:null,message:''};
+    // Tapping on and on is one mistake, not many.
+    if(state.calm>0)return state;
+    const seen=untimed||state.time-state.gesture<3.6;
+    const text=beat.quiet&&beat.why?beat.why:seen?PRACTICE_WATCH_GESTURES[beat.gesture]:'He gave no sign. Wait until he looks your way.';
+    return {...state,phase:untimed?'resolved':'watch',calm:WATCH_CALM,falses:[...state.falses,{beat:state.index,text}],ok:false,message:text};
+  }
+  if(state.phase==='answer'&&verb==='need'&&PRACTICE_WATCH_NEEDS[value]){
+    const need=beat.sign.need;
+    if(value!==need)return settle(false,beat.sign.text+'. '+({come:'He wanted you to come to him.',book:'He wanted the book.',light:'He meant the light.',sound:'He meant the sound.'})[need]);
+    if(need==='come')return {...state,phase:'message',ok:null,message:''};
+    return settle(true,PRACTICE_WATCH_NEEDS[need].done);
+  }
+  if(state.phase==='message'&&verb==='errand'&&beat.message.options.includes(value)){
+    const right=value===beat.message.to;
+    return settle(right,right?'Quick and quiet. Well done.':'He asked: \u201C'+beat.message.text+'\u201D');
+  }
+  if(verb==='resume'&&(state.phase==='resolved'||state.phase==='missed')){
+    const next={...state,phase:'watch',signal:null,ok:null,message:'',calm:0};
+    // After a sign the moment carries on from where the sign would have ended.
+    if(!untimed)next.time=Math.max(next.time,beat.signAt+watchSpan(state.mode));
+    if(untimed){next.turn++;next.done=next.turn>=next.turns.length;if(!next.done)next.index=next.turns[next.turn].beat;}
+    return next;
+  }
+  return state;
+}
+// How much of the current moment is left, from 1 to 0.
+const practiceWatchLeft=state=>state.done?0:Math.max(0,1-state.time/state.beats[state.index].dur);
+function practiceWatchResult(state){
+  const signs=state.marks.length*3,quiet=state.turns.filter(t=>!t.sign).length;
+  const about=m=>state.beats[m.beat].part+': '+state.beats[m.beat].sign.text.replace(/^H/,'h')+'. ';
+  const details=state.marks.map(m=>({correct:m.points===3,text:about(m)+(m.missed?'You did not see it.':!m.right?'That meant: '+PRACTICE_WATCH_NEEDS[state.beats[m.beat].sign.need].name.toLowerCase()+(state.beats[m.beat].message?', and do what he asks.':'.'):m.points===3?'You saw it the first time.':'You saw it the second time.')}));
+  for(const f of state.falses)details.push({correct:false,text:state.beats[f.beat].part+': no sign. '+f.text,ref:state.beats[f.beat].ref});
+  return {correct:state.points,total:signs+(state.mode==='assisted'?quiet:state.falses.length),details};
+}
+
+// ---------- side quests: a mini-game offered beside the Mass ----------
+// Which mini-games suit which role while everybody waits for the procession.
+const SIDE_QUESTS_BEFORE={
+  P:['MG15','MG05'],D:['MG05','MG13'],S:['MG16','MG07'],T:['MG12','MG10'],C1:['MG11','MG17'],X:['MG03'],MB:['MG03'],CB:['MG03'],
+  MC:['MG06','MG03'],SAC:['MG14'],AV:['MG09'],L:['MG07'],L2:['MG07'],U:['MG07'],E:['MG07'],PEW:['MG01']
+};
+const SIDE_QUEST_ASKS={
+  MG01:'Look around and get to know the church?',MG03:'Line up the procession?',MG04:'Do you remember what comes next at Mass?',
+  MG05:'Mark the pages of the book?',MG06:'Check that everything is in its place?',MG07:'Practise finding your way through the church?',
+  MG08:'Help to pack everything away?',MG09:'Try out the sound desk?',MG10:'Practise swinging the thurible?',MG11:'Light the candles?',
+  MG12:'Light the charcoal for the thurible?',MG13:'Practise preparing the altar?',MG14:'Ring the tower bells to call the people?',
+  MG15:'Find the right colour for each day?',MG16:'Practise ringing the altar bell?',MG17:'Practise carrying the candle?',
+  MG18:'Build the nativity scene?',MG19:'Decorate the Christmas tree?'
+};
+// Side quests belong to a Mass that leaves room for them: none on Good Friday, at a funeral or outside Mass.
+function sideQuestsFit(options,level){
+  return options.sideQuests!==false&&!GAME_LEVELS[level]?.watch&&(options.rite||'mass')==='mass'&&!options.goodFriday&&!options.funeral;
+}
+// The games for this moment ('before' or 'after'), each with the choice that comes nearest to today's Mass.
+function sideQuestChoices(role,options,level,when){
+  if(!sideQuestsFit(options,level))return [];
+  const weekday=!options.secondReading&&!options.creed,team=weekday?'weekday':options.incense?'incense':'sunday';
+  const own={MG03:options.lectorProcession&&!options.incense?'lector':team,MG04:team,MG08:team,MG05:role==='D'?'D':weekday?'P_WEEKDAY':'P',
+    MG13:'prep',MG16:options.eucharisticPrayer==='III'?'iii':'ii'};
+  const usable={MG10:options.incense,MG12:options.incense,MG14:options.bells?.start&&!options.holyThursday,MG16:options.bells?.epiclesis||options.bells?.elevation};
+  const ids=when==='before'?SIDE_QUESTS_BEFORE[role]||[]
+    :options.nativity?['MG18','MG19']:['S','X','C1','T','MB','CB'].includes(role)?['MG08']:['MG04'];
+  return ids.filter(id=>!(id in usable)||usable[id]).map(id=>({id,ask:SIDE_QUEST_ASKS[id],...(own[id]?{option:own[id]}:{})}));
+}
+// Only one is offered: the one with the fewest stars so far.
+function pickSideQuest(choices,records){
+  const stars=c=>records?.games?.[c.id]?.stars||0;
+  return choices.reduce((best,c)=>!best||stars(c)<stars(best)?c:best,null);
+}
+// Watch the Priest inside the Mass: where he may give a sign, as parts of the step. Never while he prays, and
+// never after the Liturgy of the Word. While he preaches only the light or the sound can trouble him.
+const SIDE_WATCH_SLOTS=[
+  {key:9,at:.3,until:.97},{key:10,at:.3,until:.97},{key:11,at:.3,until:.97},
+  {key:14,title:'Homily',at:.4,until:.84,preaching:true},{key:15,title:'Profession of Faith',at:.64,until:.97},{key:16,title:'Universal Prayer',at:.3,until:.8}
+];
+const SIDE_WATCH_NEEDS=['come','light','sound'];
+// `busy`: the moments at which the player has something else to do; a sign keeps clear of them.
+function sideWatchPlan(steps,starts,busy,seed,options={}){
+  const random=seededRandom(seed+'|sidewatch'),slots=[];
+  for(const slot of SIDE_WATCH_SLOTS){
+    const step=steps.findIndex(s=>s.key===slot.key);
+    if(step<0||slot.title&&!steps[step].title.startsWith(slot.title)||slot.preaching&&options.bishop)continue;
+    // Without a reader he reads himself, and then he has no eyes for the server.
+    if(!slot.preaching&&(steps[step].say||[]).some(([who,,a,b])=>who==='P'&&a<slot.until&&b>slot.at))continue;
+    const time=starts[step]+slot.at*steps[step].dur,until=starts[step]+slot.until*steps[step].dur;
+    if(!busy.some(t=>t>=time-1&&t<=until+.5))slots.push({step,key:slot.key,part:steps[step].title,time,until,preaching:!!slot.preaching});
+  }
+  const chosen=shuffled(slots,random).slice(0,3).sort((a,b)=>a.time-b.time);
+  // Different troubles where there is a choice, and only signs that can be seen from some way off.
+  let needs=shuffled(SIDE_WATCH_NEEDS,random);
+  const at=chosen.findIndex(s=>s.preaching);
+  if(at>=0&&needs[at]==='come'){const other=chosen.length>1?(at+1)%chosen.length:2;[needs[at],needs[other]]=[needs[other],needs[at]];}
+  const messages=shuffled(PRACTICE_WATCH_MESSAGES.filter(m=>!m.beats||m.beats.includes('reading')),random);
+  return chosen.map((slot,i)=>{
+    const need=needs[i],sign=shuffled(PRACTICE_WATCH_SIGNS.filter(s=>s.need===need&&s.how!=='eyes'),random)[0],entry={...slot,sign};
+    if(need==='come'){
+      const m=messages.find(x=>!x.beats||slot.key<=11);
+      entry.message={to:m.to,text:m.text,options:shuffled([m.to,...shuffled(Object.keys(PRACTICE_WATCH_PLACES).filter(k=>k!==m.to),random).slice(0,2)],random)};
+    }
+    return entry;
+  });
+}
+const sideWatchFits=(role,options,level)=>role==='S'&&sideQuestsFit(options,level);
+// ---------- MG21: Fold a palm cross ----------
+// One strip of palm leaf, folded the way palm crosses are really made (St Nicholas Center, "Make Palm Crosses").
+// Sizes are in widths of the strip. `move` is what the player does; `choice` steps are asked when the hints are off.
+const PRACTICE_PALM_STEPS=[
+  {id:'split',move:'Pull the leaf apart',task:'Pull one strip off the leaf.',detail:'Drag down from the top.'},
+  {id:'top',choice:true,place:'height',move:'Fold the top down',task:'Fold the top down over the front.',detail:'First move the mark to where the top of the cross should be.'},
+  {id:'corner',choice:true,place:'head',move:'Fold a corner to the right',task:'Now a corner: fold the long end to the right.',detail:'Move the mark: about a quarter of the way down.'},
+  {id:'wrap',choice:true,move:'Wind it round the middle',task:'Wind the long end round, behind first.',detail:'It must go round 2\u00BD times.'},
+  {id:'flip',move:'Turn it over',task:'2\u00BD times round. Now turn it over.',detail:'Drag to the right.'},
+  {id:'arm1',choice:true,place:'right',move:'Fold the first arm',task:'Make the first arm: fold the long end back.',detail:'Move the mark: a little longer than the top.'},
+  {id:'arm2',place:'left',move:'Fold the second arm',task:'Now the other arm. Make both the same length.',detail:'Move the mark, then fold the long end back.'},
+  {id:'up',choice:true,move:'Fold it up at the middle',task:'Fold a corner in the middle, so that the long end points up.',detail:'Drag up.'},
+  {id:'tuck',choice:true,move:'Slip it down behind the middle',task:'Slip the end down behind the loops in the middle.',detail:'Drag down.'},
+  {id:'over',choice:true,move:'Bring it up over the front',task:'Bring the end up over the front.',detail:'Drag up.'},
+  {id:'tuck2',move:'Slip it behind once more',task:'Slip it behind the loops a second time.',detail:'Drag down.'},
+  {id:'tight',choice:true,move:'Pull it tight',task:'Pull the end tight.',detail:'Drag down. This locks the cross.'}
+];
+const PRACTICE_PALM={half:5,range:{height:[7.5,14],head:[1.9,4.8],right:[1.8,5],left:[1.8,5]},best:{height:11,head:3,right:3.5,left:3.5}};
+const PRACTICE_PALM_WHY={asks:'Why do we keep a blessed palm cross at home?',why:'It is a sign of our faith in Jesus Christ, the King who won the victory over death. It is not a lucky charm.',
+  ref:'Directory on Popular Piety 139',options:[{id:'faith',name:'To show our faith in Christ the King',right:true},{id:'luck',name:'To bring good luck'},{id:'evil',name:'To frighten evil spirits away'}]};
+// Three moves to choose from: the right one, and two others from the same cross.
+function practicePalmChoices(id,seed){
+  const right=PRACTICE_PALM_STEPS.find(s=>s.id===id),random=seededRandom(seed+'|palm|'+id);
+  const others=shuffled(PRACTICE_PALM_STEPS.filter(s=>s!==right&&s.id!=='split'),random).slice(0,2);
+  return shuffled([right,...others],random).map(s=>s.id);
+}
+// Where the mark for a fold first stands: never where it should stay.
+function practicePalmStart(key,size,seed){
+  const [low,high]=PRACTICE_PALM.range[key],random=seededRandom(seed+'|mark|'+key),best=practicePalmBest(key,size);
+  const far=best*((key==='height'?.17:.28)+random()*.09),up=best+far<=high,down=best-far>=low;
+  return up&&(!down||random()<.5)?best+far:Math.max(low,best-far);
+}
+function practicePalmBest(key,size){
+  return key==='head'?size.height*.27:key==='right'?Math.min(4.6,size.head*1.17):key==='left'?size.right:PRACTICE_PALM.best.height;
+}
+const PALM_WORDS={
+  height:['A good height for a cross.','That will do, though the cross comes out rather {}.','The cross comes out very {}.','tall','short','The height'],
+  head:['Just the right place for the arms.','That will do. The arms sit a little {}.','The arms sit very {}.','low','high','The place of the arms'],
+  right:['A good length for an arm.','That will do. The arm is a little {}.','The arm is very {}.','long','short','The first arm'],
+  left:['Both arms are the same.','Nearly the same: this arm is a little {}.','This arm is much {} than the other.','longer','shorter','The second arm']
+};
+// How well a fold is placed: two points, one or none.
+function practicePalmPlace(key,value,size){
+  const best=practicePalmBest(key,size),off=value/best-1,[near,far]=key==='left'?[.09,.22]:key==='height'?[.15,.27]:[.24,.45];
+  const points=Math.abs(off)<=near?2:Math.abs(off)<=far?1:0,words=PALM_WORDS[key];
+  const text=words[2-points].replace('{}',off>0?words[3]:words[4]);
+  return {key,points,of:2,said:text,text:words[5]+': '+text.charAt(0).toLowerCase()+text.slice(1)};
+}
+function practicePalmResult(marks){
+  return {correct:marks.reduce((n,m)=>n+m.points,0),total:marks.reduce((n,m)=>n+m.of,0),
+    details:marks.map(m=>({correct:m.points===m.of,text:m.text,ref:m.ref}))};
+}
+// ---------- the shape of the strip ----------
+// The strip never stretches: every fold is a bend round a small cylinder, and what lies beyond it moves along
+// unchanged. A fold begins as a wide loop at the tip that rolls to its place and closes there, as it does when a leaf
+// is pulled over by its end, so each step starts exactly where the one before it ended.
+// `motion` gives how far each step has come, from 0 to 1; `wrap` counts half turns; `loose` is 1 until it is pulled tight.
+const PALM_LAYER=.02,PALM_TURN=.6;
+function practicePalmFolds(size,motion,length){
+  const t=PALM_LAYER,{height,head,right,left}=size,c=height-head,folds=[];
+  let s0=0,w0=0,dir=1,z=0,o=1,going=true;
+  const add=(s,d,start,r,angle,sign,slant=0)=>folds.push({s,d,start,r,angle,sign,slant});
+  const roll=(p,tail)=>{const reach=Math.min(tail,9);return reach*(1-p)+(tail-reach)*Math.pow(1-p,6);};
+  const wide=(p,end)=>end+.75*Math.min(1,(1-p)*2.5);
+  const opening=p=>Math.PI*Math.min(1,p/.08);
+  function straight(p,at,to){
+    if(!going)return;if(!(p>0)){going=false;return;}
+    const end=Math.abs(to-z)/2,s=s0+dir*(at-w0),r=wide(p,end),here=s+roll(p,length-s);
+    add(here,[0,1],-r,r,opening(p),Math.sign(to-z)*o);
+    s0=s;w0=at+dir*(Math.PI-2)*end;dir=-dir;z=to;o=-o;
+  }
+  function corner(p,at,to,side,next){
+    if(!going)return;if(!(p>0)){going=false;return;}
+    const end=Math.abs(to-z)/2,s=s0+dir*(at-w0),r=wide(p,end),here=s+roll(p,length-s);
+    add(here,[side*Math.SQRT1_2,Math.SQRT1_2],-Math.PI*r/2,r,opening(p),Math.sign(to-z)*o,-side);
+    s0=s;w0=next;dir=1;z=to;o=-o;
+  }
+  // The end curls over backwards into a loop and slips down behind; then the loop is pulled small.
+  function through(p,at,to){
+    if(!going)return;if(!(p>0)){going=false;return;}
+    const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);},curl=smooth(p/.55),pull=smooth((p-.55)/.45);
+    const a=PALM_TURN,sin=Math.sin(a),cos=Math.cos(a),gap=Math.abs(to-z),s=s0+dir*(at-w0),whole=Math.PI+2*a;
+    const first=Math.max(.5,(length-s-.4+gap/sin)/(2*cos/sin+whole)),last=gap/(2*cos)*1.02+(motion.loose??1)*.3;
+    const r=first+(last-first)*pull,leg=(2*r*cos-gap)/(2*sin),arc=r*whole,front=-o,edge=Math.min(.3,leg*.6+.004);
+    add(s,[0,1],-edge*a/2,edge,a*curl,front);
+    if(curl>1e-4)add(s+leg,[0,1],0,arc/(whole*curl),whole*curl,-front);
+    add(s+2*leg+arc,[0,1],-edge*a/2,edge,a*curl,front);
+    s0=s+2*leg+arc;w0=at;dir=-1;z=to;o=-o;
+  }
+  const m=motion,half=i=>Math.max(0,Math.min(1,(m.wrap||0)-i));
+  straight(m.top,height,t);
+  corner(m.corner,c,2*t,-1,0);
+  straight(half(0),.56,-3*t);straight(half(1),-.56,3*t);straight(half(2),.575,-4*t);straight(half(3),-.575,4*t);straight(half(4),.59,-5*t);
+  // From here on the cross has been turned over, so the player sees it from the other side.
+  straight(m.arm1,-right,-6*t);straight(m.arm2,left,-7*t);
+  corner(m.up,0,-8*t,1,c);
+  through(m.tuck,c+.56,-2*t);straight(m.over,c-.6,-9*t);through(m.tuck2,c+.6,-t);
+  return {folds,s0,w0,done:going,neck:c+.62,corner:height+head};
+}
+const PALM_DONE={top:1,corner:1,wrap:5,arm1:1,arm2:1,up:1,tuck:1,over:1,tuck2:1,loose:0};
+// Long enough for the end to finish just above the foot of the cross, whatever sizes were chosen.
+function practicePalmLength(size){const end=practicePalmFolds(size,PALM_DONE,60);return end.s0+end.w0-.7;}
+const palmWidth=(s,length)=>{const x=Math.max(0,s/length-.6)/.4;return .5*(1-.5*Math.pow(x,1.4))*Math.min(1,.12+(length-s)*.55);};
+// Where the point `s` along and `u` across the strip is. A point beyond a fold is carried by all folds before it.
+function palmPoint(folds,s,u){
+  let x=u,y=s,n=0,past=false;
+  for(let i=folds.length-1;i>=0;i--){
+    const f=folds[i],[du,ds]=f.d,far=x*du+(y-f.s)*ds-f.start;
+    if(!past&&far<=0)continue;
+    const along=-x*ds+(y-f.s)*du,arc=f.r*f.angle,on=past?f.angle:Math.min(f.angle,far/f.r),rest=past||far>arc?far-arc:0;
+    const depth=f.r-n*f.sign,sin=Math.sin(on),cos=Math.cos(on),out=f.start+depth*sin+rest*cos;
+    n=(f.r-depth*cos+rest*sin)*f.sign;
+    x=out*du-along*ds;y=f.s+out*ds+along*du;past=true;
+  }
+  return [x,y,n];
+}
+// The rows of points across the strip, close together where it bends and slanted along the corners.
+function practicePalmRows(folds,length){
+  const rows=[];
+  for(let q=0;q<length;q+=.5)rows.push(q);
+  const slants=folds.filter(f=>f.slant).map(f=>{const h=f.r*f.angle*Math.SQRT1_2+.02;return {s:f.s,k:f.slant,h,ramp:Math.max(.42,.5-h)};});
+  for(const f of folds){
+    const k=f.slant?Math.SQRT2:1,a=f.s+f.start*k,b=a+f.r*f.angle*k,many=f.angle>3.3?26:14;
+    for(let i=0;i<=many;i++)rows.push(a+(b-a)*i/many);
+  }
+  for(const c of slants)for(let i=0;i<=6;i++)rows.push(c.s-c.h-c.ramp*i/6,c.s+c.h+c.ramp*i/6);
+  const slant=q=>{for(const c of slants){const d=Math.abs(q-c.s);if(d<c.h+c.ramp)return c.k*(d<=c.h?1:1-(d-c.h)/c.ramp);}return 0;};
+  return [...rows.filter(q=>q>0&&q<length),0,length-.002].sort((p,q)=>p-q).map(q=>({q,slant:slant(q)}));
+}
+// All points of the strip, `across` to a row. `motion.back` bends the head of the cross out of the way.
+function practicePalmShape(size,motion,across=5,length=practicePalmLength(size)){
+  return palmLay(practicePalmFolds(size,motion,length),length,across,(motion.back||0)*1.3);
+}
+// The other half of the leaf, coming away from the tip down like the skin of a banana.
+function practicePalmPeel(length,p,across=5){
+  const r=1.1;
+  return palmLay({folds:p>0?[{s:length*(1-p),d:[-.22,.9755],start:0,r,angle:Math.PI*Math.min(1,p/.08),sign:1,slant:0}]:[]},length,across,0);
+}
+function palmLay(plan,length,across,back){
+  const rows=practicePalmRows(plan.folds,length),points=[],where=[],bend=.7;
+  for(const {q,slant} of rows)for(let i=0;i<across;i++){
+    const v=i/(across-1)*2-1,u=v*palmWidth(q,length),s=q+u*slant,p=palmPoint(plan.folds,s,u);
+    if(back>0&&s<plan.corner&&p[1]>plan.neck){
+      const far=p[1]-plan.neck,on=Math.min(back,far/bend),rest=Math.max(0,far-bend*back),depth=bend-p[2];
+      p[1]=plan.neck+depth*Math.sin(on)+rest*Math.cos(on);p[2]=bend-depth*Math.cos(on)+rest*Math.sin(on);
+    }
+    points.push(p);where.push([v,s]);
+  }
+  return {points,where,rows:rows.length,across,length};
+}
+
+// ---------- MG23: Did you know? ----------
+// Every question teaches one fact. Each was read in the source named in `ref` (see docs/SOURCES.md, round 72).
+// q: the question; a: the right answer; no: three wrong ones; fact: what the player takes home.
+const PRACTICE_TRIVIA=[
+  // The Mass
+  {id:'mass',topic:'mass',q:'The word “Mass” comes from a Latin word. What does it mean?',a:'Sending out',no:['Sitting down','Singing together','Looking up'],fact:'Mass ends with a sending, in Latin “missio”. We go out to do God’s will in our daily lives.',ref:'CCC 1332'},
+  {id:'eucharist',topic:'mass',q:'What does the word “Eucharist” mean first of all?',a:'Thanksgiving',no:['Meeting','Promise','Journey'],fact:'At Mass the Church thanks God the Father for everything he has done: for creating, saving and sanctifying us.',ref:'CCC 1360'},
+  {id:'amen',topic:'mass',q:'In Hebrew, “Amen” comes from the same root as which word?',a:'Believe',no:['Finish','Listen','Goodbye'],fact:'The root means solid, trustworthy and faithful. “Amen” says that God is faithful and that we trust him.',ref:'CCC 1062'},
+  {id:'alleluia',topic:'mass',q:'Which word is not sung at Mass during Lent?',a:'Alleluia',no:['Amen','Hosanna','Holy'],fact:'In Lent another verse is sung before the Gospel. The Alleluia comes back at the Easter Vigil.',ref:'GIRM 62; Universal Norms 28'},
+  {id:'kyrie',topic:'mass',q:'“Kyrie, eleison” is still sung in Latin Masses. Which language is it?',a:'Greek',no:['Latin','Hebrew','Italian'],fact:'It means “Lord, have mercy”. The Latin Mass took these Greek words over from the Christians of the East.',ref:'Catholic Encyclopedia, Kyrie Eleison'},
+  {id:'justin',topic:'mass',q:'When did St Justin explain the Mass to the Roman emperor?',a:'Around the year 155',no:['Around the year 655','Around the year 1155','Around the year 1555'],fact:'He described the readings, the prayers and Communion. The Mass has kept the same basic shape ever since.',ref:'CCC 1345'},
+  {id:'gloria',topic:'mass',q:'Whose song opens the Gloria: “Glory to God in the highest”?',a:'The angels’ at Bethlehem',no:['King David’s','The Three Kings’','Noah’s'],fact:'The angels praised God with these words on the night Jesus was born, and the shepherds heard them.',ref:'Luke 2:14'},
+  {id:'sanctus',topic:'mass',q:'Which prophet heard angels calling “Holy, holy, holy”?',a:'Isaiah',no:['Jonah','Elijah','Daniel'],fact:'He saw the seraphim round God’s throne. At every Mass we join in their song.',ref:'Isaiah 6:1-3'},
+  {id:'worthy',topic:'mass',q:'“Lord, I am not worthy that you should enter under my roof.” Who first said this to Jesus?',a:'A Roman centurion',no:['Zacchaeus','St Peter','Mary Magdalene'],fact:'He asked Jesus to heal his servant from far away. We pray in his words before Communion.',ref:'Matthew 8:8'},
+  {id:'lamb',topic:'mass',q:'Who first pointed to Jesus and called him the Lamb of God?',a:'St John the Baptist',no:['St Thomas','St Joseph','Pontius Pilate'],fact:'The Priest repeats “Behold the Lamb of God” when he shows us the Host before Communion.',ref:'John 1:29'},
+  {id:'boaz',topic:'mass',q:'“The Lord be with you!” Who greets his harvest workers like this in the Bible?',a:'Boaz',no:['Noah','Moses','Solomon'],fact:'Boaz says it in the Book of Ruth. The greeting we hear at Mass is more than two thousand years old.',ref:'Ruth 2:4'},
+  {id:'hosanna',topic:'mass',q:'What does “Hosanna” mean?',a:'Save us!',no:['Be quiet!','Good morning!','Come and eat!'],fact:'The crowds called it out when Jesus rode into Jerusalem. We sing it in the “Holy, Holy, Holy”.',ref:'CCC 559'},
+  {id:'water',topic:'mass',q:'What is mixed with the wine in the chalice?',a:'A little water',no:['A little salt','A little honey','A little oil'],fact:'It recalls the blood and water from the side of Jesus, and it stands for us, joined to him.',ref:'GIRM 142; Council of Trent, DH 1748'},
+  {id:'fast',topic:'mass',q:'For how long before Communion do we take no food?',a:'At least one hour',no:['At least five minutes','At least six hours','A whole day'],fact:'Water and medicine are always allowed. The old, the sick and those who care for them need not keep the hour.',ref:'Canon 919'},
+  {id:'breaking',topic:'mass',q:'What did the first Christians call the Mass?',a:'The Breaking of Bread',no:['The Long Prayer','The Sunday School','The Quiet Hour'],fact:'Jesus broke bread at the Last Supper. All who share the one broken Bread become one body in him.',ref:'CCC 1329'},
+  {id:'yeast',topic:'mass',q:'In the Latin Church, what is never in the bread for Mass?',a:'Yeast',no:['Water','Wheat','Flour'],fact:'The bread is made only from wheat, and it is unleavened: an ancient tradition of the Latin Church.',ref:'GIRM 320'},
+  {id:'gospel',topic:'mass',q:'When the Gospel is read at Mass, who is speaking to us?',a:'Christ himself',no:['St Paul','The Pope','Moses'],fact:'Christ is present in his word. That is why we stand up to welcome him with the Alleluia.',ref:'GIRM 29, 62'},
+  {id:'knee',topic:'mass',q:'Which knee touches the ground when you genuflect?',a:'The right knee',no:['The left knee','Both knees','Neither knee'],fact:'Going down on the right knee is a sign of adoration. We do it for Jesus in the Blessed Sacrament.',ref:'GIRM 274'},
+  {id:'chant',topic:'mass',q:'Which kind of singing has pride of place in the Roman liturgy?',a:'Gregorian chant',no:['Christmas carols','Opera','Brass band music'],fact:'It belongs to the Roman liturgy in a special way. Other sacred music is welcome too, if it helps us to pray.',ref:'GIRM 41'},
+  // In the church
+  {id:'cathedral',topic:'church',q:'A cathedral is named after something inside it. What?',a:'The Bishop’s chair',no:['The biggest bell','The high altar','The font'],fact:'The chair is called the “cathedra”. It is a sign that the Bishop teaches and leads his people.',ref:'Benedict XVI, 22 February 2006'},
+  {id:'lateran',topic:'church',q:'Which church is the Pope’s own cathedral?',a:'St John Lateran',no:['St Peter’s Basilica','The Sistine Chapel','St Mary Major'],fact:'It is the cathedral of Rome, dedicated in the fourth century, and is called the mother of all churches.',ref:'Leo XIV, 9 November 2025'},
+  {id:'altar',topic:'church',q:'The altar in a church is a sign of someone. Who?',a:'Christ',no:['Abraham','Moses','St Peter'],fact:'A fixed altar is a sign of Christ Jesus, the living stone. The Priest and the Deacon greet it with a kiss.',ref:'GIRM 49, 298'},
+  {id:'relics',topic:'church',q:'What may be placed under an altar when it is dedicated?',a:'Relics of Saints',no:['Gold coins','A Bible','Blessed palms'],fact:'It is an old custom that the Church keeps. She must first be sure that the relics are real.',ref:'GIRM 302'},
+  {id:'lamp',topic:'church',q:'A lamp burns beside the tabernacle. What does it tell you?',a:'Jesus is present there',no:['Mass starts soon','The church is open','Today is a feast'],fact:'The lamp burns all the time to show and honour the presence of Christ in the Blessed Sacrament.',ref:'Canon 940; GIRM 316'},
+  {id:'incense',topic:'church',q:'In the Psalms, what is like incense rising to God?',a:'Our prayer',no:['The morning mist','The smoke of a battle','A flying bird'],fact:'“Let my prayer rise before you like incense.” At Mass it is a sign of reverence and of prayer.',ref:'Psalm 141:2; GIRM 276'},
+  {id:'ambo',topic:'church',q:'What is the place called where the readings are proclaimed?',a:'The ambo',no:['The font','The credence table','The sacristy'],fact:'The readings and the psalm are proclaimed there, and at the Easter Vigil the Exsultet, the Easter Proclamation.',ref:'GIRM 309'},
+  // Vestments
+  {id:'rose',topic:'vestments',q:'On how many Sundays of the year may the Priest wear rose?',a:'Two',no:['One','Four','Ten'],fact:'Gaudete Sunday in Advent and Laetare Sunday in Lent, two joyful Sundays in quieter seasons.',ref:'GIRM 346'},
+  {id:'red',topic:'vestments',q:'Which colour is worn at Mass on Pentecost Sunday?',a:'Red',no:['Green','Violet','White'],fact:'Red is also worn on Palm Sunday, on Good Friday and on the feasts of martyrs.',ref:'GIRM 346'},
+  {id:'dalmatic',topic:'vestments',q:'What is the Deacon’s own vestment called?',a:'The dalmatic',no:['The chasuble','The mitre','The humeral veil'],fact:'He wears it over the alb and the stole. The Priest wears a chasuble.',ref:'GIRM 337-338'},
+  {id:'stole',topic:'vestments',q:'How does a Deacon wear his stole?',a:'Across, from his left shoulder',no:['Hanging straight down in front','Tied round his waist','Folded over his arm'],fact:'It crosses his chest to the right side. A Priest’s stole hangs straight down in front.',ref:'GIRM 340'},
+  {id:'alb',topic:'vestments',q:'Which garment do Bishop, Priest and Deacon all wear under their vestments at Mass?',a:'The alb',no:['The cope','The mitre','The surplice'],fact:'The alb is the garment shared by ministers of every rank. A cincture may tie it at the waist.',ref:'GIRM 336'},
+  {id:'garment',topic:'vestments',q:'What does the white garment at a Baptism show?',a:'We have put on Christ',no:['We are visitors','We are very clean','We are getting married'],fact:'The newly baptised has risen with Christ. The candle, lit from the Easter candle, shows that Christ is our light.',ref:'CCC 1243'},
+  // The Church's year
+  {id:'easter',topic:'year',q:'How does the Church know when Easter is?',a:'From a full moon',no:['It is always in April','The Pope picks a day','100 days after Christmas'],fact:'It is the Sunday after the first full moon following the March equinox. The Council of Nicaea agreed on this in 325.',ref:'CCC 1170'},
+  {id:'fifty',topic:'year',q:'How long does the season of Easter last?',a:'Fifty days',no:['One day','Eight days','Twelve days'],fact:'From Easter Sunday to Pentecost, the Church celebrates as if it were one single “great Sunday”.',ref:'Universal Norms 22'},
+  {id:'newyear',topic:'year',q:'On which day does the Church’s year begin?',a:'First Sunday of Advent',no:['1 January','Easter Sunday','Ash Wednesday'],fact:'It is the Sunday on or nearest to 30 November, so the Church’s new year starts before Christmas.',ref:'Universal Norms 40; Benedict XVI, 29 November 2008'},
+  {id:'friday',topic:'year',q:'On which of these days is Mass not celebrated?',a:'Good Friday',no:['Ash Wednesday','Christmas Eve','All Souls’ Day'],fact:'By ancient tradition the Church remembers the Lord’s Passion instead, with readings, the Cross and Communion.',ref:'Paschale Solemnitatis 59'},
+  {id:'vigil',topic:'year',q:'Which celebration is called the mother of all vigils?',a:'The Easter Vigil',no:['Midnight Mass','New Year’s Eve','The Vigil of Pentecost'],fact:'It begins after nightfall and ends before dawn, on the holy night when the Lord rose.',ref:'Universal Norms 21'},
+  {id:'cycle',topic:'year',q:'Sunday Gospels follow Years A, B and C. Which Gospel belongs to Year A?',a:'Matthew',no:['Mark','Luke','John'],fact:'Mark belongs to Year B and Luke to Year C. In Year B, some Sundays turn to John to hear about the Bread of Life.',ref:'Homiletic Directory 140-144'},
+  {id:'ashes',topic:'year',q:'What are the ashes of Ash Wednesday made from?',a:'Last year’s blessed palms',no:['Old candles','Burnt incense','Old hymn books'],fact:'Olive or other branches blessed the year before are burnt. The joy of Palm Sunday becomes a sign of penance.',ref:'Roman Missal, Ash Wednesday'},
+  {id:'birthday',topic:'year',q:'The Church celebrates the birth of Jesus, of Mary and of which other Saint?',a:'St John the Baptist',no:['St Peter','St Joseph','St Paul'],fact:'His birthday is on 24 June. Other Saints are usually remembered on the day they died.',ref:'Directory on Popular Piety 225'},
+  {id:'gaudete',topic:'year',q:'The third Sunday of Advent is called “Gaudete”. What does it mean?',a:'Rejoice',no:['Hurry','Be silent','Light a candle'],fact:'It is the first word of the Entrance Antiphon in Latin: “Rejoice in the Lord always”. Christmas is near!',ref:'Catholic Encyclopedia, Gaudete Sunday'},
+  {id:'sunday',topic:'year',q:'Why is Sunday the Lord’s Day?',a:'Jesus rose on that day',no:['Jesus was baptised on it','Moses chose it','The Romans rested on it'],fact:'Christ rose on the first day of the week, and Christians have met on that day since the Apostles.',ref:'CCC 1166'},
+  // Saints and people
+  {id:'stephen',topic:'people',q:'Who was the first Christian martyr?',a:'St Stephen',no:['St Peter','St Paul','St George'],fact:'He prayed for the people who were stoning him. His feast is on 26 December, the day after Christmas.',ref:'Acts 7:59-60; Roman Martyrology, 26 December'},
+  {id:'tarcisius',topic:'people',q:'Who is the patron Saint of altar servers?',a:'St Tarcisius',no:['St Christopher','St Valentine','St Nicholas'],fact:'He was a boy in Rome in the third century. He died rather than give up the Eucharist he was carrying to others.',ref:'Benedict XVI, 4 August 2010'},
+  {id:'greccio',topic:'people',q:'Who set up the famous living crib at Greccio in 1223?',a:'St Francis of Assisi',no:['St Nicholas','St Benedict','St Patrick'],fact:'There was a manger full of hay, with a real ox and a donkey. There were no statues at all.',ref:'Admirabile signum 2'},
+  {id:'cecilia',topic:'people',q:'Which Saint is honoured as the patron of music?',a:'St Cecilia',no:['St Agnes','St Monica','St Lucy'],fact:'She was a young martyr of Rome. Her day is 22 November.',ref:'St John Paul II, 22 November 2003'},
+  {id:'servant',topic:'people',q:'What did Pope St Gregory the Great like to call himself?',a:'Servant of the servants of God',no:['King of kings','Prince of Rome','Lord of the Church'],fact:'He thought that a Bishop should be humble above all, as God was humble when he became our servant in Christ.',ref:'Benedict XVI, 4 June 2008'},
+  {id:'matthias',topic:'people',q:'Who took the place of Judas among the twelve Apostles?',a:'St Matthias',no:['St Luke','St Stephen','St Timothy'],fact:'The Apostles prayed and then drew lots, and the lot fell on Matthias.',ref:'Acts 1:26'},
+  {id:'antioch',topic:'people',q:'Where were the followers of Jesus first called Christians?',a:'Antioch',no:['Rome','Bethlehem','Nazareth'],fact:'Antioch was a great city in the east of the Roman Empire. Barnabas and Paul taught there.',ref:'Acts 11:26'},
+  {id:'aquinas',topic:'people',q:'Who wrote the texts for the feast of Corpus Christi?',a:'St Thomas Aquinas',no:['St Francis of Assisi','St Patrick','St Peter'],fact:'Pope Urban IV asked him to when he began the feast in 1264. They are still used today.',ref:'Benedict XVI, 17 November 2010'},
+  {id:'daswa',topic:'people',q:'Which South African headmaster was declared Blessed in 2015?',a:'Benedict Daswa',no:['Isidore Bakanja','Charles Lwanga','Cyprian Tansi'],fact:'This father of eight was killed in 1990 for his faith, after he refused to give money for witchcraft.',ref:'Decree on his martyrdom, 2015; Pope Francis, 13 September 2015'},
+  // The Bible and prayer
+  {id:'books',topic:'bible',q:'How many books are in the Catholic Bible?',a:'73',no:['12','50','100'],fact:'There are 46 in the Old Testament and 27 in the New. The Bible is a whole library!',ref:'CCC 120'},
+  {id:'psalm',topic:'bible',q:'How many verses are in the shortest psalm?',a:'Two',no:['Seven','Ten','Twelve'],fact:'Psalm 117 calls all the nations to praise the Lord, because his love is strong and he is faithful for ever.',ref:'Psalm 117'},
+  {id:'jerome',topic:'bible',q:'“Ignorance of the Scriptures is ignorance of Christ.” Which Saint said this?',a:'St Jerome',no:['St Christopher','St George','St Tarcisius'],fact:'He gave his life to translating and explaining the Bible. If you want to know Jesus, open it and read!',ref:'CCC 133'},
+  {id:'hailmary',topic:'bible',q:'Who spoke the first words of the Hail Mary?',a:'The angel Gabriel',no:['St Joseph','St John','A shepherd'],fact:'The next words are Elizabeth’s: “Blessed are you among women”. So the prayer begins with the Gospel.',ref:'Luke 1:28, 42; CCC 2676'},
+  {id:'emmaus',topic:'bible',q:'How did two disciples at Emmaus recognise the risen Jesus?',a:'When he broke bread',no:['By his clothes','By his footprints','By a bright star'],fact:'He had walked with them and explained the Scriptures. Then he took bread, blessed it and broke it, as at Mass.',ref:'Luke 24:30-35'},
+  {id:'melchizedek',topic:'bible',q:'Which king and priest brought out bread and wine for Abraham?',a:'Melchizedek',no:['David','Solomon','Herod'],fact:'The Church sees in his gift a sign of the Mass. He is named in the First Eucharistic Prayer.',ref:'Genesis 14:18; CCC 1333'},
+  {id:'peace',topic:'bible',q:'What did the risen Jesus say first to his frightened disciples behind locked doors?',a:'Peace be with you',no:['Follow me','Cast your nets','Why did you run?'],fact:'At Mass the Priest wishes us the same peace of the Lord before Communion.',ref:'John 20:19'}
+];
+const PRACTICE_TRIVIA_TOPICS={mass:'The Mass',church:'In the church',vestments:'Vestments',year:'The Church’s year',people:'Saints and people',bible:'The Bible'};
+const PRACTICE_TRIVIA_PLAYERS=[['Red','#c8433a'],['Blue','#2b62c0'],['Green','#2f8a50'],['Gold','#d49117'],['Purple','#7b4bb3'],['Pink','#d9628f']];
+const PRACTICE_TRIVIA_SECONDS=30;
+// Ten questions alone; together everybody has the same number, and nobody waits too long.
+const practiceTriviaTurns=players=>players<2?10:players<5?5:4;
+// The questions of one round. Those in `seen` (the ones played longest ago first) come only when the others have
+// run out, and the topics take turns.
+function practiceTriviaRound(seed,players=1,seen=[]){
+  if(!Number.isInteger(players)||players<1||players>PRACTICE_TRIVIA_PLAYERS.length)throw new RangeError('Invalid number of players');
+  const random=seededRandom(seed+'|trivia'),count=players*practiceTriviaTurns(players);
+  const mixed=shuffled(PRACTICE_TRIVIA,random),fresh=mixed.filter(q=>!seen.includes(q.id));
+  const old=mixed.filter(q=>seen.includes(q.id)).sort((a,b)=>seen.indexOf(a.id)-seen.indexOf(b.id));
+  const byTopic=list=>{
+    const piles=shuffled(Object.keys(PRACTICE_TRIVIA_TOPICS),random).map(topic=>list.filter(q=>q.topic===topic)),out=[];
+    for(let i=0;out.length<list.length;i++)for(const pile of piles)if(pile[i])out.push(pile[i]);
+    return out;
+  };
+  const list=[...byTopic(fresh).slice(0,count),...old].slice(0,count);
+  return list.map((item,i)=>{
+    const [first,second,third]=shuffled(item.no,random);
+    return {...item,player:i%players,turn:Math.floor(i/players),choices:shuffled([item.a,first,second,third],random),
+      // What stays when the hint takes two wrong answers away.
+      hint:[item.a,first]};
+  });
+}
+// Keeps the newest at the end. A few always stay out of it, so that a round can be filled.
+function practiceTriviaSeen(seen,ids){
+  const known=new Set(PRACTICE_TRIVIA.map(q=>q.id)),old=(Array.isArray(seen)?seen:[]).filter(id=>known.has(id)&&!ids.includes(id));
+  return [...new Set([...old,...ids])];
+}
+// answers: one {choice, hinted} for each question; a choice of '' means that the time ran out. Together, a right
+// answer earns two points, and one with a hint earns one. Alone, a hint is free.
+function practiceTriviaResult(round,answers,players=1){
+  const details=round.map((q,i)=>{
+    const correct=answers[i]?.choice===q.a;
+    return {correct,player:q.player,points:correct?players>1&&answers[i].hinted?1:2:0,text:q.q.replace(/[.?]$/,'?')+' '+q.a+'. '+q.fact,ref:q.ref};
+  });
+  const board=PRACTICE_TRIVIA_PLAYERS.slice(0,players).map(([name,colour],player)=>{
+    const mine=details.filter(d=>d.player===player);
+    return {name,colour,player,points:mine.reduce((sum,d)=>sum+d.points,0),correct:mine.filter(d=>d.correct).length,total:mine.length};
+  }).sort((a,b)=>b.points-a.points||a.player-b.player);
+  const best=board.filter(p=>p.points===board[0].points),names=best.map(p=>p.name);
+  const title=players<2?'':!board[0].points?'Nobody scored this time':best.length===players?'It is a draw!'
+    :best.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]+' win!':names[0]+' wins!';
+  return {correct:details.filter(d=>d.correct).length,total:details.length,details,board,title};
+}
+
+// ---------- MG25: Dress the altar servers ----------
+// What can be out of order, where it is seen, and the steps that put it right.
+const PRACTICE_DRESS_FAULTS={
+  alb:{place:'alb',name:'The alb is not on yet',steps:['alb'],why:'The alb goes on over everyday clothes.',ref:'GIRM 119, 336'},
+  neck:{place:'neck',name:'Everyday clothes show at the neck',steps:['neck'],why:'Everyday clothes should not show at the neck of the alb. Where they do, an amice is worn.',ref:'GIRM 336'},
+  twist:{place:'alb',name:'The alb sits crooked',steps:['twist'],why:'The alb hangs evenly all round.'},
+  sleeve:{place:'sleeves',name:'One sleeve is pushed up',steps:['sleeve'],why:'Both sleeves reach the wrists.'},
+  tie:{place:'cincture',name:'The cincture is not tied',steps:['middle','fold','round','thread','snug','side'],why:'The alb is tied at the waist with a cincture, unless it is made to fit without one.',ref:'GIRM 119, 336'},
+  loose:{place:'cincture',name:'The cincture is loose',steps:['snug'],why:'So the cincture does not slip down during Mass.'},
+  side:{place:'cincture',name:'The knot is in the wrong place',steps:['side'],why:'The tassels hang at one side, and at the same side for everyone.'},
+  long:{place:'hem',name:'The alb is too long',steps:['long'],why:'The hem ends just above the shoes, so that nobody trips on the steps.'},
+  hair:{place:'hair',name:'Long hair hangs loose',steps:['gather','band'],why:'Long hair is tied back. It stays clear of the candles and out of the eyes.'}
+};
+const PRACTICE_DRESS_PLACES=[['hair','Hair','neat'],['neck','Neck','neat'],['alb','Alb','straight'],['sleeves','Sleeves','even'],['cincture','Cincture','well tied'],['hem','Hem','just right']];
+// The cincture is doubled and tied with a girth hitch, as servers commonly do.
+const PRACTICE_DRESS_TIE=[
+  {id:'middle',move:'Make the tassels level',task:'Make the two tassels level.',detail:'The cord hangs over the hand. Pull one end: when both hang level, the hand holds the middle.'},
+  {id:'fold',move:'Fold the loop over',task:'Fold the loop down over the cord.',detail:'That makes two small loops, side by side.'},
+  {id:'round',move:'Take the tassels round the waist',task:'Take the tassels round the waist.',detail:'The loops stay in front. The tassels go round the back and come to the front again.'},
+  {id:'thread',move:'Pass the tassels through the loops',task:'Pass both tassels through the two loops.',detail:''},
+  {id:'snug',move:'Pull it snug',task:'Pull the tassels until the cincture sits snug.',detail:'It should not slip, and it should not pinch.'},
+  {id:'side',move:'Slide the knot to the side',task:'Slide the knot to the side.',detail:'The tassels hang beside the leg, not in the middle.'}
+];
+// Steps with a right measure. right: what counts as right; below and above: what is said otherwise.
+const PRACTICE_DRESS_MEASURE={
+  middle:{range:[-.3,.3],right:[-.035,.035],below:'The tassel on the left hangs lower.',above:'The tassel on the right hangs lower.',words:['Left is lower','Level','Right is lower'],good:'Level. The hand holds the middle of the cord.'},
+  twist:{range:[-.9,.9],right:[-.09,.09],below:'A little more to the right.',above:'A little more to the left.',words:['Too far left','Straight','Too far right'],good:'Straight, from the chin to the hem.'},
+  snug:{range:[.2,1.3],right:[.85,1.04],below:'Still loose. It would slip down during Mass.',above:'That pinches. Let it out a little.',words:['Loose','Snug','Too tight'],good:'Snug, and still easy to breathe.'},
+  side:{range:[-1.3,1.3],right:[.45,.85],below:'A little more to the side.',above:'That is too far round.',words:['Not yet','At the side','Too far'],good:'The knot is at the side, and the tassels hang beside the leg.'},
+  long:{range:[-.1,1.7],right:[.82,1.16],below:'The hem still reaches the shoes.',above:'Now it is too short.',words:['Too long','Just right','Too short'],good:'The extra cloth falls over the cincture.'}
+};
+const PRACTICE_DRESS_NAMES=['Thandi','Liam','Naledi','Daniel','Grace','Sipho','Amahle','Peter','Zinhle','Joseph','Lerato','Michael'];
+// Four servers: one in everyday clothes, one with the cincture in the hand, one untidy and one who is ready.
+// Somebody always has long hair that hangs loose. The one who still has to dress stands at the end, beside the alb.
+function practiceDressRound(seed){
+  const random=seededRandom(seed+'|dress'),names=shuffled(PRACTICE_DRESS_NAMES,random),pick=list=>list[Math.floor(random()*list.length)];
+  const lists=[['alb','twist','tie'],['tie',pick(['sleeve','neck'])],[pick(['loose','side']),'long'],[]];
+  const loose=Math.floor(random()*3);lists[loose].push('hair');
+  const servers=lists.map((faults,i)=>{
+    const sign=random()<.5?-1:1;
+    return {name:names[i],faults,long:i===loose||i===3&&random()<.6,sex:random()<.5?'female':'male',size:.8+random()*.13,arm:sign,
+      start:{middle:-sign*(.11+random()*.12),twist:sign*(.38+random()*.2),snug:.35+random()*.12,side:-(.15+random()*.5),long:0}};
+  });
+  return [...shuffled(servers.slice(1),random),servers[0]];
+}
+// Is it right? at: -1 not far enough, 0 right, 1 too far.
+function practiceDressJudge(step,value){
+  const m=PRACTICE_DRESS_MEASURE[step],at=value<m.right[0]-1e-9?-1:value>m.right[1]+1e-9?1:0;
+  return {right:!at,at,word:m.words[at+1],said:at<0?m.below:at>0?m.above:m.good};
+}
+// What can be put right at a place now. The hem is measured only once the cincture is tied, and nothing before the alb is on.
+function practiceDressAt(faults,place){
+  const here=faults.find(f=>PRACTICE_DRESS_FAULTS[f].place===place);
+  if(faults.includes('alb')&&place!=='alb'&&place!=='hair')return {wait:'First the alb.'};
+  if(here==='long'&&faults.some(f=>f==='tie'||f==='loose'))return {wait:'First the cincture, then the hem.'};
+  return here?{fault:here}:{};
+}
+// Without hints the player says what comes next in tying: the right step among three.
+function practiceDressChoices(step,seed){
+  const random=seededRandom(seed+'|tie|'+step),others=shuffled(PRACTICE_DRESS_TIE.filter(s=>s.id!==step),random).slice(0,2);
+  return shuffled([PRACTICE_DRESS_TIE.find(s=>s.id===step),...others],random).map(s=>s.id);
+}
+function practiceDressResult(marks){
+  return {correct:marks.filter(m=>m.correct).length,total:marks.length,details:marks};
+}
+// The cincture as two strands, each a line of points from the middle of the cord to its tassel, in the figure's own
+// space (metres, the figure faces +z; angle 0 is the front, a quarter turn is its left side).
+// m: {off: how far the middle is from the hand, fold 0..1, at: 0 in the hand .. 1 at the waist, round 0..1, thread 0..1,
+// snug 0..1.3, side: the angle of the knot}. shape: {y: height of the waist, half: half the length of the cord,
+// hold: the hand, waist(angle), robe(angle, y): how far out the alb is}.
+// The cord keeps its length in every state: what the loops and the waist do not need hangs down.
+function practiceDressCord(m,shape){
+  const mix=(a,b,k)=>a+(b-a)*k,smooth=k=>{k=Math.max(0,Math.min(1,k));return k*k*(3-2*k);},TAU=Math.PI*2;
+  const snug=Math.min(1,m.snug),pinch=Math.max(0,m.snug-1),slack=.028*(1-snug)-.03*pinch,yw=shape.y-.05*(1-snug)*smooth(m.round);
+  const H=mix(.2,.105,smooth(snug)),phi=m.side,r=a=>shape.waist(a)+.012+slack,near=r(phi);
+  const at=smooth(m.at),turn=Math.PI/2*smooth(m.round/.12),c=Math.cos(turn),s=Math.sin(turn);
+  const face=phi*at,side=[Math.cos(face),0,-Math.sin(face)],out=[Math.sin(face),0,Math.cos(face)];
+  const C=[mix(shape.hold[0],Math.sin(phi)*near,at),mix(shape.hold[1],yw,at),mix(shape.hold[2],Math.cos(phi)*near,at)+.12*Math.sin(Math.PI*at)];
+  // u: away from where the strands leave; v: across; n: towards the viewer.
+  const place=(u,v,n)=>[0,1,2].map(i=>C[i]+side[i]*(u*s+v*c)+out[i]*n+(i===1?u*c-v*s:0));
+  const BIGHT=[[1,0],[.985,.012],[.94,.024],[.86,.033],[.75,.038],[.62,.04],[.5,.04],[.36,.037],[.2,.028],[.08,.016],[0,.011]];
+  const gap=mix(.032,.014,smooth(snug)),fold=Math.PI*Math.max(0,Math.min(1,m.fold));
+  const wide=mix(1,.62,smooth(snug)),reach=(H/2+.045)/near,wrap=m.round*(TAU-reach);
+  const lay=(a,y,more=0)=>{const k=shape.robe(a,y)+.012+more;return [Math.sin(a)*k,Math.max(.014,y),Math.cos(a)*k];};
+  return [-1,1].map(k=>{
+    const line=BIGHT.map(([q,v])=>{
+      const u=q*H;if(u<=H/2)return place(u,k*v*wide,0);
+      const d=u-H/2;return place(H/2+d*Math.cos(fold),k*v*wide,Math.sin(fold)*d+gap*smooth(m.fold)*smooth(d/(H*.16)));
+    });
+    // Round the waist, away from the loops.
+    const steps=Math.ceil(wrap/.09);
+    for(let i=1;i<=steps;i++){const a=phi-wrap*i/steps,q=r(a)+.002*k;line.push([Math.sin(a)*q,yw-k*.007,Math.cos(a)*q]);}
+    let long=0;for(let i=1;i<line.length;i++)long+=Math.hypot(...line[i].map((v,j)=>v-line[i-1][j]));
+    const whole=shape.half+k*m.off,tail=Math.max(.02,shape.half-long),end=line[line.length-1];
+    // Straight down from the hand; at the waist it lies on the alb. What is too long lies on the floor.
+    const from=phi-wrap,bend=tail*(1-smooth(m.thread)),low=Math.max(.014,end[1]-bend),lies=smooth(m.round/.3);
+    const down=y=>{const p=lay(from,y,.004);return [mix(end[0]+k*.004,p[0],lies),p[1],mix(end[2]+.004,p[2],lies)];};
+    for(let i=1;i<=12;i++)line.push(down(mix(end[1],low,i/12)));
+    if(m.thread<=0){const p=line[line.length-1],a=mix(k*.4,from,lies);line.push([p[0]+Math.sin(a)*2,.014,p[2]+Math.cos(a)*2]);}
+    else{
+      // Up again beside the loops, through both of them and down: the less hangs in the bend, the further it is through.
+      const up=phi+(H/2+.018)/near,mid=phi+(H*.27+k*.006)/near;
+      const over=(a,y,n)=>{const q=near+n;return [Math.sin(a)*q,yw+y,Math.cos(a)*q];};
+      for(let i=0;i<=12;i++)line.push(lay(up,mix(low,yw,i/12),.03+.012*Math.sin(Math.PI*i/12)));
+      line.push(over(mix(up,mid,.35),.05,.034),over(mid,.062,.026),over(mid,.03,gap*.5),over(mid,0,gap*.5),over(mid,-.035,gap*.5+.004));
+      for(let y=yw-.07;y>.02;y-=.05)line.push(lay(mid,y,.004+.006*k));
+      const last=lay(mid,.014,1);line.push(last);
+    }
+    return dressEven(line,whole,150);
+  });
+}
+// The first `length` metres of a line, as `count` points at even distances, with its corners rounded.
+function dressEven(line,length,count){
+  const out=[line[0].slice()],step=length/(count-1);
+  let i=1,from=line[0],need=step;
+  while(out.length<count&&i<line.length){
+    const to=line[i],d=Math.hypot(to[0]-from[0],to[1]-from[1],to[2]-from[2]);
+    if(d<need){need-=d;from=to;i++;continue;}
+    from=from.map((v,j)=>v+(to[j]-v)*need/d);out.push(from.slice());need=step;
+  }
+  while(out.length<count)out.push(out[out.length-1].slice());
+  for(let pass=0;pass<4;pass++)for(let j=0;j<3;j++){
+    let before=out[0][j];
+    for(let n=1;n<count-1;n++){const here=out[n][j];out[n][j]=here*.5+(before+out[n+1][j])*.25;before=here;}
+  }
+  return out;
+}
 function practiceStars(correct,total){
   const percent=total>0?correct/total*100:0;
   return percent>=THREE_STAR_PERCENT?3:percent>=TWO_STAR_PERCENT?2:1;
@@ -2246,6 +3645,193 @@ function recordPractice(raw,id,stars){
   result.games[id]={completed:Math.min(Number.MAX_SAFE_INTEGER,(previous?.completed||0)+1),
     stars:Math.max(previous?.stars||0,stars)};
   return result;
+}
+
+// ---------- MG24: Parish charades ----------
+// A party game for one phone held on the forehead: the others explain or act the word, the holder guesses. Every
+// card is a word and a short line that helps whoever explains it (the hint). Only everyday things and Bible stories
+// are acted, never the sacraments, the consecration or the Passion.
+const PRACTICE_PARTY_PACKS=[
+  {id:'church',name:'In the church',icon:'church',colour:'#1d5a45',about:'Objects and places',cards:[
+    ['Altar','The table where Mass is offered'],['Ambo','The readings are proclaimed here'],
+    ['Tabernacle','The Blessed Sacrament is kept in it'],['Sanctuary lamp','Its light shows that Christ is present'],
+    ['Chalice','It holds the wine that becomes the Blood of Christ'],['Paten','The plate for the large host'],
+    ['Ciborium','A vessel with a lid, for the people\u2019s hosts'],['Cruets','Two small jugs, water and wine'],
+    ['Corporal','A square cloth laid on the altar'],['Purificator','The small cloth that dries the chalice'],
+    ['Pall','A stiff square that covers the chalice'],['Thurible','It swings and smokes'],
+    ['Incense','Grains that make fragrant smoke'],['Holy water','You bless yourself with it at the door'],
+    ['Baptismal font','Where babies become children of God'],['Easter Candle','Tall, lit from the new fire each year'],
+    ['Crucifix','A cross with the figure of Jesus'],['Monstrance','It shows the Host for adoration'],
+    ['Roman Missal','The big book of the prayers of Mass'],['Lectionary','The book of the readings'],
+    ['Collection basket','It goes from bench to bench'],['Altar bell','A server rings it'],
+    ['Bell tower','You hear it all over town'],['Pew','You sit on it, with everybody else'],
+    ['Kneeler','Soft for the knees, loud when it drops'],['Confessional','Where you tell your sins to a priest'],
+    ['Sacristy','The room where the Priest vests'],['Stained-glass window','Bible stories in coloured light'],
+    ['Stations of the Cross','Fourteen pictures along the walls'],['Organ','Music with pipes and pedals'],
+    ['Hymn book','Number 214, all the verses'],['Rosary beads','Five decades on a string'],
+    ['Alb','The long white robe'],['Stole','A long band round the Priest\u2019s neck'],
+    ['Chasuble','The outer vestment, in the colour of the day'],['Mitre','The Bishop\u2019s tall hat']]},
+  {id:'people',name:'Who is it?',icon:'person',colour:'#234f8f',about:'People who serve the Church',cards:[
+    ['Pope','The Bishop of Rome'],['Bishop','He leads a diocese'],['Cardinal','He may help to choose a pope'],
+    ['Priest','He celebrates Mass'],['Deacon','He proclaims the Gospel at Mass'],
+    ['Altar server','Carries the cross, the candles and the book'],['Thurifer','The server with the incense'],
+    ['Reader','Proclaims the first reading'],['Sacristan','Gets everything ready before Mass'],
+    ['Organist','Plays with hands and feet'],['Choir','They sing together'],['Usher','Welcomes you and shows you a seat'],
+    ['Master of ceremonies','Keeps a big celebration in order'],['Catechist','Teaches the faith'],
+    ['Godparent','Stands beside you at your Baptism'],['Nun','A sister who lives in a convent'],
+    ['Monk','He lives and prays in a monastery'],['Hermit','Lives alone to pray'],
+    ['Missionary','Takes the Gospel to far places'],['Seminarian','He is studying to be a priest'],
+    ['Parish secretary','Answers the phone and knows everybody'],['Bride','Often dressed in white'],
+    ['Baby at a baptism','May cry when the water comes'],['Pilgrim','On a long journey to a holy place'],
+    ['Bell-ringer','Pulls the rope'],['Flower arranger','Makes the church beautiful'],
+    ['Swiss Guard','A soldier at the Vatican in a striped uniform'],['Apostle','One of twelve sent by Jesus'],
+    ['Prophet','Speaks in God\u2019s name'],['Martyr','Died for the faith'],['Guardian angel','Watches over you'],
+    ['Hospital chaplain','Visits the sick']]},
+  {id:'mass',name:'At Mass',icon:'book',colour:'#7b2334',about:'Prayers and moments',cards:[
+    ['Entrance procession','They walk up the aisle while we sing'],['Sign of the Cross','Forehead, chest, left shoulder, right'],
+    ['I confess','\u201CThrough my fault\u201D'],['Lord, have mercy','Kyrie, eleison'],
+    ['Gloria','The angels\u2019 song, left out in Lent'],['Collect','The prayer after \u201CLet us pray\u201D, before the readings'],
+    ['First reading','Most often from the Old Testament'],['Psalm','We sing or say the response'],
+    ['Alleluia','Not sung in Lent'],['Gospel','We stand up to hear it'],['Homily','The Priest explains the readings'],
+    ['Creed','\u201CI believe in one God\u201D'],['Prayer of the Faithful','After the Creed, we ask God for what the world needs'],
+    ['Collection','Out come the coins and the notes'],['Presentation of the Gifts','People bring up the bread and wine'],
+    ['Washing of hands','A server pours the water'],['Holy, Holy, Holy','\u201CHeaven and earth are full of your glory\u201D'],
+    ['Eucharistic Prayer','The heart of Mass, at the altar'],['Mystery of faith','\u201CWe proclaim your Death, O Lord\u201D'],
+    ['Our Father','The prayer Jesus taught us'],['Sign of peace','We turn to the people near us'],
+    ['Lamb of God','Sung while the Host is broken'],['Holy Communion','We come up in a line to receive'],
+    ['Silence','Nobody says a word'],['Blessing','Just before we go'],['Dismissal','\u201CGo in peace\u201D'],
+    ['Announcements','Tea after Mass, and whose car is blocking the gate'],['Amen','It means: so be it'],
+    ['Genuflection','Down on the right knee'],['Incensing the altar','Smoke all the way round']]},
+  {id:'saints',name:'Saints',icon:'star',colour:'#8a5a12',about:'Friends of God',cards:[
+    ['St Peter','Fisherman, first pope, holds the keys'],['St Paul','Fell to the ground on the way to Damascus'],
+    ['St Joseph','A carpenter, husband of Mary'],['St Mary Magdalene','First to see the risen Jesus, in the garden'],
+    ['St Francis of Assisi','Preached to the birds'],['St Clare','A friend of Francis, she founded the Poor Clares'],
+    ['St Anthony of Padua','Ask him when you lose your keys'],['St Patrick','Ireland, and a shamrock'],
+    ['St George','The one with the dragon'],['St Nicholas','A bishop, and the first Father Christmas'],
+    ['St Joan of Arc','A French girl in armour'],['St Christopher','Carried a child over a river'],
+    ['St Cecilia','Patron of musicians'],['St Lucy','Pray to her for your eyes'],
+    ['St Stephen','The first martyr; his day is 26 December'],['St Lawrence','Roasted on a gridiron, and he joked about it'],
+    ['St Augustine','A bishop in Africa who wrote his Confessions'],['St Monica','Prayed for years for her son Augustine'],
+    ['St Benedict','Wrote the Rule for monks'],['St Martin of Tours','Cut his cloak in half for a beggar'],
+    ['St Bernadette','Saw Our Lady at Lourdes'],['St Th\u00E9r\u00E8se of Lisieux','The Little Flower'],
+    ['St Martin de Porres','From Peru, often shown with a broom'],['St Josephine Bakhita','A slave from Sudan who became a sister'],
+    ['St Charles Lwanga','A martyr of Uganda'],['Blessed Benedict Daswa','A school principal from Limpopo, killed for his faith'],
+    ['St John Paul II','The pope from Poland'],['St Teresa of Calcutta','Cared for the dying, in a white and blue sari'],
+    ['St Maximilian Kolbe','Gave his life for another man in Auschwitz'],['St Carlo Acutis','A teenager who was good with computers'],
+    ['St Ignatius of Loyola','A soldier who founded the Jesuits'],['St Veronica','Wiped the face of Jesus with a cloth'],
+    ['St Valentine','His day is 14 February'],['St Thomas Aquinas','A great teacher, nicknamed the Dumb Ox']]},
+  {id:'bible',name:'Bible people',icon:'gospels',colour:'#5a3a78',about:'From Adam to Zacchaeus',cards:[
+    ['Adam and Eve','A garden, a snake and some fruit'],['Noah','Animals, two by two'],['Abraham','As many children as the stars'],
+    ['Joseph and his brothers','A fine coat, and a lot of jealousy'],['Moses','He led the people through the sea'],
+    ['Pharaoh','He would not let the people go'],['Samson','Do not cut his hair'],['Ruth','She would not leave her mother-in-law'],
+    ['Samuel','A boy who heard God call in the night'],['King David','A shepherd who played the harp'],
+    ['Goliath','Very tall, beaten by a small stone'],['King Solomon','So wise, and he built the Temple'],
+    ['Elijah','Went up in a chariot of fire'],['Daniel','A night with the lions'],['Jonah','Three days inside a fish'],
+    ['Queen Esther','She went to the king, and saved her people'],['Job','He lost everything but kept his faith'],
+    ['Angel Gabriel','Brought the news to Mary'],['Elizabeth','Cousin of Mary, mother of John'],
+    ['Shepherds of Bethlehem','They heard the angels at night'],['Wise Men','They followed a star'],
+    ['King Herod','He was afraid of a baby in Bethlehem'],['John the Baptist','Ate locusts, baptised in the river'],
+    ['Zacchaeus','Short, so he climbed a tree'],['Martha','Busy in the kitchen'],['Lazarus','He came out of the tomb'],
+    ['Good Samaritan','He stopped to help the wounded man'],['Prodigal son','He spent it all, then came home'],
+    ['Doubting Thomas','He had to see to believe'],['Pontius Pilate','He washed his hands'],
+    ['Simon of Cyrene','He helped to carry the cross'],['Nicodemus','He came to Jesus by night']]},
+  {id:'feasts',name:'Feasts and seasons',icon:'calendar',colour:'#a03c2c',about:'Round the Church\u2019s year',cards:[
+    ['Advent','Four candles on a wreath'],['Christmas','Jesus is born'],['Midnight Mass','Church in the dark, on 24 December'],
+    ['Nativity scene','A stable with small figures'],['Epiphany','The Wise Men arrive with gifts'],
+    ['Baptism of the Lord','In the river Jordan'],['Candlemas','Blessed candles, on 2 February'],
+    ['Ash Wednesday','You go home with a mark on your forehead'],['Lent','Forty days to prepare'],
+    ['Fasting','Eating less, for God'],['Palm Sunday','We wave branches'],['Holy Thursday','The washing of feet'],
+    ['Good Friday','No Mass: we listen, kiss the Cross and receive Communion'],['Easter Vigil','A fire outside, in the night'],
+    ['Easter','Christ is risen'],['Easter egg','Chocolate, and hidden in the garden'],
+    ['Divine Mercy Sunday','A week after Easter'],['Ascension','Jesus goes up to heaven'],
+    ['Pentecost','Wind and tongues of fire'],['Trinity Sunday','Father, Son and Holy Spirit'],
+    ['Corpus Christi','The Blessed Sacrament goes out in procession'],['Assumption','Mary is taken up to heaven'],
+    ['All Saints','Every saint on one day'],['All Souls','We pray for the dead'],
+    ['Christ the King','The last Sunday of the Church\u2019s year'],['Immaculate Conception','Mary, free from sin from her first moment'],
+    ['Ordinary Time','The green weeks'],['Baptism','Water, and a new name'],['First Communion','Often in white, with the family there'],
+    ['Confirmation','The Bishop often comes for it'],['Wedding','Two people say yes, with rings'],
+    ['Ordination','A man becomes a deacon, a priest or a bishop'],['Pilgrimage','A journey to a holy place'],
+    ['Parish bazaar','Cakes, a raffle and second-hand books']]},
+  {id:'act',name:'Act it out',icon:'walk',colour:'#17616e',act:true,about:'No talking!',cards:[
+    ['Ringing the tower bell','Pull that long rope'],['Lighting a tall candle','Stretch!'],
+    ['Blowing out the candles','Mind the wax'],['Carrying the processional cross','Slow, straight and high'],
+    ['Swinging the thurible','Not too high'],['Playing the organ','Hands and feet'],['Conducting the choir','Everybody watch me'],
+    ['Taking up the collection','Along every row'],['Arriving late for Mass','On tiptoe'],
+    ['Looking for a seat','Excuse me, is this one free?'],['Trying not to yawn','It was a short night'],
+    ['Trying to keep a child quiet','Shhh!'],['A phone ringing in church','Where is it?'],
+    ['Finding the page in the hymn book','What number was it?'],['Singing very loudly','With feeling'],
+    ['Sweeping the church','Every corner'],['Arranging the flowers','A little to the left'],
+    ['Polishing the brass','Until it shines'],['Ironing the altar cloth','No creases'],
+    ['A microphone that does not work','Tap, tap'],['Pouring tea after Mass','Milk and sugar?'],
+    ['Waving palm branches','Hosanna!'],['Decorating the Christmas tree','The star goes on top'],
+    ['Riding a camel to Bethlehem','It is a long way'],['Noah building the ark','Hammer, saw, look at the sky'],
+    ['Animals going into the ark','Two by two'],['David and Goliath','One small stone'],
+    ['Jonah and the big fish','Gulp'],['Daniel and the lions','Nice kitty'],['Moses parting the sea','Lift up your staff'],
+    ['Peter catching fish','The net is nearly breaking'],['Zacchaeus up the tree','Can you see him?'],
+    ['A shepherd counting sheep','One has gone missing'],['St George and the dragon','Mind the fire'],
+    ['St Christopher crossing the river','The child gets heavier'],['A church mouse','Small, quick and fond of crumbs']]}
+];
+PRACTICE_PARTY_PACKS.push({id:'mix',name:'A bit of everything',icon:'choices',colour:'#3b3f58',about:'All the packs you explain',
+  cards:PRACTICE_PARTY_PACKS.filter(p=>!p.act).flatMap(p=>p.cards)});
+// Auto draws from the same words, by how well known they are: these are the easy and the hard ones, the rest lie between.
+const PRACTICE_PARTY_EASY=['Altar','Holy water','Collection basket','Altar bell','Bell tower','Pew','Hymn book','Rosary beads','Organ','Crucifix','Stained-glass window',
+  'Pope','Bishop','Priest','Altar server','Choir','Nun','Bride','Baby at a baptism','Guardian angel','Bell-ringer','Flower arranger',
+  'Sign of the Cross','Our Father','Sign of peace','Holy Communion','Amen','Silence','Collection','Alleluia','Gospel','Announcements','Blessing',
+  'St Peter','St Paul','St Joseph','St Francis of Assisi','St Patrick','St George','St Nicholas','St Valentine','St Christopher',
+  'Adam and Eve','Noah','Moses','King David','Goliath','Daniel','Jonah','Samson','Angel Gabriel','Shepherds of Bethlehem','Wise Men','Good Samaritan',
+  'Christmas','Easter','Easter egg','Nativity scene','Palm Sunday','Good Friday','Lent','Wedding','Baptism','First Communion','Midnight Mass','Parish bazaar','Fasting'];
+const PRACTICE_PARTY_HARD=['Ambo','Paten','Ciborium','Cruets','Corporal','Purificator','Pall','Monstrance','Lectionary','Alb','Stole','Chasuble','Mitre',
+  'Cardinal','Thurifer','Sacristan','Master of ceremonies','Catechist','Hermit','Seminarian','Swiss Guard','Hospital chaplain',
+  'Collect','Presentation of the Gifts','Mystery of faith','Eucharistic Prayer','Genuflection','Dismissal','Incensing the altar',
+  'St Cecilia','St Lucy','St Lawrence','St Augustine','St Monica','St Martin of Tours','St Martin de Porres','St Josephine Bakhita','St Charles Lwanga','Blessed Benedict Daswa',
+  'St Maximilian Kolbe','St Ignatius of Loyola','St Thomas Aquinas','St Clare','St Veronica',
+  'Ruth','Samuel','Elijah','Queen Esther','Job','Simon of Cyrene','Nicodemus','Pharaoh',
+  'Candlemas','Epiphany','Trinity Sunday','Corpus Christi','Assumption','Immaculate Conception','Christ the King','Divine Mercy Sunday','Ordination','Ordinary Time'];
+PRACTICE_PARTY_PACKS.unshift({id:'auto',name:'Auto',icon:'star',colour:'#1e569c',about:'Easy words first, then slowly harder',
+  cards:PRACTICE_PARTY_PACKS.find(p=>p.id==='mix').cards});
+const practicePartyLevel=word=>PRACTICE_PARTY_EASY.includes(word)?1:PRACTICE_PARTY_HARD.includes(word)?3:2;
+// How hard a word Auto looks for, from 1 to 3. It climbs a little with every word and with every round, and it is the
+// same for each team in a round.
+const practicePartyClimb=(round,index)=>Math.min(3,1+round*.35+index*.06);
+const PRACTICE_PARTY_TEAMS=['Matthew','Mark','Luke','John'];
+// Three stars for the best turn come at this pace, one word in seven and a half seconds.
+const practicePartyGoal=seconds=>Math.round(seconds/7.5);
+// The words of one turn. Words already seen today come last, so a pack repeats only when it has run out.
+function practicePartyDraw(packId,seen,seed,round=0){
+  const pack=PRACTICE_PARTY_PACKS.find(p=>p.id===packId);if(!pack)throw new RangeError('Unknown pack');
+  const random=seededRandom(seed+'|party'),mixed=shuffled(pack.cards,random).map(([word,hint])=>({word,hint}));
+  const list=[...mixed.filter(c=>!seen.has(c.word)),...mixed.filter(c=>seen.has(c.word))];
+  if(packId!=='auto')return list;
+  // Each time the nearest level that still has a word; new words of any level come before words already seen.
+  return mixed.map((_,i)=>{
+    const want=practicePartyClimb(round,i),level=Math.floor(want)+Number(random()<want%1),fresh=list.some(c=>!seen.has(c.word));
+    let best=0,far=9;
+    list.forEach((c,k)=>{const d=Math.abs(practicePartyLevel(c.word)-level);if(d<far&&(!fresh||!seen.has(c.word))){far=d;best=k;}});
+    return list.splice(best,1)[0];
+  });
+}
+// Which way is up for a phone, from the angles it reports (degrees): `side` is 1 when its right-hand edge points up
+// and -1 for the left-hand edge; `face` is 1 when the screen faces the ceiling and -1 when it faces the floor.
+function practicePartyPose(beta,gamma){
+  const b=beta*Math.PI/180,g=gamma*Math.PI/180;
+  return {side:-Math.cos(b)*Math.sin(g),face:Math.cos(b)*Math.cos(g)};
+}
+// One reading of the tilt. A nod down is "got it" and up is "pass", once each time: the phone has to come back
+// upright before the next one counts.
+function practicePartyTilt(ready,pose){
+  if(Math.abs(pose.face)<.34)return {ready:true,mark:null};
+  if(ready&&pose.face<-.62)return {ready:false,mark:'got'};
+  if(ready&&pose.face>.62)return {ready:false,mark:'pass'};
+  return {ready,mark:null};
+}
+const practicePartyRaised=pose=>Math.abs(pose.side)>.8&&Math.abs(pose.face)<.34;
+// `turns` is a list of {team,got}. Only when every team has had as many turns is there a fair winner.
+function practicePartyScore(turns,teams,seconds){
+  const totals=Array(teams).fill(0),played=Array(teams).fill(0);
+  for(const t of turns){totals[t.team]+=t.got;played[t.team]++;}
+  const top=Math.max(...totals),leaders=totals.flatMap((n,i)=>n===top?[i]:[]);
+  const goal=practicePartyGoal(seconds),best=Math.max(0,...turns.map(t=>t.got));
+  return {totals,even:turns.length>0&&played.every(n=>n===played[0]),leaders,best,correct:Math.min(goal,best),total:goal};
 }
 
 // ---------- search index (round 8) ----------
@@ -2403,7 +3989,7 @@ function liturgicalBreviary(options={},date=new Date()){
       colourHex:LITURGICAL_COLOUR_HEX.white,
       latinColour:'Albus',
       colourRationale:'White is the colour of Eucharistic adoration, majesty and joy (HCWEOM 92; GIRM 346a).',
-      preface:'Proper to the Holy Eucharist',
+      preface:'Not applicable (no Mass; Exposition outside Mass)',
       penitentialAct:'Omitted',
       gloria:'Omitted',
       creed:'Omitted',
@@ -2463,7 +4049,7 @@ function liturgicalBreviary(options={},date=new Date()){
   }else if(o.palmSunday){
     title='Palm Sunday of the Passion of the Lord';
     season='Lent (Holy Week)';
-    rank='Sunday of the Passion of the Lord (Solemnity)';
+    rank='Sunday of the Passion of the Lord (a Sunday of Lent, opening Holy Week)';
     colour='red';
     preface='Preface of Palm Sunday (The Passion of the Lord)';
     penitentialAct='Omitted (already commemorated in the entrance rites; Missal n. 17)';
@@ -2561,6 +4147,7 @@ function liturgicalBreviary(options={},date=new Date()){
   }else{
     const preset=matchingPreset(o);
     const day=typeof liturgicalDay==='function'?liturgicalDay(date):{season:'Ordinary Time',name:'Ordinary Time',colour:'green'};
+    const alleluia=!['Lent','The Sacred Paschal Triduum'].includes(day.season);
     if(preset==='solemnity'){
       title='Solemnity of the Lord';
       season='Solemnity';
@@ -2572,7 +4159,7 @@ function liturgicalBreviary(options={},date=new Date()){
       acclamation='Alleluia';
       creed='Niceno-Constantinopolitan Creed';
       blessing='Solemn Blessing';
-    }else if(preset==='weekday'){
+    }else if(preset==='weekday'||(typeof isWeekdayMass==='function'&&isWeekdayMass(o))){
       title='Weekday Mass';
       season=day.season||'Ordinary Time';
       rank='Weekday (Ferial)';
@@ -2580,7 +4167,7 @@ function liturgicalBreviary(options={},date=new Date()){
       preface='Common Preface (or seasonal)';
       penitentialAct={A:'Confiteor (Form A)',C:'Invocations (Form C)',sprinkling:'Sprinkling rite'}[o.introductory]||'Confiteor';
       gloria='Omitted (Weekday; GIRM 53)';
-      acclamation=day.season==='Lent'?'Lenten verse without Alleluia':'Alleluia';
+      acclamation=alleluia?'Alleluia':'Lenten verse without Alleluia';
       creed='Omitted (Weekday; GIRM 68)';
       blessing='Simple Blessing';
     }else{
@@ -2591,12 +4178,14 @@ function liturgicalBreviary(options={},date=new Date()){
       preface='Preface of Sundays in Ordinary Time (or seasonal)';
       penitentialAct={A:'Confiteor (Form A)',C:'Invocations (Form C)',sprinkling:'Blessing and Sprinkling of Holy Water'}[o.introductory]||'Confiteor (Form A)';
       gloria=o.gloria?'Sung':'Omitted';
-      acclamation=season==='Lent'?'Lenten verse without Alleluia':'Alleluia';
+      acclamation=alleluia?'Alleluia':'Lenten verse without Alleluia';
       creed=o.creed?'Niceno-Constantinopolitan Creed':'Omitted';
       blessing=o.solemnBlessing?'Solemn Blessing':'Simple Blessing';
     }
   }
 
+  // The sheet and the ministers' vestments share one list of the days with a colour of their own.
+  if(typeof properColour==='function')colour=properColour(o)||colour;
   if(o.vestment&&o.vestment!=='season'){
     colour=o.vestment;
   }
@@ -2989,7 +4578,32 @@ function fitTrailerFrame(fov,aspect){
   return {fov:widened,distance:Math.min(2.2,Math.max(1,shortfall/seen))};
 }
 
+// One-tap starts for the Quick start menu. Each is an ordinary Sunday Mass, so a newcomer decides
+// only what to do in it. "game" holds the setup fields that no celebration preset controls.
+// ---------- sources ----------
+// The paragraph numbers behind the rules are for those who look them up: they show only with "Show sources" on.
+// Takes the bracketed ones out of a sentence and leaves the rest of the bracket, so "(Lent; GIRM 53)" is "(Lent)".
+const SOURCE_NOTE=/[\s:,]*\b(?:(?:GIRM|HCWEOM|GILM|CIC|CCC|CB|OCF|OBP|OE|OM|RS)\s+\d|can\.\s*\d|(?:Roman )?Missal(?:,| nn?\.| App)|Book of Blessings \d|Directory on Popular Piety \d|Order of (?:Mass|Christian Funerals) \d|Ordo [A-Z]\w+(?: \w+)? \d|Paschale Solemnitatis|Pontificales ritus|Admirabile signum).*$/;
+function withoutSources(text){
+  return text.replace(/\s*\(([^()]*)\)/g,(all,inside)=>{
+    const parts=inside.split(';');
+    if(!parts.some(part=>SOURCE_NOTE.test(part)))return all;
+    const rest=parts.map(part=>part.replace(SOURCE_NOTE,'').trim()).filter(Boolean).join('; ');
+    return rest?' ('+rest+')':'';
+  });
+}
+const QUICK_START_GAME={detail:'key',lapses:false,symbols:true};
+const QUICK_STARTS=[
+  {id:'watch',icon:'eye',role:'PEW',level:'watch',preset:'sunday',name:'Watch a Mass',blurb:'Sit with the congregation and see it all happen. No questions.'},
+  {id:'serve',icon:'bell',role:'S',level:'guided',preset:'sunday',name:'Serve at the altar',blurb:'Be an altar server. The game shows you each thing to do.'},
+  {id:'priest',icon:'vestment',role:'P',level:'guided',preset:'sunday',name:'Be the Priest',blurb:'Lead a Sunday Mass, with every step shown to you.'}
+];
+// The few choices shown first on its "Choose for yourself" page; the rest are one tap further.
+const QUICK_PRESETS=['sunday','sundayIncense','weekday','nativity'];
+const QUICK_ROLES=['P','D','S','L','PEW'];
+
 const SETUP_MENU_LAYOUTS={
+  quick:{id:'quick',name:'Quick start',short:'Quick',shell:'hud',description:'Three ready-made starts, or choose for yourself. Smaller options stay out of the way.'},
   lobby:{id:'lobby',name:'Mobile Lobby',short:'Lobby',shell:'hud',description:'Live 3D church centrepiece, side event cards, bottom screen dock and a big Start button.'},
   showcase:{id:'showcase',name:'Hero Stage',short:'Stage',shell:'hud',description:'Full-bleed 3D church with floating Role and Celebration spotlight cards and a slim dock.'},
   arcade:{id:'arcade',name:'Tabbed Hub',short:'Tabs',shell:'hud',description:'App-style 5-tab bottom bar (Home, Roles, Year, Practice, Settings) over the live church.'},
@@ -3002,14 +4616,29 @@ function normaliseMenuLayout(id){
   return Object.hasOwn(SETUP_MENU_LAYOUTS,id)?id:'lobby';
 }
 
-if(typeof module!=='undefined')module.exports={GAME_LEVELS,defaultGameLevel,normaliseExposition,EXPOSITION_ROLES,normaliseBaptismRite,BAPTISM_ROLES,normaliseFuneralRite,FUNERAL_ROLES,normaliseCorpusRite,CORPUS_ROLES,RITE_ROLES,isDevotionRite,devotionPreTasks,devotionPostTasks,isGuided,setCrossPlaces,autoAnswer,GAME_ROLES,GAME_PLACES,normaliseGameOptions,deriveDuties,buildDecision,checkAnswer,scoreDecision,planLapses,deriveCues,sacristanSetup,sacristanPackAway,sacristanOpening,cupboardOrder,hintDelay,SACRISTAN_ARRIVAL,CUPBOARD,deriveSoundCues,preProcessionBell,rewindCues,buildBook,preMassTasks,postMassTasks,setPewLayout,inPews,routeBetween,buildSearchIndex,searchEntries,nextUseFor,SEARCH_CATEGORIES,SEARCH_OBJECTS,GAME_PRESETS,applyPreset,matchingPreset,presetForOptions,PATH_BRANCHES,CELEBRATIONS,SENIORITY_RANKS,MARK_NAMES,MARK_STARS,TWO_STAR_PERCENT,THREE_STAR_PERCENT,celebrationById,celebrationAvailable,celebrationForPreset,emptyProgress,normaliseProgress,markFor,recordCelebration,celebrationStatus,seniorityFor,nextRank,nextRecommended,liturgicalBreviary,LITURGICAL_COLOUR_HEX,LITURGICAL_LATIN_NAME,GIRM_COLOUR_RATIONALE};
+if(typeof module!=='undefined')module.exports={GAME_LEVELS,defaultGameLevel,normaliseExposition,EXPOSITION_ROLES,normaliseBaptismRite,BAPTISM_ROLES,normaliseFuneralRite,FUNERAL_ROLES,normaliseCorpusRite,CORPUS_ROLES,RITE_ROLES,isDevotionRite,devotionPreTasks,devotionPostTasks,isGuided,setCrossPlaces,autoAnswer,GAME_ROLES,GAME_PLACES,normaliseGameOptions,deriveDuties,buildDecision,checkAnswer,scoreDecision,maxPoints,recordSkipped,planLapses,deriveCues,sacristanSetup,sacristanPackAway,sacristanOpening,cupboardOrder,hintDelay,SACRISTAN_ARRIVAL,CUPBOARD,deriveSoundCues,preProcessionBell,rewindCues,buildBook,preMassTasks,postMassTasks,setPewLayout,inPews,routeBetween,buildSearchIndex,searchEntries,nextUseFor,SEARCH_CATEGORIES,SEARCH_OBJECTS,GAME_PRESETS,applyPreset,matchingPreset,presetForOptions,PATH_BRANCHES,CELEBRATIONS,SENIORITY_RANKS,MARK_NAMES,MARK_STARS,TWO_STAR_PERCENT,THREE_STAR_PERCENT,celebrationById,celebrationAvailable,celebrationForPreset,emptyProgress,normaliseProgress,markFor,recordCelebration,celebrationStatus,seniorityFor,nextRank,nextRecommended,liturgicalBreviary,LITURGICAL_COLOUR_HEX,LITURGICAL_LATIN_NAME,GIRM_COLOUR_RATIONALE};
 if(typeof module!=='undefined')Object.assign(module.exports,{PRACTICE_STORAGE_KEY,PRACTICE_SCENARIOS,
   PRACTICE_GAMES,PRACTICE_GAME_META,practiceHandsOn,practiceHandsOnTick,practiceHandsOnAim,practiceHandsOnAction,practiceHandsOnResult,
   PRACTICE_ALTAR_MODES,PRACTICE_ALTAR_STEPS,practiceAltarRound,practiceAltarAction,practiceAltarResult,
   practiceOptions,practiceScenarioBrief,practiceTableau,practiceChurchRound,practiceSacristyRound,practiceSacristyCards,practiceInspectionRound,practiceInspectionAnswer,practiceProcessionRound,
+  PRACTICE_WATCH_BEATS,PRACTICE_WATCH_SIGNS,PRACTICE_WATCH_GESTURES,PRACTICE_WATCH_NEEDS,PRACTICE_WATCH_PLACES,practiceWatch,practiceWatchTick,practiceWatchAct,practiceWatchLeft,practiceWatchResult,
+  PRACTICE_PALM,PRACTICE_PALM_STEPS,PRACTICE_PALM_WHY,practicePalmChoices,practicePalmStart,practicePalmBest,practicePalmPlace,practicePalmResult,practicePalmLength,practicePalmShape,practicePalmPeel,
   practiceSacristyResult,practiceProcessionResult,PRACTICE_SEQUENCE_SCENARIOS,practiceSequenceRound,practiceSequenceAnswer,
   PRACTICE_BOOK_ROLES,PRACTICE_RIBBON_COLOURS,practiceBookRound,practiceBookRibbonResult,practiceBookFindAnswer,
   PRACTICE_PACK_BINS,practicePackAwayRound,practicePackAwayResult,
-  practiceStars,normalisePracticeRecords,recordPractice});
+  PRACTICE_BELL_TUNES,PRACTICE_BELL_DAYS,practiceBells,practiceBellsTick,practiceBellsPull,practiceBellsRelease,practiceBellsResult,practiceBellDays,
+  PRACTICE_VEST_COLOURS,PRACTICE_VESTING,PRACTICE_COLOUR_DAYS,practiceColourRound,practiceColourAnswer,
+  PRACTICE_BELL_PRAYERS,practiceAltarBell,practiceAltarBellTick,practiceAltarBellAct,practiceAltarBellResult,
+  PRACTICE_RUN,practiceRun,practiceRunX,practiceRunAct,practiceRunHeight,practiceRunTick,practiceRunStage,practiceRunPace,practiceRunResult,practiceRunLevel,
+  practiceCandleWalk,practiceCandleTick,practiceCandleTurn,practiceCandleResult,
+  PRACTICE_FLOOR,PRACTICE_FLOOR_EXTRAS,PRACTICE_ERRANDS,practiceRouteRound,practiceRouteCheck,practiceRouteBest,practiceRouteResult,
+  withoutSources,PRACTICE_DESK_CHANNELS,PRACTICE_DESK_MOMENTS,practiceDeskRound,practiceDeskAnswer,
+  PRACTICE_CRIB_PLACES,PRACTICE_CRIB_FIGURES,PRACTICE_CRIB_GIFTS,PRACTICE_CRIB_VISITORS,practiceCribRound,practiceCribAnswer,practiceCribGifts,
+  PRACTICE_TREE,PRACTICE_TREE_SIGNS,PRACTICE_TREE_GIFTS,PRACTICE_TREE_GIFT,practiceTreeRound,practiceTreeParts,practiceTreeHang,practiceTreeFree,practiceTreeResult,
+  PRACTICE_DRESS_FAULTS,PRACTICE_DRESS_PLACES,PRACTICE_DRESS_TIE,PRACTICE_DRESS_MEASURE,practiceDressRound,practiceDressJudge,practiceDressAt,practiceDressChoices,practiceDressResult,practiceDressCord,
+  PRACTICE_TRIVIA,PRACTICE_TRIVIA_TOPICS,PRACTICE_TRIVIA_PLAYERS,PRACTICE_TRIVIA_SECONDS,practiceTriviaTurns,practiceTriviaRound,practiceTriviaSeen,practiceTriviaResult,
+  practiceStars,normalisePracticeRecords,recordPractice,
+  SIDE_QUESTS_BEFORE,SIDE_QUEST_ASKS,sideQuestsFit,sideQuestChoices,pickSideQuest,SIDE_WATCH_SLOTS,sideWatchPlan,sideWatchFits});
 if(typeof module!=='undefined')Object.assign(module.exports,{SETUP_CELEBRATION_GROUPS,SETUP_CELEBRATION_FLAGS,SETUP_CORPUS_FLAGS,setupCelebrationFlags,
-  TRAILER_REELS,TRAILER_SHOTS,trailerShotsForReel,interpolateTrailerShot,fitTrailerFrame,SETUP_MENU_LAYOUTS,normaliseMenuLayout});
+  TRAILER_REELS,TRAILER_SHOTS,trailerShotsForReel,interpolateTrailerShot,fitTrailerFrame,SETUP_MENU_LAYOUTS,normaliseMenuLayout,
+  pathStars,QUICK_STARTS,QUICK_START_GAME,QUICK_PRESETS,QUICK_ROLES});

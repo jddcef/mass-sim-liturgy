@@ -83,7 +83,7 @@ function searchTarget(entry){
 function previewEntry(entry){
   const target=searchTarget(entry);
   if(!target)return;
-  if(!search.saved)search.saved={position:camera3d.position.clone(),target:controls.target.clone(),mode:cameraMode,follow:followPosition};
+  if(!search.saved)search.saved={...cameraGoal(),mode:cameraMode,follow:followPosition};
   setHighlight(target.highlight);
   focusCameraOn(target.position,entry.kind==='place'?7:5);
 }
@@ -95,8 +95,8 @@ function endPreview(){
   if(!saved||firstPersonActive())return;
   if(saved.mode==='free'){
     gameView.tween={fromPosition:camera3d.position.clone(),fromTarget:controls.target.clone(),toPosition:saved.position,toTarget:saved.target,started:performance.now(),duration:700};
-  }else setCamera(saved.mode);
-  followPosition=saved.follow;
+    followPosition=saved.follow;
+  }else setCamera(saved.mode); // whoever it follows may have walked on meanwhile
 }
 function indexCard(entry){
   const card=el('div',{className:'indexCard'});
@@ -317,7 +317,59 @@ function initialiseCompactUi(){
     });
   },true);
 }
+// ---------- folded bar under the church ----------
+// Speed and walking pace open above the bar; it stays one slim row, and the church takes the space.
+function initialisePaceControls(){
+  const toggle=$('paceToggle'),panel=$('paceControls');
+  const set=open=>{panel.hidden=!open;toggle.setAttribute('aria-expanded',String(open));};
+  toggle.onclick=()=>set(panel.hidden);
+  document.addEventListener('pointerdown',event=>{
+    if(!panel.hidden&&!panel.contains(event.target)&&!toggle.contains(event.target))set(false);
+  },true);
+  $('transport').addEventListener('keydown',event=>{
+    if(event.key!=='Escape'||panel.hidden)return;
+    event.stopPropagation();set(false);toggle.focus();
+  });
+  const header=document.querySelector('header');
+  if(typeof ResizeObserver==='function')new ResizeObserver(()=>document.body.style.setProperty('--header',header.offsetHeight+'px')).observe(header);
+}
+// ---------- sources (GIRM and other paragraph numbers) ----------
+// Off unless the player asks for them. Elements with only a source are hidden in the stylesheet; this takes
+// the bracketed ones out of every sentence the game shows, and puts them back when they are switched on.
+const Sources=(()=>{
+  const full=new WeakMap();
+  const shown=()=>document.body.classList.contains('showSources');
+  function tidy(node){
+    const known=full.get(node);
+    if(shown()){if(known&&known.clean===node.data)node.data=known.text;full.delete(node);return;}
+    if(known&&known.clean===node.data)return;
+    const clean=withoutSources(node.data);
+    if(clean===node.data){full.delete(node);return;}
+    full.set(node,{text:node.data,clean});node.data=clean;
+  }
+  function tidyAll(root){
+    if(root.nodeType===Node.TEXT_NODE){tidy(root);return;}
+    if(root.nodeType!==Node.ELEMENT_NODE||root.tagName==='SCRIPT')return;
+    const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+    while(walk.nextNode())if(walk.currentNode.parentNode.tagName!=='SCRIPT')tidy(walk.currentNode);
+  }
+  function initialise(){
+    const box=$('setupForm').elements.sources;
+    const apply=()=>{document.body.classList.toggle('showSources',box.checked);tidyAll(document.body);};
+    box.addEventListener('change',apply);
+    apply();
+    new MutationObserver(changes=>{
+      if(shown())return;
+      for(const change of changes){
+        if(change.type==='characterData')tidy(change.target);
+        else change.addedNodes.forEach(tidyAll);
+      }
+    }).observe(document.body,{subtree:true,childList:true,characterData:true});
+  }
+  return {initialise,shown};
+})();
 function initialiseGameUi(){
+  initialisePaceControls();
   initialiseHoverTips();
   initialiseSearch();
   initialiseFeedback();

@@ -18,6 +18,9 @@ const RealParishShells=(()=>{
   let currentTexQuality='medium';
   const glbCache=new Map();
   const sharedTexCache=new Map();
+  // The textures a material came with. Kept beside it, not in its userData: three.js copies that as JSON when a material
+  // is cloned (for glowing or faded surfaces), which would leave broken textures in the copy.
+  const originalTextures=new WeakMap();
   const bySlug=new Map((typeof ADCT_PARISHES!=='undefined'?ADCT_PARISHES:[]).map(p=>[p.slug,p]));
 
   function resolveTexQuality(profile){
@@ -65,23 +68,23 @@ const RealParishShells=(()=>{
 
   function applyTextureQualityToMaterial(mat,quality,parish){
     if(!mat)return;
-    if(!mat.userData.realTexOrig){
+    if(!originalTextures.has(mat)){
       const spec=materialTextureSpec(mat.name,parish);
       if(spec){
-        mat.userData.realTexOrig={
+        originalTextures.set(mat,{
           map:mat.map||loadSharedTexture(spec.base+'_diffuse.jpg',true),
           normalMap:mat.normalMap||loadSharedTexture(spec.base+'_normal.png',false),
           normalScale:spec.normalScale
-        };
+        });
       }else if(mat.map||mat.normalMap){
-        mat.userData.realTexOrig={
+        originalTextures.set(mat,{
           map:mat.map||null,
           normalMap:mat.normalMap||null,
           normalScale:mat.normalScale?mat.normalScale.x:1
-        };
+        });
       }else return;
     }
-    const orig=mat.userData.realTexOrig;
+    const orig=originalTextures.get(mat);
     const nextMap=quality==='flat'?null:orig.map;
     const nextNorm=quality==='high'?orig.normalMap:null;
     let changed=mat.map!==nextMap||mat.normalMap!==nextNorm;
@@ -99,7 +102,9 @@ const RealParishShells=(()=>{
     if(!group)return;
     group.traverse(obj=>{
       if(!obj.isMesh||!obj.material)return;
-      for(const m of [].concat(obj.material))applyTextureQualityToMaterial(m,quality,parish);
+      // While a surface glows (mass-realism.js) or is faded, its own material waits in userData.
+      const {glowBase,solidMaterial}=obj.userData;
+      for(const m of new Set([].concat(obj.material,glowBase||[],solidMaterial||[])))applyTextureQualityToMaterial(m,quality,parish);
     });
   }
 
@@ -403,7 +408,6 @@ const RealParishShells=(()=>{
           const cloneMat=m=>{
             const c=m.clone();
             c.userData=Object.assign({},m.userData);
-            delete c.userData.realTexOrig;
             return c;
           };
           obj.material=Array.isArray(obj.material)?obj.material.map(cloneMat):cloneMat(obj.material);

@@ -3,7 +3,7 @@ const vm=require('node:vm');
 const assert=require('node:assert/strict');
 
 const context=vm.createContext({assert,console});
-for(const file of ['mass-rite.js','mass-scenarios.js','mass-rite-exposition.js','mass-rite-baptism.js','mass-rite-funeral.js','mass-parishes.js','mass-game-logic.js','mass-game-icons.js']){
+for(const file of ['mass-rite.js','mass-scenarios.js','mass-rite-exposition.js','mass-rite-baptism.js','mass-rite-funeral.js','mass-rite-corpus.js','mass-parishes.js','mass-game-logic.js','mass-game-icons.js']){
   vm.runInContext(fs.readFileSync(file,'utf8'),context,{filename:file});
 }
 const same=(a,b,m)=>assert.equal(JSON.stringify(a),JSON.stringify(b),m);
@@ -61,7 +61,7 @@ const G=name=>run(name);
   assert.equal(recorded.games.MG01.completed,3);assert.equal(recorded.games.MG01.stars,3);
   assert.equal(previous.games.MG01.completed,2);assert.equal(recorded.celebrations,undefined);
   same(G('normalisePracticeRecords')({_v:1,games:{MG01:{completed:-1,stars:8}}}),{_v:1,games:{}});
-  assert.throws(()=>G('recordPractice')(null,'MG09',1),/Invalid/);
+  assert.throws(()=>G('recordPractice')(null,'MG99',1),/Invalid/);
   assert.equal(G('PRACTICE_STORAGE_KEY'),'massGamePractice');
 }
 
@@ -265,14 +265,556 @@ const G=name=>run(name);
   assert.equal(saved.games.MG12.completed,2);assert.equal(saved.games.MG12.stars,3);
 }
 
+// MG14: the tower bells. A steady ringer can ring every tune at every pace.
+{
+  const create=G('practiceBells'),tick=G('practiceBellsTick'),pull=G('practiceBellsPull'),release=G('practiceBellsRelease'),result=G('practiceBellsResult'),stars=G('practiceStars');
+  assert.throws(()=>create('bogus','slow'),/Unsupported/);assert.throws(()=>create('joyful','fast'),/Unsupported/);
+  const ring=(tune,mode,skill)=>{
+    let s=create(tune,mode),guard=0;const down=new Set();
+    while(!s.done&&guard++<20000){
+      s=tick(s,1/60);
+      for(const lane of [...down])if(!s.holding){s=release(s,lane);down.delete(lane);}
+      const n=s.notes.find(x=>!x.auto&&!s.marks[x.i]);
+      if(n&&s.time>=n.t-1e-9&&skill(n)){s=pull(s,n.lane);if(s.holding)down.add(n.lane);}
+    }
+    assert.ok(s.done,tune+' '+mode+' ends');return s;
+  };
+  for(const [id,tune] of Object.entries(G('PRACTICE_BELL_TUNES'))){
+    for(const mode of ['slow','standard','assisted']){
+      const s=ring(id,mode,()=>true),r=result(s);
+      assert.equal(r.correct,r.total,id+' '+mode+' can be rung perfectly');
+      assert.ok(s.notes.every((n,i)=>!i||n.t>s.notes[i-1].t),'one bell at a time, in order');
+      assert.ok(s.notes.every(n=>n.lane>=0&&n.lane<tune.bells&&n.midi>=50&&n.midi<=84));
+      const last=s.notes[s.notes.length-1].t;
+      assert.ok(last<75&&last>15,id+' '+mode+' lasts '+last.toFixed(0)+'s');
+      if(tune.bells===4)assert.equal(new Set(s.notes.map(n=>n.lane)).size,4,'all four ropes are used');
+      // Higher notes are never further left.
+      for(const a of s.notes)for(const b of s.notes)if(a.midi<b.midi)assert.ok(a.lane<=b.lane);
+    }
+    if(id==='angelus')assert.equal(stars(result(ring(id,'slow',()=>false)).correct,18),1);
+  }
+  const angelus=create('angelus','slow');
+  same([0,1,2,3].map(k=>angelus.notes.filter(n=>n.section===k).length),[3,3,3,9],'three, three, three and nine');
+  // The opening notes of the hymns, as steps from the key note.
+  const opening=(id,n)=>create(id,'standard').notes.slice(0,n).map(x=>x.midi-create(id,'standard').notes[0].midi);
+  same(opening('faithful',10),[0,0,-5,0,2,-5,4,2,4,5]);
+  same(opening('joyful',8),[0,0,1,3,3,1,0,-2]);
+  same(opening('praise',9),[0,0,-1,-3,-5,0,2,4,4]);
+  same(opening('silent',4),[0,2,0,-3]);
+  // Judging: early and late are both allowed; a wrong rope or a wild pull is not.
+  let s=create('call','standard');
+  while(s.time<-.15)s=tick(s,.01);
+  assert.equal(pull(s,0).last.kind,'good');assert.equal(pull(s,1).last.kind,'stray');
+  const before=JSON.stringify(s);pull(s,0);tick(s,.05);assert.equal(JSON.stringify(s),before,'state is not changed in place');
+  let wild=create('joyful','slow');for(let i=0;i<4000&&!wild.done;i++){wild=tick(wild,.02);if(i%6===0)for(let lane=0;lane<4;lane++)wild=pull(wild,lane);}
+  assert.equal(stars(result(wild).correct,result(wild).total),1,'pulling every rope all the time earns one star');
+  // A held bell let go too soon loses only the peal.
+  let held=create('praise','standard');while(!held.holding&&!held.done){held=tick(held,1/60);const n=held.notes.find(x=>!held.marks[x.i]);if(held.time>=n.t)held=pull(held,n.lane);}
+  held=release(held,held.holding.lane);for(let i=0;i<900&&!held.done;i++)held=tick(held,1/60);
+  assert.equal(result(held).total-result(held).correct,1);
+  for(let seed=0;seed<20;seed++)same([...G('practiceBellDays')(seed)].map(d=>d.ring).sort(),[false,true],'one day to ring and one to keep silent');
+}
+// MG15: vestment colours
+{
+  const days=G('PRACTICE_COLOUR_DAYS'),round=G('practiceColourRound'),answer=G('practiceColourAnswer'),colours=G('PRACTICE_VEST_COLOURS');
+  same(colours.map(k=>k),['green','purple','white','red','rose']);
+  for(const day of days){
+    assert.ok(colours.includes(day.colour)&&/^GIRM 346/.test(day.ref)&&day.why,day.id);
+    assert.ok(answer(day,day.colour).correct);assert.ok(!answer(day,day.colour==='red'?'green':'red').correct);
+  }
+  const by=Object.fromEntries(days.map(d=>[d.id,d.colour]));
+  same([by.johnEvangelist,by.baptist,by.peterPaul,by.palm,by.allSaints],['white','white','red','red','white']);
+  assert.ok(answer(days.find(d=>d.id==='gaudete'),'purple').correct,'violet is always right on Gaudete Sunday');
+  for(let seed=0;seed<30;seed++){
+    const list=round(seed);assert.equal(list.length,8);assert.equal(new Set(list.map(d=>d.id)).size,8);
+    same([...new Set(list.map(d=>d.colour))].sort(),[...colours].sort());same(list,round(seed));
+  }
+  // The dates agree with the simulator's own Sunday calendar.
+  const sunday=(y,m,d)=>run('liturgicalDay(new Date('+y+','+(m-1)+','+d+'))').colour;
+  same([sunday(2026,11,29),sunday(2026,12,13),sunday(2026,3,15),sunday(2026,3,29),sunday(2026,5,24),sunday(2026,11,22)],
+    ['advent1','gaudete','laetare','palm','pentecost','king'].map(id=>by[id]));
+}
+// MG16: the altar bell
+{
+  const create=G('practiceAltarBell'),tick=G('practiceAltarBellTick'),act=G('practiceAltarBellAct'),result=G('practiceAltarBellResult'),stars=G('practiceStars');
+  assert.throws(()=>create('iv','slow',1),/Unsupported/);
+  const play=(prayer,mode,when)=>{let s=create(prayer,mode,7),guard=0;while(!s.done&&guard++<9000){const b=s.beats[s.index];
+    if(mode==='assisted'){s=act(s,when(b,0)?'ring':'silent');continue;}
+    if(when(b,s.time)&&!s.rung[s.index])s=act(s,'ring');s=tick(s,1/30);}assert.ok(s.done);return result(s);};
+  for(const prayer of ['ii','iii'])for(const mode of ['slow','standard','assisted']){
+    const s=create(prayer,mode,3);
+    same(s.beats.filter(b=>b.ring===true).map(b=>b.id),['epiclesis','showHost','showChalice'],'GIRM 150');
+    const good=play(prayer,mode,(b,t)=>b.ring===true&&(mode==='assisted'||t>.4));same([good.correct,good.total],[9,9]);
+    assert.equal(play(prayer,mode,()=>false).correct,0,'never ringing earns nothing');
+    const always=play(prayer,mode,()=>true);assert.equal(stars(always.correct,always.total),1);
+    assert.ok(play(prayer,mode,b=>b.ring===true||b.ring==='free').correct===9,'local customs are not marked wrong');
+  }
+  assert.equal(play('ii','standard',(b,t)=>b.ring===true&&t>2.5).correct,6,'late ringing earns two of three');
+}
+// MG17: carrying the candle beside the cross
+{
+  const create=G('practiceCandleWalk'),tick=G('practiceCandleTick'),turn=G('practiceCandleTurn'),result=G('practiceCandleResult');
+  for(const mode of ['slow','standard'])for(let seed=0;seed<12;seed++){
+    let s=create(mode,seed),t=0;
+    while(!s.done&&t<90){s=tick(s,1/60,{walk:s.me+s.speed*.22<s.cross+s.crossSpeed*.12,shield:!!s.draught});t+=1/60;}
+    assert.ok(s.done&&t>14&&t<60,mode+' '+seed+' takes '+t.toFixed(0)+'s');
+    assert.ok(result(s).correct>=11,mode+' '+seed+' careful walk: '+result(s).correct);assert.equal(s.outs,0);
+    let rush=create(mode,seed);t=0;while(!rush.done&&t<90){rush=tick(rush,1/60,{walk:true});t+=1/60;}
+    assert.ok(result(rush).correct<=4,'rushing ahead: '+result(rush).correct);assert.ok(rush.outs>=2,'an open flame goes out in a draught');
+  }
+  let s=create('assisted',4);same(tick(s,1,{walk:true}),s);
+  while(!s.done){const w=s.turns[s.turn];s=turn(s,w==='draught'?'shield':w);}
+  same([result(s).correct,result(s).total],[12,12]);
+}
+// MG22: the run to church
+{
+  const create=G('practiceRun'),tick=G('practiceRunTick'),act=G('practiceRunAct'),result=G('practiceRunResult'),R=G('PRACTICE_RUN'),stars=G('practiceStars'),level=G('practiceRunLevel');
+  const is=(row,lane,kind)=>row.things.some(t=>t.lane===lane&&R.things[t.id].kind===kind),tall=(row,lane)=>is(row,lane,'tall'),low=(row,lane)=>is(row,lane,'low');
+  // A player who looks at the next row only, and stops caring after `until` rows.
+  function play(lvl,seed,{until=99,lessons=false,fps=60}={}){
+    let s=create(lvl,seed,lessons),t=0,top=0;const events=[];
+    while(!s.done&&t<200){
+      const row=s.rows[s.next];
+      if(row&&s.next<until){
+        const seconds=(row.at-s.me)/Math.max(4,s.speed);
+        if(tall(row,s.lane)&&seconds<.95){
+          const want=[-1,0,1].filter(l=>!tall(row,l)).sort((a,b)=>Math.abs(a-s.lane)-Math.abs(b-s.lane))[0];
+          s=act(s,want<s.lane?'left':'right');
+        }else if(low(row,s.lane)&&s.air<0&&seconds<R.air/2)s=act(s,'jump');
+      }
+      s=tick(s,1/fps);t+=1/fps;top=Math.max(top,s.speed);events.push(...s.events.map(e=>e.type));
+    }
+    return {s,t,top,events};
+  }
+  let last=99;
+  for(let lvl=1;lvl<=R.levels;lvl++){
+    let longest=0;
+    for(let seed=0;seed<25;seed++){
+      const {s,t,top}=play(lvl,seed,{fps:seed%2?60:25}),r=result(s);
+      assert.ok(s.done&&!s.crash,'level '+lvl+' seed '+seed+' can be run to the end');
+      assert.equal(r.correct,r.total);same(r.details,[]);assert.ok(s.got.length>10,'coins on the way');
+      assert.ok(s.left>3,'the clock allows for the whole way: '+s.left.toFixed(1));assert.ok(top>s.base*1.45,'quicker towards the end');
+      assert.equal(level(s),Math.min(R.levels,lvl+1));longest=Math.max(longest,t);
+      for(const [i,row] of s.rows.entries()){
+        assert.ok([-1,0,1].some(l=>!tall(row,l)),'never a wall');assert.equal(new Set(row.things.map(x=>x.lane)).size,row.things.length);
+        for(const x of row.things){const d=R.things[x.id];if(d.far)assert.ok(!s.rows.slice(Math.max(0,i-d.far+1),i).some(q=>q.things.some(z=>z.id===x.id)),x.id+' is not seen twice at once');}
+      }
+    }
+    assert.ok(longest<last&&longest<60,'each round is over sooner: '+longest.toFixed(0)+'s');last=longest;
+  }
+  // Running into something ends the run at once, whatever it is, and the round stays as quick as it was.
+  for(let seed=0;seed<30;seed++){
+    const {s,events}=play(2,seed,{until:5}),r=result(s);
+    assert.ok(s.crash&&s.done&&s.next>=5&&s.next<28);assert.equal(events.filter(e=>e==='crash').length,1);
+    assert.ok(r.correct<r.total&&r.correct===s.next);assert.equal(level(s),2);assert.match(r.details[0].text,R.things[s.crash.thing.id].kind==='low'?/jump/:/go round/);
+    same(tick(s,1/60),s);
+  }
+  // Nothing ever makes the runner wait: without a crash the way gets shorter with every step, also in the first round.
+  {let s=create(1,3,true),before=-1;while(!s.done){s=tick(s,1/60);if(!s.crash)assert.ok(s.me>before);before=s.me;}assert.ok(s.crash&&s.next===0);
+    assert.equal(R.things[create(1,3,true).rows[0].things[0].id].kind,'tall');assert.equal(create(1,3,true).rows[1].things.length,3);}
+  // Swerving into the side of something already beside the runner is only a brush.
+  {
+    let s=create(1,1);s={...s,rows:[{at:40,things:[{lane:1,id:'taxi'}]}],coins:[]};let brushed=0;
+    while(!s.done){if(s.me>39&&s.lane===0&&!brushed)s=act(s,'right');s=tick(s,1/60);brushed+=s.events.filter(e=>e.type==='brush').length;}
+    assert.equal(brushed,1);assert.equal(s.crash,null);assert.equal(s.lane,0);
+  }
+  assert.throws(()=>create(0,1),/Unsupported/);assert.throws(()=>create(9,1),/Unsupported/);
+}
+// MG07: every errand can be walked, and the drawn way is really checked
+{
+  const errands=G('PRACTICE_ERRANDS'),extras=G('PRACTICE_FLOOR_EXTRAS'),check=G('practiceRouteCheck'),best=G('practiceRouteBest');
+  let blockedStraight=0;
+  for(const e of errands)for(const key of e.extras){
+    const errand={...e,extra:extras[key]||null},way=best(errand);
+    assert.ok(way,e.id+' '+key+' has a way');
+    const r=check(errand,way);assert.ok(r.ok,e.id+' '+key+': '+JSON.stringify(r));
+    assert.ok(way.length<=12);
+    if(!check(errand,[e.from,e.to]).ok)blockedStraight++;
+    if(key)assert.ok(best({...e,extra:null}),'and one without the obstacle');
+  }
+  assert.ok(blockedStraight>=10,'most errands cannot be done in a straight line');
+  const gifts={...errands.find(e=>e.id==='gifts'),extra:extras.centre};
+  assert.equal(check(gifts,[gifts.from,[680,280],[500,300],[500,740],gifts.to]).hit.id,'queue');
+  assert.ok(/bench/.test(check(gifts,[gifts.from,[700,400],gifts.to]).hit.name));
+  assert.equal(check(gifts,[gifts.from,[680,280],[500,300]]).reason,'short');assert.equal(check(gifts,[[100,800]]).reason,'start');
+  for(let seed=0;seed<20;seed++){const list=G('practiceRouteRound')(seed);assert.equal(new Set(list.map(e=>e.id)).size,6);}
+  const list=G('practiceRouteRound')(1);
+  same([G('practiceRouteResult')(list,[1,1,1,1,1,1]).correct,G('practiceRouteResult')(list,[1,2,0,1,1,1]).correct],[12,9]);
+}
+// Sources stay out of the game's sentences unless they are switched on
+{
+  const plain=G('withoutSources');
+  for(const [text,want] of [
+    ['Omitted (Lent; GIRM 53).','Omitted (Lent).'],['Put everything away (GIRM 105).','Put everything away.'],
+    ['No Creed (Roman Missal, Holy Thursday, n. 13).','No Creed.'],['Omitted (already commemorated in the entrance rites; Missal n. 17)','Omitted (already commemorated in the entrance rites)'],
+    ['Violet (black or, where permitted, white are also allowed: OCF 39)','Violet (black or, where permitted, white are also allowed)'],
+    ['A star (Matthew 2:9)','A star (Matthew 2:9)'],['Place the Roman Missal (on the left)','Place the Roman Missal (on the left)'],
+    ['Alb (or cassock and surplice)','Alb (or cassock and surplice)']])assert.equal(plain(text),want);
+}
+// MG09: the sound desk
+{
+  const round=G('practiceDeskRound'),answer=G('practiceDeskAnswer'),moments=G('PRACTICE_DESK_MOMENTS');
+  for(let seed=0;seed<30;seed++){
+    const list=round(seed);assert.equal(list.length,8);assert.ok(list.some(m=>m.id==='silence'));
+    assert.equal(list.filter(m=>m.squeal).length,1);
+    const order=list.map(m=>moments.findIndex(x=>x.id===m.id));same(order,[...order].sort((a,b)=>a-b),'in the order of Mass');
+    for(const m of list){
+      const right=answer(m,m.live,m.slide);assert.equal(right.correct,right.total);assert.equal(right.say,'');
+      if(m.slide){assert.equal(m.slides.length,3);assert.ok(m.slides.includes(m.slide));assert.equal(answer(m,m.live,'').correct,1);}
+      const all=answer(m,['priest','ambo','music'],m.slide);assert.ok(!all.faders&&all.say);
+    }
+  }
+  assert.match(answer(moments.find(m=>m.id==='reading'),[],'').say,/lector/);
+  assert.match(answer(moments.find(m=>m.id==='silence'),['music'],'').say,/silent/);
+}
+// MG18: the nativity scene
+{
+  const figures=G('PRACTICE_CRIB_FIGURES'),places=G('PRACTICE_CRIB_PLACES'),round=G('practiceCribRound'),answer=G('practiceCribAnswer'),gifts=G('practiceCribGifts');
+  for(const f of figures)assert.ok(f.clue&&f.why&&f.ref&&f.places.every(p=>places[p]),f.id);
+  same(figures.filter(f=>f.places.includes('later')).map(f=>f.id),['jesus','kings'],'the Child waits for Christmas and the Wise Men for the Epiphany');
+  const orders=new Set();
+  for(let seed=0;seed<40;seed++){
+    const list=round(seed);same(list,round(seed));orders.add(list.map(f=>f.id).join());
+    assert.equal(list[0].id,'manger');same(list.map(f=>f.id).sort(),figures.map(f=>f.id).sort());
+    const waits=list.map((f,i)=>f.places[0]==='later'?i:-1).filter(i=>i>=0);assert.ok(waits[0]>=2&&waits[1]-waits[0]>1);
+    for(const f of list){
+      for(const p of f.places)same([answer(f,p).correct,answer(f,p).goal],[true,p]);
+      const wrong=Object.keys(places).find(p=>!f.places.includes(p));same([answer(f,wrong).correct,answer(f,wrong).goal],[false,f.places[0]]);
+    }
+    same(gifts(seed).map(g=>g.id).sort(),['gold','incense','myrrh']);
+  }
+  assert.ok(orders.size>20);
+  assert.ok(answer(figures.find(f=>f.id==='angel'),'above').correct,'an angel may also hang above the stable');
+  assert.match(answer(figures.find(f=>f.id==='jesus'),'middle').text,/^The Child Jesus: kept for later/);
+}
+// MG19: the Christmas tree
+{
+  const signs=G('PRACTICE_TREE_SIGNS'),round=G('practiceTreeRound'),parts=G('practiceTreeParts'),hang=G('practiceTreeHang'),free=G('practiceTreeFree'),result=G('practiceTreeResult'),stars=G('practiceStars');
+  assert.equal(new Set(signs.map(s=>s.id)).size,signs.length);
+  for(const s of signs)assert.ok(s.asks&&s.why&&/\d/.test(s.ref)&&!s.asks.toLowerCase().includes(s.name.toLowerCase()),s.id+' does not give itself away');
+  for(let seed=0;seed<40;seed++){
+    const list=round(seed);same(list,round(seed));assert.equal(new Set(list.map(s=>s.id)).size,6);
+    const order=list.map(s=>signs.findIndex(x=>x.id===s.id));same(order,[...order].sort((a,b)=>a-b),'in the order of the Bible');
+    for(const s of list){assert.equal(new Set(s.choices).size,3);assert.ok(s.choices.includes(s.id));}
+  }
+  // Every part counts once, whichever way the tree has been turned.
+  same(parts([]),{done:0,total:12});
+  const all=[];for(const h of [.1,.45,.8])for(let i=0;i<4;i++)all.push({a:i*Math.PI/2,h});
+  assert.equal(parts(all).done,12);assert.equal(parts(all.map(p=>({...p,a:p.a-40*Math.PI}))).done,12);
+  assert.equal(parts([{a:.1,h:.1},{a:-.1,h:.2},{a:2*Math.PI,h:.05}]).done,1);
+  // Things never touch each other, however often the same branch is tapped: measured straight through the air,
+  // from the points where they hang (signs hang a little further out).
+  const tree=G('PRACTICE_TREE'),{sizes}=tree,out=p=>tree.radius(p.h)+(p.size===sizes.sign?.15:.05);
+  const apart=(p,q)=>Math.hypot(Math.sin(p.a)*out(p)-Math.sin(q.a)*out(q),Math.cos(p.a)*out(p)-Math.cos(q.a)*out(q),(p.h-q.h)*tree.rise);
+  const clear=(hung,p)=>hung.every(q=>apart(p,q)>=p.size+q.size-1e-9);
+  const pretty=['red','straw','gold','bow','blue','bell'].map(id=>sizes[id]);
+  for(const h of [.03,.4,.86])for(const kinds of [pretty,[sizes.red],[sizes.bow]]){
+    const hung=[];
+    for(let i=0;i<66;i++){
+      const p=hang(hung,{a:0,h},i<6?sizes.sign:kinds[i%kinds.length]);
+      if(!p){assert.ok(i>=46,'room for forty decorations, not only '+(i-6));break;}
+      assert.ok(clear(hung,p),'number '+(i+1)+' at height '+h);hung.push(p);
+    }
+  }
+  // A tree with no room left says so.
+  const packed=[];for(let h=0;h<=.9;h+=.03)for(let i=0;i<80;i++)packed.push({a:i*Math.PI/40,h,size:sizes.red});
+  assert.equal(hang(packed,{a:0,h:.4},sizes.red),null);
+  same(hang([],{a:1,h:2},sizes.red),{a:1,h:tree.high,size:sizes.red});
+  // Pressing the button while the tree turns decorates all of it, whatever is chosen.
+  for(const kinds of [pretty,...pretty.map(x=>[x])]){
+    const auto=[];for(let i=0;i<32;i++){const size=kinds[i%kinds.length],p=hang(auto,free(auto,i*.45,size),size);if(p){assert.ok(clear(auto,p));auto.push(p);}}
+    assert.equal(parts(auto).done,12,'all round with '+kinds);
+  }
+  const right=round(1).map(s=>({...s,correct:true})),wrong=right.map(s=>({...s,correct:false}));
+  same([result({signs:right,hung:all,gift:{correct:true}}).correct,result({signs:right,hung:all,gift:{correct:true}}).total],[10,10]);
+  assert.equal(stars(result({signs:right,hung:all.slice(0,5),gift:{correct:true}}).correct,10),2);
+  assert.equal(result({signs:wrong,hung:[],gift:{correct:false}}).correct,0);
+  same([result({hung:all,gift:{correct:true}}).correct,result({hung:all,gift:{correct:true}}).total],[4,4],'decorating freely');
+  assert.match(result({hung:all.slice(0,5)}).details[0].text,/5 of its 12 parts/);
+}
+
+// MG20: Watch the Priest
+{
+  const create=G('practiceWatch'),tick=G('practiceWatchTick'),act=G('practiceWatchAct'),result=G('practiceWatchResult'),stars=G('practiceStars');
+  const signs=G('PRACTICE_WATCH_SIGNS'),needs=G('PRACTICE_WATCH_NEEDS'),beats=G('PRACTICE_WATCH_BEATS'),gestures=G('PRACTICE_WATCH_GESTURES'),places=G('PRACTICE_WATCH_PLACES');
+  assert.throws(()=>create('fast',1),/Unsupported/);
+  for(const s of signs)assert.ok(needs[s.need]&&/look|eyes went to you/.test(s.text),s.id+' starts with a look at the player');
+  for(const b of beats)assert.ok(gestures[b.gesture],b.id);
+  // No sign is possible while he prays, above all in the Eucharistic Prayer.
+  for(const id of ['collect','eucharistic','blessing'])same(beats.find(b=>b.id===id).needs,[],id);
+  for(let seed=0;seed<60;seed++)for(const mode of ['slow','standard','assisted']){
+    const s=create(mode,seed),own=s.beats.filter(b=>b.sign);
+    assert.equal(own.length,mode==='standard'?7:6);same([...new Set(own.map(b=>b.sign.need))].sort(),['book','come','light','sound']);
+    for(const b of s.beats){
+      if(b.quiet)assert.ok(!b.sign&&!b.distraction,b.id+' stays free of signs and distractions');
+      assert.ok(b.dur>b.gestureAt+3);
+      if(!b.sign)continue;
+      assert.ok(beats.find(x=>x.id===b.id).needs.includes(b.sign.need));
+      assert.ok(Math.abs(b.signAt-b.gestureAt)>=3.6,'a sign is clear of the gesture beside it');
+      assert.equal(!!b.message,b.sign.need==='come');
+      if(b.message){assert.equal(new Set(b.message.options).size,3);assert.ok(b.message.options.includes(b.message.to)&&b.message.options.every(o=>places[o]));}
+      assert.ok(!(b.sign.need==='book'&&b.gesture==='page'),'he cannot turn the page of a missing book');
+    }
+    if(mode==='assisted'){assert.equal(s.turns.filter(t=>t.sign).length,6);assert.ok(s.turns.some(t=>!t.sign&&s.beats[t.beat].id==='eucharistic'));}
+  }
+  same(create('slow',3),create('slow',3));
+  // A new round is unlike the one before: other needs at other moments.
+  for(const mode of ['slow','standard','assisted']){
+    let before=null;
+    for(let i=0;i<30;i++){
+      const {plan}=create(mode,'again'+i,before);
+      if(before)assert.ok(beats.filter(b=>b.needs.length&&plan[b.id]===before[b.id]).length<=1,mode+': at most one moment is as it was');
+      before=plan;
+    }
+  }
+  // The bar counts down evenly through a moment, and keeps the same pace when a sign begins.
+  {
+    const left=G('practiceWatchLeft');let s=create('slow',4),last=1,index=0,rate=0,signs=0;
+    for(let i=0;i<9000&&!s.done;i++){
+      const was=s;s=tick(s,1/30);
+      if(s.phase!=='watch'){s=act(s,'resume');last=left(s);continue;}
+      if(s.index!==index||s.done){index=s.index;last=left(s);rate=0;continue;}
+      const step=last-left(s);assert.ok(step>0);if(rate)assert.ok(Math.abs(step-rate)<1e-9,'even');rate=step;last=left(s);
+      if(s.signal&&!was.signal)signs++;
+    }
+    assert.ok(s.done&&signs===6);
+    // A moment that could have had a sign is as long as one that has.
+    const spread=has=>{const d=[];for(let i=0;i<60;i++)for(const b of create('slow',i).beats)if(b.needs.length&&!b.lead&&!!b.sign===has)d.push(b.dur);return d.reduce((x,y)=>x+y)/d.length;};
+    assert.ok(Math.abs(spread(true)-spread(false))<1);
+  }
+  // player(state) returns an action or nothing.
+  const play=(mode,player,seed=4)=>{let s=create(mode,seed),guard=0;while(!s.done&&guard++<60000){const a=player(s);if(a)s=act(s,a);s=tick(s,1/30);}assert.ok(s.done,mode+' ends');return s;};
+  const reply=s=>s.phase==='answer'?'need:'+s.beats[s.index].sign.need:s.phase==='message'?'errand:'+s.beats[s.index].message.to:s.phase!=='watch'?'resume':'';
+  const good=s=>reply(s)||(s.mode==='assisted'?s.turns[s.turn].sign?'notice':'part':s.signal?'notice':'');
+  for(const mode of ['slow','standard','assisted'])for(let seed=0;seed<4;seed++){
+    const r=result(play(mode,good,seed));assert.equal(r.correct,r.total);assert.ok(r.details.every(d=>d.correct&&/first time/.test(d.text)));
+  }
+  const late=play('slow',s=>reply(s)||(s.signal?.stage===2?'notice':'')),rl=result(late);
+  assert.equal(rl.correct,12,'seen at the second sign: two points of three');assert.match(rl.details[0].text,/second time/);
+  const asleep=play('slow',reply);
+  same([result(asleep).correct,asleep.marks.every(m=>m.missed),stars(result(asleep).correct,result(asleep).total)],[0,true,1]);
+  // Tapping all the time is not a way to three stars.
+  const mash=play('standard',s=>reply(s)||'notice');assert.ok(mash.falses.length>5&&stars(result(mash).correct,result(mash).total)<3);
+  // A quick second tap costs nothing, and does not answer the next question.
+  let s=create('slow',4);s=act(s,'notice');assert.equal(s.falses.length,1);assert.equal(act(s,'notice'),s);
+  while(!s.signal)s=tick(s,1/30);
+  s=act(s,'notice');assert.equal(s.phase,'answer');assert.equal(act(s,'notice'),s);assert.equal(act(s,'resume'),s);assert.equal(tick(s,1),s,'the Mass waits for the answer');
+  // Looking away: he may give a sign meanwhile, and it cannot be answered before looking back.
+  s=create('slow',4);while(!s.done&&!s.distraction){s=tick(s,1/30);if(s.phase!=='watch')s=act(s,'resume');}
+  // A prayer begins: the distraction ends and the player looks back.
+  for(const extra of [{away:2},{distraction:{kind:'bird',left:4}}]){
+    const c=create('slow',4),i=c.beats.findIndex(b=>b.id==='collect')-1;
+    const next=tick({...c,index:i,time:c.beats[i].dur-.01,...extra},1/30);
+    same([next.index,next.away,next.distraction],[i+1,0,null]);
+  }
+  s=act(s,'look');assert.ok(s.away>0&&s.looks===1&&!s.distraction);assert.equal(act(s,'notice'),s);assert.equal(act(s,'back').away,0);
+}
+
+// MG21: Fold a palm cross
+{
+  const steps=G('PRACTICE_PALM_STEPS'),palm=G('PRACTICE_PALM'),shape=G('practicePalmShape'),long=G('practicePalmLength'),place=G('practicePalmPlace'),best=G('practicePalmBest'),result=G('practicePalmResult'),stars=G('practiceStars');
+  // The order in which such a cross is really folded.
+  same(steps.map(s=>s.id),['split','top','corner','wrap','flip','arm1','arm2','up','tuck','over','tuck2','tight']);
+  assert.equal(palm.half,5,'2\u00BD times round');
+  for(const s of steps.filter(s=>s.choice))for(let seed=0;seed<20;seed++){
+    const list=G('practicePalmChoices')(s.id,seed);assert.equal(new Set(list).size,3);assert.ok(list.includes(s.id));
+  }
+  for(const size of [palm.best,{height:7.5,head:1.9,right:1.8,left:5},{height:14,head:4.8,right:5,left:1.8}]){
+    const length=long(size),fine=size===palm.best?100:12,motion={wrap:0,loose:1,back:0};
+    // The middle line of the strip at even distances.
+    const line=()=>{
+      const s=shape(size,motion,3),mid=[];for(let i=1;i<s.points.length;i+=3)mid.push([s.where[i][1],s.points[i]]);
+      let j=1;return Array.from({length:Math.floor(length*4)},(_,k)=>{const at=k/4;while(mid[j][0]<at)j++;const [a,p]=mid[j-1],[b,q]=mid[j],t=b>a?(at-a)/(b-a):0;return p.map((v,i)=>v+(q[i]-v)*t);});
+    };
+    const gap=(p,q)=>Math.hypot(...p.map((v,i)=>v-q[i]));let before=line();
+    const play=(key,to,back)=>{for(let i=0;i<=fine;i++){
+      motion[key]=key==='loose'?1-i/fine:i/fine*to;
+      if(back)motion.back=Math.sin(Math.PI*i/fine);
+      const now=line();
+      // Nothing near the cross jumps. The far end, off the screen, may be quick.
+      if(fine===100)now.forEach((p,i)=>{if(Math.abs(p[0])<5&&Math.abs(before[i][0])<5&&p[1]>-1&&p[1]<16&&key!=='wrap'&&key!=='top'&&key!=='corner'&&key!=='arm1')assert.ok(gap(p,before[i])<1.7,key+' moves smoothly');});
+      if(i===0)assert.ok(now.every((p,j)=>gap(p,before[j])<.02),key+' starts where the last step ended');
+      for(let j=1;j<now.length;j++)assert.ok(gap(now[j],now[j-1])<.27,key+': the leaf never stretches');
+      before=now;
+    }motion.back=0;};
+    for(const [key,to,back] of [['top',1],['corner',1],['wrap',5],['arm1',1],['arm2',1],['up',1],['tuck',1,true],['over',1],['tuck2',1,true],['loose',1]])play(key,to,back);
+    // The finished cross has the sizes that were chosen, and its end lies just above the foot.
+    const all=shape(size,motion).points,reach=(i,f)=>f(...all.map(p=>p[i]));
+    assert.ok(Math.abs(reach(1,Math.max)-size.height)<.1&&Math.abs(reach(1,Math.min))<.01);
+    assert.ok(Math.abs(reach(0,Math.max)-size.left)<.1&&Math.abs(reach(0,Math.min)+size.right)<.1);
+    const end=all[all.length-1];assert.ok(Math.abs(end[1]-.7)<.1);
+    // The end is held: it passes in front of the upright and behind every loop round the middle.
+    const inside=before.filter(p=>Math.abs(p[1]-(size.height-size.head))<.2&&Math.abs(p[0])<.05).map(p=>p[2]);
+    assert.ok(inside.some(z=>z<-.015&&z>-.05)&&inside.some(z=>z<-.09));
+  }
+  // The mark never starts in the right place, and always inside its range.
+  for(let seed=0;seed<80;seed++)for(const key of ['height','head','right','left']){
+    const size={height:9+seed%5,head:2.8,right:2+seed%3,left:3},from=G('practicePalmStart')(key,size,seed),[low,high]=palm.range[key];
+    assert.ok(from>=low&&from<=high,key);assert.ok(place(key,from,size).points<2,key+' has to be moved');
+    assert.equal(place(key,Math.max(low,Math.min(high,best(key,size))),size).points,2,key);
+  }
+  const size={...palm.best},perfect=['height','head','right','left'].map(k=>place(k,best(k,size),size));
+  assert.equal(stars(result(perfect).correct,result(perfect).total),3);
+  assert.match(place('left',5,size).text,/much longer/);assert.match(place('left',3,size).said,/little shorter/);
+  assert.equal(G('PRACTICE_PALM_WHY').options.filter(o=>o.right).length,1);
+}
+
+// MG23: Did you know?
+{
+  const bank=G('PRACTICE_TRIVIA'),topics=G('PRACTICE_TRIVIA_TOPICS'),create=G('practiceTriviaRound'),turns=G('practiceTriviaTurns'),seenList=G('practiceTriviaSeen'),result=G('practiceTriviaResult');
+  assert.equal(new Set(bank.map(q=>q.id)).size,bank.length);
+  assert.equal(new Set(bank.map(q=>q.q)).size,bank.length);
+  for(const q of bank){
+    assert.ok(topics[q.topic]&&q.ref&&q.fact&&/\?$/.test(q.q),q.id+' is a question with a topic, a fact and a source');
+    assert.equal(new Set([q.a,...q.no]).size,4,q.id+' has four different answers');
+    assert.ok(q.q.length<=100&&q.fact.length<=135&&[q.a,...q.no].every(a=>a.length<=34),q.id+' fits on a phone');
+  }
+  for(let players=1;players<=6;players++){
+    const n=turns(players),round=create('a',players);
+    assert.equal(round.length,players*n);
+    assert.equal(new Set(round.map(q=>q.id)).size,round.length,'no question twice in a round');
+    round.forEach((q,i)=>{
+      same([q.player,q.turn],[i%players,Math.floor(i/players)],'players take turns');
+      same([...q.choices].sort(),[q.a,...q.no].sort());
+      assert.ok(q.hint.length===2&&q.hint.includes(q.a)&&q.hint.every(a=>q.choices.includes(a)));
+    });
+    same(round,create('a',players),'seeded replay');
+  }
+  same([...new Set(create(5).slice(0,6).map(q=>q.topic))].length,6,'the topics take turns');
+  assert.throws(()=>create(1,0),/players/);assert.throws(()=>create(1,7),/players/);
+  // Every question comes round before one is repeated, and then the oldest come first.
+  let seen=[];const met=new Set();
+  for(let i=0;i<Math.floor(bank.length/10);i++){for(const q of create(i,1,seen)){assert.ok(!met.has(q.id),'fresh questions first');met.add(q.id);seen=seenList(seen,[q.id]);}}
+  const last=create('last',1,seen).map(q=>q.id),left=bank.length%10;
+  same(last.slice(left),seen.slice(0,10-left),'then the ones played longest ago');
+  same(seenList(['mass','gone','amen'],['mass']),['amen','mass']);same(seenList(null,[]),[]);
+  const solo=create(3),right=solo.map(q=>({choice:q.a,hinted:true}));
+  same([result(solo,right).correct,result(solo,right).total],[10,10]);
+  assert.equal(result(solo,solo.map(()=>({choice:'',hinted:false}))).correct,0,'time ran out');
+  const three=create(4,3),answers=three.map(q=>({choice:q.player===0?q.no[0]:q.a,hinted:q.player===2}));
+  const end=result(three,answers,3);
+  same(end.board.map(p=>[p.name,p.points]),[['Blue',10],['Green',5],['Red',0]]);assert.equal(end.title,'Blue wins!');
+  assert.equal(result(three,three.map(q=>({choice:q.a})),3).title,'It is a draw!');
+  assert.equal(result(three,three.map(q=>({choice:q.player?q.a:''})),3).title,'Blue and Green win!');
+  assert.equal(result(three,three.map(()=>({choice:''})),3).title,'Nobody scored this time');
+}
+
+// MG24: Parish charades
+{
+  const packs=G('PRACTICE_PARTY_PACKS'),draw=G('practicePartyDraw'),pose=G('practicePartyPose'),tilt=G('practicePartyTilt'),raised=G('practicePartyRaised'),score=G('practicePartyScore'),icons=G('GameIcons').PATHS;
+  const plain=t=>t.normalize('NFD').toLowerCase().replace(/[^a-z ]/g,'');
+  for(const p of packs){
+    assert.ok(icons[p.icon]&&p.about&&p.cards.length>=30,p.id);
+    assert.equal(new Set(p.cards.map(c=>c[0])).size,p.cards.length,p.id+' has every word once');
+    for(const [word,hint] of p.cards){
+      assert.ok(word.length<=36&&hint&&hint.length<=70,word);
+      // Whoever explains may not say the word, so the hint does not either.
+      if(!p.act)for(const part of plain(word).split(' '))if(part.length>3&&!['with','after'].includes(part))
+        assert.ok(!plain(hint).split(' ').includes(part),word+' is not in its own hint');
+    }
+  }
+  const act=packs.find(p=>p.act);
+  assert.ok(!act.cards.some(([w])=>/consecrat|elevat|communion|confess|baptis|crucif|bless|host|chalice|priest/i.test(w)),'nothing sacred is acted');
+  assert.ok(!packs.find(p=>p.id==='mix').cards.some(c=>act.cards.includes(c)));
+  same(draw('bible',new Set(),1),draw('bible',new Set(),1));
+  const first=draw('bible',new Set(),1).slice(0,10).map(c=>c.word),rest=draw('bible',new Set(first),2);
+  same(rest.slice(-10).map(c=>c.word).sort(),[...first].sort(),'words already seen come last');
+  assert.throws(()=>draw('bogus',new Set(),1),/Unknown/);
+  // Auto: easy words first, slowly harder in a turn and from round to round, and no word twice.
+  const level=G('practicePartyLevel'),mix=packs.find(p=>p.id==='mix').cards.map(c=>c[0]),mean=l=>l.reduce((s,c)=>s+level(c.word),0)/l.length;
+  assert.equal(packs[0].id,'auto');
+  for(const w of [...G('PRACTICE_PARTY_EASY'),...G('PRACTICE_PARTY_HARD')])assert.ok(mix.includes(w),w+' is a card');
+  assert.ok(!G('PRACTICE_PARTY_EASY').some(w=>G('PRACTICE_PARTY_HARD').includes(w)));
+  const starts=[],later=[],rounds=[0,2,4,6].map(()=>[]);
+  for(let seed=0;seed<40;seed++){
+    const d=draw('auto',new Set(),seed);same(d.map(c=>c.word).sort(),[...mix].sort());
+    assert.equal(level(d[0].word),1);starts.push(...d.slice(0,4));later.push(...d.slice(10,16));
+    rounds.forEach((r,i)=>r.push(...draw('auto',new Set(),seed,i*2).slice(0,8)));
+  }
+  assert.ok(mean(starts)<1.25&&mean(later)>1.5&&mean(later)<2.1);
+  rounds.reduce((a,r)=>{assert.ok(mean(r)>a+.1,'harder every round');return mean(r);},0);
+  const known=new Set(draw('auto',new Set(),3).slice(0,150).map(c=>c.word));
+  assert.ok(draw('auto',known,4).slice(0,mix.length-150).every(c=>!known.has(c.word)),'new words before words already seen');
+  // A phone lying on the table, standing upright, and held sideways on the forehead.
+  const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-9,a+' is '+b);
+  near(pose(0,0).face,1);near(pose(180,0).face,-1);near(pose(90,0).face,0);near(pose(90,0).side,0);
+  near(pose(0,-90).side,1);near(pose(0,90).side,-1);
+  assert.ok(raised(pose(0,-85))&&raised(pose(0,88))&&!raised(pose(90,0))&&!raised(pose(10,-45)));
+  // Each nod counts once, and only after the phone has been upright.
+  let ready=false;const marks=[];
+  for(const face of [.9,.1,-.5,-.7,-.9,-.7,-.5,-.65,-.2,0,.5,.7,.9,.1]){const t=tilt(ready,{side:1,face});ready=t.ready;if(t.mark)marks.push(t.mark);}
+  same(marks,['got','pass']);
+  const s=score([{team:0,got:4},{team:1,got:9},{team:0,got:5}],2,60);
+  same([s.totals,s.even,s.leaders,s.best,s.correct,s.total],[[9,9],false,[0,1],9,8,8]);
+  assert.ok(score([{team:0,got:4},{team:1,got:9}],2,60).even);assert.ok(!score([{team:0,got:1}],3,60).even);
+  same([score([{team:0,got:3}],1,90).correct,score([{team:0,got:3}],1,90).total],[3,12]);
+}
+
+// MG25: dressing the altar servers
+{
+  const faults=G('PRACTICE_DRESS_FAULTS'),places=G('PRACTICE_DRESS_PLACES').map(p=>p[0]),tie=G('PRACTICE_DRESS_TIE'),measure=G('PRACTICE_DRESS_MEASURE');
+  const round=G('practiceDressRound'),judge=G('practiceDressJudge'),at=G('practiceDressAt'),choices=G('practiceDressChoices'),result=G('practiceDressResult');
+  for(const [id,f] of Object.entries(faults))assert.ok(places.includes(f.place)&&f.name&&f.why&&f.steps.length,id);
+  same(tie.map(s=>s.id),['middle','fold','round','thread','snug','side']);same(faults.tie.steps,tie.map(s=>s.id));
+  const seen=new Set();
+  for(let seed=0;seed<60;seed++){
+    const list=round(seed);same(list,round(seed));assert.equal(list.length,4);
+    assert.equal(new Set(list.map(s=>s.name)).size,4);
+    assert.ok(list[3].faults.includes('alb'),'the server beside the clothes stand still has to dress');
+    assert.equal(list.filter(s=>s.faults.includes('alb')).length,1);
+    assert.equal(list.filter(s=>!s.faults.length).length,1,'one server is ready already');
+    assert.equal(list.filter(s=>s.faults.includes('hair')).length,1,'loose long hair in every round');
+    assert.equal(list.filter(s=>s.faults.includes('tie')).length,2,'the cincture is tied twice, so that it is learned');
+    for(const s of list){
+      s.faults.forEach(f=>seen.add(f));if(s.faults.includes('hair'))assert.ok(s.long);
+      // Whatever is wrong starts clearly wrong, and everything can be put right in some order.
+      for(const f of s.faults)for(const step of faults[f].steps)if(measure[step])assert.equal(judge(step,step==='snug'?.3:s.start[step]).right,false,f+' '+step);
+      const left=[...s.faults];let guard=20;
+      while(left.length&&guard--){const now=places.map(p=>at(left,p).fault).find(Boolean);assert.ok(now,left.join());left.splice(left.indexOf(now),1);}
+      assert.equal(left.length,0);
+    }
+  }
+  assert.equal(seen.size,Object.keys(faults).length,'every fault comes up');
+  same(at(['alb','tie'],'cincture'),{wait:'First the alb.'});same(at(['loose','long'],'hem'),{wait:'First the cincture, then the hem.'});
+  same(at(['long'],'hem'),{fault:'long'});same(at(['long'],'neck'),{});
+  for(const [id,m] of Object.entries(measure)){
+    const [low,high]=m.right;assert.ok(m.range[0]<low&&high<m.range[1]);
+    same([judge(id,m.range[0]).at,judge(id,(low+high)/2).at,judge(id,m.range[1]).at],[-1,0,1],id);
+  }
+  for(const s of tie){const c=choices(s.id,7);assert.equal(new Set(c).size,3);assert.ok(c.includes(s.id));}
+  same([result([{correct:true},{correct:false,text:'x'}]).correct,result([{correct:true},{correct:false,text:'x'}]).total],[1,2]);
+
+  // The cord keeps its length and never jumps, from the hand to the finished knot.
+  const cord=G('practiceDressCord'),waist=.15,shape={y:1.02,half:1.75,hold:[-.3,1.69,.33],waist:()=>waist,robe:(a,y)=>waist+(1.02-y)*.09};
+  const length=l=>l.slice(1).reduce((sum,p,i)=>sum+Math.hypot(...p.map((v,j)=>v-l[i][j])),0);
+  const state={off:.12,fold:0,at:0,round:0,thread:0,snug:.3,side:0};let last=null;
+  for(const [key,to] of [['off',.02],['fold',1],['at',1],['round',1],['thread',1],['snug',1],['side',.62]]){
+    const from=state[key];
+    for(let i=0;i<=60;i++){
+      state[key]=from+(to-from)*i/60;const lines=cord(state,shape);
+      lines.forEach((line,k)=>{
+        assert.ok(line.flat().every(Number.isFinite));assert.ok(line.every(p=>p[1]>0),'nothing below the floor');
+        assert.ok(Math.abs(length(line)/(1.75+(k?1:-1)*state.off)-1)<.06,key+' '+i+' '+length(line));
+        if(last)line.forEach((p,n)=>assert.ok(Math.hypot(...p.map((v,j)=>v-last[k][n][j]))<.16,key+' '+i+' moves smoothly'));
+      });
+      last=lines;
+    }
+  }
+  // At the end both tassels hang at the side, level and well above the shoes.
+  const ends=last.map(l=>l[l.length-1]);
+  assert.ok(ends.every(p=>p[0]>.05&&p[1]>.25&&p[1]<.8),JSON.stringify(ends));assert.ok(Math.abs(ends[0][1]-ends[1][1])<.08);
+  // Round the body, not through it.
+  for(const line of last)for(const p of line)if(Math.abs(p[1]-1.02)<.02)assert.ok(Math.hypot(p[0],p[2])>waist);
+}
+
 // MG04, MG05, MG08, MG13 and expanded practice metadata
 {
   const games=G('PRACTICE_GAMES'),meta=G('PRACTICE_GAME_META'),icons=G('GameIcons').PATHS;
-  same(games.map(g=>g[0]),['MG01','MG02','MG03','MG04','MG05','MG06','MG08','MG10','MG11','MG12','MG13']);
+  same(games.map(g=>g[0]),['MG01','MG02','MG03','MG04','MG05','MG06','MG07','MG08','MG09','MG10','MG11','MG12','MG13','MG14','MG15','MG16','MG17','MG18','MG19','MG20','MG21','MG22','MG23','MG24','MG25']);
   for(const [id] of games){
     assert.ok(meta[id]&&meta[id].tagline&&meta[id].modeLabel&&!meta[id].duration&&icons[meta[id].icon],id+' metadata and icon exist');
   }
-  assert.throws(()=>G('recordPractice')(null,'MG09',1),/Invalid/);
+  assert.throws(()=>G('recordPractice')(null,'MG99',1),/Invalid/);
 
   // MG13: At the altar (Preparation of the Altar + Fraction & Commingling)
   const altarModes=G('PRACTICE_ALTAR_MODES'),altarRound=G('practiceAltarRound'),altarAct=G('practiceAltarAction'),altarRes=G('practiceAltarResult');
@@ -792,7 +1334,7 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
   const reserve=STEPS.find(s=>s.key===36);
   assert.ok(reserve.acts.D.some(([text])=>/reposes/.test(text)));
   assert.ok(!reserve.acts.E);
-  assert.ok(STEPS.some(s=>s.key===34.5));
+  assert.ok(!STEPS.some(s=>s.key===34.5)&&communion.acts.D.some(([text])=>/opening the tabernacle/.test(text)),'reserved hosts are fetched during Communion');
   for(const key of [38,39,40])assert.equal(STEPS.find(s=>s.key===key).posture,'stand');
   assert.ok(STEPS.find(s=>s.key===32).dur>=20);
   const duties=G('deriveDuties')('P',STEPS,options);
@@ -1384,9 +1926,9 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
 }
 {
   let now=100,pauses=0,resumes=0;
-  const active={started:10},clock={
+  const clock={
     performance:{now:()=>now},gameTasksPaused:false,
-    game:{active,kneel:{P:2}},gameView:{tween:{started:20},speaker:{started:30}}
+    game:{kneel:{P:2}},gameView:{tween:{started:20},speaker:{started:30}}
   };
   clock.pauseGameTasks=()=>{pauses++;clock.gameTasksPaused=true;};
   clock.resumeGameTasks=()=>{resumes++;clock.gameTasksPaused=false;};
@@ -1395,7 +1937,6 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
   assert.equal(pauses,1);
   now=600;resume();
   assert.equal(resumes,1);
-  assert.equal(active.started,510,'performance-check time is excluded from the active answer');
   assert.equal(clock.gameView.tween.started,520);
   assert.equal(clock.gameView.speaker.started,530);
   assert.equal(clock.game.kneel.P,2.5);
@@ -1433,7 +1974,7 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
       dataset:{value:JSON.stringify(o.label)},disabled:false,classList:{add(){}}
     }));
     const active={finished:false,decision:{options,correct:'correct',attempts:2,noScore:true},
-      started:100,attempt:3,resolve:()=>resolved++};
+      spent:0,attempt:3,resolve:()=>resolved++};
     game.active=active;game.level='choice';
     finish(active,{correct:false,answer:'wrong'});
     assert.equal(nodes.decisionOptions.buttons[0].disabled,false);
@@ -1504,6 +2045,200 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
   callback.action();
   assert.equal(vm.runInContext('called',ui),1);
   assert.equal(vm.runInContext('gameTasks.size',ui),0);
+
+  // A mini-game opened from the setup sheet: the game goes on only when both are closed.
+  vm.runInContext('pauseGameTasks();gameTimeout(()=>called++,80);pauseGameTasks();resumeGameTasks()',ui);
+  assert.equal(callbacks.size,1,'still waiting behind the sheet');
+  vm.runInContext('resumeGameTasks()',ui);
+  assert.equal(callbacks.size,2);
+  vm.runInContext('resumeGameTasks()',ui);
+  assert.equal(callbacks.size,2,'one resume too many changes nothing');
+
+  // Opening the setup sheet holds the whole game; Back carries on, also when a question was open.
+  vm.runInContext(`
+    const nodes={};
+    const $=id=>nodes[id]??={hidden:true,firstElementChild:{style:{}},classList:{set:new Set(),toggle(name,on){on?this.set.add(name):this.set.delete(name);},contains(name){return this.set.has(name);}}};
+    GameAudio={tick(){}};window={};playing3d=true;setPlaying=value=>{playing3d=value;};
+    previewNotes=showHighScores=syncPathStrip=()=>{};
+    PathView={isOpen:()=>false};
+    let timedOut=0;finish=()=>{timedOut++;};
+    Object.assign(game,{phase:'mass',role:'P',active:{seen:performance.now(),spent:0,finished:false,lastTick:99,decision:{timer:10,input:'options'}}});
+  `,ui);
+  const tick=ms=>{for(let t=0;t<ms;t+=100){now+=100;vm.runInContext('updateDecisionTimer()',ui);}};
+  const state=code=>vm.runInContext(code,ui);
+  tick(2000);
+  assert.equal(state('game.active.spent'),2000);
+  state('showSetup()');
+  assert.equal(state('playing3d'),false);
+  assert.ok(state('gameTasksPaused')>0,'those who are walking wait too');
+  state('showSetup()');
+  tick(20000);
+  assert.equal(state('game.active.spent'),2000,'no time is lost behind the sheet');
+  state('cancelSetup()');
+  assert.equal(state('gameTasksPaused'),0);
+  assert.equal(state('playing3d'),true,'the clock runs again after the answer');
+  tick(1000);
+  assert.equal(state('game.active.spent'),3000);
+  for(const cover of ['bookModal','breviaryModal']){
+    state(`$('${cover}').hidden=false`);tick(20000);
+    assert.equal(state('game.active.spent'),3000,'no time is lost behind '+cover);
+    state(`$('${cover}').hidden=true`);
+  }
+  state("$('decision').classList.toggle('minimized',true)");tick(20000);
+  assert.equal(state('game.active.spent'),3000,'no time is lost while the question is folded away');
+  state("$('decision').classList.toggle('minimized',false)");
+  // Another tab: the same call comes when this one goes out of sight and when it is back.
+  for(const away of [60000,600]){state('restartQuestionFrame()');now+=away;state('restartQuestionFrame()');}
+  tick(400);
+  assert.equal(state('game.active.spent'),3400,'nor with the tab out of sight');
+  state('pauseGameTasks()');now+=700;state('resumeGameTasks()');tick(100);
+  assert.equal(state('game.active.spent'),3500,'nor during a short pause without pictures');
+  now+=1000;state('updateDecisionTimer()');
+  assert.equal(state('game.active.spent'),4500,'a slow computer has no more time than others');
+  now+=3600000;state('updateDecisionTimer()');
+  assert.equal(state('game.active.spent'),5500,'and a computer that was asleep does not lose the question');
+  assert.equal(state('timedOut'),0);
+  tick(7000);
+  assert.ok(state('timedOut')>0);
+  // A paused game stays paused after Back.
+  state('playing3d=false;showSetup();cancelSetup()');
+  assert.equal(state('playing3d'),false);
+}
+// "What comes next?": quick taps judge a question once (a second answer used to fall to the next question).
+{
+  const source=fs.readFileSync('mass-game-practice-games.js','utf8').match(/function judge\(q,answer\)\{[\s\S]*?\n      \}/)[0];
+  const c={cue(){},say(){},task(){},progress(){},next(){},finish(){}};
+  const run=vm.runInNewContext(`const answers=[],questions=[{kind:'next',correctId:'1',correctTitle:''},{kind:'next',correctId:'2',correctTitle:''}];let index=0;
+    const practiceSequenceAnswer=(q,a)=>({correct:a===q.correctId,text:'',ref:''}),moment=()=>{},ask=()=>{},cite=()=>'';
+    ${source};
+    (n,a)=>{judge(questions[n],a);return [index,answers.length].join();}`,{c});
+  assert.equal(run(0,'1'),'1,1');
+  assert.equal(run(0,'1'),'1,1','the same question again changes nothing');
+  assert.equal(run(1,'2'),'2,2');
+  assert.equal(run(1,'2'),'2,2','nor after the last question');
+}
+// ---- one gesture, one answer; the book; the score ----
+{
+  // Every line that a role has to say can be found in that role's book, in every celebration (Expert).
+  const presets=G('GAME_PRESETS'),roles=G('GAME_ROLES');
+  let spoken=0;
+  for(const [id,preset] of Object.entries(presets))for(const [role,info] of Object.entries(roles)){
+    let made;
+    try{made=setup(role,{...preset.fields,level:'expert'});}catch{continue;}
+    const duties=G('deriveDuties')(role,STEPS,made.options);
+    if(info.sayRole){
+      const book=G('buildBook')(info.sayRole,STEPS);
+      for(const duty of duties.filter(d=>d.type==='say')){
+        spoken++;
+        assert.ok(G('findInBook')(book,duty.text),id+' '+role+': not in the book: '+duty.text);
+      }
+      assert.ok(book.every(page=>page.part&&page.sections.length),id+' '+role);
+      const today=book.flatMap(page=>page.sections).filter(s=>s.today).map(s=>s.key);
+      for(const page of book){
+        const order=page.sections.filter(s=>s.today).map(s=>STEPS.findIndex(step=>step.key===s.key));
+        same(order,[...order].sort((a,b)=>a-b),'in the order of the rite: '+id+' '+page.part);
+      }
+      assert.equal(new Set(today).size,today.length);
+    }
+    // Another name for the right gesture is never a wrong answer (GIRM 274-275).
+    for(const duty of duties.filter(d=>d.type==='act'))for(const level of ['choice','expert']){
+      const decision=G('buildDecision')(duty,level,3,duties);
+      for(const option of decision.options.filter(o=>!o.correct))
+        for(const right of [duty.answer,...(duty.alsoRight||[])])assert.ok(!G('sameGesture')(right,option.label),id+' '+role+': "'+option.label+'" beside "'+right+'"');
+    }
+  }
+  assert.ok(spoken>1000,'lines checked: '+spoken);
+  const same2=G('sameGesture');
+  assert.ok(same2('profound bow','bows to the altar')&&same2('genuflects','genuflects to the tabernacle')&&same2('kneels in silent prayer','kneels'));
+  assert.ok(!same2('genuflects to the tabernacle','profound bow')&&!same2('stands and holds the Cross raised while all kneel','kneels')&&!same2('says: "Bow down for the blessing"','bows'));
+  // The Priest has no line of his own in the Corpus Christi procession, so the game offers no book.
+  setup('P',presets.corpusChristi.fields);
+  same(G('buildBook')('P',STEPS),[]);
+
+  // With incense, only the server goes to the credence table for the Washing of Hands.
+  const incense=setup('MC',{...presets.sundayIncense.fields});
+  const washing=G('deriveCues')(incense.scenario.visible,STEPS,'key').find(c=>c.key===21);
+  same(washing.correctRoles,['S']);
+  for(const detail of ['key','all'])for(const cue of G('deriveCues')(incense.scenario.visible,STEPS,detail).filter(c=>c.type==='move'))
+    for(const role of cue.correctRoles)assert.ok(G('segs')(STEPS[cue.step].mv[role]).some(walk=>G('describeCue')({...cue,role,to:walk.p.at(-1)})===G('describeCue')(cue)),
+      role+' goes to the place that was named: '+cue.title);
+
+  // Asked about every duty, the M.C. cues each place that somebody goes to at the same moment.
+  const both=G('deriveCues')(incense.scenario.visible,STEPS,'all').filter(c=>c.key===21&&c.type==='move'&&c.t===0);
+  same(both.map(c=>c.correctRoles),[['S'],['T']]);
+  assert.equal(new Set(both.map(c=>G('describeCue')(c))).size,2);
+
+  // Questions switched off after one right answer do not give three stars.
+  const grade=G('gradeBoard'),skip=G('recordSkipped'),board=G('createScoreboard')(),duty={kind:'act',level:'choice',title:'T',correct:'a'};
+  for(let i=0;i<40;i++)skip(board,duty);
+  assert.equal(grade(board).percent,0);
+  G('recordResult')(board,duty,{correct:true,attempt:1});
+  assert.equal(grade(board).percent,2);
+  // Each skipped duty counts at its own worth: a pack-away checklist of ten tasks as 500 points, a missed reminder as 80.
+  const expert=G('createScoreboard')(),items=Array.from({length:12},(_,i)=>({id:'i'+i,needed:i<10}));
+  for(let i=0;i<10;i++)G('recordResult')(expert,{...duty,level:'expert'},{correct:true,attempt:1});
+  assert.equal(grade(expert).percent,100);
+  skip(expert,{kind:'checklist',level:'expert',items,possible:G('checklistScore')(items,[]).possible});
+  assert.equal(grade(expert).percent,75);
+  skip(expert,{kind:'nudge',level:'expert'});
+  assert.equal(expert.skipped,580);
+  skip(expert,{...duty,noScore:true});
+  assert.equal(expert.skipped,580);
+}
+// ---- Good Friday and Holy Thursday: the tasks and questions around the celebration ----
+{
+  const task=(role,options,id,when='preMassTasks')=>{
+    const made=setup(role,options);
+    const list=when==='preMassTasks'?G(when)(role,made.options,made.scenario.team,role==='PEW'?undefined:[500,770]):G(when)(role,made.options);
+    return list.find(t=>t.id===id);
+  };
+  const friday=G('GAME_PRESETS').goodFriday.fields,thursday=G('GAME_PRESETS').holyThursday.fields;
+  for(const role of ['D','X','C1'])assert.match(task(role,friday,'carry').correct,/^Nothing/,role+' carries nothing in on Good Friday');
+  assert.equal(task('D',thursday,'carry').correct,'Book of the Gospels');
+  assert.match(task('MC',friday,'credence').correct,/^Altar cloth/);
+  for(const fields of [friday,thursday]){
+    const reverence=task('PEW',fields,'reverence');
+    assert.equal(reverence.correct,'Bow to the altar');
+    assert.ok(reverence.options.some(o=>/Genuflect/.test(o.label)&&!o.correct),'the tabernacle is empty');
+  }
+  assert.equal(task('PEW',G('GAME_PRESETS').sunday.fields,'reverence').correct,'Genuflect toward the tabernacle');
+  assert.match(task('PEW',friday,'leave','postMassTasks').correct,/genuflected to the Cross/);
+  assert.ok(!/Book of the Gospels/.test(task('D',friday,'sacristy','postMassTasks').correct));
+  for(const [fields,needed] of [[friday,true],[thursday,true],[G('GAME_PRESETS').sunday.fields,false]])
+    assert.equal(G('sacristanSetup')(setup('SAC',fields).options).find(i=>i.id==='humeralVeil').needed,needed);
+  for(const fields of [friday,thursday]){
+    const {options,notes}=G('normaliseGameOptions')('P',{...fields,reservedCommunion:true});
+    assert.equal(options.reservedCommunion,false);
+    assert.ok(notes.some(note=>/tabernacle is empty/.test(note)));
+  }
+  // Kneeling is right too at the prostration, and is offered beside it.
+  for(const role of ['P','D']){
+    const {options}=setup(role,friday),duties=G('deriveDuties')(role,STEPS,options),duty=duties.find(d=>/^prostrates/.test(d.text));
+    for(const level of ['choice','timed','expert'])for(let seed=0;seed<40;seed++){
+      const decision=G('buildDecision')(duty,level,seed,duties),plain=G('buildDecision')({...duty,alsoRight:undefined},level,seed,duties);
+      same(decision.options.filter(o=>o.correct).map(o=>o.label).sort(),['kneels',duty.answer]);
+      assert.equal(decision.options.length,plain.options.length,'as many answers as elsewhere');
+      for(const o of decision.options)assert.equal(G('checkAnswer')(decision,o.label),o.correct,o.label);
+    }
+    same(G('buildDecision')(duty,'guided',1,duties).options.map(o=>o.label),[duty.answer]);
+    assert.ok(!duties.some(d=>/^rises/.test(d.text)&&d.alsoRight),'only while they pray, not when they rise');
+  }
+  // At the Solemn Intercessions the people are asked once, and may stand or kneel.
+  const {options}=setup('PEW',friday),duties=G('deriveDuties')('PEW',STEPS,options),asked=duties.filter(d=>d.key===16&&d.type==='posture');
+  assert.equal(asked.length,1);
+  for(const level of ['choice','timed','expert']){
+    const decision=G('buildDecision')(asked[0],level,1,duties);
+    for(const [answer,right] of [['stand',true],['kneel',true],['sit',false]]){
+      assert.equal(G('checkAnswer')(decision,answer),right,answer);
+      assert.equal(decision.options.find(o=>o.label===answer).correct,right);
+    }
+  }
+  // Without incense the congregation sits at the Washing of Hands and stands for "Pray, brethren".
+  const sunday=setup('PEW',G('GAME_PRESETS').sunday.fields);
+  assert.ok(!sunday.options.incense);
+  const postures=G('deriveDuties')('PEW',STEPS,sunday.options).filter(d=>d.type==='posture');
+  assert.ok(!postures.some(d=>d.key===21)&&postures.some(d=>d.key===22&&d.text==='stand'));
+  setup('P',G('GAME_PRESETS').sundayIncense.fields);
 }
 // ---- round 8: nave seating, search index, next use, speech held for answers ----
 {
@@ -1546,7 +2281,7 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
 }
 {
   const ctx=vm.createContext({assert,console,scene:null,clearTimeout:()=>{},performance:{now:()=>100},document:{body:{classList:{remove:()=>{}}},createElement:()=>({append:()=>{}})}});
-  for(const file of ['mass-rite.js','mass-scenarios.js','mass-game-logic.js','mass-game.js'])vm.runInContext(fs.readFileSync(file,'utf8'),ctx,{filename:file});
+  for(const file of ['mass-rite.js','mass-scenarios.js','mass-game-logic.js','mass-game-quests.js','mass-game.js'])vm.runInContext(fs.readFileSync(file,'utf8'),ctx,{filename:file});
   vm.runInContext(`
     game.phase='mass';
     game.stops=[{time:10,type:'decision',done:false},{time:30,type:'cue',done:false}];
@@ -1893,6 +2628,22 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
   assert.ok(cues.some(c=>c.part==='candles'),'a slide for the antiphon at the lighting of candles');
   assert.ok(cues.some(c=>c.part==='entrance'&&/Simeon/.test(c.title)));
   assert.ok(!cues.some(c=>c.part==='confiteor'||c.part==='kyrie'),'no Penitential Act or Kyrie');
+  // With incense and fewer than five servers, the first server holds the holy water, then brings the thurible and leads.
+  for(let serverCount=1;serverCount<=5;serverCount++)for(const deacon of [true,false]){
+    const small=setup('S',{...raw,serverCount,incense:true,deacon}).options;
+    assert.ok(small.incense&&small.candlemas&&small.serverCount===serverCount);
+    const acts=G('deriveDuties')('S',STEPS,small).filter(d=>d.key===-.5&&d.type==='act').map(d=>d.text);
+    same(acts,['holds the holy water for the Priest',...(serverCount<5?['puts the holy water down on the gift table','brings the thurible to the Priest']:[])]);
+    assert.equal(G('deriveDuties')('S',STEPS,small).some(d=>d.key===0&&/holy water back/.test(d.text)),serverCount===5);
+    // The player is asked for every stop, and nothing changes hands before the server is there.
+    const moves=key=>G('deriveDuties')('S',STEPS,small).filter(d=>d.key===key&&d.type==='move'),blessing=moves(-.5);
+    same(blessing.map(d=>d.place),serverCount<5?['giftTable','procession','nave']:[]);
+    if(serverCount<5){
+      const [toTable,toPriest]=blessing,held=(name,u)=>G('propAt')(0,name,u,G('START_POS')).by;
+      assert.equal(held('ewer',toTable.end),'S','the holy water is carried to the gift table');
+      assert.ok(!held('thurible',toTable.end)&&!held('ewer',toPriest.t)&&held('thurible',toPriest.t)==='S','and changed for the thurible there');
+    }
+  }
   setup('P',{});assert.equal(STEPS[0].key,0);
 }
 // ---- round 21: Ash Wednesday ----
@@ -2114,6 +2865,28 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
   assert.ok(cues.some(c=>c.part==='entrance'&&/All Glory, Laud and Honour/.test(c.title)));
   assert.ok(cues.some(c=>c.part==='passion'),'slide and track for the Passion');
   assert.ok(!cues.some(c=>c.part==='confiteor'||c.part==='kyrie'||c.part==='gloria'));
+  // With incense and fewer than five servers, the first server holds the holy water, then brings the thurible and leads.
+  for(let serverCount=1;serverCount<=5;serverCount++)for(const deacon of [true,false]){
+    const small=setup('S',{...raw,serverCount,incense:true,deacon}).options;
+    assert.ok(small.incense&&small.palmSunday&&small.serverCount===serverCount);
+    const acts=G('deriveDuties')('S',STEPS,small).filter(d=>d.key===-.5&&d.type==='act').map(d=>d.text);
+    same(acts,['holds the holy water for the Priest',...(serverCount<5?['puts the holy water down on the gift table','brings the thurible to the Priest']:[])]);
+    assert.equal(G('deriveDuties')('S',STEPS,small).some(d=>d.key===0&&/holy water back/.test(d.text)),serverCount===5);
+    // The player is asked for every stop, and nothing changes hands before the server is there.
+    const moves=key=>G('deriveDuties')('S',STEPS,small).filter(d=>d.key===key&&d.type==='move'),blessing=moves(-.5);
+    same(blessing.map(d=>d.place),serverCount<5?['giftTable','procession','nave']:[]);
+    if(serverCount<5){
+      const [toTable,toPriest]=blessing,held=(name,u)=>G('propAt')(0,name,u,G('START_POS')).by;
+      assert.equal(held('ewer',toTable.end),'S','the holy water is carried to the gift table');
+      assert.ok(!held('thurible',toTable.end)&&!held('ewer',toPriest.t)&&held('thurible',toPriest.t)==='S','and changed for the thurible there');
+    }
+    // At the Collect a server who is still holding the thurible puts it down, then fetches the Missal, then brings it.
+    const collect=moves(8),at=STEPS.findIndex(s=>s.key===8);
+    same(collect.map(d=>d.place),[...(serverCount<5?['serverBench']:[]),'credence','bookStand','home']);
+    const [fetch,bring]=collect.slice(-3);
+    assert.notEqual(G('propAt')(at,'thurible',fetch.t,G('START_POS')).by,'S','the thurible is down before the Missal is fetched');
+    assert.ok(G('propAt')(at,'missal',fetch.end-.01,G('START_POS')).at&&G('propAt')(at,'missal',bring.t,G('START_POS')).by==='S','the Missal is taken up at the credence');
+  }
   setup('P',{});assert.equal(STEPS[0].key,0);
 }
 
@@ -2215,6 +2988,33 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
   assert.equal(weekdayLent.latinColour,'Violaceus');
   assert.ok(/without Alleluia/.test(weekdayLent.acclamation));
 
+  // Holy Week: Lent and violet up to Thursday, then the Triduum; no Alleluia before the Easter Vigil.
+  for(const day of ['2026-03-30','2026-03-31','2026-04-01','2026-04-02'])for(const preset of ['weekday','sunday']){
+    const sheet=breviary(presets[preset].fields,on(day));
+    same([sheet.season,sheet.colour],['Lent','purple'],day);
+    assert.ok(/without Alleluia/.test(sheet.acclamation),day);
+  }
+  for(const [day,colour] of [['2026-04-03','red'],['2026-04-04','purple']]){
+    const sheet=breviary(presets.weekday.fields,on(day));
+    same([sheet.season,sheet.colour],['The Sacred Paschal Triduum',colour],day);
+    assert.ok(/without Alleluia/.test(sheet.acclamation),day);
+  }
+  same([breviary(presets.weekday.fields,on('2026-04-06')).season,breviary(presets.weekday.fields,on('2026-04-06')).acclamation],['Easter','Alleluia']);
+
+  // The ministers wear the colour of the celebration, as the sheet says, whatever the coming Sunday.
+  const vestments=G('vestmentDay'),own={palmSunday:'red',goodFriday:'red',confirmation:'red',ashWednesday:'purple',funeralMass:'purple',
+    holyThursday:'white',nativity:'white',candlemas:'white'};
+  for(const [id,colour] of Object.entries(own))for(const day of ['2026-08-02','2026-04-05','2026-12-13']){
+    const {options}=setup('P',presets[id].fields),worn=vestments(options,on(day));
+    same([worn.colour,worn.proper],[colour,true],id+' on '+day);
+    assert.equal(breviary(presets[id].fields,on(day)).colour,colour,id+' on the sheet');
+  }
+  const worn=(id,day)=>vestments(setup('P',presets[id].fields).options,on(day)).colour;
+  // A weekday Mass follows its own day; a Sunday Mass the coming Sunday.
+  same(['2026-03-24','2026-03-31','2026-12-10','2026-04-04'].map(day=>worn('weekday',day)),['purple','purple','purple','purple']);
+  same(['2026-03-24','2026-03-31','2026-12-10','2026-08-03'].map(day=>worn('sunday',day)),['red','white','rose','green']);
+  assert.equal(worn('weekday','2026-12-13'),'purple','rose is for the Sunday only');
+
   const exp=breviary(presets.benediction.fields,ordinarySunday);
   assert.equal(exp.colour,'white');
   assert.equal(exp.season,'Eucharistic Worship');
@@ -2258,6 +3058,15 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
   assert.equal(G('celebrationForPreset')('holyThursday').id,'holyThursday');
   assert.equal(G('celebrationForPreset')('holyThursday').branch,'triduum');
   assert.equal(G('celebrationForPreset')('holyThursday').station,7);
+  // Small server teams with incense can be chosen in setup: the first server also carries the thurible.
+  for(const role of ['P','D','S'])for(let serverCount=1;serverCount<=5;serverCount++)for(const deacon of [true,false]){
+    const small=setup(role,{...raw,serverCount,incense:true,deacon}).options;
+    assert.equal(small.serverCount,serverCount);
+    assert.ok(small.incense&&small.holyThursday);
+    const leads=G('deriveDuties')('S',STEPS,small).some(d=>d.key===38.5&&/smoking thurible/.test(d.text));
+    assert.equal(leads,serverCount<5,serverCount+' servers: the first server '+(serverCount<5?'leads':'does not lead')+' with the thurible');
+    if(serverCount<5)assert.equal(G('deriveDuties')('S',STEPS,small).filter(d=>d.key===38.5).map(d=>d.type==='move'?'walk':d.text.split(' ')[0]).join(),'walk,presents,walk,leads,walk,brings',serverCount+' servers: the first server is asked to go to the Priest, to lead him and to bring him the thurible at the Altar of Repose');
+  }
   setup('S',raw);
   assert.ok(STEPS.some(s=>s.key===14.5&&s.title==='Washing of the Feet (Mandatum)'));
   assert.ok(STEPS.some(s=>s.key===38.5&&s.title==='Transfer of the Blessed Sacrament to the Altar of Repose'));
@@ -2315,7 +3124,32 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
   assert.ok(STEPS.some(s=>s.key===16.5&&s.title==='Showing of the Holy Cross (Ecce lignum Crucis)'));
   assert.ok(STEPS.some(s=>s.key===16.7&&s.title==='Adoration of the Holy Cross (Adoratio Sanctae Crucis)'));
   assert.ok(STEPS.some(s=>s.key===17.5&&s.title==='Bringing the Blessed Sacrament from the Altar of Repose'));
-  assert.ok(STEPS.some(s=>s.key===36&&s.title==='Reposition & Stripping of the Altar'));
+  assert.ok(STEPS.some(s=>s.key===36&&s.title==='Reposition of the Blessed Sacrament'));
+  assert.equal(presets.goodFriday.fields.collection,false,'no collection on Good Friday');
+  assert.equal(norm('S',{...raw,collection:true}).options.collection,false,'a collection is switched off on Good Friday');
+  {
+    const prep=G('sacristanSetup')(options),needed=id=>prep.find(i=>i.id===id).needed;
+    for(const id of ['altarCloth','altarCandles','altarCross','procCross','gospels','gospelsAltar'])assert.equal(needed(id),false,id+' is not set out: the altar is bare (Roman Missal, Good Friday, n. 3)');
+    assert.equal(needed('altarClothGF'),true,'altar cloth waits on the credence until Communion (n. 22)');
+    assert.equal(needed('passionTexts'),true);
+    assert.doesNotMatch(prep.find(i=>i.id==='missal').name,/Preface|EP /,'no Preface or Eucharistic Prayer to mark');
+    const away=G('sacristanPackAway')(options);
+    assert.doesNotMatch(away.find(i=>i.id==='vessels').name,/chalice, paten/,'no chalice was used');
+    assert.equal(away.find(i=>i.id==='stripAltarLinens').needed,true,'altar stripped after the celebration (n. 33)');
+    assert.equal(away.find(i=>i.id==='procBack').needed,false,'the Cross and its candles stay at the altar (n. 33)');
+    const usher=G('normaliseGameOptions')('U',{goodFriday:true});
+    assert.equal(usher.options.goodFriday,false,'no collection usher on Good Friday');
+    assert.equal(usher.options.collection,true);
+    assert.ok(usher.notes.some(n=>/collection usher/.test(n)));
+    const thurifer=G('normaliseGameOptions')('T',{goodFriday:true});
+    assert.equal(thurifer.options.goodFriday,false,'no thurifer on Good Friday');
+    assert.equal(thurifer.options.incense,true);
+    assert.ok(thurifer.notes.some(n=>/thurifer/.test(n)&&/Good Friday/.test(n)));
+    const chosen=norm('SAC',{...raw,incense:true});
+    assert.equal(chosen.options.incense,false,'incense is switched off on Good Friday');
+    assert.equal(G('sacristanSetup')(chosen.options).find(i=>i.id==='thurible').needed,false,'no thurible to prepare');
+    assert.equal(G('sacristanPackAway')(chosen.options).find(i=>i.id==='thuribleOut').needed,false,'or to empty');
+  }
   assert.ok(STEPS.some(s=>s.key===38&&s.title==='Prayer over the People'));
   assert.ok(STEPS.some(s=>s.key===40&&s.title==='Silent Departure'));
   assert.ok(!STEPS.some(s=>s.key===7),'no Gloria on Good Friday');
@@ -2406,7 +3240,7 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
 // ---- menu layouts registry & runtime switcher helpers ----
 {
   const layouts=G('SETUP_MENU_LAYOUTS'),normalise=G('normaliseMenuLayout'),icons=G('GameIcons').PATHS;
-  same(Object.keys(layouts).sort(),['arcade','classic','dashboard','lobby','showcase','stacks','steps']);
+  same(Object.keys(layouts).sort(),['arcade','classic','dashboard','lobby','quick','showcase','stacks','steps']);
   for(const [id,def] of Object.entries(layouts)){
     assert.equal(def.id,id);
     assert.ok(def.name&&def.short&&def.description);
@@ -2415,6 +3249,45 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
   }
   assert.equal(normalise('unknown'),'lobby');
   assert.equal(normalise(''),'lobby');
+  // Quick start: every one-tap start is a Mass its role can take part in, with nothing to correct.
+  const presets=G('GAME_PRESETS'),roles=G('GAME_ROLES'),levels=G('GAME_LEVELS');
+  for(const start of G('QUICK_STARTS')){
+    assert.ok(presets[start.preset]&&roles[start.role]&&levels[start.level]&&icons[start.icon],'quick start '+start.id);
+    const {options,notes}=G('normaliseGameOptions')(start.role,{...G('applyPreset')(start.preset,{}),...G('QUICK_START_GAME'),serverCount:Number(presets[start.preset].fields.serverCount)});
+    same(notes,[]);
+    assert.equal(options.lapses,false);
+  }
+  for(const id of G('QUICK_PRESETS'))assert.ok(presets[id],'quick celebration '+id);
+  for(const id of G('QUICK_ROLES'))assert.ok(roles[id],'quick role '+id);
+  // The star total shown in the menu counts the best mark of each celebration on the Path.
+  const total=G('pathStars'),record=G('recordCelebration');
+  assert.equal(total(G('emptyProgress')()),0);
+  let progress=record(null,{preset:'sunday',role:'P',level:'choice',percent:100}).progress;
+  assert.equal(total(progress),3);
+  progress=record(progress,{preset:'sunday',role:'D',level:'guided',percent:0}).progress;
+  assert.equal(total(progress),3,'a second role in the same celebration keeps its best mark');
+  progress=record(progress,{preset:'weekday',role:'P',level:'watch',watched:true}).progress;
+  assert.equal(total(progress),4);
+  // The loading wheel has its own small calendar, which must agree with the game's for every day of forty years.
+  {
+    const html=fs.readFileSync('mass-game.html','utf8'),code=html.slice(html.indexOf('function seasonWheel('),html.indexOf('\ntry{\n  const now=seasonWheel'));
+    const wheel=vm.runInNewContext(code+';seasonWheel'),agree={violet:'purple'};
+    let last=0;
+    for(let year=2020;year<2060;year++)for(let day=1;day<=365;day++){
+      const date=new Date(year,0,day),mine=wheel(date),game=run('liturgicalDay(new Date('+year+',0,'+day+'))'),where=date.toDateString();
+      assert.ok(mine.angle>=0&&mine.angle<360&&(mine.angle>last||mine.season==='Advent'),'the wheel moves on: '+where);last=mine.angle;
+      const under=[...mine.gradient.matchAll(/(#\w+) ([\d.]+)deg ([\d.]+)deg/g)].find(([,,from,to])=>mine.angle>=+from&&mine.angle<+to);
+      assert.equal(under?.[1],mine.hex,'the pointer rests on the colour of the day: '+where);
+      const easter=run('easterSunday('+year+')'),before=Math.round((easter-date)/864e5);
+      if(before>0&&before<7){assert.equal(mine.season,'Lent',where);continue;} // liturgicalDay is a Sunday calendar.
+      assert.equal(mine.season,game.season,where);
+      if(date.getDay()===0&&!['All Saints','The Most Holy Trinity','The Most Holy Body and Blood of Christ'].includes(game.name))assert.equal(agree[mine.colour]||mine.colour,game.colour,where);
+    }
+  }
+  // The unarranged form must stay behind the loading screen until the last script has run.
+  const page=fs.readFileSync('mass-game.html','utf8');
+  assert.ok(page.indexOf("classList.add('booting')")<page.indexOf('<body'),'loading screen is set before the page is drawn');
+  assert.ok(page.lastIndexOf("classList.replace('booting','booted')")>page.lastIndexOf('<script src='),'and lifted after the last script');
   for(const name of ['sliders','layout','star','home']){
     assert.ok(icons[name],'menu layout icon '+name+' exists');
   }
@@ -2493,3 +3366,50 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
 }
 
 console.log('mass-game tests passed');
+
+// ---------- side quests ----------
+{
+  const base=G('normaliseGameOptions')('P',{}).options,choices=G('sideQuestChoices'),pick=G('pickSideQuest');
+  const ids=(role,change={},when='before',level='guided')=>Array.from(choices(role,{...base,...change},level,when),c=>c.id);
+  for(const role of Object.keys(G('GAME_ROLES'))){
+    assert.ok(ids(role).length,'every role has a side quest before a Sunday Mass with incense: '+role);
+    assert.equal(ids(role,{},'after').length,1);
+    for(const id of [...ids(role),...ids(role,{},'after'),...ids(role,{nativity:true},'after')]){
+      assert.ok(G('PRACTICE_GAMES').some(g=>g[0]===id));assert.ok(G('SIDE_QUEST_ASKS')[id]);
+    }
+    for(const change of [{goodFriday:true},{funeral:true},{rite:'exposition'},{rite:'corpus'},{sideQuests:false}])
+      for(const when of ['before','after'])assert.equal(ids(role,change,when).length,0,role+' '+JSON.stringify(change));
+    assert.equal(ids(role,{},'before','watch').length,0,'nothing is asked of somebody who only watches');
+  }
+  same(ids('S',{bells:{start:true,epiclesis:false,elevation:false}}),['MG07'],'no altar bell game when the bell is silent');
+  assert.equal(ids('SAC',{holyThursday:true}).length,0);
+  same(ids('PEW',{nativity:true},'after'),['MG18','MG19']);
+  assert.equal(choices('D',base,'guided','before').find(c=>c.id==='MG13').option,'prep','the breaking of the Host is no side quest');
+  assert.equal(pick([],{games:{}}),null);
+  const two=choices('T',base,'guided','before');
+  assert.equal(pick(two,{games:{}}).id,'MG12');assert.equal(pick(two,{games:{MG12:{completed:1,stars:2}}}).id,'MG10');
+
+  const plan=G('sideWatchPlan'),steps=G('ORIGINAL_STEPS').map((s,key)=>({...s,key})),starts=[];
+  let clock=0;for(const s of steps){starts.push(clock);clock+=s.dur;}
+  const seenNeeds=new Set(),seenParts=new Set();
+  const alone=steps.map(s=>[9,10].includes(s.key)?{...s,say:[['P','(reads)',.2,.9]]}:s);
+  for(let seed=0;seed<30;seed++)assert.ok(plan(alone,starts,[],seed).every(s=>s.key>10),'no signs while he reads himself');
+  for(let seed=0;seed<200;seed++){
+    const signs=plan(steps,starts,[],seed);
+    assert.equal(signs.length,3);same(signs,plan(steps,starts,[],seed));
+    assert.equal(new Set(signs.map(s=>s.sign.need)).size,3);
+    for(const s of signs){
+      seenNeeds.add(s.sign.need);seenParts.add(s.key);
+      assert.ok([9,10,11,14,15,16].includes(s.key),'only in the Liturgy of the Word, never at the Gospel');
+      assert.ok(s.time<s.until&&s.sign.how!=='eyes'&&s.sign.need!=='book');
+      assert.ok(!(s.key===14&&s.sign.need==='come'),'he does not call anyone while he preaches');
+      const step=steps[s.step],a=(s.time-starts[s.step])/step.dur;
+      if(!s.preaching)assert.ok(!(step.say||[]).some(([who,,from,to])=>who==='P'&&a>=from&&a<to),'he does not sign while he speaks');
+      if(s.message)assert.ok(s.message.options.includes(s.message.to)&&new Set(s.message.options).size===3);
+    }
+    const busy=[starts[10]+4],kept=plan(steps,starts,busy,seed);
+    assert.ok(kept.every(s=>s.key!==10),'a sign keeps clear of the player\'s own duties');
+  }
+  assert.equal(seenNeeds.size,3);assert.equal(seenParts.size,6);
+  assert.equal(G('sideWatchFits')('S',base,'guided'),true);assert.equal(G('sideWatchFits')('T',base,'guided'),false);
+}

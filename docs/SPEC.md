@@ -43,6 +43,7 @@ Classic scripts load in this order and share globals:
 | `mass-scenarios.js` | Rite registry `RITES`; `buildScenario(options)` dispatches on `options.rite` (default Mass) and for Mass reassigns duties for deacon, lector, 0–5 servers, incense and both kinds. Steps keep their original index as `key`. |
 | `mass-parishes.js` | Versioned prepared-shell profiles, validation, reversible nave mapping and pure aisle routing. |
 | `mass-features.js` | Church-layout editor and presets; server training cues. |
+| `mass-walks.js` | How figures cross the floor, in metres: mapped waypoints, ways round the furniture (`walkRoute`), places with room for the body (`standAt`), positions and headings (`walkSpot`, `walkHeading`), the way to Communion, the pace for each length of walk (`paceFor`), and the clock that waits for walkers (`paceClock`). Pure; tested in `mass-walks.test.cjs`. |
 | `mass-speech.js`, `audio/` | Browser voices or pre-generated MP3s (`audio/audio-manifest.js`, `audio/index.csv`). |
 | `mass-graphics.js` | Detail levels, congregation budgets, device-hint Auto and the pure frame-time performance-check state machine. |
 | `mass-people.js` | Deterministic, offline skinned figures, appearance variation, vestments, hand props and five people-quality tiers, including flat cuboids. |
@@ -60,7 +61,17 @@ Classic scripts load in this order and share globals:
 | `mass-game-path.js` | The Path map, list and detail panel (`PathView`), progress storage. |
 | `mass-game-practice.js`, `mass-game-practice.css` | Practice room shell (`PracticeRoom`): full-screen layout, hub, how-to-play and result cards, records, input and pausing. |
 | `mass-game-practice-3d.js` | `PracticeStage`: the isolated 3D stage for the mini-games (camera fitted to the free part of the screen, tappable labels, tweens, figures, furniture and vessel models, disposal). |
-| `mass-game-practice-games.js` | `PracticeGames`: the eleven mini-game scenes. Pure rounds, scoring and records remain in `mass-game-logic.js`. |
+| `mass-game-practice-games.js` | `PracticeGames`: the first eleven mini-game scenes and helpers shared by the rest. Pure rounds, scoring and records remain in `mass-game-logic.js`. |
+| `mass-game-practice-bells.js` | Mini-games with sound: MG14 tower bells, MG16 altar bell, MG09 sound desk. |
+| `mass-game-practice-walks.js` | Mini-games about moving and dressing: MG07 route, MG15 colour of the day, MG17 candle. |
+| `mass-game-practice-christmas.js` | Mini-games for Christmas: MG18 nativity scene and MG19 Christmas tree, with their own small figures, joined into few meshes (`bake`). |
+| `mass-game-quests.js` | Side quests (`SideQuests`): the card before and after Mass, and watching the Priest during it. |
+| `mass-game-practice-watch.js` | Mini-game MG20 Watch the Priest, with figures whose joints swing towards goals (`actor`) and eyes that move. |
+| `mass-game-practice-palm.js` | Mini-game MG21 Fold a palm cross; the shape of the strip comes from `practicePalmShape`. |
+| `mass-game-practice-run.js` | Mini-game MG22 Late for Mass!: a road in pieces that move past the runner, obstacles taken from a pool, and the arrival at church. |
+| `mass-game-practice-trivia.js` | MG23 Did you know?: the quiz for one to six players, its clock and its candle stand. The questions are in `PRACTICE_TRIVIA` in `mass-game-logic.js`. |
+| `mass-game-practice-party.js`, `mass-game-practice-party.css` | MG24 Parish charades: pages, the big card turned to the long side of the phone, tilt (`deviceorientation`) and wake lock. Cards, tilt rules and score are in `mass-game-logic.js`. |
+| `mass-game-practice-dress.js` | Mini-game MG25 Dress the altar servers: the figures' own alb moved point by point (`warp`), the cincture from `practiceDressCord`, and locks of hair. |
 | `mass-game-ui.js` | Hover tips, search and index card, feedback dialog. |
 | `feedback-config.js` | `FEEDBACK_ENDPOINT` (empty means offline fallback). |
 | `mass-game.js` | Game controller: setup form, phases, questions, the Missal view, scene extras (sacristy, cupboard, doors). |
@@ -86,6 +97,16 @@ startup must appear **before** the `<script>` tags in the HTML.
   calendar restrictions or changes to vestment settings. Dashboard, step-by-step
   and original layouts remain available through Menu layout and `?menu=...`,
   retaining controls, values and storage. Version 8 keeps version 7 saves intact.
+- **Quick start** (`?menu=quick`) offers the one-tap starts in `QUICK_STARTS`, then a
+  short page for the celebration, role and involvement. It reuses the real form
+  controls and the other layouts' drawers. The player's own setup is put by
+  during a one-tap game, stays the saved one, and is restored when the menu next opens.
+- GIRM and other paragraph numbers are hidden unless **Show sources** is on (option `sources`, off by
+  default). `Sources` in `mass-game-ui.js` takes them out of the text shown; the data keeps every `ref`.
+- A loading screen covers the page until the last script has run, so the unarranged
+  setup form is never seen. It is a wheel of the liturgical year that turns to today,
+  drawn by a small inline script (`seasonWheel`) and moved only by CSS transforms, so
+  nothing waits for it.
 - **Presets**: Weekday Mass, Sunday Mass (four servers, no incense), Sunday
   Mass with incense (default), Solemnity, Mass with the Bishop (mitre- and
   crozier-bearers in vimps; also a "Bishop presides" option) and Confirmation Mass
@@ -150,8 +171,8 @@ startup must appear **before** the `<script>` tags in the HTML.
     lantern style, with Auto choosing one per game. It follows the tabernacle
     unless placed with the layout editor. It is unlit when the tabernacle is
     empty (the Evening Mass of the Lord's Supper and Good Friday).
-  - Windows, floor, vestment colour (defaults to the season of the coming
-    Sunday) and server robes.
+  - Windows, floor, vestment colour (defaults to the celebration's own
+    colour, else the season of the coming Sunday, or of today at a weekday Mass) and server robes.
   - Parish preparation: a named profile separates church layout from the
     celebration. The initial template has a fixed rectangular shell, one
     sanctuary level and a right-hand sacristy. It supports six furniture
@@ -176,19 +197,24 @@ startup must appear **before** the `<script>` tags in the HTML.
 Optional **Practice room** opens through a **Mini-games** button at the top
 of every setup layout and in the simulator header, without submitting setup
 or rebuilding the celebration. Playback, answer time and pending game delays
-pause; closing restores the prior setup visibility, camera and playback state.
-All eleven games are played in 3D on the whole screen. On every screen size:
+pause and the music stops; closing restores the prior setup visibility, camera,
+playback state and music.
+
+All twenty-five games are played on the whole screen, all but MG24 in 3D. On every screen size:
 
 - one instruction line at the top, and the choices as large buttons (54 px high, or
   44 px on a sideways phone) at the bottom or, on a sideways phone, at the right;
 - the camera fits the action into the space those leave free, so nothing needed
   for play is ever covered by a panel;
-- a how-to-play card of at most three steps before the first round, reachable
-  again with **?**, which pauses the game;
+- no instructions before play: a card opens first only to ask what shapes the round,
+  a game with a clock waits for the first tap, and how to play (at most three steps)
+  is behind **?**, which pauses the game;
 - each scene has named, focusable labels, so touch, mouse, keyboard and screen
-  readers all use the same places.
+  readers all use the same places. A button that is held can also be held with
+  Space or Enter, and a screen reader's click switches it on and off. Opening the
+  card lets go of whatever is held.
 
-MG01 uses the simulator's own church and camera; the other ten use an isolated
+MG01 uses the simulator's own church and camera; the others use an isolated
 scene, during which the simulator's frame is skipped (`PracticeRoom.takeover`).
 MG02 and MG03 support only four labelled ordinary Mass arrangements, not special
 rites or a Bishop; cross and candles are one shared rank. MG06 inspects six
@@ -200,9 +226,60 @@ or the place left empty all count as finding the fault. Explanations cite GIRM
 MG10 is rhythm and direction, not a universal incensation pattern. MG11 moves a
 virtual flame to three candles ending at the Easter Candle, not a ritual lighting
 order. MG12 is a hold-and-release game with no real units, ignition procedure or
-heat advice. No activity instructs real fire handling or depicts injury. These
-three have Easy (default), Full speed and No timing modes; the pace does not cap
-stars. Games add no animation loops of their own and pause while a card is open.
+heat advice. MG17 keeps a virtual candle level with the processional cross and
+shields it from draughts; a flame that goes out is lit again. No activity instructs
+real fire handling or depicts injury.
+MG14 is a rhythm game on four bell ropes with six tunes; the 3-3-3-9 Angelus is
+presented as a custom. MG16 rings at the epiclesis and at the showing of the Host
+and the chalice, and says that the Missal leaves this to local custom (GIRM 150).
+MG15 follows GIRM 336-337 and 346: rose is optional on its two Sundays, and violet
+is the answer for the Dead with other permitted colours mentioned. MG07 uses one
+training church, not the chosen parish. MG09 is a simplified desk of three faders.
+MG18 follows *Admirabile signum* 2-9: the Child Jesus is kept back until Christmas and
+the Wise Men until the Epiphany, and the card says that the timing is a custom. The
+visitors and the free arrangement at the end are not scored. MG19 asks six of fourteen
+Bible signs in the order of the Bible, or none in **Just decorate**. Three points are for
+decorating all round (three heights, four sides) and one for the gift for the poor
+(Directory on Popular Piety 109). Taste is never judged: things only keep clear of each
+other. Both games can be played by dragging, by tapping, or with buttons and keys alone.
+MG20 shows the Priest from the side through twelve moments of the Mass. Six signs (seven
+at full speed) ask for the server, the book, the light or the sound; each begins with a
+look at the player, which no gesture of the Mass does. An unseen sign is repeated once,
+more clearly, and then missed: the Mass waits. Three points a sign: two for seeing it the
+first time (one for the second), one for the right help. Each needless "He needs me" adds
+a point to the total. He gives no signs during the Collect, the Eucharistic Prayer or the
+Blessing, and the consecration is not shown. The how-to card says the signs are not rules.
+Except in No timing, a bar counts down through each moment. It runs on during a sign, and a
+moment that could have a sign is as long as one that has, so the bar gives nothing away.
+A failed light darkens the whole church until it is put right, and a faulty microphone hums
+until then; every sound has something to see beside it. A new round is as unlike the last
+one as can be: other needs at other moments.
+MG21 has twelve steps. The strip is a line of cylinder bends (`practicePalmFolds`): each point is
+carried by all folds before it, so the leaf keeps its length and one step begins where the last
+ended. Four folds are placed by the player (two points each), one point is for winding 2½ times,
+one for why a blessed palm is kept (Directory on Popular Piety 139), and with hints off one for
+each move chosen rightly at the first try. There is no timer.
+MG22 is a run of 28 obstacles in three lanes. Low things (green plate, arrow sign) can be
+jumped or passed, tall ones (red plate, cross sign) only passed, and no row is ever closed.
+Running into anything ends the run; swerving into the side of something already beside the
+runner is only a brush. The pace rises by half on the way, and each round after an arrival
+begins 14% quicker, up to round 8. Nothing ever waits for the player, and the wish for reduced
+motion changes nothing here. One point for each row passed and four for arriving. The light
+bulb switches the signs; the plates always show. The jokes are about oversleeping and the
+road, never about the Mass; at the church the runner slows to a walk.
+MG23 asks ten questions alone, five each for two to four players and four each for five
+or six. Questions already seen on the device (`massTriviaSeen`) come back only when the
+others have run out. Alone, a hint is free. Together, a right answer earns two points, or
+one with a hint, and the result is a scoreboard (`result.board`): no stars are recorded,
+because they belong to one player. The 30-second clock starts after a tap, stops while the
+answer is explained, and can be switched off. Each question keeps its source (`ref`), shown only with
+"Show sources" (PR #46).
+MG25 gives a point for each server looked over well, one for calling the group ready only when it is, for each measure that is right without
+going past it (level tassels, straight alb, snug cincture, knot at the side, length of the hem)
+and, with hints off, for each step of tying chosen at the first try. The hem waits for the
+cincture, and everything waits for the alb.
+MG09-MG12, MG14, MG16, MG17 and MG20 have Easy (default), Full speed and No timing modes;
+the pace does not cap stars. Games add no animation loops of their own and pause while a card is open.
 Finishing always counts as completion; performance
 stars use 70%/90% thresholds independently. Best stars and completion counts
 are stored only in versioned `massGamePractice`, never in celebration progress,
@@ -225,9 +302,23 @@ scores or setup. Closing practice returns to the same setup/resume state.
 - Speech for a step is held while a question about that step is open.
 - Lapses: NPC ministers occasionally miss a duty. The Priest, Deacon or M.C.
   reminds the right person in an optional, skippable side quest.
+- Just before the procession and after Mass one mini-game that suits the role is offered on a
+  card, with **Play** and **Not now**. Where a role has two, it is the one with fewer stars.
+  Afterwards the player is back in the same place. Stars go to the mini-game records only.
+- At the First Reading the altar server is asked whether to watch for the Priest's signs. If so,
+  the view stays on him and he gives up to three signs before the Preparation of the Altar: go to
+  him, the light or the sound. Questions of the Mass come first and take the view back. A sign is
+  repeated once. Nothing here changes the score of the Mass.
+- No side quests on Good Friday, at funerals, outside Mass or in Watch. **Side quests** in the
+  game options turns them all off.
 - The role can be switched between questions, and the score is kept.
 - Questions can be turned off at any time; the remaining duties are then done
-  for the player and not scored.
+  for the player without points, and count as not answered in the percentage.
+- The game waits while the setup sheet covers it, and a countdown runs only
+  while the question can be seen.
+- Another name for the right gesture is never offered as a wrong answer, and
+  where the books leave a choice of posture, each permitted one is accepted.
+- The book holds every line the role speaks in the celebration being played.
 
 ### 4.4 Interface
 

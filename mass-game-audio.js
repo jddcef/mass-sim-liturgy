@@ -191,8 +191,84 @@ const GameAudio=(()=>{
   }
   // Backing track for the screen operator: a soft organ-like chord loop, different for each part.
   // Illustrative only: a parish would play its own licensed recordings.
+  // A tower bell, worked out once for each note and then replayed, so that a phone can ring many at once.
+  const cast=new Map();
+  function castBell(midi){
+    if(cast.has(midi))return cast.get(midi);
+    const rate=22050,length=Math.round(rate*3.4),buffer=ctx.createBuffer(1,length,rate),data=buffer.getChannelData(0);
+    const f=440*Math.pow(2,(midi-69)/12);
+    for(const [ratio,amp,decay] of TOWER)for(const split of ratio<3?[-1,1]:[0]){
+      const w=2*Math.PI*f*ratio*(1+split*(.0006+ratio*.0002))/rate;if(w>2.8)continue;
+      // Each partial is a turning vector that slowly shrinks: two multiplications a sample instead of a sine.
+      const shrink=Math.exp(-5/(rate*3.2*decay)),c=Math.cos(w)*shrink,s=Math.sin(w)*shrink;
+      let x=0,y=(split?amp*.5:amp)*(ratio===.5?.7:ratio===1.19?.7:1);
+      for(let i=0;i<length;i++){data[i]+=x;const n=x*c+y*s;y=y*c-x*s;x=n;}
+    }
+    for(let i=0;i<60;i++)data[i]*=i/60;
+    for(let i=0;i<2000;i++)data[length-1-i]*=i/2000;
+    cast.set(midi,buffer);return buffer;
+  }
+  function towerBell(midi,gain=.2){
+    if(!enabled||!ensure())return;
+    const now=ctx.currentTime,src=ctx.createBufferSource(),g=ctx.createGain();
+    src.buffer=castBell(midi);g.gain.value=gain;src.connect(g).connect(master);g.connect(reverb());src.start(now);
+    const hit=ctx.createBufferSource(),bp=ctx.createBiquadFilter(),hg=ctx.createGain();
+    hit.buffer=clickBuffer();bp.type='bandpass';bp.frequency.value=1500;bp.Q.value=1.5;hg.gain.value=gain*.9;hit.connect(bp).connect(hg).connect(master);hit.start(now);
+  }
+  // One soft note of a music box, for the Christmas carols.
+  function chime(midi,gain=.07){if(enabled&&ensure())strike(440*Math.pow(2,(midi-69)/12),ctx.currentTime+.01,2.2,gain);}
+  // Makes the notes of a tune ready before it starts.
+  function prepareBells(midis){if(enabled&&ensure())for(const midi of new Set(midis))castBell(midi);}
+  // A soft organ chord under the bells.
+  function organ(midis,length=2,gain=.03){
+    if(!enabled||!ensure())return;
+    const now=ctx.currentTime+.01;
+    for(const midi of midis)for(const [ratio,level] of [[1,1],[2,.35]]){
+      const o=ctx.createOscillator(),g=ctx.createGain();
+      o.type='triangle';o.frequency.value=440*Math.pow(2,(midi-69)/12)*ratio;
+      g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(gain*level,now+.25);
+      g.gain.setValueAtTime(gain*level,now+Math.max(.3,length-.35));g.gain.linearRampToValueAtTime(0,now+length+.25);
+      o.connect(g).connect(master);o.start(now);o.stop(now+length+.3);
+    }
+  }
+  // A rope pulled at the wrong moment, a puff of wind, and a microphone that squeals.
+  function thud(){if(enabled&&ensure()){const now=ctx.currentTime;soft(120,now,.14,.22,.7,420,'triangle');noiseBurst(now,.05,420,.16,1);}}
+  function gust(loud=1){if(enabled&&ensure()){const now=ctx.currentTime;for(let i=0;i<5;i++)noiseBurst(now+i*.17,.32,520+i*60,(.09+.03*Math.sin(i))*loud,.8);}}
+  function squeal(loud=1){if(enabled&&ensure()){const now=ctx.currentTime;soft(1870,now,.9,.05*loud,1.06,6000);soft(2810,now+.1,.8,.025*loud,1.04,6000);}}
+  // A light switch, and the pages of a book that is laid open. These and the hum are set by what a phone's small
+  // speaker carries: hardly anything below 700 Hz.
+  function lightSwitch(){if(enabled&&ensure()){const now=ctx.currentTime+.01;noiseBurst(now,.05,1900,3.2,.9);soft(210,now,.09,.3,.8,900,'triangle');noiseBurst(now+.09,.04,2900,2.2,.9);}}
+  function pages(){if(enabled&&ensure()){const now=ctx.currentTime+.01;soft(130,now,.12,.3,.75,420,'triangle');noiseBurst(now,.07,900,.9,.8);for(const [at,long,gain] of [[.14,.2,.4],[.32,.26,.6],[.56,.16,.35]])noiseBurst(now+at,long,3000+at*2200,gain,.7);}}
+  // A strip of palm that is pulled over: a dry rustle that ends in a small snap.
+  function leaf(){if(enabled&&ensure()){const now=ctx.currentTime+.01;for(const [at,long,gain] of [[0,.09,.35],[.07,.12,.5],[.17,.08,.3]])noiseBurst(now+at,long,2600+at*4200,gain,.8);noiseBurst(now+.24,.03,1900,.8,1.2);}}
+  // A microphone with a bad contact: it hums and crackles until someone sees to it.
+  let hum=null,humBuffer=null;
+  function micHum(on){
+    if(!on){
+      if(!hum)return;
+      const {src,g}=hum,now=ctx.currentTime;hum=null;
+      g.gain.cancelScheduledValues(now);g.gain.setTargetAtTime(0,now,.04);src.stop(now+.3);return;
+    }
+    if(hum||!enabled||!ensure())return;
+    if(!humBuffer){
+      // Two seconds of 100 Hz and its overtones, so that the loop has no seam and a small speaker can carry it.
+      const rate=22050,length=rate*2,data=(humBuffer=ctx.createBuffer(1,length,rate)).getChannelData(0);
+      for(let i=0;i<length;i++)for(const [n,amp] of [[1,.16],[2,.2],[3,.16],[5,.14],[8,.15],[11,.13],[14,.11],[19,.08],[23,.05]])data[i]+=amp*Math.sin(2*Math.PI*100*n*i/rate);
+      for(const at of [.21,.26,.34,.9,1.32,1.37,1.41,1.78])for(let i=0,from=Math.round(at*rate);i<700;i++)data[from+i]+=(Math.random()*2-1)*1.6*Math.exp(-i/160);
+    }
+    const src=ctx.createBufferSource(),g=ctx.createGain(),now=ctx.currentTime;
+    src.buffer=humBuffer;src.loop=true;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(.3,now+.12);
+    src.connect(g).connect(master);src.start(now);hum={src,g};
+  }
+  // Late for Mass: a jump, the landing, a splash and a taxi's hooter. Pitched for the small speaker of a phone.
+  function hop(){if(enabled&&ensure()){const now=ctx.currentTime;soft(620,now,.16,.16,1.9,5000,'triangle');}}
+  function step(){if(enabled&&ensure()){const now=ctx.currentTime;soft(240,now,.07,.18,.7,900,'triangle');noiseBurst(now,.04,1400,.35,.9);}}
+  function splash(){if(enabled&&ensure()){const now=ctx.currentTime;for(const [at,long,f,g] of [[0,.16,1300,1],[.05,.26,2400,.8],[.16,.22,3300,.5]])noiseBurst(now+at,long,f,g,.7);}}
+  function hoot(){if(enabled&&ensure()){const now=ctx.currentTime;for(const at of [0,.2])for(const f of [740,932])soft(f,now+at,.17,.14,1,3200,'triangle');}}
   let track=null;
   const PROGRESSIONS=[[0,5,7,0],[0,9,5,7],[0,7,9,5],[0,4,5,7],[0,5,9,7]];
+  // Cloth that is pulled straight: a soft rustle, in the range the small speaker of a phone carries.
+  function cloth(){if(enabled&&ensure()){const now=ctx.currentTime+.01;for(const [at,long,gain] of [[0,.16,.3],[.1,.22,.42],[.27,.14,.22]])noiseBurst(now+at,long,1500+at*2600,gain,.6);}}
   function startTrack(name='hymn'){
     stopTrack(.2);
     if(!enabled||!ensure())return;
@@ -232,7 +308,7 @@ const GameAudio=(()=>{
       setTimeout(()=>state.bus.disconnect(),(fade+3)*1000);
     }
   }
-  return {ensure,altarBell,sacristyBell,thurible,silence,unlock,correct,wrong,tick,startTrack,stopTrack,
+  return {ensure,towerBell,chime,prepareBells,organ,thud,gust,squeal,lightSwitch,pages,leaf,micHum,hop,step,splash,hoot,cloth,altarBell,sacristyBell,thurible,silence,unlock,correct,wrong,tick,startTrack,stopTrack,
     get trackPlaying(){return track?.name||null;},
-    setEnabled(v){enabled=!!v;if(!enabled)stopTrack(.2);},get enabled(){return enabled;}};
+    setEnabled(v){enabled=!!v;if(!enabled){stopTrack(.2);micHum(false);}},get enabled(){return enabled;}};
 })();

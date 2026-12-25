@@ -137,4 +137,71 @@ for(const action of ['','profound bow']){
   assert.ok(Math.abs(brow.x)<.02&&brow.y>.15&&brow.y<.25&&Math.abs(brow.z)<.05,'the mitre stays on the head');
 }
 PeopleModels.dispose(bearer);
+
+// From one pose to the next nothing jumps, and the new pose is reached.
+const mover=PeopleModels.createFigure({app:peopleAppearance({seed:'mover',role:'P',vest:'chasuble'}),level:'simple'});
+const handAt=m=>mover.bones[PeopleModels.SIDE[m].hand].getWorldPosition(new THREE.Vector3());
+const show=(posture,action,turn,orans)=>{PeopleModels.pose(mover,posture,action,1,false,orans);mover.root.rotation.y=turn;};
+show('stand','',0);PeopleModels.settle(mover,1/60);mover.root.updateMatrixWorld(true);
+let before=[handAt(1),handAt(-1)],turned=0;
+for(const [posture,action,turn,orans] of [['sit','',Math.PI],['stand','',Math.PI,true],['stand','genuflects',0],['kneel','',0],['stand','raises the host',-3]]){
+  let busy=true;
+  for(let i=0;i<150;i++){
+    show(posture,action,turn,orans);busy=PeopleModels.settle(mover,1/60);mover.root.updateMatrixWorld(true);
+    const now=[handAt(1),handAt(-1)],name=posture+' '+action;
+    now.forEach((hand,k)=>assert.ok(hand.distanceTo(before[k])<.12,name+' jumps '+hand.distanceTo(before[k]).toFixed(2)+' m in one frame'));
+    const swing=mover.root.rotation.y-turned;
+    assert.ok(Math.abs(Math.atan2(Math.sin(swing),Math.cos(swing)))<.1,name+' turns gradually');
+    before=now;turned=mover.root.rotation.y;
+  }
+  assert.equal(busy,false,posture+' '+action+' comes to rest');
+  const shown=before;
+  show(posture,action,turn,orans);mover.root.updateMatrixWorld(true);
+  shown.forEach((hand,k)=>assert.ok(hand.distanceTo(handAt(k?-1:1))<1e-4,posture+' '+action+' ends in the pose asked for'));
+}
+// The Priest's arms open in plain sight: for more than a second.
+show('stand','',0);PeopleModels.settle(mover,1/60,true);
+{let t=0;do{show('stand','',0,true);t+=1/60;}while(PeopleModels.settle(mover,1/60)&&t<5);assert.ok(t>1.1&&t<1.6,'the arms open in '+t.toFixed(2)+' s');}
+// Everybody has a mouth, on every level, which opens to speak and shuts again.
+for(const level of Object.keys(PEOPLE_LEVELS)){
+  const person=PeopleModels.createFigure({app:peopleAppearance({seed:'speaker',role:'P',vest:'chasuble'}),level});
+  const bone=person.bones.findIndex(b=>b.name==='mouth'),size=()=>person.bones[bone].scale.y;
+  const used=person.meshes.some(mesh=>{const s=mesh.geometry.attributes.skinIndex;for(let i=0;i<s.count;i++)if(s.getX(i)===bone)return true;return false;});
+  assert.ok(used,level+' has a mouth');
+  const shut=size();PeopleModels.talk(person,1);PeopleModels.pose(person,'stand','',1);
+  assert.ok(size()>4*shut,level+': the mouth opens');PeopleModels.talk(person,0);assert.equal(size(),shut);
+  PeopleModels.dispose(person);
+}
+// Pausing while the arms are still on their way back leaves them where they are.
+{
+  // The time is up, but the arms still have some way to go.
+  show('stand','',0);PeopleModels.settle(mover,1/60,true);
+  Object.assign(mover.motion,{arms:mover.bones.slice(0,12).map(()=>new THREE.Quaternion(0,0,.6,.8)),armsLeft:0});
+  for(let i=0;i<3;i++){show('stand','',0);PeopleModels.settle(mover,0);PeopleModels.followArms(mover,0,false);}
+  for(const bone of mover.bones)assert.ok(bone.quaternion.toArray().every(Number.isFinite),bone.name+' stays a real turn while paused');
+  assert.ok(mover.motion.arms.every(q=>Math.abs(q.z-.6)<1e-9),'the arms wait while paused');
+}
+// After a jump in time the new pose is there at once.
+show('sit','',1);assert.equal(PeopleModels.settle(mover,1/60,true),false);assert.equal(mover.root.rotation.y,1);
+// Hands go to what they take up, gradually, and let go of it again.
+{
+  mover.root.rotation.y=0;
+  const plan=PeopleModels.holdPlan(['chalice']),table=new THREE.Vector3(-.1,1.25,.62);
+  let last=null,nearest=9;
+  for(let i=0;i<240;i++){
+    show('stand','',0);PeopleModels.settle(mover,1/60);
+    const busy=i>=30&&i<150;
+    if(busy)PeopleModels.reach(mover,plan,'chalice',table,Math.min(1,(i-30)/30),1/60);
+    PeopleModels.followArms(mover,1/60,busy);
+    mover.root.updateMatrixWorld(true);
+    const now=[handAt(1),handAt(-1)];
+    if(last)now.forEach((hand,k)=>assert.ok(hand.distanceTo(last[k])<.08,'a reaching hand jumps '+hand.distanceTo(last[k]).toFixed(2)+' m'));
+    if(i===149)nearest=Math.min(...now.map(hand=>hand.distanceTo(table)));
+    last=now;
+  }
+  assert.ok(nearest<.3,'the hand reaches the chalice on the altar: '+nearest.toFixed(2)+' m away');
+  show('stand','',0);mover.root.updateMatrixWorld(true);
+  last.forEach((hand,k)=>assert.ok(hand.distanceTo(handAt(k?-1:1))<.02,'afterwards the hands are back in their pose'));
+}
+PeopleModels.dispose(mover);
 console.log('Procedural people tiers, skinning, outfit layers and poses passed.');

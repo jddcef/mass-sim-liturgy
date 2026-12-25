@@ -3,6 +3,8 @@
 // buttons, the hub, the how-to-play and result cards, the records and the input. The scenes are built by
 // mass-game-practice-3d.js and mass-game-practice-games.js. The celebration itself is never rebuilt.
 const PracticeRoom=(()=>{
+  // quest: one game played beside the Mass, {id, option, back, done}; there is no hub then, only the way back.
+  let quest=null;
   let opened=false,saved=null,round=null,serial=0,records,storageError='',category='all',layoutDirty=true,byKey=false;
   const chosenOptions={};
   const byId=id=>document.getElementById(id);
@@ -19,6 +21,10 @@ const PracticeRoom=(()=>{
       else if(kind==='tick')GameAudio.tick();
       else if(kind==='thurible')GameAudio.thurible(1,.25);
       else if(kind==='fanfare')GameAudio.altarBell(.65);
+      else if(kind==='altarBell')GameAudio.altarBell(1.1);
+      else if(kind==='thud')GameAudio.thud();
+      else if(kind==='gust')GameAudio.gust();
+      else if(kind==='squeal')GameAudio.squeal();
     }catch{}
   }
   function load(){
@@ -51,10 +57,11 @@ const PracticeRoom=(()=>{
 
   // ---------- hub ----------
   function menu(){
+    if(quest){close();return;}
     const last=round?.id;
     stop();
     byId('practiceTitle').textContent='Mini-games';
-    byId('practiceMenu').hidden=byId('practiceHelp').hidden=true;byId('practiceProgress').hidden=true;
+    byId('practiceMenu').hidden=byId('practiceHelp').hidden=byId('practiceHints').hidden=byId('practiceRestart').hidden=true;byId('practiceProgress').hidden=true;
     const done=Object.keys(records.games).length,total=Object.values(records.games).reduce((sum,g)=>sum+g.stars,0);
     const head=node('div','','practiceHubHead');
     head.append(node('p','Short games that get you ready to serve at Mass.'),
@@ -62,7 +69,7 @@ const PracticeRoom=(()=>{
     if(storageError)head.append(node('p',storageError,'practiceWarning'));
     const filters=node('div','','practiceFilters');filters.setAttribute('role','group');filters.setAttribute('aria-label','Kinds of game');
     const grid=node('div','','practiceHubGrid');
-    for(const [id,name] of [['all','All'],['orientation','Church and order'],['preparation','Preparing'],['handson','Hands-on']]){
+    for(const [id,name] of [['all','All'],['orientation','Church and order'],['preparation','Preparing'],['handson','Hands-on'],['sound','Bells and music'],['christmas','Christmas'],['together','With friends']]){
       const b=button(name,()=>{category=id;paint();});b.dataset.cat=id;filters.append(b);
     }
     function paint(){
@@ -94,6 +101,20 @@ const PracticeRoom=(()=>{
     if(id==='MG10')return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#1f1a15"/><circle cx="46" cy="34" r="13" fill="none" stroke="#ffd35c" stroke-width="2.5" opacity=".7"/><circle cx="110" cy="24" r="15" fill="none" stroke="#3ce882" stroke-width="3"/><circle cx="174" cy="34" r="13" fill="none" stroke="#ffd35c" stroke-width="2.5" opacity=".7"/><line x1="110" y1="6" x2="122" y2="46" stroke="#bfa46b" stroke-width="2"/><path d="M108 46 H136 L130 60 H114Z" fill="#d9b258"/><path d="M108 46 Q122 33 136 46Z" fill="#ecc96e"/><circle cx="102" cy="30" r="6" fill="#e5e0d8" opacity=".4"/><circle cx="112" cy="22" r="8" fill="#e5e0d8" opacity=".35"/></svg>';
     if(id==='MG11')return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#141926"/><rect x="44" y="42" width="18" height="24" rx="2" fill="#fbf1d6"/><path d="M53 26 Q47 34 53 40 Q59 34 53 26Z" fill="#ff9f2e"/><rect x="102" y="26" width="14" height="40" rx="2" fill="#fbf1d6"/><path d="M109 11 Q104 19 109 24 Q114 19 109 11Z" fill="#ff9f2e"/><rect x="156" y="14" width="24" height="52" rx="3" fill="#fbf1d6"/><path d="M168 24 V44 M160 32 H176" stroke="#a82b24" stroke-width="3"/><circle cx="168" cy="12" r="8" fill="none" stroke="#4ee08a" stroke-width="2" stroke-dasharray="3 2"/></svg>';
     if(id==='MG13')return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#231c17"/><rect x="28" y="42" width="164" height="28" fill="#f7f1e3" stroke="#bfa97c"/><rect x="78" y="42" width="64" height="18" fill="#fffdf8" stroke="#9b2c25" stroke-width="1.2"/><path d="M132 16 H156 L149 28 H139 L144 35 V42 H147 H141 V35 L139 28 Z" fill="#d8ae48" stroke="#7d5d1a"/><path d="M101 24 A11 11 0 0 0 101 44 Z" fill="#faf0d8" stroke="#c8b38a"/><path d="M106 24 A11 11 0 0 1 106 44 Z" fill="#faf0d8" stroke="#c8b38a"/><circle cx="122" cy="24" r="2.6" fill="#faf0d8"/><path d="M44 74 L74 48 L88 53 L64 74Z" fill="#275b35"/><path d="M176 74 L146 48 L132 53 L156 74Z" fill="#275b35"/><circle cx="84" cy="49" r="5" fill="#e2b696"/><circle cx="136" cy="49" r="5" fill="#e2b696"/></svg>';
+    if(id==='MG07')return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#efe6d3"/><g fill="#a5713f"><rect x="52" y="16" width="42" height="8"/><rect x="52" y="32" width="42" height="8"/><rect x="52" y="48" width="42" height="8"/><rect x="126" y="16" width="42" height="8"/><rect x="126" y="32" width="42" height="8"/><rect x="126" y="48" width="42" height="8"/></g><path d="M36 64 H110 V10 H184" fill="none" stroke="#1e569c" stroke-width="4" stroke-dasharray="2 8" stroke-linecap="round"/><circle cx="34" cy="64" r="6" fill="#1e569c"/><path d="M186 2 a8 8 0 0 1 8 8 c0 5-8 13-8 13 s-8-8-8-13 a8 8 0 0 1 8-8z" fill="#c8433a"/><circle cx="186" cy="10" r="3" fill="#fff"/></svg>';
+    if(id==='MG09')return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#232a33"/><rect x="130" y="10" width="70" height="42" rx="3" fill="#eaf2fb" stroke="#6f7f92" stroke-width="2"/><path d="M142 22 H188 M142 31 H180 M142 40 H184" stroke="#5a7390" stroke-width="3"/><g stroke="#0f1318" stroke-width="5" stroke-linecap="round"><path d="M30 12 V62 M62 12 V62 M94 12 V62"/></g><rect x="19" y="18" width="22" height="11" rx="3" fill="#f0b429"/><rect x="51" y="46" width="22" height="11" rx="3" fill="#e6ebf0"/><rect x="83" y="32" width="22" height="11" rx="3" fill="#3f8fe0"/><path d="M165 52 V62 M150 64 H180" stroke="#6f7f92" stroke-width="3"/></svg>';
+    if(id==='MG14')return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#2a3557"/><path d="M20 6 H200" stroke="#8a5a34" stroke-width="6"/><g stroke="#e9dcc0" stroke-width="2"><path d="M50 24 V74 M90 24 V74 M130 24 V74 M170 24 V74"/></g><g fill="#dcae45"><path d="M36 30 Q38 10 50 10 Q62 10 64 30Z"/><path d="M78 28 Q80 10 90 10 Q100 10 102 28Z"/><path d="M119 26 Q121 10 130 10 Q139 10 141 26Z"/><path d="M160 25 Q162 10 170 10 Q178 10 180 25Z"/></g><circle cx="50" cy="48" r="7" fill="#3f8fe0"/><circle cx="90" cy="60" r="7" fill="#35b36b"/><circle cx="130" cy="40" r="7" fill="#f0b429"/><circle cx="170" cy="54" r="7" fill="#e4573d"/><path d="M30 66 H190" stroke="#fff" stroke-width="2" opacity=".7"/></svg>';
+    if(id==='MG15')return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#efe4d2"/><path d="M14 10 H206" stroke="#7a5433" stroke-width="4"/><g stroke="#6b5a42" stroke-width="1"><path d="M26 64 L34 18 H48 L56 64Z" fill="#2f7a4c"/><path d="M62 64 L70 18 H84 L92 64Z" fill="#6a3d8f"/><path d="M98 64 L106 18 H120 L128 64Z" fill="#fbf8ee"/><path d="M134 64 L142 18 H156 L164 64Z" fill="#b3262d"/><path d="M170 64 L178 18 H192 L200 64Z" fill="#dc8fa6"/></g><g stroke="#e4c36d" stroke-width="3"><path d="M41 20 V62 M77 20 V62 M113 20 V62 M149 20 V62 M185 20 V62"/></g></svg>';
+    if(id==='MG16')return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#f0e3c8"/><rect x="24" y="44" width="100" height="26" fill="#fffdf5" stroke="#bfa97c"/><circle cx="74" cy="22" r="12" fill="#fff8e2" stroke="#d8b866" stroke-width="2"/><path d="M74 2 V6 M54 22 H58 M90 22 H94 M60 8 L63 11 M88 8 L85 11" stroke="#d8a83a" stroke-width="2.5" stroke-linecap="round"/><g transform="rotate(18 164 40)"><rect x="160" y="8" width="8" height="20" rx="3" fill="#6a4226"/><path d="M144 54 Q146 28 164 28 Q182 28 184 54Z" fill="#dcae45" stroke="#94701f"/><circle cx="164" cy="57" r="4" fill="#94701f"/></g><path d="M132 34 Q126 42 130 52 M196 22 Q204 32 200 44" stroke="#c58a12" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
+    if(id==='MG17')return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#e6dcc6"/><polygon points="84,0 136,0 172,74 48,74" fill="#a5322c"/><path d="M110 8 V62 M99 20 H121" stroke="#e2b84a" stroke-width="4"/><rect x="70" y="30" width="9" height="34" fill="#fff7e2"/><path d="M74.500 12 Q67 23 74.500 29 Q82 23 74.500 12Z" fill="#ff9f2e"/><rect x="141" y="30" width="9" height="34" fill="#fff7e2"/><path d="M145.500 12 Q138 23 145.500 29 Q153 23 145.500 12Z" fill="#ff9f2e"/><path d="M10 26 H42 M4 38 H50 M14 50 H40" stroke="#8fb3d9" stroke-width="3" stroke-linecap="round"/></svg>';
+    if(id==='MG18')return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#1b2a5e"/><g fill="#fff3cf"><circle cx="22" cy="14" r="1.6"/><circle cx="52" cy="26" r="1.2"/><circle cx="176" cy="12" r="1.6"/><circle cx="202" cy="30" r="1.3"/><circle cx="150" cy="22" r="1.1"/><circle cx="34" cy="38" r="1.1"/></g><path d="M0 74 V58 Q40 44 84 56 T220 52 V74Z" fill="#75684f"/><path d="M110 2 L112.500 9 L120 10 L114 14 L116 21 L110 17 L104 21 L106 14 L100 10 L107.500 9Z" fill="#ffe58a"/><path d="M66 46 L110 22 L154 46" fill="none" stroke="#c79b52" stroke-width="6" stroke-linejoin="round"/><path d="M74 46 V74 M146 46 V74" stroke="#8a5a34" stroke-width="4"/><path d="M84 74 Q83 54 92 53 Q101 54 101 74Z" fill="#2f62ad"/><circle cx="92" cy="51" r="4.500" fill="#e3b994"/><path d="M121 74 Q120 50 129 49 Q138 50 138 74Z" fill="#8c5a3a"/><circle cx="129" cy="46" r="4.500" fill="#c98f63"/><path d="M99 63 H121 L117 72 H103Z" fill="#8a5a34"/><ellipse cx="110" cy="62" rx="9" ry="3.500" fill="#fffdf4"/><circle cx="117" cy="61" r="2.800" fill="#e3b994"/><circle cx="110" cy="60" r="14" fill="#ffd98a" opacity=".25"/></svg>';
+    if(id==='MG19')return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#efe0cf"/><rect y="62" width="220" height="12" fill="#a5322c"/><rect x="105" y="60" width="10" height="9" fill="#6a4226"/><path d="M110 8 L126 28 H119 L134 44 H126 L142 62 H78 L94 44 H86 L101 28 H94Z" fill="#2f7d47"/><path d="M98 27 Q112 33 122 26 M91 43 Q112 51 130 42 M84 58 Q112 66 137 56" fill="none" stroke="#ffd35c" stroke-width="2" stroke-dasharray="1 5" stroke-linecap="round"/><circle cx="104" cy="37" r="3.500" fill="#c9252d"/><circle cx="117" cy="40" r="3.500" fill="#e3ac2c"/><circle cx="98" cy="54" r="3.500" fill="#2b62c0"/><circle cx="112" cy="55" r="3.500" fill="#c9252d"/><circle cx="125" cy="54" r="3.500" fill="#e3ac2c"/><circle cx="110" cy="22" r="3" fill="#c9252d"/><path d="M110 1 L112 6 L117.500 6.500 L113.500 10 L115 15.500 L110 12.500 L105 15.500 L106.500 10 L102.500 6.500 L108 6Z" fill="#e8b93c"/><rect x="52" y="48" width="20" height="17" fill="#2b62c0"/><path d="M62 48 V65 M52 56 H72" stroke="#fff" stroke-width="3"/><rect x="148" y="44" width="22" height="21" fill="#c8242c"/><path d="M159 44 V65 M148 54 H170" stroke="#ffe08a" stroke-width="3"/></svg>';
+    if(id==='MG20')return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#e4dcc9"/><rect x="152" y="46" width="68" height="28" fill="#cdbd9f"/><rect x="148" y="41" width="72" height="8" fill="#fffdf5"/><path d="M84 74 Q86 44 106 41 Q128 44 130 74Z" fill="#2f7a4c"/><path d="M104 42 V74" stroke="#e4c36d" stroke-width="4"/><circle cx="107" cy="27" r="14" fill="#e3b994"/><path d="M93 27 Q92 11 108 12 Q121 13 120 22 Q108 17 101 22 Q99 28 96 33Z" fill="#5b3b24"/><ellipse cx="111" cy="27" rx="3.600" ry="2.600" fill="#fff"/><circle cx="110" cy="27.400" r="1.700" fill="#2b2116"/><path d="M94 58 Q80 56 72 46" fill="none" stroke="#fdfbf4" stroke-width="8" stroke-linecap="round"/><circle cx="69" cy="43" r="4.500" fill="#e3b994"/><g fill="none" stroke="#c58a12" stroke-width="3" stroke-linecap="round"><path d="M56 36 Q50 43 54 51"/><path d="M47 31 Q38 43 44 56"/></g><path d="M14 24 Q26 12 38 24 Q26 36 14 24Z" fill="#fff" stroke="#1e569c" stroke-width="2.500"/><circle cx="26" cy="24" r="4.500" fill="#1e569c"/></svg>';
+    if(id==='MG21')return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#7a5030"/><path d="M0 24 H220 M0 50 H220" stroke="#5d3a20" stroke-width="2"/><g stroke="#6f8f2c" stroke-width="1.500"><path d="M20 8 H31 V68 H20Z" fill="#cfd57e"/><path d="M66 10 H77 V68 H66Z" fill="#cfd57e"/><path d="M66 30 L77 41 H112 V30Z" fill="#b4c65a"/><path d="M160 5 H172 V70 H160Z" fill="#cfd57e"/><path d="M138 22 H194 V34 H138Z" fill="#dfe19a"/><path d="M159 20 H173 V36 H159Z" fill="#b4c65a"/></g><path d="M41 38 H54 M49 33 L55 38 L49 43 M118 38 H130 M125 33 L131 38 L125 43" fill="none" stroke="#fff3cf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    if(id==='MG22')return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#bfe0f1"/><path d="M0 40 L40 34 L62 14 H128 L146 34 L220 40 V74 H0Z" fill="#8ba3b4"/><path d="M58 15 Q95 7 132 15 Q95 21 58 15Z" fill="#fff"/><path d="M0 40 H220 V74 H0Z" fill="#9cc487"/><path d="M88 40 H132 L190 74 H30Z" fill="#7d8287"/><path d="M103 42 L84 74 M117 42 L136 74" stroke="#f7f4e8" stroke-width="2" stroke-dasharray="7 5"/><path d="M99 41 V27 L110 19 L121 27 V41Z" fill="#fdfaf1"/><path d="M110 9 V19 M106 12.500 H114" stroke="#c79a2e" stroke-width="2.200"/><path d="M107 41 V33 Q110 29 113 33 V41Z" fill="#ffd97a"/><rect x="146" y="46" width="16" height="22" rx="2" fill="#2e6e4a"/><rect x="144" y="43" width="20" height="5" rx="2" fill="#23553a"/><circle cx="84" cy="34" r="6" fill="#8a5a34"/><path d="M80 41 L89 42 L88 55 L78 54Z" fill="#c8322b"/><path d="M80 54 L70 60 L62 56 M87 54 L93 62 L88 70" fill="none" stroke="#2b3a55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M81 44 L72 49 L68 43 M88 44 L96 49 L101 43" fill="none" stroke="#c8322b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g fill="#f3c232" stroke="#b98a18"><circle cx="112" cy="52" r="4"/><circle cx="117" cy="60" r="4.500"/></g></svg>';
+    if(id==='MG23')return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#26304f"/><path d="M58 8 H162 a10 10 0 0 1 10 10 V38 a10 10 0 0 1-10 10 H120 L108 60 L104 48 H58 a10 10 0 0 1-10-10 V18 a10 10 0 0 1 10-10Z" fill="#fffaf0"/><text x="110" y="40" text-anchor="middle" font-size="32" font-weight="bold" fill="#1e569c">?</text><g fill="#fff7e2"><rect x="16" y="42" width="10" height="26"/><rect x="194" y="42" width="10" height="26"/><rect x="34" y="52" width="8" height="16"/><rect x="178" y="52" width="8" height="16"/></g><g fill="#ff9f2e"><path d="M21 26 Q14 35 21 40 Q28 35 21 26Z"/><path d="M199 26 Q192 35 199 40 Q206 35 199 26Z"/><path d="M38 39 Q33 46 38 50 Q43 46 38 39Z"/><path d="M182 39 Q177 46 182 50 Q187 46 182 39Z"/></g><g><circle cx="72" cy="30" r="6" fill="#c8433a"/><circle cx="148" cy="30" r="6" fill="#2f8a50"/></g></svg>';
+    if(id==='MG24')return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#234f8f"/><path d="M78 74c0-16 14-22 32-22s32 6 32 22z" fill="#e0a526"/><circle cx="110" cy="38" r="17" fill="#b57a50"/><path d="M102 44q8 7 16 0" fill="none" stroke="#2b1a10" stroke-width="2.5" stroke-linecap="round"/><rect x="74" y="9" width="72" height="26" rx="5" fill="#1c1a22"/><rect x="78" y="12" width="64" height="20" rx="2" fill="#fff6dd"/><text x="110" y="27" text-anchor="middle" font-size="13" font-weight="bold" fill="#2b2116">Noah</text><g fill="#fff6dd"><path d="M12 16h44v20H34l-8 9v-9H12z"/><path d="M164 22h44v20h-14v9l-8-9h-22z"/></g><g fill="none" stroke="#234f8f" stroke-width="2.6" stroke-linecap="round"><path d="M20 26q5-7 10 0t10 0 8 0"/><path d="M172 32h28"/></g></svg>';
+    if(id==='MG25')return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#e9dfca"/><path d="M0 8 H220" stroke="#7a5433" stroke-width="5"/><g fill="#fbf8ee" stroke="#b9a67e" stroke-width="1.5"><path d="M44 27 Q56 22 68 27 L77 52 L70 54 L68 47 L72 72 H40 L44 47 L42 54 L35 52Z"/><path d="M98 27 Q110 22 122 27 L131 52 L124 54 L122 47 L126 72 H94 L98 47 L96 54 L89 52Z"/><path d="M152 27 Q164 22 176 27 L185 52 L178 54 L176 47 L180 72 H148 L152 47 L150 54 L143 52Z"/></g><g fill="none" stroke="#c89a32" stroke-width="2.500" stroke-linecap="round"><path d="M44 47 H68 M62 47 V63 M66 47 V61"/><path d="M98 47 H122 M116 47 V63 M120 47 V61"/><path d="M150 50 Q164 57 178 47 M166 53 L170 68 M166 53 L161 64"/></g><g fill="#3a2618"><path d="M47 16 Q47 7 56 7 Q65 7 65 16Z"/><path d="M99 30 Q99 7 110 7 Q121 7 121 30 L117 28 V14 H103 V28Z"/><path d="M155 16 Q155 7 164 7 Q173 7 173 16Z"/></g><g fill="#c98f63"><circle cx="56" cy="17" r="7"/><circle cx="110" cy="17" r="7"/><circle cx="164" cy="17" r="7"/></g></svg>';
     return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#1c1816"/><path d="M54 34 H166 L150 64 H70 Z" fill="#c79e43" stroke="#856522" stroke-width="2"/><ellipse cx="110" cy="34" rx="56" ry="10" fill="#3a332d" stroke="#ecc55d" stroke-width="2.5"/><circle cx="82" cy="34" r="10" fill="#ff982b"/><circle cx="110" cy="31" r="11" fill="#e54d1b"/><circle cx="138" cy="34" r="10" fill="#52565e"/><circle cx="110" cy="31" r="17" fill="none" stroke="#4ee08a" stroke-width="2"/></svg>';
   }
 
@@ -101,33 +122,101 @@ const PracticeRoom=(()=>{
   function stop(){
     if(!round)return;
     const old=round;round=null;
-    old.ended=true;old.stage.dispose();
+    byId('practiceReady')?.remove();
+    old.ended=true;old.play?.stop?.();old.stage.dispose();
     byId('practiceSpots').replaceChildren();byId('practiceChoices').replaceChildren();
     say('');task('','');
     if(old.church&&saved)camera3d.clearViewOffset();
   }
-  function start(id,intro=false,option=chosenOptions[id]){
-    const game=PracticeGames[id];
+  // Hints can be switched at any time. A game that has them declares `hints:true` (on at first) or `hints:false`
+  // (off at first), reads `c.hints`, which is always up to date, and returns `hints(on)` to hear of a change.
+  function addHintsButton(){
+    const b=button('',()=>{
+      const me=round;if(!me)return;
+      me.chosen.hints=!me.chosen.hints;showHints(me);playCue('tick');
+      if(!me.ended)me.play.hints?.(me.chosen.hints);
+    });
+    b.id='practiceHints';b.hidden=true;
+    b.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path class="glass" d="M8.6 15.5c0-2-2.8-3.4-2.8-7a6.200 6.200 0 0 1 12.400 0c0 3.600-2.800 5-2.800 7z"/><path d="M9.200 18.500h5.600 M10.300 21.300h3.400"/></svg>';
+    b.append(node('span','Hints'));byId('practiceHelp').before(b);
+  }
+  // Start over, with the same choices. A game that has more to keep than its choices returns its own `restart()`.
+  function addRestartButton(){
+    const b=button('',()=>{if(!round)return;if(round.play.restart&&!round.ended){closeSheet();if(!round.waiting)round.paused=false;round.play.restart();}else start(round.id);});
+    b.id='practiceRestart';b.hidden=true;b.setAttribute('aria-label','Start over');
+    b.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5.200 8.500a8 8 0 1 1-1.200 5.500 M4.600 3.500v5.200h5.200"/></svg>';
+    byId('practiceHelp').before(b);
+  }
+  // A game with a clock (`clock:true`, or a choice of pace) shows its scene and waits for the first tap. That tap
+  // only starts the clock: the game does not get it. A tap on a pace starts at that pace.
+  function getReady(me){
+    me.waiting=me.paused=true;
+    const box=node('div','');box.id='practiceReady';
+    const begin=()=>{if(!me.waiting)return;me.waiting=me.paused=false;box.remove();byId('practiceTask').focus({preventScroll:true});};
+    const go=button('',begin,'practiceGo');
+    // Anywhere below the top bar, also when the finger slides a little, which a phone does not count as a click.
+    // The click that a phone sends after the touch must not reach the buttons underneath.
+    const onPace=event=>event.target.closest('.practiceSegments button');
+    box.addEventListener('pointerup',event=>{if(!onPace(event))begin();});
+    box.addEventListener('touchend',event=>{if(!onPace(event)&&event.cancelable)event.preventDefault();});
+    go.append(node('span','Tap to start'));box.append(go);
+    const low=node('div','','practiceReadyLow'),pace=questionsOf(me.game).find(q=>q.pace);
+    if(pace)low.append(segments(me,pace,value=>{
+      if(value!==me.chosen[pace.key])start(me.id,false,{[pace.key]:value});
+      byId('practiceReady')?.querySelector('.practiceGo').click();
+    }));
+    if(me.game.caution)low.append(node('p',me.game.caution));
+    box.append(low);byId('practiceDock').after(box);go.focus({preventScroll:true});
+  }
+  function startNow(){byId('practiceReady')?.querySelector('.practiceGo').click();}
+  function segments(me,o,choose){
+    const group=node('div','','practiceSegments');
+    group.setAttribute('role','group');group.setAttribute('aria-label',o.label);
+    for(const [value,name] of o.values){
+      const b=button(name,()=>choose(value));
+      b.dataset.option=value;b.setAttribute('aria-pressed',String(value===me.chosen[o.key]));group.append(b);
+    }
+    return group;
+  }
+  function showHints(me){
+    const b=byId('practiceHints');b.hidden=me.game.hints===undefined;b.setAttribute('aria-pressed',String(!!me.chosen.hints));
+  }
+  // A game may ask one question before it starts, or several. Without a question, or with only one about the pace,
+  // it opens on its scene. How to play waits behind the ? button.
+  const questionsOf=game=>game.options||(game.option?[{key:'option',...game.option}]:[]);
+  const asks=game=>questionsOf(game).some(q=>!q.pace);
+  function start(id,intro=false,change={}){
+    const game=PracticeGames[id],chosen=chosenOptions[id]={hints:game.hints,...Object.fromEntries(questionsOf(game).map(q=>[q.key,q.value])),...chosenOptions[id],...change};
     stop();
-    const me=round={id,game,church:!!game.usesChurch,option:option||game.option?.value||'',seed:Date.now()+':'+(++serial),timers:[],paused:false,ended:false};
-    if(option)chosenOptions[id]=option;
+    const me=round={id,game,church:!!game.usesChurch,chosen,seed:Date.now()+':'+(++serial),timers:[],paused:false,ended:false};
     byId('practiceTitle').textContent=titleOf(id);
-    byId('practiceMenu').hidden=byId('practiceHelp').hidden=false;
+    byId('practiceMenu').hidden=!!quest;byId('practiceHelp').hidden=false;
+    showHints(me);byId('practiceRestart').hidden=false;
     closeSheet();
     me.stage=PracticeStage.create({spots:byId('practiceSpots'),church:me.church?{scene,camera:camera3d,target:controls.target}:null});
     layout();
     const live=action=>(...args)=>{if(round===me&&!me.ended&&!me.paused)action(...args);};
     me.play=game.start({
-      S:me.stage,option:me.option,seed:me.seed,task,say,cue:playCue,leave:menu,
+      S:me.stage,option:chosen.option||'',pace:chosen.pace||'',seed:me.seed,get hints(){return !!chosen.hints;},setHints(on){chosen.hints=on;showHints(me);},task,say,cue:playCue,leave:menu,
       progress,
       dock:(list,opts)=>dock(list.map(b=>({...b,act:b.act&&live(b.act),hold:b.hold&&live(b.hold)})),opts),
-      pressed:on=>byId('practiceChoices').querySelector('.hold')?.classList.toggle('pressed',on),
+      pressed(on,which){
+        const b=byId('practiceChoices').querySelector(which?'.hold[data-id="'+which+'"]':'.hold');if(!b)return;
+        b.classList.toggle('pressed',on);if(b.hasAttribute('aria-pressed'))b.setAttribute('aria-pressed',String(on));
+      },
+      // The buttons are gone for good: the scene may use their place.
+      wide(){dock([]);me.dockSpace=null;},
       later:(ms,action)=>me.timers.push({left:ms/1000,action}),
-      next:(action,label='Next')=>{dock([{text:label,kind:'primary',act:live(action)}],{columns:1,focus:true});},
+      // The button works once, and is gone unless the action put up others.
+      next(action,label='Next'){
+        let used=false;
+        const [b]=dock([{text:label,kind:'primary',act:live(()=>{if(used)return;used=true;action();if(b.isConnected)dock([]);})}],{columns:1,focus:true});
+      },
       finish:result=>finish(result)
     })||{};
     layout();
-    if(intro)howTo(true);
+    if(intro&&asks(game))howTo(true);
+    else if(game.clock||questionsOf(game).some(q=>q.pace))getReady(me);
     else byId('practiceTask').focus({preventScroll:true});
   }
   function task(text,detail=''){
@@ -149,6 +238,7 @@ const PracticeRoom=(()=>{
     box.replaceChildren(...list.map(item=>{
       const b=button('',()=>item.act&&item.act(b),item.kind||'');
       if(item.icon)b.innerHTML=icon(item.icon,20);
+      if(item.picture)b.append(item.picture);
       if(item.colour){const dot=node('i','','ribbonDot');dot.style.background=item.colour;b.append(dot);}
       b.append(node('span',item.text));
       if(item.aria)b.setAttribute('aria-label',item.aria);
@@ -158,6 +248,14 @@ const PracticeRoom=(()=>{
         b.onpointerdown=event=>{event.preventDefault();b.focus({preventScroll:true});try{b.setPointerCapture(event.pointerId);}catch{}item.hold(true);};
         b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>item.hold(false);
         b.oncontextmenu=event=>event.preventDefault();
+        // Space and Enter hold the focused button too. A click without a pointer comes from assistive technology:
+        // it rings a bell once, or switches a held button on and off.
+        b.holdAction=item.hold;
+        if(!item.once)b.setAttribute('aria-pressed','false');
+        b.onclick=event=>{
+          if(event.detail)return;
+          if(item.once){item.hold(true);item.hold(false);}else item.hold(!b.classList.contains('pressed'));
+        };
       }
       return b;
     }));
@@ -170,52 +268,73 @@ const PracticeRoom=(()=>{
   // ---------- how to play, and the result ----------
   function howTo(first){
     const me=round;if(!me)return;
+    // Whatever is held is let go: its release would not be seen behind the card.
+    if(!first)me.play.leave?.();
     me.paused=true;
     const art=node('div','','practiceArt');art.innerHTML=gameBannerSvg(me.id);
-    const steps=node('ol','','practiceSteps');for(const step of me.game.how)steps.append(node('li',step));
-    const parts=[art,node('h3',first?titleOf(me.id):'How to play'),steps];
-    if(me.game.option&&first){
-      const o=me.game.option,row=node('div','','practiceOption'),group=node('div','','practiceSegments');
-      group.setAttribute('role','group');group.setAttribute('aria-label',o.label);
-      for(const [value,name] of o.values){
-        const b=button(name,()=>{start(me.id,true,value);byId('practiceSheet').querySelector('[data-option="'+value+'"]')?.focus({preventScroll:true});});
-        b.dataset.option=value;b.setAttribute('aria-pressed',String(value===me.option));group.append(b);
-      }
-      row.append(node('span',o.label),group);parts.push(row);
+    const parts=[art,node('h3',first?titleOf(me.id):'How to play')];
+    byId('practiceRestart').hidden=first;
+    // The first card only asks; the ? button explains.
+    if(!first){const steps=node('ol','','practiceSteps');for(const step of me.game.how)steps.append(node('li',step));parts.push(steps);}
+    if(first)for(const o of questionsOf(me.game)){
+      const row=node('div','','practiceOption');
+      row.append(node('span',o.label),segments(me,o,value=>{
+        const card=byId('practiceSheet'),was=card.scrollTop;start(me.id,true,{[o.key]:value});
+        card.querySelector('[data-option="'+value+'"]')?.focus({preventScroll:true});card.scrollTop=was;card.classList.add('steady');
+      }));parts.push(row);
     }
-    if(me.game.note)parts.push(node('p',me.game.note,'practiceNote'));
-    const go=button(first?'Play':'Carry on',()=>{closeSheet();me.paused=false;byId('practiceTask').focus({preventScroll:true});},'primary big');
+    if(!first&&me.game.note)parts.push(node('p',me.game.note,'practiceNote'));
+    const go=button(first?'Play':'Carry on',()=>{closeSheet();byId('practiceRestart').hidden=false;me.paused=!!me.waiting;if(!first&&!me.waiting)me.play.back?.();(byId('practiceReady')?.firstChild||byId('practiceTask')).focus({preventScroll:true});},'primary big');
     const row=node('div','','practiceSheetButtons');row.append(go);
-    if(!first)row.append(button('Start again',()=>start(me.id,true)));
+    if(!first&&asks(me.game))row.append(button('Choose again',()=>start(me.id,true)));
+    // On a phone this card covers the closing cross.
+    if(quest)row.append(button(quest.back,close));
     parts.push(row);
     sheet('card',first?titleOf(me.id):'How to play',...parts);go.focus({preventScroll:true});
   }
   function finish(result){
     const me=round;if(!me||me.ended)return;
     me.ended=true;
-    const count=practiceStars(result.correct,result.total),best=records.games[me.id]?.stars||0;
-    records=recordPractice(records,me.id,count);storageError='';
-    try{localStorage.setItem(PRACTICE_STORAGE_KEY,JSON.stringify(records));}
-    catch(error){storageError='Your stars could not be saved: '+error.message;}
-    try{window.dispatchEvent(new CustomEvent('practiceRecordsChanged',{detail:{id:me.id,stars:count}}));}catch{}
-    playCue(count===3?'fanfare':'ok');say('');byId('practiceChoices').replaceChildren();
+    // Several players share a `board` instead of stars, which belong to one player's records.
+    const board=result.board,count=board?3:practiceStars(result.correct,result.total),best=records.games[me.id]?.stars||0;
+    if(!board){
+      records=recordPractice(records,me.id,count);storageError='';
+      try{localStorage.setItem(PRACTICE_STORAGE_KEY,JSON.stringify(records));}
+      catch(error){storageError='Your stars could not be saved: '+error.message;}
+      try{window.dispatchEvent(new CustomEvent('practiceRecordsChanged',{detail:{id:me.id,stars:count}}));}catch{}
+    }
+    playCue(result.cue||(count===3?'fanfare':'ok'));say('');byId('practiceChoices').replaceChildren();
     const missed=(result.details||[]).filter(d=>!d.correct);
-    const parts=[stars(count,'large'),node('h3',count===3?'Excellent!':count===2?'Well done!':'Good practice!'),
-      node('p',result.correct+' out of '+result.total+(count>best&&best?' \u00B7 a new best':''),'practiceScore')];
+    const parts=[stars(count,'large'),node('h3',result.title||(count===3?'Excellent!':count===2?'Well done!':'Good practice!')),
+      node('p',result.score||result.correct+' out of '+result.total+(count>best&&best?' \u00B7 a new best':''),'practiceScore')];
+    if(board){
+      const list=node('ol','','practiceBoard');
+      for(const p of board){
+        const row=node('li'),dot=node('i');dot.style.background=p.colour;
+        row.append(dot,node('strong',p.name),node('span',p.points+(p.points===1?' point':' points')));list.append(row);
+      }
+      parts.splice(0,1);parts.push(list);
+    }
+    if(result.note)parts.push(node('p',result.note,'practiceScore'));
     if(missed.length){
       const list=node('ul','','practiceReview');
       for(const d of missed)list.append(node('li',d.text.replace(/\.$/,'')+PracticeGames.cite(d.ref)));
       parts.push(node('h4','Worth another look'),list);
     }
     if(storageError)parts.push(node('p',storageError,'practiceWarning'));
-    const row=node('div','','practiceSheetButtons'),again=button('Play again',()=>start(me.id),'primary big');
-    row.append(again,button('Other games',menu));parts.push(row);
-    sheet('card result','Result: '+count+' of 3 stars',...parts);again.focus({preventScroll:true});
+    const row=node('div','','practiceSheetButtons'),again=button(result.again||'Play again',()=>{
+      // In a quick game the tap on this button is the first tap as well.
+      start(me.id);if(me.game.quick)startNow();
+    },quest?'':'primary big');
+    const on=button(quest?quest.back:'Other games',menu,quest?'primary big':'');
+    row.append(...(quest?[on,again]:[again,on]));parts.push(row);
+    sheet('card result',board?'Result: '+result.title:'Result: '+count+' of 3 stars',...parts);(quest?on:again).focus({preventScroll:true});
   }
 
   // ---------- opening and closing ----------
-  function open(){
+  function open(only=null){
     if(opened)return;
+    quest=only;
     const wasAttract=typeof MassTrailer!=='undefined'&&MassTrailer.isAttract();
     if(typeof MassTrailer!=='undefined'){
       if(MassTrailer.isFull())MassTrailer.close();
@@ -225,18 +344,20 @@ const PracticeRoom=(()=>{
       mode:cameraMode,cameraSelect:byId('camera').value,follow:followPosition,fov:camera3d.fov,enabled:controls.enabled,
       damping:controls.enableDamping,wasAttract,
       parent:renderer.domElement.parentNode,next:renderer.domElement.nextSibling,
-      setupHidden:byId('gameSetup').hidden,playing:playing3d,started:performance.now()};
+      setupHidden:byId('gameSetup').hidden,playing:playing3d,started:performance.now(),track:GameAudio.trackPlaying};
+    // The simulator's music would sound under the bells; it comes back on closing.
+    GameAudio.stopTrack(.4);
     pauseGameTasks();
     setPlaying(false);
     load();opened=true;followPosition=null;
-    byId('practiceClose').setAttribute('aria-label',saved.setupHidden?'Close mini-games and return to the simulator':'Close mini-games');
+    byId('practiceClose').setAttribute('aria-label',quest?quest.back:saved.setupHidden?'Close mini-games and return to the simulator':'Close mini-games');
     byId('gameSetup').hidden=true;byId('practiceRoom').hidden=false;
     saved.inert=[...document.body.children].filter(n=>n!==byId('practiceRoom')&&n.tagName!=='SCRIPT')
       .map(n=>[n,n.inert]);
     for(const [n] of saved.inert)n.inert=true;
     byId('practiceScene').append(renderer.domElement);
     controls.enabled=false;controls.enableDamping=false;
-    menu();
+    if(quest)start(quest.id,!quest.option,quest.option?{option:quest.option}:{});else menu();
   }
   function close(){
     if(!opened)return;
@@ -253,17 +374,19 @@ const PracticeRoom=(()=>{
     camera3d.position.copy(saved.position);controls.target.copy(saved.target);controls.update();
     byId('gameSetup').hidden=saved.setupHidden;
     const elapsed=performance.now()-saved.started;
-    if(game.active)game.active.started+=elapsed;
     if(gameView.tween)gameView.tween.started+=elapsed;
     if(gameView.speaker)gameView.speaker.started+=elapsed;
     for(const key of Object.keys(game.kneel||{}))game.kneel[key]+=elapsed/1000;
     resumeGameTasks();
+    if(saved.track)GameAudio.startTrack(saved.track);
     if(saved.playing)setPlaying(true);
     if(saved.wasAttract&&!saved.setupHidden&&typeof game!=='undefined'&&game.phase==='setup'&&typeof MassTrailer!=='undefined'){
       MassTrailer.startAttract();
     }
     if(saved.focus?.isConnected)saved.focus.focus();
+    const over=quest;quest=null;over?.done();
   }
+  const savedStars=()=>{load();return records;};
 
   // ---------- every frame ----------
   // Tells the stage which part of the screen the instruction and the buttons leave free.
@@ -316,20 +439,27 @@ const PracticeRoom=(()=>{
 
   // ---------- input ----------
   function initialise(){
-    byId('openPractice').onclick=open;byId('openMiniGames').onclick=open;byId('practiceClose').onclick=close;
-    byId('practiceMenu').onclick=menu;
+    byId('openPractice').onclick=byId('openMiniGames').onclick=()=>open();byId('practiceClose').onclick=close;
+    byId('practiceMenu').onclick=menu;addHintsButton();addRestartButton();
     byId('practiceHelp').onclick=()=>{if(round&&!round.ended&&byId('practiceSheet').hidden)howTo(false);};
     if(typeof ResizeObserver!=='undefined'){
       const watch=new ResizeObserver(()=>{layoutDirty=true;});
       for(const id of ['practiceTop','practiceChoices'])watch.observe(byId(id));
     }
     const surface=byId('practiceScene');
-    let press=null;
+    let press=null,heldKey=null;
+    const touches=new Map();
     const playing=()=>opened&&round&&!round.paused&&!round.ended;
     const place=event=>{const r=surface.getBoundingClientRect();return [event.clientX-r.left,event.clientY-r.top];};
     surface.addEventListener('pointerdown',event=>{
-      if(!playing()||press)return;
+      if(!playing())return;
       const [x,y]=place(event);
+      if(round.play.multi){
+        // Games for two thumbs follow every finger by itself.
+        try{surface.setPointerCapture(event.pointerId);}catch{}
+        touches.set(event.pointerId,round);round.play.down(x,y,event.pointerId);return;
+      }
+      if(press)return;
       try{surface.setPointerCapture(event.pointerId);}catch{}
       press={id:event.pointerId,x,y,lastX:x,lastY:y,moved:false,mine:!!round.play.down?.(x,y)};
     });
@@ -351,10 +481,13 @@ const PracticeRoom=(()=>{
       press.lastX=x;press.lastY=y;
     });
     const release=(event,cancelled)=>{
+      const owner=touches.get(event.pointerId);
+      if(owner){touches.delete(event.pointerId);if(owner===round&&opened)round.play.up?.(event.pointerId);return;}
       if(!press||event.pointerId!==press.id)return;
       const p=press,[x,y]=place(event);press=null;
       if(!opened||!round)return;
-      if(p.mine){round.play.up?.();return;}
+      // A game may say what happens to a touch that is broken off by the phone; otherwise it simply ends.
+      if(p.mine){if(cancelled&&round.play.cancel)round.play.cancel();else round.play.up?.();return;}
       if(cancelled||!playing())return;
       if(p.moved){round.play.swipe?.(x-p.x,y-p.y);return;}
       const hit=round.stage.hitAt(x,y);
@@ -375,11 +508,15 @@ const PracticeRoom=(()=>{
         else if(!s.hidden&&round.paused&&!round.ended&&s.querySelector('.primary'))s.querySelector('.primary').click();
         else menu();
       }else if(playing()&&!event.altKey&&!event.ctrlKey&&!event.metaKey){
-        const onButton=event.target.tagName==='BUTTON'&&!event.target.classList.contains('hold');
-        const native=onButton&&(event.key===' '||event.key==='Enter');
+        const enter=event.key===' '||event.key==='Enter',grip=enter&&event.target.holdAction;
+        const native=enter&&event.target.tagName==='BUTTON';
         const key=event.key.length===1?event.key.toLowerCase():event.key;
-        if(!native&&event.key!=='Tab'){
-          if(round.play.keyUp&&event.repeat&&(key===' '||key==='Enter'))event.preventDefault();
+        if(grip){
+          // The focused button or rope is held for as long as the key is.
+          event.preventDefault();
+          if(!event.repeat){heldKey={key:event.key,round,hold:grip};grip(true);}
+        }else if(!native&&event.key!=='Tab'){
+          if(round.play.keyUp&&event.repeat)event.preventDefault();
           else if(round.play.key?.(key,true))event.preventDefault();
           else if(/^[1-9]$/.test(key)){
             const b=[...byId('practiceChoices').children][Number(key)-1];
@@ -399,10 +536,15 @@ const PracticeRoom=(()=>{
       }
     },true);
     document.addEventListener('keyup',event=>{
+      if(heldKey?.key===event.key){
+        const held=heldKey;heldKey=null;event.preventDefault();
+        if(playing()&&round===held.round)held.hold(false);
+        return;
+      }
       if(!playing()||!round.play.keyUp)return;
       const key=event.key.length===1?event.key.toLowerCase():event.key;
       if(round.play.key(key,false))event.preventDefault();
     },true);
   }
-  return {initialise,isOpen:()=>opened,frame,takeover};
+  return {initialise,playQuest:open,records:savedStars,isOpen:()=>opened,frame,takeover};
 })();

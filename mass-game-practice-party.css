@@ -1,0 +1,82 @@
+/* MG24, Parish charades. The pages are read in the hand; the big card is read by the others, from across the room. */
+#practiceRoom .party { position:absolute; inset:0; pointer-events:auto; }
+.partyPage { position:absolute; inset:0; overflow:auto; overscroll-behavior:contain; background:#efe6d3; display:flex; flex-direction:column; align-items:center; gap:14px;
+  padding:calc(max(8px,env(safe-area-inset-top)) + 58px) var(--edge) max(18px,env(safe-area-inset-bottom)); }
+.partyPage > * { flex:none; width:min(560px,100%); }
+.partyPage h3 { font-size:1.6rem; line-height:1.15; text-align:center; }
+.partyPacks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+#practiceRoom .partyPack { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; column-gap:10px; min-height:78px; padding:10px 12px; border:0; border-radius:14px; color:#fff; text-align:left; box-shadow:0 3px 0 #0004; }
+#practiceRoom .partyPack[data-pack=auto] { grid-column:1/-1; justify-content:center; grid-template-columns:auto auto; }
+.partyPack[data-pack=auto] strong { font-size:1.35rem; }
+/* The page has the title of the game itself. */
+#practiceRoom[data-party=title] #practiceTitle { visibility:hidden; }
+#practiceRoom .partyPack:active { transform:translateY(2px); box-shadow:0 1px 0 #0004; }
+.partyPack svg { grid-row:1/3; fill:none; stroke:currentColor; stroke-width:1.7; }
+.partyPack strong { align-self:end; font-size:1.02rem; line-height:1.15; }
+.partyPack span { align-self:start; font-size:.8rem; line-height:1.25; }
+.partyChoice { display:flex; align-items:center; gap:12px; font-weight:700; font-size:.92rem; }
+.partyChoice > span { flex:0 0 76px; }
+.partyChoice .practiceSegments { flex:1; margin:0; flex-wrap:nowrap; }
+.partyRow { display:flex; flex-wrap:wrap; gap:8px; }
+#practiceRoom .partyRow button { flex:1 1 110px; min-height:54px; border-radius:14px; border:1px solid #a1824e; background:#fffaf0; font-weight:700; }
+#practiceRoom .partyRow .partyGo { flex:1 1 100%; background:#1e569c; border-color:#123a6c; color:#fff; font-size:1.2rem; }
+.partySmall { font-size:.9rem; text-align:center; color:#55452f; }
+.partyTotals { font-weight:700; text-align:center; color:#6d4a0c; }
+.partyWords { margin:0; padding:0; list-style:none; display:grid; gap:6px; }
+#practiceRoom .partyWords button { display:flex; align-items:center; gap:12px; width:100%; min-height:52px; padding:7px 12px; text-align:left; border:1px solid #c9b58c; border-radius:12px; background:#f8f1e0; }
+#practiceRoom .partyWords button[aria-pressed=true] { background:#dff2e3; border-color:#2f8a50; }
+.partyWords i { flex:none; width:26px; height:26px; border-radius:50%; border:2px solid #a1824e; font-style:normal; font-weight:800; line-height:22px; text-align:center; }
+.partyWords button[aria-pressed=true] i { background:#2f8a50; border-color:#2f8a50; color:#fff; }
+.partyWords strong, .partyWords small { display:block; line-height:1.3; }
+.partyWords small { font-size:.82rem; color:#55452f; }
+/* While the words stay in view, so do the buttons below them. */
+.partyPage.review .partyRow { position:sticky; bottom:calc(-1*max(18px,env(safe-area-inset-bottom))); margin-top:auto; padding:10px 0 max(18px,env(safe-area-inset-bottom)); background:linear-gradient(#efe6d300,#efe6d3 10px); }
+
+#practiceRoom[data-party=card] #practiceTop { visibility:hidden; }
+#practiceRoom[data-party=card] #practiceTop * { visibility:hidden; pointer-events:none; }
+.partyStage { position:absolute; inset:0; overflow:hidden; background:#1c1a22; touch-action:none; }
+.partyCard { position:absolute; display:flex; flex-direction:column; padding:14px max(26px,env(safe-area-inset-left),env(safe-area-inset-top)) 14px; color:#fff; background:var(--pack);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='170' fill='none' stroke='%23fff' stroke-opacity='.07' stroke-width='3'%3E%3Cpath d='M12 170V72Q12 24 60 6q48 18 48 66v98M60 6v164M12 96h96'/%3E%3C/svg%3E"); }
+/* The buttons stand in the middle here too: a hand at the end of the phone must not stop the turn. */
+.partyClock { flex:none; position:relative; height:62px; }
+.partyTrack { display:block; height:10px; border-radius:5px; overflow:hidden; background:#0004; }
+.partyTrack i { display:block; height:100%; border-radius:6px; background:#ffd35c; transform-origin:left; }
+.partySeconds { position:absolute; left:0; top:22px; font-size:2rem; line-height:1; font-variant-numeric:tabular-nums; }
+.partyCard.late .partyTrack i { background:#ff9d7a; }
+.partyCard.late .partySeconds { color:#ffcbb8; }
+.partyTools { position:absolute; z-index:2; top:16px; left:50%; transform:translateX(-50%); display:flex; gap:14px; }
+#practiceRoom .partyTools button { width:48px; height:48px; padding:0; border-radius:50%; border:0; background:#0003; color:#fff; font-weight:700; }
+#practiceRoom .partyTools .partyBulb { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.partyBulb svg { display:block; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.partyAgain svg { display:block; margin:auto; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+.partyCard:not(.tilts) .partyTilt { display:none !important; }
+.partyBulb span { font-size:.62rem; line-height:1; }
+.partyBulb::after { content:''; position:absolute; top:1px; right:1px; width:11px; height:11px; border-radius:50%; border:2px solid #fff; background:#8d8577; }
+#practiceRoom .partyBulb[aria-pressed=true] { background:#fff0b8; color:#2b2116; }
+.partyBulb[aria-pressed=true] .glass { fill:#ffcf33; }
+.partyBulb[aria-pressed=true]::after { background:#2f8a50; }
+.partyMiddle { flex:1; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; text-align:center; }
+.partyWord { width:100%; font-weight:800; line-height:1.04; letter-spacing:-.01em; text-wrap:balance; }
+#practiceRoom .partyHint { font-size:clamp(1rem,calc(var(--short)*.055),1.7rem); line-height:1.25; }
+.partyHint.off { display:none; }
+/* In the middle of the long side, clear of the hands that hold the two ends. */
+.partyMarks { flex:none; display:flex; justify-content:center; gap:14px; }
+#practiceRoom .partyMarks button { width:min(30%,240px); min-height:56px; border-radius:28px; border:0; color:#1c1a22; font-size:1.15rem; font-weight:800; }
+#practiceRoom .partyMarks .pass { background:#f4e3c0; }
+#practiceRoom .partyMarks .got { background:#a9e6ba; }
+.partyCover { position:absolute; inset:0; z-index:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; opacity:0; pointer-events:none; text-align:center; background:var(--pack); transition:opacity .14s linear; }
+.partyCover.on { opacity:1; }
+.partyCover.got { background:#1f7a43; }
+.partyCover.pass { background:#8a5a12; }
+.partyCover.time { background:#1c1a22; z-index:3; }
+.partyCover .partyWho { font-size:calc(var(--short)*.2); }
+.partyCover .partyKeys { font-weight:400; }
+.partyCover strong { font-size:calc(var(--short)*.3); line-height:1; }
+.partyCover span { min-height:1.3em; font-size:1.2rem; font-weight:700; }
+@media (min-width:760px) { .partyPacks { grid-template-columns:repeat(4,minmax(0,1fr)); } .partyPage.packs > * { width:min(980px,100%); } .partyPage.packs .partyChoice { width:min(560px,100%); } }
+@media (orientation:landscape) and (max-height:520px) {
+  .partyPage { padding-top:calc(max(8px,env(safe-area-inset-top)) + 50px); gap:9px; }
+  .partyPacks { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .partyPage.packs > .partyPacks { width:100%; }
+  #practiceRoom .partyRow .partyGo { flex-basis:200px; }
+}
