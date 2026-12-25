@@ -75,7 +75,7 @@ Object.assign(PracticeGames,(()=>{
     }
     const glow=new THREE.PointLight(S.tint('#ffb457'),0,5,1.5);glow.position.set(0,1.1+rows*rise,.7);S.scene.add(glow);
     let light=.55;
-    return {width,top:.62+(rows-1)*rise+.36,
+    return {width,remove(){S.scene.remove(g,glow);},top:.62+(rows-1)*rise+.36,
       column:p=>S.V((p-(cols-1)/2)*gap,.5,.12),
       place:(player,turn)=>candles.find(c=>c.player===player&&c.turn===turn).fire.getWorldPosition(S.V()),
       // A small flame stands for a right answer with a hint.
@@ -103,7 +103,7 @@ Object.assign(PracticeGames,(()=>{
       const S=c.S;
       PracticeStage.church(S,{wall:-2.4,step:false,crucifix:false,windows:false});S.dusk();
       roseWindow(S,2.2,-2.33);
-      let players=lastPlayers,round=[],answers=[],index=-1,state='players',left=0,hinted=false,stand=null,tags=[],ticked=0;
+      let players=lastPlayers,round=[],answers=[],index=-1,state='players',left=0,hinted=false,stand=null,tags=[],ticked=0,times=0;
       const clock=makeClock(()=>{
         if(state!=='ask')return;
         clockOn=!clockOn;ticked=0;clock.set(left,clockOn);c.cue('tick');
@@ -122,8 +122,9 @@ Object.assign(PracticeGames,(()=>{
         c.dock(names.map((_,i)=>({text:i?String(i+1):'Just me',aria:i?i+1+' players':'Just me',kind:i+1===lastPlayers?'chosen':'',act:()=>begin(i+1)})),{columns:3});
       }
       function begin(n){
-        players=lastPlayers=n;c.cue('tick');
-        round=practiceTriviaRound(c.seed,n,loadSeen());
+        players=lastPlayers=n;state='begin';c.cue('tick');
+        round=practiceTriviaRound(c.seed+'|'+times++,n,loadSeen());answers=[];index=-1;
+        stand?.remove();for(const t of tags)t.remove();tags=[];
         stand=candleStand(S,n,practiceTriviaTurns(n));
         if(n>1)tags=names.slice(0,n).map(([name,colour],p)=>{const t=S.spot(stand.column(p),name,null,{kind:'tag player'});t.el.style.background=colour;return t;});
         see(stand,900);
@@ -188,6 +189,8 @@ Object.assign(PracticeGames,(()=>{
           if(state!=='ask'||!on||hinted)return;
           hinted=true;choices();
         },
+        // The same players start over at once; before the first question there is nothing to start over.
+        restart(){if(state!=='players')begin(players);},
         stop(){clock.remove();},
         update(dt){
           stand?.update(dt);
