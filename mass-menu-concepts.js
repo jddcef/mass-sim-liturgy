@@ -708,18 +708,37 @@ window.SetupMenus=(()=>{
     card.addEventListener('click',()=>startFromCard(start));
     quickCards.append(card);
   });
-  const quickOwn=make('button','quickOwn');
+  // The player's own setup as a sentence. Each dotted part is changed on the spot: a real select lies,
+  // unseen, over the words, so a phone opens its own list.
+  const quickOwnCard=make('div','quickOwnCard'),quickOwn=make('button','quickOwn');
   quickOwn.type='button';
-  const quickOwnCopy=make('span','quickCopy');
-  const quickOwnSummary=make('small');
-  quickOwnCopy.append(make('strong','','Choose for yourself'),quickOwnSummary);
-  quickOwn.append(quickOwnCopy,make('span','quickArrow','›'));
+  quickOwn.append(make('strong','','Choose for yourself'),make('span','quickArrow','›'));
   quickOwn.addEventListener('click',()=>showQuickPage('choose',true));
+  const quickOwnSummary=make('p','quickSentence','Now set to: ');
+  const quickWord=(label,choose)=>{
+    const wrap=make('span','quickWord'),text=make('span'),select=make('select');
+    text.setAttribute('aria-hidden','true');
+    select.setAttribute('aria-label',label);
+    // Neither event reaches the form: it would redraw this sentence before the choice is taken.
+    select.addEventListener('input',event=>event.stopPropagation());
+    select.addEventListener('change',event=>{event.stopPropagation();choose(select.value);});
+    wrap.append(text,select);
+    return {wrap,select,show(value){select.value=value;text.textContent=select.selectedOptions[0]?.textContent||'';}};
+  };
+  const quickRoleWord=quickWord('Role',id=>pickField(`#roleCards input[value="${id}"]`));
+  const quickPresetWord=quickWord('Celebration',id=>pickField('#gamePreset',id));
+  const quickLevelWord=quickWord('How much help',id=>pickField(`#levelCards input[value="${id}"]`));
+  quickOwnSummary.append(quickRoleWord.wrap,' · ',quickPresetWord.wrap,' · ',quickLevelWord.wrap);
+  const quickOwnStart=make('button','quickOwnStart','Start');
+  quickOwnStart.type='button';
+  quickOwnStart.setAttribute('aria-label','Start with these choices');
+  quickOwnStart.addEventListener('click',()=>form.requestSubmit());
+  quickOwnCard.append(quickOwn,quickOwnSummary,quickOwnStart);
   const quickFoot=make('div','quickFoot');
   const quickPath=make('button','','The Path');
   quickPath.type='button';
   quickPath.addEventListener('click',()=>PathView.open());
-  quickHome.append(quickHomeTitle,make('p','quickLead','Tap one to begin a Sunday Mass straight away.'),quickCards,quickOwn,quickFoot);
+  quickHome.append(quickHomeTitle,make('p','quickLead','Tap one to begin a Sunday Mass straight away.'),quickCards,quickOwnCard,quickFoot);
 
   const quickChoose=make('section','quickPage');
   const quickBack=make('button','quickBack','‹ Back');
@@ -771,6 +790,10 @@ window.SetupMenus=(()=>{
 
   const quickRoleName=id=>id==='S'?'Altar server':id==='PEW'?'Congregation':GAME_ROLES[id].name;
   const quickPresetName=id=>GAME_PRESETS[id]?.name||'Custom celebration';
+  quickRoleWord.select.append(...roleOrder.map(id=>new Option(quickRoleName(id),id)));
+  quickPresetWord.select.append(...Array.from(presetSelect.children,node=>node.cloneNode(true)));
+  quickPresetWord.select.querySelector('option[value="custom"]').hidden=true;
+  quickLevelWord.select.append(...involvement.map(([id])=>new Option(GAME_LEVELS[id].name,id)));
   // Keeps the same buttons while only the selection moves, so keyboard focus is not lost.
   function fillQuickList(list,ids,current,label,choose){
     const shown=ids.includes(current)?ids:[current,...ids];
@@ -791,7 +814,7 @@ window.SetupMenus=(()=>{
   }
   function refreshQuick(shortParish){
     const role=chosenRole(),level=chosenLevel(),preset=presetSelect.value;
-    quickOwnSummary.textContent=`Now set to: ${quickRoleName(role)} · ${quickPresetName(preset)} · ${GAME_LEVELS[level].name}`;
+    quickRoleWord.show(role);quickPresetWord.show(preset);quickLevelWord.show(level);
     fillQuickList(quickPresetList,QUICK_PRESETS,preset,id=>[make('strong','',quickPresetName(id))],id=>pickField('#gamePreset',id));
     fillQuickList(quickRoleList,QUICK_ROLES,role,id=>[rolePortrait(id),make('strong','',quickRoleName(id))],id=>pickField(`#roleCards input[value="${id}"]`));
     fillQuickList(quickLevelList,involvement.map(([id])=>id),level,id=>{

@@ -1096,3 +1096,9 @@ pull request #35 found four faults.
 | R435 | What if OpenStreetMap has the right name but the wrong shape (Betty's Bay)? | Trace the roof from a satellite photo and mark the outline `satellite_traced`. The audit then no longer reports the pin as off the building. | Keep the T-shaped outline because it carries the parish's name | Satellite and ground photos |
 | R436 | Where is a seat on the plan when the nave is wider than the plan? | In the last strip of the main floor (950-960), which covers everything up to the last wall. Numbers beyond 960 mean only the sacristy. Six churches had seats that were read as the sacristy (Belhar, Constantia, Rocklands, Sea Point, Tableview, Westridge). | Widen the plan, which moves the furniture in those churches | Developer |
 | R437 | Where does a cross go that has nothing at all below it? | To the nearest ridge within reach, or else the nearest roof. It stays where it is only when no roof is near, and the audit then reports it. | Leave it hanging | Developer |
+
+## Round 80: The setup sentence on the Quick start page
+
+| # | Question | Choice | Alternatives considered | Source |
+|---|---|---|---|---|
+| R438 | How is the player's own setup changed on the Quick start page? | In the sentence "Now set to": role, celebration and involvement have dots underneath and each opens the device's own list with every choice. A Start button beside it begins with those choices; "Choose for yourself" still opens the full page. | Only the separate page; a pop-up of our own | User request |
