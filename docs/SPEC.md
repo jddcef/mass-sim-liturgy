@@ -65,6 +65,7 @@ Classic scripts load in this order and share globals:
 | `mass-game-practice-bells.js` | Mini-games with sound: MG14 tower bells, MG16 altar bell, MG09 sound desk. |
 | `mass-game-practice-walks.js` | Mini-games about moving and dressing: MG07 route, MG15 colour of the day, MG17 candle. |
 | `mass-game-practice-christmas.js` | Mini-games for Christmas: MG18 nativity scene and MG19 Christmas tree, with their own small figures, joined into few meshes (`bake`). |
+| `mass-game-practice-watch.js` | Mini-game MG20 Watch the Priest, with figures whose joints swing towards goals (`actor`) and eyes that move. |
 | `mass-game-ui.js` | Hover tips, search and index card, feedback dialog. |
 | `feedback-config.js` | `FEEDBACK_ENDPOINT` (empty means offline fallback). |
 | `mass-game.js` | Game controller: setup form, phases, questions, the Missal view, scene extras (sacristy, cupboard, doors). |
@@ -193,7 +194,7 @@ or rebuilding the celebration. Playback, answer time and pending game delays
 pause and the music stops; closing restores the prior setup visibility, camera,
 playback state and music.
 
-All nineteen games are played in 3D on the whole screen. On every screen size:
+All twenty games are played in 3D on the whole screen. On every screen size:
 
 - one instruction line at the top, and the choices as large buttons (54 px high, or
   44 px on a sideways phone) at the bottom or, on a sideways phone, at the right;
@@ -234,7 +235,19 @@ Bible signs in the order of the Bible, or none in **Just decorate**. Three point
 decorating all round (three heights, four sides) and one for the gift for the poor
 (Directory on Popular Piety 109). Taste is never judged: things only keep clear of each
 other. Both games can be played by dragging, by tapping, or with buttons and keys alone.
-MG09-MG12, MG14, MG16 and MG17 have Easy (default), Full speed and No timing modes;
+MG20 shows the Priest from the side through twelve moments of the Mass. Six signs (seven
+at full speed) ask for the server, the book, the light or the sound; each begins with a
+look at the player, which no gesture of the Mass does. An unseen sign is repeated once,
+more clearly, and then missed: the Mass waits. Three points a sign: two for seeing it the
+first time (one for the second), one for the right help. Each needless "He needs me" adds
+a point to the total. He gives no signs during the Collect, the Eucharistic Prayer or the
+Blessing, and the consecration is not shown. The how-to card says the signs are not rules.
+Except in No timing, a bar counts down through each moment. It runs on during a sign, and a
+moment that could have a sign is as long as one that has, so the bar gives nothing away.
+A failed light darkens the whole church until it is put right, and a faulty microphone hums
+until then; every sound has something to see beside it. A new round is as unlike the last
+one as can be: other needs at other moments.
+MG09-MG12, MG14, MG16, MG17 and MG20 have Easy (default), Full speed and No timing modes;
 the pace does not cap stars. Games add no animation loops of their own and pause while a card is open.
 Finishing always counts as completion; performance
 stars use 70%/90% thresholds independently. Best stars and completion counts

@@ -108,10 +108,12 @@ server for liturgical or Catholic questions and clarifications.
 
 **Next decision number: R420.** (R314 is free. R325-R329 were used by each of #44, #45 and #46, and R410-R415 by both #52
 and #54, because these were built side by side: name the round as well. R276-R282 of round 54 are used a second
+and #54, because these were built side by side: name the round as well. R276-R282 of round 54 are used a second
 time by open PR #35.)
 
 | Round | PR | Content |
 |---|---|---|
+| 67 | (this PR) | Twentieth mini-game MG20 Watch the Priest (R350-R357): rules and tests in `mass-game-logic.js`/`mass-game.test.cjs`, scene in the new `mass-game-practice-watch.js` |
 | 64 | (this PR) | Quick start menu to try beside the other seven (three one-tap starts, then a three-question page), a loading screen in place of the unarranged setup form, and the menu's star total counted from the Path (R325–R327); the loading screen is a wheel of the liturgical year that stops at today, and the Mini-games button has its own bright look in each menu (R328–R329); in play, a green button for the next step and one slim bar under the church (R360–R361); the sound desk (MG09) picks its slides from small pictures of them (R362); sources hidden unless switched on (R363) |
 | 66 | (this PR) | The colour of the day (R340–R341): the Priest and Deacon wear the celebration's own colour on Palm Sunday, Ash Wednesday, Holy Thursday, Christmas and Candlemas and at Confirmation, a weekday Mass follows today's season, and the sheet of the day shows the weekdays of Holy Week as Lent |
 | 65 | (this PR) | Corrections from a full review (R330–R339). Good Friday: silent entrance with nothing carried, Hebrews and Isaiah, either posture at the Solemn Intercessions, the Priest stands with the Cross, hosts from the place of repose under the humeral veil, red vestments. Holy Thursday: the hosts for two days are consecrated at the Mass. Ordinary Mass: the Deacon with the Book omits the reverence, the others genuflect to the tabernacle, the people sit at the Washing of Hands, Eucharistic Prayer I has its own words, reserved hosts are fetched after the Priest's Communion. In play: New game holds the game, countdowns stand still while covered, the book has every line, the sequence mini-game takes quick taps, the M.C. accepts only the right minister, and switching questions off no longer earns three stars |

@@ -83,7 +83,7 @@ universal requirements.
 ### Practice room
 
 Choose **Mini-games** at the top of setup (in every menu layout), or directly
-in the simulator header, for nineteen optional 3D games. Each one fills the whole
+in the simulator header, for twenty optional 3D games. Each one fills the whole
 screen: one line at the top says what to do, and large buttons sit under your
 thumbs at the bottom (or on the right when a phone is held sideways). A short
 **how to play** card opens first; the **?** button shows it again and pauses the
@@ -134,8 +134,12 @@ game.
 - **Decorate the Christmas tree** (MG19): swipe to turn the tree and wind on the
   lights, hang the signs of the Bible story, from Adam and Eve to Jesus, decorate it all
   the way round, and light it. **Just decorate** leaves the questions out.
+- **Watch the Priest** (MG20): you serve and see the Priest from the side. When he looks
+  at you and makes a small sign with his eyes, head or hand, tap **He needs me**, then go
+  to him or see to the book, the light or the sound. Opening his hands or bowing is not a
+  sign, and other things in church will try to catch your eye.
 
-The games with timing (MG09-MG12, MG14, MG16 and MG17) open at an **Easy** pace, and
+The games with timing (MG09-MG12, MG14, MG16, MG17 and MG20) open at an **Easy** pace, and
 also offer **Full speed** and **No timing**. Every game works with touch, mouse or
 keyboard: Tab and Enter reach every place and button, `1`-`9` press the buttons at the
 bottom (in the tower, `1`-`4` pull the ropes), arrow keys swing, steer, move the flame
