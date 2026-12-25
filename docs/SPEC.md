@@ -90,6 +90,16 @@ startup must appear **before** the `<script>` tags in the HTML.
   calendar restrictions or changes to vestment settings. Dashboard, step-by-step
   and original layouts remain available through Menu layout and `?menu=...`,
   retaining controls, values and storage. Version 8 keeps version 7 saves intact.
+- **Quick start** (`?menu=quick`) offers the one-tap starts in `QUICK_STARTS`, then a
+  short page for the celebration, role and involvement. It reuses the real form
+  controls and the other layouts' drawers. The player's own setup is put by
+  during a one-tap game, stays the saved one, and is restored when the menu next opens.
+- GIRM and other paragraph numbers are hidden unless **Show sources** is on (option `sources`, off by
+  default). `Sources` in `mass-game-ui.js` takes them out of the text shown; the data keeps every `ref`.
+- A loading screen covers the page until the last script has run, so the unarranged
+  setup form is never seen. It is a wheel of the liturgical year that turns to today,
+  drawn by a small inline script (`seasonWheel`) and moved only by CSS transforms, so
+  nothing waits for it.
 - **Presets**: Weekday Mass, Sunday Mass (four servers, no incense), Sunday
   Mass with incense (default), Solemnity, Mass with the Bishop (mitre- and
   crozier-bearers in vimps; also a "Bishop presides" option) and Confirmation Mass

@@ -566,10 +566,11 @@ const MassTrailer=(()=>{
     if(!preset)return;
     if(typeof prepareCelebration==='function'&&byId('gamePreset')){
       close();
+      // Open the menu first: it brings back the player's own setup, and this celebration goes on top.
+      if(typeof showSetup==='function')showSetup();
       byId('gamePreset').value=preset;
       if(typeof choosePreset==='function')choosePreset(preset);
       if(typeof syncPreset==='function')syncPreset();
-      if(typeof showSetup==='function')showSetup();
       window.SetupMenus?.showCelebration?.();
       byId('gamePreset').closest('fieldset')?.scrollIntoView({block:'start',behavior:'smooth'});
       if(typeof toast==='function')toast((TRAILER_SHOTS.find(s=>s.preset===preset)?.title||'Celebration')+' selected — choose a role and press Start.');

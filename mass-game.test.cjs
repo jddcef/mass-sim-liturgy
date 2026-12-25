@@ -387,6 +387,16 @@ const G=name=>run(name);
   const list=G('practiceRouteRound')(1);
   same([G('practiceRouteResult')(list,[1,1,1,1,1,1]).correct,G('practiceRouteResult')(list,[1,2,0,1,1,1]).correct],[12,9]);
 }
+// Sources stay out of the game's sentences unless they are switched on
+{
+  const plain=G('withoutSources');
+  for(const [text,want] of [
+    ['Omitted (Lent; GIRM 53).','Omitted (Lent).'],['Put everything away (GIRM 105).','Put everything away.'],
+    ['No Creed (Roman Missal, Holy Thursday, n. 13).','No Creed.'],['Omitted (already commemorated in the entrance rites; Missal n. 17)','Omitted (already commemorated in the entrance rites)'],
+    ['Violet (black or, where permitted, white are also allowed: OCF 39)','Violet (black or, where permitted, white are also allowed)'],
+    ['A star (Matthew 2:9)','A star (Matthew 2:9)'],['Place the Roman Missal (on the left)','Place the Roman Missal (on the left)'],
+    ['Alb (or cassock and surplice)','Alb (or cassock and surplice)']])assert.equal(plain(text),want);
+}
 // MG09: the sound desk
 {
   const round=G('practiceDeskRound'),answer=G('practiceDeskAnswer'),moments=G('PRACTICE_DESK_MOMENTS');
@@ -2902,7 +2912,7 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
 // ---- menu layouts registry & runtime switcher helpers ----
 {
   const layouts=G('SETUP_MENU_LAYOUTS'),normalise=G('normaliseMenuLayout'),icons=G('GameIcons').PATHS;
-  same(Object.keys(layouts).sort(),['arcade','classic','dashboard','lobby','showcase','stacks','steps']);
+  same(Object.keys(layouts).sort(),['arcade','classic','dashboard','lobby','quick','showcase','stacks','steps']);
   for(const [id,def] of Object.entries(layouts)){
     assert.equal(def.id,id);
     assert.ok(def.name&&def.short&&def.description);
@@ -2911,6 +2921,45 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
   }
   assert.equal(normalise('unknown'),'lobby');
   assert.equal(normalise(''),'lobby');
+  // Quick start: every one-tap start is a Mass its role can take part in, with nothing to correct.
+  const presets=G('GAME_PRESETS'),roles=G('GAME_ROLES'),levels=G('GAME_LEVELS');
+  for(const start of G('QUICK_STARTS')){
+    assert.ok(presets[start.preset]&&roles[start.role]&&levels[start.level]&&icons[start.icon],'quick start '+start.id);
+    const {options,notes}=G('normaliseGameOptions')(start.role,{...G('applyPreset')(start.preset,{}),...G('QUICK_START_GAME'),serverCount:Number(presets[start.preset].fields.serverCount)});
+    same(notes,[]);
+    assert.equal(options.lapses,false);
+  }
+  for(const id of G('QUICK_PRESETS'))assert.ok(presets[id],'quick celebration '+id);
+  for(const id of G('QUICK_ROLES'))assert.ok(roles[id],'quick role '+id);
+  // The star total shown in the menu counts the best mark of each celebration on the Path.
+  const total=G('pathStars'),record=G('recordCelebration');
+  assert.equal(total(G('emptyProgress')()),0);
+  let progress=record(null,{preset:'sunday',role:'P',level:'choice',percent:100}).progress;
+  assert.equal(total(progress),3);
+  progress=record(progress,{preset:'sunday',role:'D',level:'guided',percent:0}).progress;
+  assert.equal(total(progress),3,'a second role in the same celebration keeps its best mark');
+  progress=record(progress,{preset:'weekday',role:'P',level:'watch',watched:true}).progress;
+  assert.equal(total(progress),4);
+  // The loading wheel has its own small calendar, which must agree with the game's for every day of forty years.
+  {
+    const html=fs.readFileSync('mass-game.html','utf8'),code=html.slice(html.indexOf('function seasonWheel('),html.indexOf('\ntry{\n  const now=seasonWheel'));
+    const wheel=vm.runInNewContext(code+';seasonWheel'),agree={violet:'purple'};
+    let last=0;
+    for(let year=2020;year<2060;year++)for(let day=1;day<=365;day++){
+      const date=new Date(year,0,day),mine=wheel(date),game=run('liturgicalDay(new Date('+year+',0,'+day+'))'),where=date.toDateString();
+      assert.ok(mine.angle>=0&&mine.angle<360&&(mine.angle>last||mine.season==='Advent'),'the wheel moves on: '+where);last=mine.angle;
+      const under=[...mine.gradient.matchAll(/(#\w+) ([\d.]+)deg ([\d.]+)deg/g)].find(([,,from,to])=>mine.angle>=+from&&mine.angle<+to);
+      assert.equal(under?.[1],mine.hex,'the pointer rests on the colour of the day: '+where);
+      const easter=run('easterSunday('+year+')'),before=Math.round((easter-date)/864e5);
+      if(before>0&&before<7){assert.equal(mine.season,'Lent',where);continue;} // liturgicalDay is a Sunday calendar.
+      assert.equal(mine.season,game.season,where);
+      if(date.getDay()===0&&!['All Saints','The Most Holy Trinity','The Most Holy Body and Blood of Christ'].includes(game.name))assert.equal(agree[mine.colour]||mine.colour,game.colour,where);
+    }
+  }
+  // The unarranged form must stay behind the loading screen until the last script has run.
+  const page=fs.readFileSync('mass-game.html','utf8');
+  assert.ok(page.indexOf("classList.add('booting')")<page.indexOf('<body'),'loading screen is set before the page is drawn');
+  assert.ok(page.lastIndexOf("classList.replace('booting','booted')")>page.lastIndexOf('<script src='),'and lifted after the last script');
   for(const name of ['sliders','layout','star','home']){
     assert.ok(icons[name],'menu layout icon '+name+' exists');
   }
