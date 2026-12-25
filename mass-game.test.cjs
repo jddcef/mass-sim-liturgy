@@ -490,6 +490,21 @@ const G=name=>run(name);
   const first=draw('bible',new Set(),1).slice(0,10).map(c=>c.word),rest=draw('bible',new Set(first),2);
   same(rest.slice(-10).map(c=>c.word).sort(),[...first].sort(),'words already seen come last');
   assert.throws(()=>draw('bogus',new Set(),1),/Unknown/);
+  // Auto: easy words first, slowly harder in a turn and from round to round, and no word twice.
+  const level=G('practicePartyLevel'),mix=packs.find(p=>p.id==='mix').cards.map(c=>c[0]),mean=l=>l.reduce((s,c)=>s+level(c.word),0)/l.length;
+  assert.equal(packs[0].id,'auto');
+  for(const w of [...G('PRACTICE_PARTY_EASY'),...G('PRACTICE_PARTY_HARD')])assert.ok(mix.includes(w),w+' is a card');
+  assert.ok(!G('PRACTICE_PARTY_EASY').some(w=>G('PRACTICE_PARTY_HARD').includes(w)));
+  const starts=[],later=[],rounds=[0,2,4,6].map(()=>[]);
+  for(let seed=0;seed<40;seed++){
+    const d=draw('auto',new Set(),seed);same(d.map(c=>c.word).sort(),[...mix].sort());
+    assert.equal(level(d[0].word),1);starts.push(...d.slice(0,4));later.push(...d.slice(10,16));
+    rounds.forEach((r,i)=>r.push(...draw('auto',new Set(),seed,i*2).slice(0,8)));
+  }
+  assert.ok(mean(starts)<1.25&&mean(later)>1.5&&mean(later)<2.1);
+  rounds.reduce((a,r)=>{assert.ok(mean(r)>a+.1,'harder every round');return mean(r);},0);
+  const known=new Set(draw('auto',new Set(),3).slice(0,150).map(c=>c.word));
+  assert.ok(draw('auto',known,4).slice(0,mix.length-150).every(c=>!known.has(c.word)),'new words before words already seen');
   // A phone lying on the table, standing upright, and held sideways on the forehead.
   const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-9,a+' is '+b);
   near(pose(0,0).face,1);near(pose(180,0).face,-1);near(pose(90,0).face,0);near(pose(90,0).side,0);

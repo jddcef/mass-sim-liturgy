@@ -6,6 +6,10 @@
 .partyPage h3 { font-size:1.6rem; line-height:1.15; text-align:center; }
 .partyPacks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
 #practiceRoom .partyPack { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; column-gap:10px; min-height:78px; padding:10px 12px; border:0; border-radius:14px; color:#fff; text-align:left; box-shadow:0 3px 0 #0004; }
+#practiceRoom .partyPack[data-pack=auto] { grid-column:1/-1; justify-content:center; grid-template-columns:auto auto; }
+.partyPack[data-pack=auto] strong { font-size:1.35rem; }
+/* The page has the title of the game itself. */
+#practiceRoom[data-party=title] #practiceTitle { visibility:hidden; }
 #practiceRoom .partyPack:active { transform:translateY(2px); box-shadow:0 1px 0 #0004; }
 .partyPack svg { grid-row:1/3; fill:none; stroke:currentColor; stroke-width:1.7; }
 .partyPack strong { align-self:end; font-size:1.02rem; line-height:1.15; }

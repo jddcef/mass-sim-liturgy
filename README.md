@@ -133,7 +133,8 @@ the light bulb switches **Hints** on and off in the games that have them.
 - **Parish charades** (MG24): a party game for one phone. Hold it sideways on your
   forehead; your friends explain or act the word on it, and you guess before the time is
   up. Nod the phone down for **Got it** and tilt it up to **Pass**, or use the two
-  buttons. Eight packs of words, up to four teams, 60 or 90 seconds.
+  buttons. **Auto** starts with easy words and slowly gets
+  harder; or choose one of eight packs. Up to four teams, 60 or 90 seconds.
 
 The games with timing (MG09-MG12, MG14, MG16 and MG17) open at an **Easy** pace, and
 also offer **Full speed** and **No timing**. Every game works with touch, mouse or

@@ -2939,14 +2939,42 @@ const PRACTICE_PARTY_PACKS=[
 ];
 PRACTICE_PARTY_PACKS.push({id:'mix',name:'A bit of everything',icon:'choices',colour:'#3b3f58',about:'All the packs you explain',
   cards:PRACTICE_PARTY_PACKS.filter(p=>!p.act).flatMap(p=>p.cards)});
+// Auto draws from the same words, by how well known they are: these are the easy and the hard ones, the rest lie between.
+const PRACTICE_PARTY_EASY=['Altar','Holy water','Collection basket','Altar bell','Bell tower','Pew','Hymn book','Rosary beads','Organ','Crucifix','Stained-glass window',
+  'Pope','Bishop','Priest','Altar server','Choir','Nun','Bride','Baby at a baptism','Guardian angel','Bell-ringer','Flower arranger',
+  'Sign of the Cross','Our Father','Sign of peace','Holy Communion','Amen','Silence','Collection','Alleluia','Gospel','Announcements','Blessing',
+  'St Peter','St Paul','St Joseph','St Francis of Assisi','St Patrick','St George','St Nicholas','St Valentine','St Christopher',
+  'Adam and Eve','Noah','Moses','King David','Goliath','Daniel','Jonah','Samson','Angel Gabriel','Shepherds of Bethlehem','Wise Men','Good Samaritan',
+  'Christmas','Easter','Easter egg','Nativity scene','Palm Sunday','Good Friday','Lent','Wedding','Baptism','First Communion','Midnight Mass','Parish bazaar','Fasting'];
+const PRACTICE_PARTY_HARD=['Ambo','Paten','Ciborium','Cruets','Corporal','Purificator','Pall','Monstrance','Lectionary','Alb','Stole','Chasuble','Mitre',
+  'Cardinal','Thurifer','Sacristan','Master of ceremonies','Catechist','Hermit','Seminarian','Swiss Guard','Hospital chaplain',
+  'Collect','Presentation of the Gifts','Mystery of faith','Eucharistic Prayer','Genuflection','Dismissal','Incensing the altar',
+  'St Cecilia','St Lucy','St Lawrence','St Augustine','St Monica','St Martin of Tours','St Martin de Porres','St Josephine Bakhita','St Charles Lwanga','Blessed Benedict Daswa',
+  'St Maximilian Kolbe','St Ignatius of Loyola','St Thomas Aquinas','St Clare','St Veronica',
+  'Ruth','Samuel','Elijah','Queen Esther','Job','Simon of Cyrene','Nicodemus','Pharaoh',
+  'Candlemas','Epiphany','Trinity Sunday','Corpus Christi','Assumption','Immaculate Conception','Christ the King','Divine Mercy Sunday','Ordination','Ordinary Time'];
+PRACTICE_PARTY_PACKS.unshift({id:'auto',name:'Auto',icon:'star',colour:'#1e569c',about:'Easy words first, then slowly harder',
+  cards:PRACTICE_PARTY_PACKS.find(p=>p.id==='mix').cards});
+const practicePartyLevel=word=>PRACTICE_PARTY_EASY.includes(word)?1:PRACTICE_PARTY_HARD.includes(word)?3:2;
+// How hard a word Auto looks for, from 1 to 3. It climbs a little with every word and with every round, and it is the
+// same for each team in a round.
+const practicePartyClimb=(round,index)=>Math.min(3,1+round*.35+index*.06);
 const PRACTICE_PARTY_TEAMS=['Matthew','Mark','Luke','John'];
 // Three stars for the best turn come at this pace, one word in seven and a half seconds.
 const practicePartyGoal=seconds=>Math.round(seconds/7.5);
 // The words of one turn. Words already seen today come last, so a pack repeats only when it has run out.
-function practicePartyDraw(packId,seen,seed){
+function practicePartyDraw(packId,seen,seed,round=0){
   const pack=PRACTICE_PARTY_PACKS.find(p=>p.id===packId);if(!pack)throw new RangeError('Unknown pack');
-  const mixed=shuffled(pack.cards,seededRandom(seed+'|party')).map(([word,hint])=>({word,hint}));
-  return [...mixed.filter(c=>!seen.has(c.word)),...mixed.filter(c=>seen.has(c.word))];
+  const random=seededRandom(seed+'|party'),mixed=shuffled(pack.cards,random).map(([word,hint])=>({word,hint}));
+  const list=[...mixed.filter(c=>!seen.has(c.word)),...mixed.filter(c=>seen.has(c.word))];
+  if(packId!=='auto')return list;
+  // Each time the nearest level that still has a word; new words of any level come before words already seen.
+  return mixed.map((_,i)=>{
+    const want=practicePartyClimb(round,i),level=Math.floor(want)+Number(random()<want%1),fresh=list.some(c=>!seen.has(c.word));
+    let best=0,far=9;
+    list.forEach((c,k)=>{const d=Math.abs(practicePartyLevel(c.word)-level);if(d<far&&(!fresh||!seen.has(c.word))){far=d;best=k;}});
+    return list.splice(best,1)[0];
+  });
 }
 // Which way is up for a phone, from the angles it reports (degrees): `side` is 1 when its right-hand edge points up
 // and -1 for the left-hand edge; `face` is 1 when the screen faces the ceiling and -1 when it faces the floor.

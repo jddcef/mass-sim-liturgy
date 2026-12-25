@@ -47,7 +47,7 @@ Object.assign(PracticeGames,(()=>{
         }
         row.append(make('span','',label),group);return row;
       }
-      const team=()=>turns.length%prefs.teams;
+      const team=()=>turns.length%prefs.teams,round=()=>Math.floor(turns.length/prefs.teams);
       function packs(){
         const grid=make('div','partyPacks');
         for(const p of PRACTICE_PARTY_PACKS){
@@ -57,12 +57,13 @@ Object.assign(PracticeGames,(()=>{
           b.dataset.pack=p.id;b.style.background=p.colour;b.innerHTML=icon(p.icon,30);
           b.append(make('strong','',p.name),make('span','',p.about));grid.append(b);
         }
-        const parts=[make('h3','',turns.length&&prefs.teams>1?teamName(team())+', pick your words':'Pick your words'),grid];
+        const parts=[make('h3','','Parish charades'),grid];
+        if(turns.length&&prefs.teams>1)parts.splice(1,0,make('p','partyTotals','Next: '+teamName(team())));
         // The teams and the time are fixed once somebody has played.
         if(!turns.length)parts.push(
           choice('Teams',[[1,'None'],[2,'2'],[3,'3'],[4,'4']],prefs.teams,v=>{prefs.teams=v;}),
           choice('Time',[[60,'60 seconds'],[90,'90 seconds']],prefs.seconds,v=>{prefs.seconds=v;}));
-        screen('packs',...parts);
+        screen('packs',...parts);room.dataset.party='title';
       }
       // iPhones ask the player first, and only after a tap. Android gives the tilt without asking.
       function askForTilt(){
@@ -157,7 +158,7 @@ Object.assign(PracticeGames,(()=>{
       }
       function countdown(){
         stage='count';card.again.hidden=false;turn={team:team(),words:[],got:0};
-        deck=practicePartyDraw(pack.id,seen,c.seed+turns.length);
+        deck=practicePartyDraw(pack.id,seen,c.seed+turns.length,round());
         card.root.classList.add('counting');tellCount();keepAwake();sound('ensure');
       }
       function tellCount(){
@@ -165,7 +166,7 @@ Object.assign(PracticeGames,(()=>{
       }
       function deal(){
         // A pack that runs out during a long turn starts again.
-        if(!deck.length)deck=practicePartyDraw(pack.id,seen,c.seed+turns.length+'|again'+turn.words.length);
+        if(!deck.length)deck=practicePartyDraw(pack.id,seen,c.seed+turns.length+'|again'+turn.words.length,round());
         const next=deck.shift();seen.add(next.word);
         turn.words.push({...next,got:false});
         card.word.textContent=next.word;card.hint.textContent=next.hint;size='';lay();
