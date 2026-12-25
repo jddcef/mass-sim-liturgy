@@ -109,10 +109,12 @@ server for liturgical or Catholic questions and clarifications.
 **Next decision number: R420.** (R314 is free. R325-R329 were used by each of #44, #45 and #46, and R410-R415 by both #52
 and #54, because these were built side by side: name the round as well. R276-R282 of round 54 are used a second
 and #54, because these were built side by side: name the round as well. R276-R282 of round 54 are used a second
+and #54, because these were built side by side: name the round as well. R276-R282 of round 54 are used a second
 time by open PR #35.)
 
 | Round | PR | Content |
 |---|---|---|
+| 69 | [#49](https://github.com/jddcef/mass-sim-liturgy/pull/49) | Smaller place labels in Build the nativity scene, MG18 (R375): `place small` in `mass-game-practice.css`; mini-games without a question start at once, a light bulb switches hints during play (`hints:true` in a game, R376-R378); games with a clock wait for the first tap (`clock:true` or a choice of pace) and a round arrow starts any game over (R379-R381) |
 | 67 | (this PR) | Twentieth mini-game MG20 Watch the Priest (R350-R357): rules and tests in `mass-game-logic.js`/`mass-game.test.cjs`, scene in the new `mass-game-practice-watch.js` |
 | 64 | (this PR) | Quick start menu to try beside the other seven (three one-tap starts, then a three-question page), a loading screen in place of the unarranged setup form, and the menu's star total counted from the Path (R325–R327); the loading screen is a wheel of the liturgical year that stops at today, and the Mini-games button has its own bright look in each menu (R328–R329); in play, a green button for the next step and one slim bar under the church (R360–R361); the sound desk (MG09) picks its slides from small pictures of them (R362); sources hidden unless switched on (R363) |
 | 66 | (this PR) | The colour of the day (R340–R341): the Priest and Deacon wear the celebration's own colour on Palm Sunday, Ash Wednesday, Holy Thursday, Christmas and Candlemas and at Confirmation, a weekday Mass follows today's season, and the sheet of the day shows the weekdays of Holy Week as Lent |

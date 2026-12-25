@@ -9,7 +9,7 @@ const PracticeGames=(()=>{
   const CALM_NOTE='A game for coordination only. Never copy it with a real flame, hot charcoal or sacred vessels.';
   const scenarioOption=(ids,value)=>({label:'Which Mass?',value,
     values:[['weekday','Weekday'],['sunday','Sunday'],['incense','Sunday with incense and Deacon'],['lector','Sunday with a lector in the procession']].filter(([id])=>ids.includes(id))});
-  const paceOption=(value='slow')=>({label:'Pace',value,values:[['slow','Easy'],['standard','Full speed'],['assisted','No timing']]});
+  const paceOption=(value='slow')=>({pace:true,label:'Pace',value,values:[['slow','Easy'],['standard','Full speed'],['assisted','No timing']]});
   const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
   // A name in the middle of a sentence: small letters, except in the names of books and of the Easter candle.
   const inline=s=>/^The /.test(s)?inline(s.slice(4)):/^(Roman|Book|Easter|Lectionary|Missal)/.test(s)?s:s.charAt(0).toLowerCase()+s.slice(1);
@@ -52,7 +52,7 @@ const PracticeGames=(()=>{
   const church={
     how:['Read what to find.','Tap a numbered marker to fly in for a closer look.','Tap \u201CYes, this is it\u201D when you have found it.'],
     note:'This is the church of the simulator, so what you learn here is what you will see there.',
-    option:{label:'Clues',value:'names',values:[['names','By name'],['clues','By description']]},
+    hints:true,
     usesChurch:true,
     start(c){
       const S=c.S,altar=world([500,170]);
@@ -65,23 +65,27 @@ const PracticeGames=(()=>{
       const box=new THREE.Box3();for(const e of candidates)box.expandByPoint(at(e));
       const size=box.getSize(S.V()),centre=box.getCenter(S.V());
       const wide={at:[centre.x,1.2,centre.z+.4],dir:[0,.62,1],w:size.x+2.4,h:Math.max(4,size.z*.55+3),d:1};
-      let index=0,misses=0,missed=false,looking=null;
+      let index=0,misses=0,missed=false,looking=null,asking=false;
       S.view(wide,1);
       const details=[];
       function overview(quick){
         looking=null;S.view(wide,quick?1:900);
         for(const s of spots)s.el.hidden=false,s.off=false;
-        const t=targets[index];
-        c.progress(index,targets.length);
-        c.task(c.option==='clues'?'Find: '+t.clue:'Find the '+inline(t.name)+'.','Tap a number to look closer.');
-        c.dock([{text:'Hint',act:()=>{if(!missed)misses++;missed=true;c.cue('tick');c.say(c.option==='clues'?'It is the '+inline(t.name)+'.':t.clue,'hint');}}]);
+        c.progress(index,targets.length);asking=true;ask();c.dock([]);
+      }
+      // With hints: the name and what it looks like. Without: only the description.
+      function ask(){
+        const t=targets[index],name=inline(t.name);
+        if(looking)c.task('Is this the '+(c.hints?name:'right place')+'?',t.clue);
+        else if(c.hints)c.task('Find the '+name+'.',t.clue);
+        else c.task('Find: '+t.clue,'Tap a number to look closer.');
       }
       function look(entry){
         looking=entry;c.cue('tick');c.say('');
         const p=at(entry),close=entry.kind==='object';
         S.view({at:[p.x,close?p.y+.1:Math.max(.9,p.y+.8),p.z],dir:[.35,.6,1],w:close?1.7:3.4,h:close?1.6:3,d:.3},1100);
         for(const s of spots)s.off=true;
-        c.task('Is this the '+(c.option==='clues'?'right place':inline(targets[index].name))+'?',c.option==='clues'?targets[index].clue:'');
+        ask();
         c.dock([{text:'Yes, this is it',kind:'primary',act:()=>answer(entry)},{text:'Keep looking',act:()=>overview()}]);
       }
       function answer(entry){
@@ -90,7 +94,7 @@ const PracticeGames=(()=>{
           misses++;missed=true;c.cue('bad');c.say('Not this one. This is the '+inline(entry.name)+'.','bad');
           overview();return;
         }
-        c.cue('ok');c.say('Yes! '+t.name+'. '+t.clue+cite(t.ref),'ok');
+        asking=false;c.cue('ok');c.say('Yes! '+t.name+'. '+t.clue+cite(t.ref),'ok');
         S.burst(at(entry).add(S.V(0,.5,0)));
         details.push({correct:!missed,text:t.name+': '+t.clue,ref:t.ref});
         const s=spots.find(x=>x.entry===entry);if(s)s.mark('done');
@@ -102,7 +106,7 @@ const PracticeGames=(()=>{
         s.entry=entry;spots.push(s);
       });
       overview(true);
-      return {update(){for(const s of spots)s.el.classList.toggle('off',!!s.off);}};
+      return {hints(){if(asking)ask();},update(){for(const s of spots)s.el.classList.toggle('off',!!s.off);}};
     }
   };
 
@@ -619,7 +623,7 @@ const PracticeGames=(()=>{
   // ---------- MG10: Swing the thurible ----------
   const thurible={
     how:['A ring closes on the left, in the centre or on the right.','When it turns green, swing that way: tap the ring, swipe, or use the buttons.','Eight swings. A steady rhythm scores best.'],
-    note:CALM_NOTE+' It is not a guide to how incense is used at Mass.',option:paceOption(),
+    caution:CALM_NOTE,note:CALM_NOTE+' It is not a guide to how incense is used at Mass.',option:paceOption(),
     start(c){
       const S=c.S,dirs=['left','centre','right'],hard=c.option==='standard',still=c.option==='assisted';
       let hand=practiceHandsOn('MG10',c.option,c.seed);
@@ -703,7 +707,7 @@ const PracticeGames=(()=>{
   // ---------- MG11: Light the candles ----------
   const candles={
     how:['Drag anywhere to move the flame.','Keep the flame on the wick until the ring is full.','The breeze pushes the flame, so steer against it. If wax hides the wick, trim it first.'],
-    note:CALM_NOTE+' The order here runs from easy to hard. It is not a rule for lighting the candles at church.',option:paceOption(),
+    caution:CALM_NOTE,note:CALM_NOTE+' The order here runs from easy to hard. It is not a rule for lighting the candles at church.',option:paceOption(),
     start(c){
       const S=c.S,still=c.option==='assisted';
       let hand=practiceHandsOn('MG11',c.option,c.seed),aim={x:hand.x,y:hand.y},drag=null,windAt=0,over=false;
@@ -798,7 +802,7 @@ const PracticeGames=(()=>{
   // ---------- MG12: Light the charcoal ----------
   const charcoal={
     how:['Press and hold: the coal glows brighter and the marker climbs.','Let go when the marker is in the green.','Light all three coals.'],
-    note:CALM_NOTE,option:paceOption(),
+    caution:CALM_NOTE,note:CALM_NOTE,option:paceOption(),
     start(c){
       const S=c.S,still=c.option==='assisted';
       let hand=practiceHandsOn('MG12',c.option,c.seed),over=false;
