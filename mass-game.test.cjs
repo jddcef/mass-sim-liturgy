@@ -556,10 +556,59 @@ const G=name=>run(name);
   s=act(s,'look');assert.ok(s.away>0&&s.looks===1&&!s.distraction);assert.equal(act(s,'notice'),s);assert.equal(act(s,'back').away,0);
 }
 
+// MG21: Fold a palm cross
+{
+  const steps=G('PRACTICE_PALM_STEPS'),palm=G('PRACTICE_PALM'),shape=G('practicePalmShape'),long=G('practicePalmLength'),place=G('practicePalmPlace'),best=G('practicePalmBest'),result=G('practicePalmResult'),stars=G('practiceStars');
+  // The order in which such a cross is really folded.
+  same(steps.map(s=>s.id),['split','top','corner','wrap','flip','arm1','arm2','up','tuck','over','tuck2','tight']);
+  assert.equal(palm.half,5,'2\u00BD times round');
+  for(const s of steps.filter(s=>s.choice))for(let seed=0;seed<20;seed++){
+    const list=G('practicePalmChoices')(s.id,seed);assert.equal(new Set(list).size,3);assert.ok(list.includes(s.id));
+  }
+  for(const size of [palm.best,{height:7.5,head:1.9,right:1.8,left:5},{height:14,head:4.8,right:5,left:1.8}]){
+    const length=long(size),fine=size===palm.best?100:12,motion={wrap:0,loose:1,back:0};
+    // The middle line of the strip at even distances.
+    const line=()=>{
+      const s=shape(size,motion,3),mid=[];for(let i=1;i<s.points.length;i+=3)mid.push([s.where[i][1],s.points[i]]);
+      let j=1;return Array.from({length:Math.floor(length*4)},(_,k)=>{const at=k/4;while(mid[j][0]<at)j++;const [a,p]=mid[j-1],[b,q]=mid[j],t=b>a?(at-a)/(b-a):0;return p.map((v,i)=>v+(q[i]-v)*t);});
+    };
+    const gap=(p,q)=>Math.hypot(...p.map((v,i)=>v-q[i]));let before=line();
+    const play=(key,to,back)=>{for(let i=0;i<=fine;i++){
+      motion[key]=key==='loose'?1-i/fine:i/fine*to;
+      if(back)motion.back=Math.sin(Math.PI*i/fine);
+      const now=line();
+      // Nothing near the cross jumps. The far end, off the screen, may be quick.
+      if(fine===100)now.forEach((p,i)=>{if(Math.abs(p[0])<5&&Math.abs(before[i][0])<5&&p[1]>-1&&p[1]<16&&key!=='wrap'&&key!=='top'&&key!=='corner'&&key!=='arm1')assert.ok(gap(p,before[i])<1.7,key+' moves smoothly');});
+      if(i===0)assert.ok(now.every((p,j)=>gap(p,before[j])<.02),key+' starts where the last step ended');
+      for(let j=1;j<now.length;j++)assert.ok(gap(now[j],now[j-1])<.27,key+': the leaf never stretches');
+      before=now;
+    }motion.back=0;};
+    for(const [key,to,back] of [['top',1],['corner',1],['wrap',5],['arm1',1],['arm2',1],['up',1],['tuck',1,true],['over',1],['tuck2',1,true],['loose',1]])play(key,to,back);
+    // The finished cross has the sizes that were chosen, and its end lies just above the foot.
+    const all=shape(size,motion).points,reach=(i,f)=>f(...all.map(p=>p[i]));
+    assert.ok(Math.abs(reach(1,Math.max)-size.height)<.1&&Math.abs(reach(1,Math.min))<.01);
+    assert.ok(Math.abs(reach(0,Math.max)-size.left)<.1&&Math.abs(reach(0,Math.min)+size.right)<.1);
+    const end=all[all.length-1];assert.ok(Math.abs(end[1]-.7)<.1);
+    // The end is held: it passes in front of the upright and behind every loop round the middle.
+    const inside=before.filter(p=>Math.abs(p[1]-(size.height-size.head))<.2&&Math.abs(p[0])<.05).map(p=>p[2]);
+    assert.ok(inside.some(z=>z<-.015&&z>-.05)&&inside.some(z=>z<-.09));
+  }
+  // The mark never starts in the right place, and always inside its range.
+  for(let seed=0;seed<80;seed++)for(const key of ['height','head','right','left']){
+    const size={height:9+seed%5,head:2.8,right:2+seed%3,left:3},from=G('practicePalmStart')(key,size,seed),[low,high]=palm.range[key];
+    assert.ok(from>=low&&from<=high,key);assert.ok(place(key,from,size).points<2,key+' has to be moved');
+    assert.equal(place(key,Math.max(low,Math.min(high,best(key,size))),size).points,2,key);
+  }
+  const size={...palm.best},perfect=['height','head','right','left'].map(k=>place(k,best(k,size),size));
+  assert.equal(stars(result(perfect).correct,result(perfect).total),3);
+  assert.match(place('left',5,size).text,/much longer/);assert.match(place('left',3,size).said,/little shorter/);
+  assert.equal(G('PRACTICE_PALM_WHY').options.filter(o=>o.right).length,1);
+}
+
 // MG04, MG05, MG08, MG13 and expanded practice metadata
 {
   const games=G('PRACTICE_GAMES'),meta=G('PRACTICE_GAME_META'),icons=G('GameIcons').PATHS;
-  same(games.map(g=>g[0]),['MG01','MG02','MG03','MG04','MG05','MG06','MG07','MG08','MG09','MG10','MG11','MG12','MG13','MG14','MG15','MG16','MG17','MG18','MG19','MG20']);
+  same(games.map(g=>g[0]),['MG01','MG02','MG03','MG04','MG05','MG06','MG07','MG08','MG09','MG10','MG11','MG12','MG13','MG14','MG15','MG16','MG17','MG18','MG19','MG20','MG21']);
   for(const [id] of games){
     assert.ok(meta[id]&&meta[id].tagline&&meta[id].modeLabel&&!meta[id].duration&&icons[meta[id].icon],id+' metadata and icon exist');
   }

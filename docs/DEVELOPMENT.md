@@ -111,10 +111,14 @@ and #54, because these were built side by side: name the round as well. R276-R28
 and #54, because these were built side by side: name the round as well. R276-R282 of round 54 are used a second
 and #54, because these were built side by side: name the round as well. R276-R282 of round 54 are used a second
 and #54, because these were built side by side: name the round as well. R276-R282 of round 54 are used a second
+and #54, because these were built side by side: name the round as well. R276-R282 of round 54 are used a second
 time by open PR #35.)
 
 | Round | PR | Content |
 |---|---|---|
+| 70 | (this PR) | Twenty-first mini-game MG21 Fold a palm cross (R382-R387): steps, scoring and the shape of the strip with tests in `mass-game-logic.js`/`mass-game.test.cjs`, scene in the new `mass-game-practice-palm.js`. Contains #47 and #49 |
+| 69 | [#49](https://github.com/jddcef/mass-sim-liturgy/pull/49) | Smaller place labels in Build the nativity scene, MG18 (R375): `place small` in `mass-game-practice.css`; mini-games without a question start at once, a light bulb switches hints during play (`hints:true` in a game, R376-R378); games with a clock wait for the first tap (`clock:true` or a choice of pace) and a round arrow starts any game over (R379-R381) |
+| 67 | [#47](https://github.com/jddcef/mass-sim-liturgy/pull/47) | Twentieth mini-game MG20 Watch the Priest (R350-R357): rules and tests in `mass-game-logic.js`/`mass-game.test.cjs`, scene in the new `mass-game-practice-watch.js` |
 | 68 | (this PR) | Side quests (R370-R374): one mini-game offered before and one after Mass, and Watch the Priest inside the Mass for the altar server. Choices and tests in `mass-game-logic.js`/`mass-game.test.cjs`, everything else in the new `mass-game-quests.js`; `PracticeRoom.playQuest` plays one game and returns |
 | 67 | #47 | Twentieth mini-game MG20 Watch the Priest (R350-R357): rules and tests in `mass-game-logic.js`/`mass-game.test.cjs`, scene in the new `mass-game-practice-watch.js` |
 | 69 | [#49](https://github.com/jddcef/mass-sim-liturgy/pull/49) | Smaller place labels in Build the nativity scene, MG18 (R375): `place small` in `mass-game-practice.css`; mini-games without a question start at once, a light bulb switches hints during play (`hints:true` in a game, R376-R378); games with a clock wait for the first tap (`clock:true` or a choice of pace) and a round arrow starts any game over (R379-R381) |

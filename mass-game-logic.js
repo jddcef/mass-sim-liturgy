@@ -1693,7 +1693,7 @@ const PRACTICE_GAMES=[
   ['MG13','At the altar'],['MG14','Ring the tower bells'],['MG15','Colour of the day'],
   ['MG16','Ring the altar bell'],['MG17','Carry the candle'],
   ['MG18','Build the nativity scene'],['MG19','Decorate the Christmas tree'],
-  ['MG20','Watch the Priest']
+  ['MG20','Watch the Priest'],['MG21','Fold a palm cross']
 ];
 const PRACTICE_GAME_META={
   MG01:{id:'MG01',category:'orientation',categoryLabel:'Church & Order',icon:'church',modeLabel:'Explore',tagline:'Fly around the church and find what you are asked for.'},
@@ -1715,7 +1715,8 @@ const PRACTICE_GAME_META={
   MG17:{id:'MG17',category:'handson',categoryLabel:'Virtual Coordination',icon:'candle',modeLabel:'Keep pace',tagline:'Walk beside the cross and keep your flame alight.'},
   MG18:{id:'MG18',category:'christmas',categoryLabel:'Christmas',icon:'star',modeLabel:'Build it',tagline:'Set out the crib from Advent to the Epiphany.'},
   MG19:{id:'MG19',category:'christmas',categoryLabel:'Christmas',icon:'tree',modeLabel:'Create',tagline:'Hang the signs of the Bible story, then light the tree.'},
-  MG20:{id:'MG20',category:'handson',categoryLabel:'Virtual Coordination',icon:'eye',modeLabel:'Stay alert',tagline:'He needs you, and says so with a look, a nod or a hand. Did you see it?'}
+  MG20:{id:'MG20',category:'handson',categoryLabel:'Virtual Coordination',icon:'eye',modeLabel:'Stay alert',tagline:'He needs you, and says so with a look, a nod or a hand. Did you see it?'},
+  MG21:{id:'MG21',category:'handson',categoryLabel:'Virtual Coordination',icon:'cross',modeLabel:'Fold it',tagline:'Turn one strip of palm into a cross for Palm Sunday.'}
 };
 function practiceHandsOn(id,mode,seed){
   if(!['MG10','MG11','MG12'].includes(id)||!['standard','slow','assisted'].includes(mode))
@@ -3104,6 +3105,156 @@ function sideWatchPlan(steps,starts,busy,seed,options={}){
   });
 }
 const sideWatchFits=(role,options,level)=>role==='S'&&sideQuestsFit(options,level);
+// ---------- MG21: Fold a palm cross ----------
+// One strip of palm leaf, folded the way palm crosses are really made (St Nicholas Center, "Make Palm Crosses").
+// Sizes are in widths of the strip. `move` is what the player does; `choice` steps are asked when the hints are off.
+const PRACTICE_PALM_STEPS=[
+  {id:'split',move:'Pull the leaf apart',task:'Pull one strip off the leaf.',detail:'Drag down from the top.'},
+  {id:'top',choice:true,place:'height',move:'Fold the top down',task:'Fold the top down over the front.',detail:'First move the mark to where the top of the cross should be.'},
+  {id:'corner',choice:true,place:'head',move:'Fold a corner to the right',task:'Now a corner: fold the long end to the right.',detail:'Move the mark: about a quarter of the way down.'},
+  {id:'wrap',choice:true,move:'Wind it round the middle',task:'Wind the long end round, behind first.',detail:'It must go round 2\u00BD times.'},
+  {id:'flip',move:'Turn it over',task:'2\u00BD times round. Now turn it over.',detail:'Drag to the right.'},
+  {id:'arm1',choice:true,place:'right',move:'Fold the first arm',task:'Make the first arm: fold the long end back.',detail:'Move the mark: a little longer than the top.'},
+  {id:'arm2',place:'left',move:'Fold the second arm',task:'Now the other arm. Make both the same length.',detail:'Move the mark, then fold the long end back.'},
+  {id:'up',choice:true,move:'Fold it up at the middle',task:'Fold a corner in the middle, so that the long end points up.',detail:'Drag up.'},
+  {id:'tuck',choice:true,move:'Slip it down behind the middle',task:'Slip the end down behind the loops in the middle.',detail:'Drag down.'},
+  {id:'over',choice:true,move:'Bring it up over the front',task:'Bring the end up over the front.',detail:'Drag up.'},
+  {id:'tuck2',move:'Slip it behind once more',task:'Slip it behind the loops a second time.',detail:'Drag down.'},
+  {id:'tight',choice:true,move:'Pull it tight',task:'Pull the end tight.',detail:'Drag down. This locks the cross.'}
+];
+const PRACTICE_PALM={half:5,range:{height:[7.5,14],head:[1.9,4.8],right:[1.8,5],left:[1.8,5]},best:{height:11,head:3,right:3.5,left:3.5}};
+const PRACTICE_PALM_WHY={asks:'Why do we keep a blessed palm cross at home?',why:'It is a sign of our faith in Jesus Christ, the King who won the victory over death. It is not a lucky charm.',
+  ref:'Directory on Popular Piety 139',options:[{id:'faith',name:'To show our faith in Christ the King',right:true},{id:'luck',name:'To bring good luck'},{id:'evil',name:'To frighten evil spirits away'}]};
+// Three moves to choose from: the right one, and two others from the same cross.
+function practicePalmChoices(id,seed){
+  const right=PRACTICE_PALM_STEPS.find(s=>s.id===id),random=seededRandom(seed+'|palm|'+id);
+  const others=shuffled(PRACTICE_PALM_STEPS.filter(s=>s!==right&&s.id!=='split'),random).slice(0,2);
+  return shuffled([right,...others],random).map(s=>s.id);
+}
+// Where the mark for a fold first stands: never where it should stay.
+function practicePalmStart(key,size,seed){
+  const [low,high]=PRACTICE_PALM.range[key],random=seededRandom(seed+'|mark|'+key),best=practicePalmBest(key,size);
+  const far=best*((key==='height'?.17:.28)+random()*.09),up=best+far<=high,down=best-far>=low;
+  return up&&(!down||random()<.5)?best+far:Math.max(low,best-far);
+}
+function practicePalmBest(key,size){
+  return key==='head'?size.height*.27:key==='right'?Math.min(4.6,size.head*1.17):key==='left'?size.right:PRACTICE_PALM.best.height;
+}
+const PALM_WORDS={
+  height:['A good height for a cross.','That will do, though the cross comes out rather {}.','The cross comes out very {}.','tall','short','The height'],
+  head:['Just the right place for the arms.','That will do. The arms sit a little {}.','The arms sit very {}.','low','high','The place of the arms'],
+  right:['A good length for an arm.','That will do. The arm is a little {}.','The arm is very {}.','long','short','The first arm'],
+  left:['Both arms are the same.','Nearly the same: this arm is a little {}.','This arm is much {} than the other.','longer','shorter','The second arm']
+};
+// How well a fold is placed: two points, one or none.
+function practicePalmPlace(key,value,size){
+  const best=practicePalmBest(key,size),off=value/best-1,[near,far]=key==='left'?[.09,.22]:key==='height'?[.15,.27]:[.24,.45];
+  const points=Math.abs(off)<=near?2:Math.abs(off)<=far?1:0,words=PALM_WORDS[key];
+  const text=words[2-points].replace('{}',off>0?words[3]:words[4]);
+  return {key,points,of:2,said:text,text:words[5]+': '+text.charAt(0).toLowerCase()+text.slice(1)};
+}
+function practicePalmResult(marks){
+  return {correct:marks.reduce((n,m)=>n+m.points,0),total:marks.reduce((n,m)=>n+m.of,0),
+    details:marks.map(m=>({correct:m.points===m.of,text:m.text,ref:m.ref}))};
+}
+// ---------- the shape of the strip ----------
+// The strip never stretches: every fold is a bend round a small cylinder, and what lies beyond it moves along
+// unchanged. A fold begins as a wide loop at the tip that rolls to its place and closes there, as it does when a leaf
+// is pulled over by its end, so each step starts exactly where the one before it ended.
+// `motion` gives how far each step has come, from 0 to 1; `wrap` counts half turns; `loose` is 1 until it is pulled tight.
+const PALM_LAYER=.02,PALM_TURN=.6;
+function practicePalmFolds(size,motion,length){
+  const t=PALM_LAYER,{height,head,right,left}=size,c=height-head,folds=[];
+  let s0=0,w0=0,dir=1,z=0,o=1,going=true;
+  const add=(s,d,start,r,angle,sign,slant=0)=>folds.push({s,d,start,r,angle,sign,slant});
+  const roll=(p,tail)=>{const reach=Math.min(tail,9);return reach*(1-p)+(tail-reach)*Math.pow(1-p,6);};
+  const wide=(p,end)=>end+.75*Math.min(1,(1-p)*2.5);
+  const opening=p=>Math.PI*Math.min(1,p/.08);
+  function straight(p,at,to){
+    if(!going)return;if(!(p>0)){going=false;return;}
+    const end=Math.abs(to-z)/2,s=s0+dir*(at-w0),r=wide(p,end),here=s+roll(p,length-s);
+    add(here,[0,1],-r,r,opening(p),Math.sign(to-z)*o);
+    s0=s;w0=at+dir*(Math.PI-2)*end;dir=-dir;z=to;o=-o;
+  }
+  function corner(p,at,to,side,next){
+    if(!going)return;if(!(p>0)){going=false;return;}
+    const end=Math.abs(to-z)/2,s=s0+dir*(at-w0),r=wide(p,end),here=s+roll(p,length-s);
+    add(here,[side*Math.SQRT1_2,Math.SQRT1_2],-Math.PI*r/2,r,opening(p),Math.sign(to-z)*o,-side);
+    s0=s;w0=next;dir=1;z=to;o=-o;
+  }
+  // The end curls over backwards into a loop and slips down behind; then the loop is pulled small.
+  function through(p,at,to){
+    if(!going)return;if(!(p>0)){going=false;return;}
+    const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);},curl=smooth(p/.55),pull=smooth((p-.55)/.45);
+    const a=PALM_TURN,sin=Math.sin(a),cos=Math.cos(a),gap=Math.abs(to-z),s=s0+dir*(at-w0),whole=Math.PI+2*a;
+    const first=Math.max(.5,(length-s-.4+gap/sin)/(2*cos/sin+whole)),last=gap/(2*cos)*1.02+(motion.loose??1)*.3;
+    const r=first+(last-first)*pull,leg=(2*r*cos-gap)/(2*sin),arc=r*whole,front=-o,edge=Math.min(.3,leg*.6+.004);
+    add(s,[0,1],-edge*a/2,edge,a*curl,front);
+    if(curl>1e-4)add(s+leg,[0,1],0,arc/(whole*curl),whole*curl,-front);
+    add(s+2*leg+arc,[0,1],-edge*a/2,edge,a*curl,front);
+    s0=s+2*leg+arc;w0=at;dir=-1;z=to;o=-o;
+  }
+  const m=motion,half=i=>Math.max(0,Math.min(1,(m.wrap||0)-i));
+  straight(m.top,height,t);
+  corner(m.corner,c,2*t,-1,0);
+  straight(half(0),.56,-3*t);straight(half(1),-.56,3*t);straight(half(2),.575,-4*t);straight(half(3),-.575,4*t);straight(half(4),.59,-5*t);
+  // From here on the cross has been turned over, so the player sees it from the other side.
+  straight(m.arm1,-right,-6*t);straight(m.arm2,left,-7*t);
+  corner(m.up,0,-8*t,1,c);
+  through(m.tuck,c+.56,-2*t);straight(m.over,c-.6,-9*t);through(m.tuck2,c+.6,-t);
+  return {folds,s0,w0,done:going,neck:c+.62,corner:height+head};
+}
+const PALM_DONE={top:1,corner:1,wrap:5,arm1:1,arm2:1,up:1,tuck:1,over:1,tuck2:1,loose:0};
+// Long enough for the end to finish just above the foot of the cross, whatever sizes were chosen.
+function practicePalmLength(size){const end=practicePalmFolds(size,PALM_DONE,60);return end.s0+end.w0-.7;}
+const palmWidth=(s,length)=>{const x=Math.max(0,s/length-.6)/.4;return .5*(1-.5*Math.pow(x,1.4))*Math.min(1,.12+(length-s)*.55);};
+// Where the point `s` along and `u` across the strip is. A point beyond a fold is carried by all folds before it.
+function palmPoint(folds,s,u){
+  let x=u,y=s,n=0,past=false;
+  for(let i=folds.length-1;i>=0;i--){
+    const f=folds[i],[du,ds]=f.d,far=x*du+(y-f.s)*ds-f.start;
+    if(!past&&far<=0)continue;
+    const along=-x*ds+(y-f.s)*du,arc=f.r*f.angle,on=past?f.angle:Math.min(f.angle,far/f.r),rest=past||far>arc?far-arc:0;
+    const depth=f.r-n*f.sign,sin=Math.sin(on),cos=Math.cos(on),out=f.start+depth*sin+rest*cos;
+    n=(f.r-depth*cos+rest*sin)*f.sign;
+    x=out*du-along*ds;y=f.s+out*ds+along*du;past=true;
+  }
+  return [x,y,n];
+}
+// The rows of points across the strip, close together where it bends and slanted along the corners.
+function practicePalmRows(folds,length){
+  const rows=[];
+  for(let q=0;q<length;q+=.5)rows.push(q);
+  const slants=folds.filter(f=>f.slant).map(f=>{const h=f.r*f.angle*Math.SQRT1_2+.02;return {s:f.s,k:f.slant,h,ramp:Math.max(.42,.5-h)};});
+  for(const f of folds){
+    const k=f.slant?Math.SQRT2:1,a=f.s+f.start*k,b=a+f.r*f.angle*k,many=f.angle>3.3?26:14;
+    for(let i=0;i<=many;i++)rows.push(a+(b-a)*i/many);
+  }
+  for(const c of slants)for(let i=0;i<=6;i++)rows.push(c.s-c.h-c.ramp*i/6,c.s+c.h+c.ramp*i/6);
+  const slant=q=>{for(const c of slants){const d=Math.abs(q-c.s);if(d<c.h+c.ramp)return c.k*(d<=c.h?1:1-(d-c.h)/c.ramp);}return 0;};
+  return [...rows.filter(q=>q>0&&q<length),0,length-.002].sort((p,q)=>p-q).map(q=>({q,slant:slant(q)}));
+}
+// All points of the strip, `across` to a row. `motion.back` bends the head of the cross out of the way.
+function practicePalmShape(size,motion,across=5,length=practicePalmLength(size)){
+  return palmLay(practicePalmFolds(size,motion,length),length,across,(motion.back||0)*1.3);
+}
+// The other half of the leaf, coming away from the tip down like the skin of a banana.
+function practicePalmPeel(length,p,across=5){
+  const r=1.1;
+  return palmLay({folds:p>0?[{s:length*(1-p),d:[-.22,.9755],start:0,r,angle:Math.PI*Math.min(1,p/.08),sign:1,slant:0}]:[]},length,across,0);
+}
+function palmLay(plan,length,across,back){
+  const rows=practicePalmRows(plan.folds,length),points=[],where=[],bend=.7;
+  for(const {q,slant} of rows)for(let i=0;i<across;i++){
+    const v=i/(across-1)*2-1,u=v*palmWidth(q,length),s=q+u*slant,p=palmPoint(plan.folds,s,u);
+    if(back>0&&s<plan.corner&&p[1]>plan.neck){
+      const far=p[1]-plan.neck,on=Math.min(back,far/bend),rest=Math.max(0,far-bend*back),depth=bend-p[2];
+      p[1]=plan.neck+depth*Math.sin(on)+rest*Math.cos(on);p[2]=bend-depth*Math.cos(on)+rest*Math.sin(on);
+    }
+    points.push(p);where.push([v,s]);
+  }
+  return {points,where,rows:rows.length,across,length};
+}
 
 function practiceStars(correct,total){
   const percent=total>0?correct/total*100:0;
@@ -3917,6 +4068,7 @@ if(typeof module!=='undefined')Object.assign(module.exports,{PRACTICE_STORAGE_KE
   PRACTICE_ALTAR_MODES,PRACTICE_ALTAR_STEPS,practiceAltarRound,practiceAltarAction,practiceAltarResult,
   practiceOptions,practiceScenarioBrief,practiceTableau,practiceChurchRound,practiceSacristyRound,practiceSacristyCards,practiceInspectionRound,practiceInspectionAnswer,practiceProcessionRound,
   PRACTICE_WATCH_BEATS,PRACTICE_WATCH_SIGNS,PRACTICE_WATCH_GESTURES,PRACTICE_WATCH_NEEDS,PRACTICE_WATCH_PLACES,practiceWatch,practiceWatchTick,practiceWatchAct,practiceWatchLeft,practiceWatchResult,
+  PRACTICE_PALM,PRACTICE_PALM_STEPS,PRACTICE_PALM_WHY,practicePalmChoices,practicePalmStart,practicePalmBest,practicePalmPlace,practicePalmResult,practicePalmLength,practicePalmShape,practicePalmPeel,
   practiceSacristyResult,practiceProcessionResult,PRACTICE_SEQUENCE_SCENARIOS,practiceSequenceRound,practiceSequenceAnswer,
   PRACTICE_BOOK_ROLES,PRACTICE_RIBBON_COLOURS,practiceBookRound,practiceBookRibbonResult,practiceBookFindAnswer,
   PRACTICE_PACK_BINS,practicePackAwayRound,practicePackAwayResult,
