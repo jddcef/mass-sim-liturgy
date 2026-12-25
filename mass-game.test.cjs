@@ -2109,7 +2109,7 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
   const source=fs.readFileSync('mass-game-practice-games.js','utf8').match(/function judge\(q,answer\)\{[\s\S]*?\n      \}/)[0];
   const c={cue(){},say(){},task(){},progress(){},next(){},finish(){}};
   const run=vm.runInNewContext(`const answers=[],questions=[{kind:'next',correctId:'1',correctTitle:''},{kind:'next',correctId:'2',correctTitle:''}];let index=0;
-    const practiceSequenceAnswer=(q,a)=>({correct:a===q.correctId,text:'',ref:''}),moment=()=>{},ask=()=>{};
+    const practiceSequenceAnswer=(q,a)=>({correct:a===q.correctId,text:'',ref:''}),moment=()=>{},ask=()=>{},cite=()=>'';
     ${source};
     (n,a)=>{judge(questions[n],a);return [index,answers.length].join();}`,{c});
   assert.equal(run(0,'1'),'1,1');
