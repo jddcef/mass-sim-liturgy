@@ -3494,6 +3494,8 @@ function practiceTriviaResult(round,answers,players=1){
   const title=players<2?'':!board[0].points?'Nobody scored this time':best.length===players?'It is a draw!'
     :best.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]+' win!':names[0]+' wins!';
   return {correct:details.filter(d=>d.correct).length,total:details.length,details,board,title};
+}
+
 // ---------- MG25: Dress the altar servers ----------
 // What can be out of order, where it is seen, and the steps that put it right.
 const PRACTICE_DRESS_FAULTS={

@@ -200,7 +200,7 @@ or rebuilding the celebration. Playback, answer time and pending game delays
 pause and the music stops; closing restores the prior setup visibility, camera,
 playback state and music.
 
-All twenty-one games are played in 3D on the whole screen. On every screen size:
+All twenty-five games are played on the whole screen, all but MG24 in 3D. On every screen size:
 
 - one instruction line at the top, and the choices as large buttons (54 px high, or
   44 px on a sideways phone) at the bottom or, on a sideways phone, at the right;
