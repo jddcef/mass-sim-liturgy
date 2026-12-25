@@ -171,6 +171,16 @@ const RealParishSpace=(()=>{
     return [l,r];
   }
 
+  // Beyond 960 the plan means the sacristy. Where the nave reaches further right than xSpanForPlanY allows, or has a wing
+  // there past a gap, its last strip (950-960) covers all the rest up to the last wall, so that every seat is on the plan.
+  const EDGE=950;
+  function wideEdge(py,wz,space,xL,xR){
+    if(py<=300||py>868)return null;
+    const z=clamp(wz,space.zSancStart,space.zNaveEnd-0.2);
+    const wall=Math.max(-Infinity,...horizontalSpans(space.polygon,z).map(span=>span[1]))-0.55;
+    return wall>xR+1e-6?{from:xL+((EDGE-40)/(960-40))*(xR-xL),to:wall}:null;
+  }
+
   function planToWorld(planXY,space){
     const px=planXY[0],py=planXY[1];
     if(px>960){
@@ -179,14 +189,17 @@ const RealParishSpace=(()=>{
     }
     const wz=planZToWorldZ(py,space);
     const [xL,xR]=xSpanForPlanY(py,wz,space);
-    const wx=xL+((px-40)/(960-40))*(xR-xL);
+    const edge=px>EDGE?wideEdge(py,wz,space,xL,xR):null;
+    const wx=edge?edge.from+((px-EDGE)/(960-EDGE))*(edge.to-edge.from):xL+((px-40)/(960-40))*(xR-xL);
     return [wx,wz];
   }
 
   function worldToPlan(wx,wz,space){
     const py=worldZToPlanZ(wz,space);
     const [xL,xR]=xSpanForPlanY(py,wz,space);
-    const px=40+((wx-xL)/Math.max(0.01,xR-xL))*(960-40);
+    let px=40+((wx-xL)/Math.max(0.01,xR-xL))*(960-40);
+    const edge=px>EDGE?wideEdge(py,wz,space,xL,xR):null;
+    if(edge&&wx<=edge.to+1e-6)px=EDGE+((wx-edge.from)/(edge.to-edge.from))*(960-EDGE);
     // The nave can reach further right than the sanctuary, so the main floor comes before the sacristy.
     if(px>960.01&&wx>space.sancOuterRight+0.45){
       const doorZ=planZToWorldZ(215,space);

@@ -3,6 +3,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
+const vm=require('node:vm');
 
 const {ADCT_PARISHES}=require('./parishes-adct.js');
 const {RealParishSpace}=require('./mass-parish-space.js');
@@ -86,8 +87,29 @@ for(const p of ADCT_PARISHES){
     assert.ok(seats.length>=6,'At least 6 seats for '+p.slug+' ('+style+')');
     for(const seat of seats){
       assert.ok(RealParishSpace.pointInPolygon(seat.x,seat.z,p.polygon),`Seat outside polygon in ${p.slug}`);
+      const plan=RealParishSpace.worldToPlan(seat.x,seat.z,space),[wx,wz]=RealParishSpace.planToWorld(plan,space);
+      assert.ok(plan[0]<=960,`Seat [${seat.x},${seat.z}] read as the sacristy in ${p.slug} (${style})`);
+      assert.ok(Math.hypot(wx-seat.x,wz-seat.z)<0.01,`Seat [${seat.x},${seat.z}] came back as [${wx},${wz}] in ${p.slug} (${style})`);
     }
   }
+}
+
+// Until its model has loaded, a church with a pair of front towers shows both, at the two front corners.
+{
+  const scope=vm.createContext({console,setTimeout,THREE:require('./vendor/three.min.js'),RealParishSpace,ADCT_PARISHES,fadingWalls:[]});
+  vm.runInContext('const scene=new THREE.Scene();'+fs.readFileSync(path.join(__dirname,'mass-parish-shells.js'),'utf8'),scope);
+  const towers=slug=>{
+    const p=ADCT_PARISHES.find(q=>q.slug===slug),scene=vm.runInContext('scene',scope),shells=vm.runInContext('RealParishShells',scope);
+    shells.select(slug,'exterior');
+    const found=[];
+    scene.traverse(o=>{if(o.geometry?.type==='BoxGeometry'&&o.geometry.parameters.height>p.specs.eaveH+3)found.push(o.position.x);});
+    shells.clear();
+    return found.sort((a,b)=>a-b);
+  };
+  const twin=ADCT_PARISHES.find(p=>p.specs.towerPos==='front_twin'),pair=towers(twin.slug),middle=RealParishSpace.create(twin).naveCenterX;
+  assert.equal(pair.length,2,'Two towers for '+twin.slug);
+  assert.ok(pair[0]<middle&&pair[1]>middle&&pair[1]-pair[0]>4,'One tower on each side of the front in '+twin.slug);
+  assert.equal(towers('green_point_sacred_heart').length,1,'One tower where the church has one');
 }
 
 // Validate exported multi-node GLB binaries directly via parseGlbBuffer across diverse church archetypes.

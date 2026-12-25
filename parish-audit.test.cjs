@@ -21,6 +21,7 @@ const {
   buildCctPhotoQueryUrl,
   buildOsmMapUrl,
   buildOverpassQuery,
+  measurePin,
   parseCctResponse,
   parseCctPhotoResponse,
   parseOsmMapResponse,
@@ -143,6 +144,16 @@ assert.equal(
   'confirmed'
 );
 assert.equal(candidateGrade('makhaza_all_saints'), 'unconfirmed');
+
+// Whether a pin is on the building is measured from where the pin is now, not from where it was when the map was read.
+const inside = measurePin(gisParishes[paarl.slug].osm, paarl.lat, paarl.lon);
+assert.equal(inside.containsPoint, true);
+assert.ok(inside.distanceM < gisParishes[paarl.slug].osm.distanceM, 'The pin has moved to the middle of the outline');
+const pinned = pin => evaluateParish({ ...paarl, ...pin }, fs.readFileSync(paarl.glb), null, gisParishes[paarl.slug]);
+assert.equal(pinned({}).gis.pinOnBuilding, true);
+assert.equal(pinned({ lat: paarl.lat + 0.001 }).gis.pinOnBuilding, false);
+assert.ok(pinned({ lat: paarl.lat + 0.001 }).flags.includes('pin-off-building'));
+assert.ok(!pinned({ lat: paarl.lat + 0.001, source: 'satellite_traced' }).flags.includes('pin-off-building'));
 assert.equal(candidateGrade('bredasdorp'), 'rejected', 'Anglican church 44 m away');
 assert.equal(candidateGrade('wallacedene_st_elizabeth'), 'rejected', '6.5 m2 structure beside the pin');
 assert.deepEqual(

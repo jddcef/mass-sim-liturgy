@@ -109,7 +109,7 @@
       "name": "Belgravia: Regina Caeli",
       "deanery": "Eastern",
       "glb": "assets/parishes/glb/belgravia_regina_caeli.glb",
-      "bytes": 284784,
+      "bytes": 284852,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
@@ -128,7 +128,7 @@
         "min": [
           -7.347,
           -0.47,
-          -18.297
+          -18.283
         ],
         "max": [
           7.345,
@@ -241,7 +241,7 @@
       "name": "Bergvliet: Holy Redeemer",
       "deanery": "Constantiaberg",
       "glb": "assets/parishes/glb/bergvliet_holy_redeemer.glb",
-      "bytes": 309572,
+      "bytes": 312588,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
@@ -260,7 +260,7 @@
         "min": [
           -11.932,
           -0.47,
-          -25.615
+          -25.518
         ],
         "max": [
           13.167,
@@ -274,7 +274,7 @@
       "name": "Betty's Bay: Our Lady of Montserrat",
       "deanery": "Cape Town Metro",
       "glb": "assets/parishes/glb/betty_s_bay_our_lady_of_montserrat.glb",
-      "bytes": 148960,
+      "bytes": 171152,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
@@ -291,14 +291,14 @@
       ],
       "bbox": {
         "min": [
-          -6.195,
+          -5.333,
           -0.47,
-          -11.493
+          -14.139
         ],
         "max": [
-          10.946,
+          5.538,
           9.48,
-          12.532
+          16.754
         ]
       }
     },
@@ -637,7 +637,7 @@
       "name": "Claremont: St Ignatius",
       "deanery": "Constantiaberg",
       "glb": "assets/parishes/glb/claremont_st_ignatius.glb",
-      "bytes": 260984,
+      "bytes": 262908,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
@@ -656,7 +656,7 @@
         "min": [
           -6.409,
           -0.47,
-          -22.836
+          -22.771
         ],
         "max": [
           7.685,
@@ -868,7 +868,7 @@
       "name": "District Six: Holy Cross",
       "deanery": "Cape Town Metro",
       "glb": "assets/parishes/glb/district_six_holy_cross.glb",
-      "bytes": 299632,
+      "bytes": 299636,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
@@ -887,7 +887,7 @@
         "min": [
           -9.352,
           -0.47,
-          -18.284
+          -18.274
         ],
         "max": [
           6.306,
@@ -1000,7 +1000,7 @@
       "name": "Fish Hoek: St John the Evangelist",
       "deanery": "Peninsula",
       "glb": "assets/parishes/glb/fish_hoek_st_john_the_evangelist.glb",
-      "bytes": 316144,
+      "bytes": 316592,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
@@ -1019,7 +1019,7 @@
         "min": [
           -8.391,
           -0.47,
-          -21.619
+          -21.599
         ],
         "max": [
           8.388,
@@ -1099,7 +1099,7 @@
       "name": "Goodwood: St Joseph",
       "deanery": "Central",
       "glb": "assets/parishes/glb/goodwood_st_joseph.glb",
-      "bytes": 316992,
+      "bytes": 317248,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
@@ -1118,7 +1118,7 @@
         "min": [
           -6.757,
           -0.47,
-          -22.485
+          -22.303
         ],
         "max": [
           7.127,
@@ -1231,7 +1231,7 @@
       "name": "Green Point: Sacred Heart",
       "deanery": "City Bowl",
       "glb": "assets/parishes/glb/green_point_sacred_heart.glb",
-      "bytes": 633412,
+      "bytes": 633736,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
@@ -1250,7 +1250,7 @@
         "min": [
           -13.067,
           -0.47,
-          -24.106
+          -23.784
         ],
         "max": [
           11.793,
@@ -1693,7 +1693,7 @@
       "name": "Kleinvlei: St Catherine of Siena",
       "deanery": "Cape Town Metro",
       "glb": "assets/parishes/glb/kleinvlei_st_catherine_of_siena.glb",
-      "bytes": 370908,
+      "bytes": 370976,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
@@ -1712,7 +1712,7 @@
         "min": [
           -13.037,
           -0.47,
-          -17.342
+          -17.291
         ],
         "max": [
           13.035,
@@ -1990,7 +1990,7 @@
       "name": "Langa: St Anthony",
       "deanery": "Central",
       "glb": "assets/parishes/glb/langa_st_anthony.glb",
-      "bytes": 274012,
+      "bytes": 274020,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
@@ -2014,7 +2014,7 @@
         "max": [
           8.109,
           22.53,
-          22.774
+          22.766
         ]
       }
     },
@@ -2056,7 +2056,7 @@
       "name": "Lansdowne: Our Lady Help of Christians",
       "deanery": "Eastern",
       "glb": "assets/parishes/glb/lansdowne_our_lady_help_of_christians.glb",
-      "bytes": 386328,
+      "bytes": 386460,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
@@ -2075,7 +2075,7 @@
         "min": [
           -12.411,
           -0.47,
-          -27.418
+          -27.402
         ],
         "max": [
           12.97,
@@ -2122,7 +2122,7 @@
       "name": "Lentegeur: St Mary Magdalene",
       "deanery": "Peninsula",
       "glb": "assets/parishes/glb/lentegeur_st_mary_magdalene.glb",
-      "bytes": 336592,
+      "bytes": 336600,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
@@ -2146,7 +2146,7 @@
         "max": [
           12.439,
           11.36,
-          21.352
+          21.319
         ]
       }
     },
@@ -2287,7 +2287,7 @@
       "name": "Maitland: St John's",
       "deanery": "Central",
       "glb": "assets/parishes/glb/maitland_st_john_s.glb",
-      "bytes": 270740,
+      "bytes": 270556,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
@@ -2306,7 +2306,7 @@
         "min": [
           -5.442,
           -0.47,
-          -16.884
+          -16.879
         ],
         "max": [
           5.351,
@@ -2353,7 +2353,7 @@
       "name": "Malmesbury: St Francis de Sales",
       "deanery": "West Coast",
       "glb": "assets/parishes/glb/malmesbury_st_francis_de_sales.glb",
-      "bytes": 172660,
+      "bytes": 172664,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
@@ -2386,7 +2386,7 @@
       "name": "Manenberg: Holy Family of Nazareth",
       "deanery": "Eastern",
       "glb": "assets/parishes/glb/manenberg_holy_family_of_nazareth.glb",
-      "bytes": 247904,
+      "bytes": 247912,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
@@ -2410,7 +2410,7 @@
         "max": [
           8.913,
           13.53,
-          17.758
+          17.753
         ]
       }
     },
@@ -2518,7 +2518,7 @@
       "name": "Melkbosstrand: Ascension Community Centre",
       "deanery": "Helderberg / East Coast",
       "glb": "assets/parishes/glb/melkbosstrand_ascension_community_centre.glb",
-      "bytes": 218240,
+      "bytes": 218244,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
@@ -2542,7 +2542,7 @@
         "max": [
           8.34,
           10.03,
-          17.742
+          17.716
         ]
       }
     },
@@ -2584,7 +2584,7 @@
       "name": "Milnerton: Our Lady of the Annunciation",
       "deanery": "West Coast",
       "glb": "assets/parishes/glb/milnerton_our_lady_of_the_annunciation.glb",
-      "bytes": 272624,
+      "bytes": 272632,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
@@ -2608,7 +2608,7 @@
         "max": [
           14.826,
           10.18,
-          17.592
+          17.584
         ]
       }
     },
@@ -2650,7 +2650,7 @@
       "name": "Mowbray: St Patrick",
       "deanery": "City Bowl",
       "glb": "assets/parishes/glb/mowbray_st_patrick.glb",
-      "bytes": 271424,
+      "bytes": 273540,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
@@ -2669,7 +2669,7 @@
         "min": [
           -9.362,
           -0.47,
-          -15.942
+          -15.792
         ],
         "max": [
           9.161,
@@ -2881,7 +2881,7 @@
       "name": "Paarl East (Huguenot): Our Lady of Divine Love",
       "deanery": "Northern",
       "glb": "assets/parishes/glb/paarl_east_huguenot_our_lady_of_divine_love.glb",
-      "bytes": 174304,
+      "bytes": 174312,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
@@ -2905,7 +2905,7 @@
         "max": [
           6.991,
           8.48,
-          19.564
+          19.554
         ]
       }
     },
@@ -3013,7 +3013,7 @@
       "name": "Parow: Immaculate Conception",
       "deanery": "Central",
       "glb": "assets/parishes/glb/parow_immaculate_conception.glb",
-      "bytes": 423932,
+      "bytes": 423868,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
@@ -3032,7 +3032,7 @@
         "min": [
           -16.144,
           -0.47,
-          -22.601
+          -22.595
         ],
         "max": [
           12.975,
@@ -3178,7 +3178,7 @@
       "name": "Rocklands: St Stephen",
       "deanery": "Peninsula",
       "glb": "assets/parishes/glb/rocklands_st_stephen.glb",
-      "bytes": 283944,
+      "bytes": 283948,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
@@ -3202,7 +3202,7 @@
         "max": [
           14.903,
           9.88,
-          20.79
+          20.756
         ]
       }
     },
@@ -3508,7 +3508,7 @@
       "name": "St James: St James",
       "deanery": "Peninsula",
       "glb": "assets/parishes/glb/st_james_st_james.glb",
-      "bytes": 265280,
+      "bytes": 265408,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
@@ -3527,7 +3527,7 @@
         "min": [
           -6.756,
           -0.47,
-          -14.258
+          -14.237
         ],
         "max": [
           9.322,
@@ -3706,7 +3706,7 @@
       "name": "Tableview: Church of the Resurrection",
       "deanery": "West Coast",
       "glb": "assets/parishes/glb/tableview_church_of_the_resurrection.glb",
-      "bytes": 586572,
+      "bytes": 586980,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
@@ -3838,7 +3838,7 @@
       "name": "Vredehoek: Most Sacred Heart of Jesus (Nazareth House)",
       "deanery": "Cape Town Metro",
       "glb": "assets/parishes/glb/vredehoek_most_sacred_heart_of_jesus_nazareth_house.glb",
-      "bytes": 332788,
+      "bytes": 332664,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
@@ -3857,7 +3857,7 @@
         "min": [
           -9.737,
           -0.47,
-          -19.281
+          -19.223
         ],
         "max": [
           11.465,
@@ -4003,7 +4003,7 @@
       "name": "Woodstock: St Agnes",
       "deanery": "City Bowl",
       "glb": "assets/parishes/glb/woodstock_st_agnes.glb",
-      "bytes": 570676,
+      "bytes": 577464,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
@@ -4036,7 +4036,7 @@
       "name": "Wynberg: Corpus Christi",
       "deanery": "Constantiaberg",
       "glb": "assets/parishes/glb/wynberg_corpus_christi.glb",
-      "bytes": 356552,
+      "bytes": 356556,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
@@ -4060,7 +4060,7 @@
         "max": [
           12.899,
           19.428,
-          24.091
+          24.078
         ]
       }
     },
@@ -4069,7 +4069,7 @@
       "name": "Wynberg: St Dominic",
       "deanery": "Constantiaberg",
       "glb": "assets/parishes/glb/wynberg_st_dominic.glb",
-      "bytes": 254836,
+      "bytes": 254840,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",

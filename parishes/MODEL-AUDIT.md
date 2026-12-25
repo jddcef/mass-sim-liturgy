@@ -9,9 +9,10 @@ This directory stores supplementary reference and review artifacts; raw Google M
 | --- | ---: |
 | Total parishes audited | 124 |
 | High priority review | 15 |
-| Medium priority review | 57 |
-| Low priority review | 52 |
-| OpenStreetMap footprints (`osm_building`) | 101 |
+| Medium priority review | 56 |
+| Low priority review | 53 |
+| OpenStreetMap footprints (`osm_building`) | 100 |
+| Footprints traced by hand from a satellite photo (`satellite_traced`) | 1 |
 | Satellite-segmented footprints (`satellite_segmentation`) | 23 |
 | Pre-seeded / saved overrides (`model-overrides.json`) | 20 |
 | Parishes with external GIS reference merged | 115 |
@@ -32,7 +33,7 @@ This directory stores supplementary reference and review artifacts; raw Google M
 | `roof-height-delta` | medium | 27 | Measured GLB Exterior_Roof peak differs from specs.ridgeH by more than 2.5 m. |
 | `lidar-height-delta` | medium | 11 | City of Cape Town 2023 LiDAR building height (at pin) differs from modeled eave/ridge midpoint by >3.0 m. |
 | `lidar-area-mismatch` | medium | 31 | City of Cape Town 2023 LiDAR building area differs by >45% or <0.65x from modeled polygon area (missing wing or merged hall). |
-| `pin-off-building` | medium | 17 | Parish lat/lon falls outside all returned CCT LiDAR, CCT Photogrammetry, and OSM building polygons. |
+| `pin-off-building` | medium | 16 | Parish lat/lon falls outside all returned CCT LiDAR, CCT Photogrammetry, and OSM building polygons. |
 | `default-bearing-90` | low | 16 | Bearing is exactly 90.0 deg (common on unoriented fallback footprints; verify sanctuary/entrance direction). |
 | `simple-rect-footprint` | low | 42 | Footprint has <=4 vertices; check whether real building has apses, transepts, or side wings. |
 | `missing-interior-colors` | low | 51 | No interior wood/glass/floor/ceiling palette extracted in catalog colors object. |
@@ -197,11 +198,10 @@ Only the **0 confirmed** outlines are safe to use as they are. The **7 unconfirm
 | Ottery: Chapel of Ease | `ottery_chapel_of_ease` | rejected | Pin is not on it (42.9 m away, 261.5 m2) | 219.4 | 261.5 | — |
 | Wallacedene: St Elizabeth | `wallacedene_st_elizabeth` | rejected | Pin is not on it (4.6 m away, 6.5 m2) | 219.4 | 6.5 | — |
 
-### 3d. Off-Building Pins (17)
+### 3d. Off-Building Pins (16)
 
 | Parish | Slug | Nearest CCT Dist (m) | Nearest OSM Dist (m) | Google Maps |
 | --- | --- | ---: | ---: | --- |
-| Betty's Bay: Our Lady of Montserrat | `betty_s_bay_our_lady_of_montserrat` | — | near | [Check Pin](https://www.google.com/maps/@-34.351964,18.930592,95m/data=!3m1!1e3) |
 | Bredasdorp | `bredasdorp` | — | near | [Check Pin](https://www.google.com/maps/@-34.535028,20.039857,95m/data=!3m1!1e3) |
 | Clanwilliam | `clanwilliam` | — | near | [Check Pin](https://www.google.com/maps/@-32.181677,18.892231,95m/data=!3m1!1e3) |
 | Cloetesville: All Saints | `cloetesville_all_saints` | — | near | [Check Pin](https://www.google.com/maps/@-33.904751,18.848912,95m/data=!3m1!1e3) |

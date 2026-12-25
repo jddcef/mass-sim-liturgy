@@ -10,6 +10,7 @@ const path = require('node:path');
 const { ADCT_PARISHES } = require('./parishes-adct.js');
 const { RealParishSpace } = require('./mass-parish-space.js');
 const { parseGlbBuffer } = require('./mass-gltf-loader.js');
+const { measurePin } = require('./fetch-parish-gis-reference.cjs');
 
 const REPO_ROOT = __dirname;
 const MANIFEST_PATH = path.join(REPO_ROOT, 'assets', 'parishes', 'manifest.json');
@@ -354,9 +355,8 @@ function gradeFootprintCandidate(parish, { cct, cctPhoto, osm }) {
 
 function normalizeGisEntry(gisRaw, parish) {
   if (!gisRaw) return null;
-  const cct = gisRaw.cct || null;
-  const cctPhoto = gisRaw.cctPhoto || null;
-  const osm = gisRaw.osm || null;
+  // The pin may have moved since the outlines were fetched, so where it lies is worked out from their rings.
+  const [cct, cctPhoto, osm] = [gisRaw.cct, gisRaw.cctPhoto, gisRaw.osm].map(o => measurePin(o, parish.lat, parish.lon) || null);
   const eaveH = parish.specs?.eaveH || 0;
   const ridgeH = parish.specs?.ridgeH || 0;
   const midH = (eaveH + ridgeH) * 0.5;
@@ -365,7 +365,7 @@ function normalizeGisEntry(gisRaw, parish) {
   const cctDeltaRidgeM = cctLidarHeightM != null ? roundN(cctLidarHeightM - ridgeH, 2) : null;
   const cctLidarAreaM2 = cct && Number.isFinite(cct.areaM2) ? roundN(cct.areaM2, 1) : null;
   const cctContainsPoint = Boolean(cct?.containsPoint);
-  const pinOnBuilding = gisRaw.summary?.pinOnBuilding ?? Boolean(cct?.containsPoint || cctPhoto?.containsPoint || osm?.containsPoint);
+  const pinOnBuilding = Boolean(cct?.containsPoint || cctPhoto?.containsPoint || osm?.containsPoint);
   const areaRatioCct = cctContainsPoint && cctLidarAreaM2 && parish.area > 0
     ? roundN(cctLidarAreaM2 / parish.area, 2)
     : null;
@@ -461,7 +461,8 @@ function evaluateParish(parish, glbBuffer, manifestEntry, gisRaw) {
       (gis.cctLidarAreaM2 / parish.area > 1.45 || gis.cctLidarAreaM2 / parish.area < 0.65)) {
     flags.push('lidar-area-mismatch');
   }
-  if (gis != null && gis.pinOnBuilding === false) {
+  // An outline is traced by hand where the maps have the building wrong, so being off theirs says nothing there.
+  if (gis != null && gis.pinOnBuilding === false && parish.source !== 'satellite_traced') {
     flags.push('pin-off-building');
   }
 
@@ -541,6 +542,7 @@ function buildMarkdownReport(auditDoc, overridesDoc) {
   lines.push(`| Medium priority review | ${summary.byPriority.medium || 0} |`);
   lines.push(`| Low priority review | ${summary.byPriority.low || 0} |`);
   lines.push(`| OpenStreetMap footprints (\`osm_building\`) | ${summary.bySource.osm_building || 0} |`);
+  lines.push(`| Footprints traced by hand from a satellite photo (\`satellite_traced\`) | ${summary.bySource.satellite_traced || 0} |`);
   lines.push(`| Satellite-segmented footprints (\`satellite_segmentation\`) | ${summary.bySource.satellite_segmentation || 0} |`);
   lines.push(`| Pre-seeded / saved overrides (\`model-overrides.json\`) | ${Object.keys(overrides).length} |`);
   lines.push(`| Parishes with external GIS reference merged | ${summary.withGisReference} |`);

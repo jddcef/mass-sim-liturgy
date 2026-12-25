@@ -1,15 +1,16 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-22T06:11:39.314Z",
+  "generatedAt": "2026-12-25T17:43:43.869Z",
   "summary": {
     "totalChurches": 124,
     "byPriority": {
       "high": 15,
-      "medium": 57,
-      "low": 52
+      "medium": 56,
+      "low": 53
     },
     "bySource": {
-      "osm_building": 101,
+      "osm_building": 100,
+      "satellite_traced": 1,
       "satellite_segmentation": 23
     },
     "byFlag": {
@@ -18,10 +19,10 @@
       "missing-interior-colors": 51,
       "simple-rect-footprint": 42,
       "area-outlier": 8,
-      "pin-off-building": 17,
       "lidar-height-delta": 11,
       "default-fallback-rect": 13,
       "satellite-footprint": 23,
+      "pin-off-building": 16,
       "default-bearing-90": 16,
       "complex-footprint-wings": 5,
       "bbox-center-outside": 3
@@ -340,7 +341,7 @@
         "roof": "#a9a9a9",
         "trim": "#ffffff"
       },
-      "glbBytes": 284784,
+      "glbBytes": 284852,
       "glbMetrics": {
         "roofMaxY": 8.98,
         "wallMaxY": 9.1,
@@ -731,7 +732,7 @@
         "roof": "#b24a2e",
         "trim": "#8b7d6b"
       },
-      "glbBytes": 309572,
+      "glbBytes": 312588,
       "glbMetrics": {
         "roofMaxY": 21.05,
         "wallMaxY": 16.43,
@@ -801,18 +802,18 @@
       "slug": "betty_s_bay_our_lady_of_montserrat",
       "name": "Betty's Bay: Our Lady of Montserrat",
       "deanery": "Cape Town Metro",
-      "lat": -34.351964,
-      "lon": 18.930592,
-      "source": "osm_building",
+      "lat": -34.352025,
+      "lon": 18.930598,
+      "source": "satellite_traced",
       "venue": null,
-      "w": 16.5,
-      "l": 23.38,
-      "area": 222.8,
-      "bearing": 110,
-      "vertexCount": 10,
-      "fillRatio": 0.58,
+      "w": 10.23,
+      "l": 27.19,
+      "area": 271.7,
+      "bearing": 310.4,
+      "vertexCount": 6,
+      "fillRatio": 0.98,
       "bboxCenterInside": true,
-      "skewDeg": 0.2,
+      "skewDeg": 0.1,
       "skewCoherence": 1,
       "specs": {
         "roofType": "gable",
@@ -825,12 +826,12 @@
         "towerH": 0,
         "parapet": false,
         "winStyle": "arched_trimmed",
-        "porch": false,
+        "porch": true,
         "wall": "#a67c52",
         "roof": "#3a4a5a",
         "trim": "#ffffff"
       },
-      "glbBytes": 148960,
+      "glbBytes": 171152,
       "glbMetrics": {
         "roofMaxY": 7.78,
         "wallMaxY": 7.9,
@@ -884,15 +885,13 @@
         "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:28:13.326Z"
       },
-      "flags": [
-        "pin-off-building"
-      ],
-      "priority": "medium",
+      "flags": [],
+      "priority": "low",
       "links": {
-        "googleEarth3d": "https://earth.google.com/web/@-34.351964,18.930592,40a,110d,35y,110h,55t,0r",
-        "googleMaps3d": "https://www.google.com/maps/@-34.351964,18.930592,95m/data=!3m1!1e3",
-        "googleStreetView": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-34.351964,18.930592",
-        "openStreetMap": "https://www.openstreetmap.org/?mlat=-34.351964&mlon=18.930592#map=19/-34.351964/18.930592"
+        "googleEarth3d": "https://earth.google.com/web/@-34.352025,18.930598,40a,110d,35y,310.4h,55t,0r",
+        "googleMaps3d": "https://www.google.com/maps/@-34.352025,18.930598,95m/data=!3m1!1e3",
+        "googleStreetView": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-34.352025,18.930598",
+        "openStreetMap": "https://www.openstreetmap.org/?mlat=-34.352025&mlon=18.930598#map=19/-34.352025/18.930598"
       }
     },
     {
@@ -1923,7 +1922,7 @@
         "roof": "#b24a2e",
         "trim": "#8b4513"
       },
-      "glbBytes": 260984,
+      "glbBytes": 262908,
       "glbMetrics": {
         "roofMaxY": 15.98,
         "wallMaxY": 12.43,
@@ -2622,7 +2621,7 @@
         "roof": "#5a6570",
         "trim": "#ffffff"
       },
-      "glbBytes": 299632,
+      "glbBytes": 299636,
       "glbMetrics": {
         "roofMaxY": 10.48,
         "wallMaxY": 11.53,
@@ -2640,7 +2639,7 @@
         "cctDeltaRidgeM": -2.1,
         "cctLidarAreaM2": 328.7,
         "cctContainsPoint": true,
-        "cctDistanceM": 0.9,
+        "cctDistanceM": 0.8,
         "cctVertexCount": 10,
         "cctDataSource": "LiDAR",
         "cctAcquisitionPeriod": "2023",
@@ -3014,7 +3013,7 @@
         "roof": "#c0392b",
         "trim": "#ffffff"
       },
-      "glbBytes": 316144,
+      "glbBytes": 316592,
       "glbMetrics": {
         "roofMaxY": 24.33,
         "wallMaxY": 23.33,
@@ -3311,7 +3310,7 @@
         "roof": "#4a5568",
         "trim": "#c9a679"
       },
-      "glbBytes": 316992,
+      "glbBytes": 317248,
       "glbMetrics": {
         "roofMaxY": 11.48,
         "wallMaxY": 11.6,
@@ -3707,7 +3706,7 @@
         "roof": "#a64d2e",
         "trim": "#8b7355"
       },
-      "glbBytes": 633412,
+      "glbBytes": 633736,
       "glbMetrics": {
         "roofMaxY": 11.98,
         "wallMaxY": 20.43,
@@ -5083,7 +5082,7 @@
         "roof": "#7a7a7a",
         "trim": "#ffffff"
       },
-      "glbBytes": 370908,
+      "glbBytes": 370976,
       "glbMetrics": {
         "roofMaxY": 10.98,
         "wallMaxY": 11.1,
@@ -5403,7 +5402,7 @@
         "cctDeltaRidgeM": 1.8,
         "cctLidarAreaM2": 1385.6,
         "cctContainsPoint": true,
-        "cctDistanceM": 8.7,
+        "cctDistanceM": 8.6,
         "cctVertexCount": 16,
         "cctDataSource": "LiDAR",
         "cctAcquisitionPeriod": "2023",
@@ -5504,7 +5503,7 @@
         "cctDeltaRidgeM": -2.4,
         "cctLidarAreaM2": 356,
         "cctContainsPoint": true,
-        "cctDistanceM": 3.5,
+        "cctDistanceM": 3.6,
         "cctVertexCount": 7,
         "cctDataSource": "Aerial Imagery",
         "cctAcquisitionPeriod": "2023",
@@ -5981,7 +5980,7 @@
         "roof": "#5a6b5c",
         "trim": "#ffffff"
       },
-      "glbBytes": 274012,
+      "glbBytes": 274020,
       "glbMetrics": {
         "roofMaxY": 20.33,
         "wallMaxY": 19.33,
@@ -6180,7 +6179,7 @@
         "roof": "#c04020",
         "trim": "#8b4513"
       },
-      "glbBytes": 386328,
+      "glbBytes": 386460,
       "glbMetrics": {
         "roofMaxY": 18.33,
         "wallMaxY": 17.33,
@@ -6296,7 +6295,7 @@
         "cctDeltaRidgeM": -3.4,
         "cctLidarAreaM2": 613.1,
         "cctContainsPoint": true,
-        "cctDistanceM": 11.7,
+        "cctDistanceM": 11.6,
         "cctVertexCount": 12,
         "cctDataSource": "LiDAR",
         "cctAcquisitionPeriod": "2023",
@@ -6380,7 +6379,7 @@
         "roof": "#b23a2e",
         "trim": "#ffffff"
       },
-      "glbBytes": 336592,
+      "glbBytes": 336600,
       "glbMetrics": {
         "roofMaxY": 8.38,
         "wallMaxY": 9.86,
@@ -6871,7 +6870,7 @@
         "roof": "#ffffff",
         "trim": "#d2b48c"
       },
-      "glbBytes": 270740,
+      "glbBytes": 270556,
       "glbMetrics": {
         "roofMaxY": 8.98,
         "wallMaxY": 9.1,
@@ -6987,7 +6986,7 @@
         "cctDeltaRidgeM": -3.5,
         "cctLidarAreaM2": 183.6,
         "cctContainsPoint": true,
-        "cctDistanceM": 0.8,
+        "cctDistanceM": 0.9,
         "cctVertexCount": 4,
         "cctDataSource": "Aerial Imagery",
         "cctAcquisitionPeriod": "2023",
@@ -7069,7 +7068,7 @@
         "roof": "#8a939e",
         "trim": "#5a6b7c"
       },
-      "glbBytes": 172660,
+      "glbBytes": 172664,
       "glbMetrics": {
         "roofMaxY": 8.98,
         "wallMaxY": 9.1,
@@ -7169,7 +7168,7 @@
         "roof": "#6a9a6a",
         "trim": "#4a6a4a"
       },
-      "glbBytes": 247904,
+      "glbBytes": 247912,
       "glbMetrics": {
         "roofMaxY": 11.33,
         "wallMaxY": 10.33,
@@ -7571,7 +7570,7 @@
         "roof": "#3a4a5a",
         "trim": "#8b7355"
       },
-      "glbBytes": 218240,
+      "glbBytes": 218244,
       "glbMetrics": {
         "roofMaxY": 6.68,
         "wallMaxY": 8.53,
@@ -7687,7 +7686,7 @@
         "cctDeltaRidgeM": -2.8,
         "cctLidarAreaM2": 195.1,
         "cctContainsPoint": true,
-        "cctDistanceM": 4.3,
+        "cctDistanceM": 4.2,
         "cctVertexCount": 4,
         "cctDataSource": "Aerial Imagery",
         "cctAcquisitionPeriod": "2023",
@@ -7768,7 +7767,7 @@
         "roof": "#8a9399",
         "trim": "#c9a87e"
       },
-      "glbBytes": 272624,
+      "glbBytes": 272632,
       "glbMetrics": {
         "roofMaxY": 8.48,
         "wallMaxY": 8.6,
@@ -7966,7 +7965,7 @@
         "roof": "#5a5a5a",
         "trim": "#8b4513"
       },
-      "glbBytes": 271424,
+      "glbBytes": 273540,
       "glbMetrics": {
         "roofMaxY": 23.98,
         "wallMaxY": 20.43,
@@ -8653,7 +8652,7 @@
         "roof": "#8b4513",
         "trim": "#ffffff"
       },
-      "glbBytes": 174304,
+      "glbBytes": 174312,
       "glbMetrics": {
         "roofMaxY": 6.78,
         "wallMaxY": 6.9,
@@ -9044,7 +9043,7 @@
         "roof": "#c96a3a",
         "trim": "#d8c7a8"
       },
-      "glbBytes": 423932,
+      "glbBytes": 423868,
       "glbMetrics": {
         "roofMaxY": 24.33,
         "wallMaxY": 23.33,
@@ -9538,7 +9537,7 @@
         "roof": "#5a4a3a",
         "trim": "#d47a5a"
       },
-      "glbBytes": 283944,
+      "glbBytes": 283948,
       "glbMetrics": {
         "roofMaxY": 8.18,
         "wallMaxY": 8.3,
@@ -10049,7 +10048,7 @@
         "cctDeltaRidgeM": -4.1,
         "cctLidarAreaM2": 267.8,
         "cctContainsPoint": true,
-        "cctDistanceM": 4.6,
+        "cctDistanceM": 4.7,
         "cctVertexCount": 4,
         "cctDataSource": "Aerial Imagery",
         "cctAcquisitionPeriod": "2023",
@@ -10532,7 +10531,7 @@
         "roof": "#4a4a4a",
         "trim": "#ffffff"
       },
-      "glbBytes": 265280,
+      "glbBytes": 265408,
       "glbMetrics": {
         "roofMaxY": 16.33,
         "wallMaxY": 15.33,
@@ -11119,7 +11118,7 @@
         "roof": "#5a6b7a",
         "trim": "#ffffff"
       },
-      "glbBytes": 586572,
+      "glbBytes": 586980,
       "glbMetrics": {
         "roofMaxY": 9.18,
         "wallMaxY": 5.78,
@@ -11235,7 +11234,7 @@
         "cctDeltaRidgeM": -2.3,
         "cctLidarAreaM2": 657.7,
         "cctContainsPoint": true,
-        "cctDistanceM": 1.9,
+        "cctDistanceM": 2,
         "cctVertexCount": 14,
         "cctDataSource": "Aerial Imagery",
         "cctAcquisitionPeriod": "2023",
@@ -11515,7 +11514,7 @@
         "roof": "#8b6b50",
         "trim": "#a9a090"
       },
-      "glbBytes": 332788,
+      "glbBytes": 332664,
       "glbMetrics": {
         "roofMaxY": 10.48,
         "wallMaxY": 6.48,
@@ -11833,7 +11832,7 @@
         "cctDeltaRidgeM": -3.8,
         "cctLidarAreaM2": 628.8,
         "cctContainsPoint": true,
-        "cctDistanceM": 7.5,
+        "cctDistanceM": 7.4,
         "cctVertexCount": 9,
         "cctDataSource": "LiDAR",
         "cctAcquisitionPeriod": "2023",
@@ -12013,7 +12012,7 @@
         "roof": "#3b2f2f",
         "trim": "#d2b48c"
       },
-      "glbBytes": 570676,
+      "glbBytes": 577464,
       "glbMetrics": {
         "roofMaxY": 11.98,
         "wallMaxY": 14.53,
@@ -12109,7 +12108,7 @@
         "roof": "#a65a2e",
         "trim": "#ffffff"
       },
-      "glbBytes": 356552,
+      "glbBytes": 356556,
       "glbMetrics": {
         "roofMaxY": 17.43,
         "wallMaxY": 12.93,
@@ -12208,7 +12207,7 @@
         "roof": "#5a5a5a",
         "trim": "#ffffff"
       },
-      "glbBytes": 254836,
+      "glbBytes": 254840,
       "glbMetrics": {
         "roofMaxY": 8.98,
         "wallMaxY": 9.1,

@@ -7,7 +7,7 @@
     "betty_s_bay_our_lady_of_montserrat": {
       "status": "needs-fix",
       "source": "gis-cross-check",
-      "notes": "Outline replaced with OSM way 689341353 \"Catholic Church - Our Lady of Montserrat\" (223.1 m2). Which end is the entrance is not confirmed."
+      "notes": "Outline traced from the roof in a satellite photo (27.2 x 10.2 m): one straight building with a long roof. OSM way 689341353 has the parish's name but a T shape turned about 20 degrees from it. The entrance porch is on the north-west end."
     },
     "bonteheuwel_st_matthew": {
       "status": "verified",

@@ -106,11 +106,12 @@ The repository is `jddcef/mass-sim-liturgy`, renamed from
 and pull requests; do not commit directly to `main`. Consult the Magisterium MCP
 server for liturgical or Catholic questions and clarifications.
 
-**Next decision number: R434.** (R314 is free. R325-R329 were used by each of #44, #45 and #46, and R410-R415 by both #52
+**Next decision number: R438.** (R314 is free. R325-R329 were used by each of #44, #45 and #46, and R410-R415 by both #52
 and #54, because these were built side by side: name the round as well.)
 
 | Round | PR | Content |
 |---|---|---|
+| 79 | [#35](https://github.com/jddcef/mass-sim-liturgy/pull/35) | Corrections to the rebuilt models (R434-R437): 35 GLBs and thumbnails from the archive's corrected generator, with a new outline and porch for Betty's Bay (`satellite_traced`); `worldToPlan`/`planToWorld` keep every seat of a wide nave on the main floor; `reseat_crosses` also repairs a cross with nothing below it; the fallback shell builds `front_twin` towers; the audit measures pins from where they are now (`measurePin`). |
 | 78 | [#35](https://github.com/jddcef/mass-sim-liturgy/pull/35) | Church models rebuilt from the source generator (R428-R431): 23 GLBs, thumbnails and catalog entries replaced (Cathedral, Constantia, Woodstock, Wynberg Corpus Christi, Bonteheuwel, Delft and others; OSM outlines). `export-adct-parishes.py` seats each cross on its own and reads the archive location from `ADCT_ARCHIVE_ROOT` when set; `worldToPlan` no longer reads a nave wider than its sanctuary as the sacristy; the audit adds `detached-detail` and stops calling hip roofs skewed. The generator changes live in the archive repository (`scripts/v2_full/apply_model_corrections.py`, `v2_archive/model_corrections.json`) |
 | 77 | [#35](https://github.com/jddcef/mass-sim-liturgy/pull/35) | Parish model repairs (R425-R427): `export-adct-parishes.py` seats roof crosses on the ridge, and `--reseat-crosses` repairs exported GLBs without the archive (30 GLBs and thumbnails redone); `audit-parish-models.cjs` ignores hung bells, flags pins on another denomination's church and grades GIS outlines as confirmed, unconfirmed or rejected; `parishes/shared-buildings.json` marks parishes without their own church in the church picker; `generate-parish-thumbs.mjs` takes slugs and `BROWSER_PATH`; `parish-audit.test.cjs` fails when the saved audit is out of date |
 | 76 | [#57](https://github.com/jddcef/mass-sim-liturgy/pull/57) | On Good Friday somebody carries the Cross, its candles and the vessels for a second station (R420, R421), the Cross is unveiled in three stages and goes to its place at the altar after the adoration (R422-R424); `mass-walks.test.cjs` checks it for every team and layout. |

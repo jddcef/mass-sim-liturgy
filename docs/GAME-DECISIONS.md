@@ -1084,3 +1084,15 @@ archive were used for checking only, not as textures.
 | R429 | What happens when a model contradicts the parish photo? | The photo wins, and the correction and its reason are recorded in `v2_archive/model_corrections.json`. The Cathedral gains its front tower. Wynberg Corpus Christi is turned end for end and gets twin towers. Woodstock and Bonteheuwel get a tall nave with low buildings attached. Heights read from photos are marked as estimates. | Keep the automatic description and repair only the geometry | User request (accuracy); developer |
 | R430 | Which models change? | Only those whose shape changes: 23 of 124 in this round. The rest are kept byte for byte, because a rebuild gives the same shape and differs only in rounding. The confirmed OpenStreetMap outlines from R426 are now in use (Betty's Bay was replaced again in round 79). | Re-export all 124 | Developer |
 | R431 | What if the outline is probably another building (Delft, Stellenbosch St Nicholas)? | Restore the missing walls and roof, keep the model as a stand-in, and list the church in the audit until the right building is confirmed. | Guess a nearby building | Developer |
+
+## Round 79: Corrections to the rebuilt models
+
+The archive's generator and data were corrected after round 78, and a review of
+pull request #35 found four faults.
+
+| # | Question | Choice | Alternatives considered | Source |
+|---|---|---|---|---|
+| R434 | Which models change? | 35, from the archive's current state. Betty's Bay gets a new outline and its entrance porch. The other 34 change only in details: rounded ends, entrances and trim are set against the wall that is really there, and Woodstock's side walls are whole inside, without the opening for a side gable the church does not have. | Only Betty's Bay, which leaves the game behind its own source | Developer |
+| R435 | What if OpenStreetMap has the right name but the wrong shape (Betty's Bay)? | Trace the roof from a satellite photo and mark the outline `satellite_traced`. The audit then no longer reports the pin as off the building. | Keep the T-shaped outline because it carries the parish's name | Satellite and ground photos |
+| R436 | Where is a seat on the plan when the nave is wider than the plan? | In the last strip of the main floor (950-960), which covers everything up to the last wall. Numbers beyond 960 mean only the sacristy. Six churches had seats that were read as the sacristy (Belhar, Constantia, Rocklands, Sea Point, Tableview, Westridge). | Widen the plan, which moves the furniture in those churches | Developer |
+| R437 | Where does a cross go that has nothing at all below it? | To the nearest ridge within reach, or else the nearest roof. It stays where it is only when no roof is near, and the audit then reports it. | Leave it hanging | Developer |

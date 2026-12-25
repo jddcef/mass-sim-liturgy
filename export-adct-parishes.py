@@ -291,7 +291,14 @@ def reseat_crosses(node_prims: dict[str, list[dict]]) -> list[dict]:
                 nx, nz = ridge
                 seat = surface_height(support, nx, nz)
         if seat is None:
-            continue
+            # Nothing at all below it (a notch or courtyard): the nearest ridge, or else the nearest roof.
+            edge = nearest_at_height(roof, x, z, foot - CROSS_MAX_GAP) or nearest_at_height(roof, x, z, -math.inf)
+            if edge is None:
+                continue
+            nx, nz = climb_to_ridge(roof, *edge)
+            seat = surface_height(support, nx, nz)
+            if seat is None:
+                continue
         dx, dy, dz = nx - x, seat - CROSS_SINK - foot, nz - z
         for i in members:
             px, py, pz = prim["pos"][i]
