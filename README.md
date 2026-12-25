@@ -133,6 +133,10 @@ game.
   to him or see to the book, the light or the sound. Opening his hands or bowing is not a
   sign, and other things in church will try to catch your eye.
 
+**Side quests:** one of these games may also be offered in the main game, just before Mass and just
+after it, to suit your role. The altar server can also watch for the Priest's signs during the
+readings and homily. Choose **Not now** to carry on, or turn **Side quests** off in the game options.
+
 The games with timing (MG09-MG12, MG14, MG16, MG17 and MG20) open at an **Easy** pace, and
 also offer **Full speed** and **No timing**. Every game works with touch, mouse or
 keyboard: Tab and Enter reach every place and button, `1`-`9` press the buttons at the

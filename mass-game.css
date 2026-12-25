@@ -309,7 +309,7 @@ body.compactUi.deciding #cameraBarToggle, body.compactUi.deciding #cameraPadTogg
 body.compactUi.deciding #cameraBar, body.compactUi.deciding #cameraPad { top:52px; bottom:auto; max-height:calc(100% - 64px); }
 body.compactUi #cameraPad button { width:40px; height:38px; font-size:18px; }
 body.compactUi #hint { display:none; }
-body.compactUi #caption { bottom:56px; width:calc(100% - 112px); font-size:13px; padding:6px 10px; }
+body.compactUi #caption { top:auto; bottom:56px; width:calc(100% - 112px); font-size:13px; padding:6px 10px; }
 @media(max-width:600px) { .cards { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; } .cards .rolePortrait { width:64px; height:54px; } .cards small, .cards p { font-size:12px; line-height:1.25; } }
 
 /* Round 25: Liturgical Season Ribbon & Breviary */
@@ -426,3 +426,23 @@ body.setupHud:not(.trailerActive) #viewport { position:fixed !important; inset:0
 body.setupHud #cameraBar, body.setupHud #cameraPad, body.setupHud #cameraBarToggle, body.setupHud #cameraPadToggle,
 body.setupHud #hint, body.setupHud #caption, body.setupHud #hoverTip, body.setupHud #trainingOverlay,
 body.setupHud #decision, body.setupHud #dirArrow, body.setupHud #gameToast, body.setupHud #mediaWarning, body.setupHud #chimeOverlay { display:none !important; }
+
+/* Side quests: a small card before and after Mass, and the panel for watching the Priest */
+#sideQuest { position:absolute; left:50%; bottom:14px; transform:translateX(-50%); z-index:5; width:min(460px,calc(100% - 16px)); padding:10px 14px 12px; border:2px solid #4f6fa8; border-radius:14px; background:#f7fafff5; box-shadow:0 6px 24px #0005; text-align:center; }
+#sideQuest[hidden] { display:none; }
+#sideQuest small { color:#28467a; font-size:13px; font-weight:700; }
+#sideQuest p { margin:4px 0 10px; font:600 18px/1.25 Georgia,serif; }
+#sideQuest div { display:flex; flex-wrap:wrap; gap:8px; }
+#sideQuest div:empty { display:none; }
+#sideQuest button { flex:1 1 120px; min-height:48px; padding:6px 10px; border:1px solid #8ba0c4; border-radius:12px; background:#fff; color:#1f2f4d; font-size:16px; font-weight:700; }
+#sideQuest button.primary { background:#1e569c; border-color:#123a6c; color:#fff; }
+#sideQuest button.primary .iconWrap { color:#fff; }
+#sideQuest.watch p { font-family:inherit; font-size:15px; font-weight:400; }
+#sideQuest.ok { border-color:#3f8a5a; }
+#sideQuest.bad { border-color:#b0473a; }
+/* What is said stays above him; the names in the church would hide his face. */
+body.watchingPriest #caption { top:6px; bottom:auto; padding:5px 10px; font-size:13px; }
+body.watchingPriest #chimeOverlay { display:none; }
+body.setupHud #sideQuest { display:none !important; }
+#viewport canvas { transition:filter .7s; }
+#viewport canvas.lightsOut { filter:brightness(.55) saturate(.7); }

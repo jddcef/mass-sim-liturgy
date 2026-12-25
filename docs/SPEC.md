@@ -65,6 +65,7 @@ Classic scripts load in this order and share globals:
 | `mass-game-practice-bells.js` | Mini-games with sound: MG14 tower bells, MG16 altar bell, MG09 sound desk. |
 | `mass-game-practice-walks.js` | Mini-games about moving and dressing: MG07 route, MG15 colour of the day, MG17 candle. |
 | `mass-game-practice-christmas.js` | Mini-games for Christmas: MG18 nativity scene and MG19 Christmas tree, with their own small figures, joined into few meshes (`bake`). |
+| `mass-game-quests.js` | Side quests (`SideQuests`): the card before and after Mass, and watching the Priest during it. |
 | `mass-game-practice-watch.js` | Mini-game MG20 Watch the Priest, with figures whose joints swing towards goals (`actor`) and eyes that move. |
 | `mass-game-ui.js` | Hover tips, search and index card, feedback dialog. |
 | `feedback-config.js` | `FEEDBACK_ENDPOINT` (empty means offline fallback). |
@@ -261,6 +262,15 @@ scores or setup. Closing practice returns to the same setup/resume state.
 - Speech for a step is held while a question about that step is open.
 - Lapses: NPC ministers occasionally miss a duty. The Priest, Deacon or M.C.
   reminds the right person in an optional, skippable side quest.
+- Just before the procession and after Mass one mini-game that suits the role is offered on a
+  card, with **Play** and **Not now**. Where a role has two, it is the one with fewer stars.
+  Afterwards the player is back in the same place. Stars go to the mini-game records only.
+- At the First Reading the altar server is asked whether to watch for the Priest's signs. If so,
+  the view stays on him and he gives up to three signs before the Preparation of the Altar: go to
+  him, the light or the sound. Questions of the Mass come first and take the view back. A sign is
+  repeated once. Nothing here changes the score of the Mass.
+- No side quests on Good Friday, at funerals, outside Mass or in Watch. **Side quests** in the
+  game options turns them all off.
 - The role can be switched between questions, and the score is kept.
 - Questions can be turned off at any time; the remaining duties are then done
   for the player and not scored.

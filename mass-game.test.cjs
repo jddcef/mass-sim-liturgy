@@ -1827,7 +1827,7 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
 }
 {
   const ctx=vm.createContext({assert,console,scene:null,clearTimeout:()=>{},performance:{now:()=>100},document:{body:{classList:{remove:()=>{}}},createElement:()=>({append:()=>{}})}});
-  for(const file of ['mass-rite.js','mass-scenarios.js','mass-game-logic.js','mass-game.js'])vm.runInContext(fs.readFileSync(file,'utf8'),ctx,{filename:file});
+  for(const file of ['mass-rite.js','mass-scenarios.js','mass-game-logic.js','mass-game-quests.js','mass-game.js'])vm.runInContext(fs.readFileSync(file,'utf8'),ctx,{filename:file});
   vm.runInContext(`
     game.phase='mass';
     game.stops=[{time:10,type:'decision',done:false},{time:30,type:'cue',done:false}];
@@ -2846,3 +2846,50 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
 }
 
 console.log('mass-game tests passed');
+
+// ---------- side quests ----------
+{
+  const base=G('normaliseGameOptions')('P',{}).options,choices=G('sideQuestChoices'),pick=G('pickSideQuest');
+  const ids=(role,change={},when='before',level='guided')=>Array.from(choices(role,{...base,...change},level,when),c=>c.id);
+  for(const role of Object.keys(G('GAME_ROLES'))){
+    assert.ok(ids(role).length,'every role has a side quest before a Sunday Mass with incense: '+role);
+    assert.equal(ids(role,{},'after').length,1);
+    for(const id of [...ids(role),...ids(role,{},'after'),...ids(role,{nativity:true},'after')]){
+      assert.ok(G('PRACTICE_GAMES').some(g=>g[0]===id));assert.ok(G('SIDE_QUEST_ASKS')[id]);
+    }
+    for(const change of [{goodFriday:true},{funeral:true},{rite:'exposition'},{rite:'corpus'},{sideQuests:false}])
+      for(const when of ['before','after'])assert.equal(ids(role,change,when).length,0,role+' '+JSON.stringify(change));
+    assert.equal(ids(role,{},'before','watch').length,0,'nothing is asked of somebody who only watches');
+  }
+  same(ids('S',{bells:{start:true,epiclesis:false,elevation:false}}),['MG07'],'no altar bell game when the bell is silent');
+  assert.equal(ids('SAC',{holyThursday:true}).length,0);
+  same(ids('PEW',{nativity:true},'after'),['MG18','MG19']);
+  assert.equal(choices('D',base,'guided','before').find(c=>c.id==='MG13').option,'prep','the breaking of the Host is no side quest');
+  assert.equal(pick([],{games:{}}),null);
+  const two=choices('T',base,'guided','before');
+  assert.equal(pick(two,{games:{}}).id,'MG12');assert.equal(pick(two,{games:{MG12:{completed:1,stars:2}}}).id,'MG10');
+
+  const plan=G('sideWatchPlan'),steps=G('ORIGINAL_STEPS').map((s,key)=>({...s,key})),starts=[];
+  let clock=0;for(const s of steps){starts.push(clock);clock+=s.dur;}
+  const seenNeeds=new Set(),seenParts=new Set();
+  const alone=steps.map(s=>[9,10].includes(s.key)?{...s,say:[['P','(reads)',.2,.9]]}:s);
+  for(let seed=0;seed<30;seed++)assert.ok(plan(alone,starts,[],seed).every(s=>s.key>10),'no signs while he reads himself');
+  for(let seed=0;seed<200;seed++){
+    const signs=plan(steps,starts,[],seed);
+    assert.equal(signs.length,3);same(signs,plan(steps,starts,[],seed));
+    assert.equal(new Set(signs.map(s=>s.sign.need)).size,3);
+    for(const s of signs){
+      seenNeeds.add(s.sign.need);seenParts.add(s.key);
+      assert.ok([9,10,11,14,15,16].includes(s.key),'only in the Liturgy of the Word, never at the Gospel');
+      assert.ok(s.time<s.until&&s.sign.how!=='eyes'&&s.sign.need!=='book');
+      assert.ok(!(s.key===14&&s.sign.need==='come'),'he does not call anyone while he preaches');
+      const step=steps[s.step],a=(s.time-starts[s.step])/step.dur;
+      if(!s.preaching)assert.ok(!(step.say||[]).some(([who,,from,to])=>who==='P'&&a>=from&&a<to),'he does not sign while he speaks');
+      if(s.message)assert.ok(s.message.options.includes(s.message.to)&&new Set(s.message.options).size===3);
+    }
+    const busy=[starts[10]+4],kept=plan(steps,starts,busy,seed);
+    assert.ok(kept.every(s=>s.key!==10),'a sign keeps clear of the player\'s own duties');
+  }
+  assert.equal(seenNeeds.size,3);assert.equal(seenParts.size,6);
+  assert.equal(G('sideWatchFits')('S',base,'guided'),true);assert.equal(G('sideWatchFits')('T',base,'guided'),false);
+}
