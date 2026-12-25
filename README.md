@@ -80,9 +80,10 @@ Choose **Mini-games** at the top of setup (in every menu layout), or directly
 in the simulator header, for twenty optional games, nearly all in 3D. Each one fills the whole
 screen: one line at the top says what to do, and large buttons sit under your
 thumbs at the bottom (or on the right when a phone is held sideways). A game
-that has nothing to ask starts at once; the others open a short **how to play** card
-with their choices. The **?** button shows how to play and pauses the game, and the
-light bulb switches **Hints** on and off during play in the games that have them.
+that has nothing to ask opens at once; the others first ask for their choices. A game
+with a clock waits for your first tap, and there you can also change its pace. The
+**?** button shows how to play and pauses the game, the round arrow starts it over, and
+the light bulb switches **Hints** on and off in the games that have them.
 
 - **Know your church** (MG01): tap a numbered marker in the simulator's church to
   fly in, then say whether this is what you were asked to find. With hints you

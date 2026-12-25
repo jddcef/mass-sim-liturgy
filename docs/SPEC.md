@@ -190,8 +190,9 @@ All nineteen games are played in 3D on the whole screen. On every screen size:
   44 px on a sideways phone) at the bottom or, on a sideways phone, at the right;
 - the camera fits the action into the space those leave free, so nothing needed
   for play is ever covered by a panel;
-- a how-to-play card of at most three steps before the first round, reachable
-  again with **?**, which pauses the game;
+- no instructions before play: a card opens first only to ask what shapes the round,
+  a game with a clock waits for the first tap, and how to play (at most three steps)
+  is behind **?**, which pauses the game;
 - each scene has named, focusable labels, so touch, mouse, keyboard and screen
   readers all use the same places. A button that is held can also be held with
   Space or Enter, and a screen reader's click switches it on and off. Opening the

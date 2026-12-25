@@ -124,7 +124,7 @@ Object.assign(PracticeGames,(()=>{
         card.tilt.innerHTML='<svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path class="glass" d="M3 8.500h18v7H3z"/><path d="M8 4.500q4-3 8 0 M8 19.500q4 3 8 0"/></svg>';
         card.tilt.append(make('span','','Tilt'));
         const again=press('',getReady,'partyAgain');again.setAttribute('aria-label','Start this turn again');
-        again.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M19.500 12a7.500 7.500 0 1 1-2.300-5.400 M19.800 3.200v4.300h-4.300"/></svg>';
+        again.innerHTML=byId('practiceRestart').innerHTML;
         const stop=press('\u2715',()=>{if(stage==='wait')packs();else if(stage==='count')getReady();else if(stage==='play')timeUp();});stop.setAttribute('aria-label','Stop this turn');
         again.hidden=true;card.again=again;card.bulb=bulb;tools.append(bulb,card.tilt,again,stop);
         const middle=make('div','partyMiddle');middle.append(card.word,card.hint);
@@ -215,7 +215,12 @@ Object.assign(PracticeGames,(()=>{
       return {
         hints:showHints,
         // The restart arrow plays the last turn again and keeps the scores of the others.
-        restart(){if(stage==='review')turns.pop();if(stage!=='packs')getReady();},
+        // On the choice of words it starts the whole game again.
+        restart(){
+          if(stage==='packs'){turns.length=0;packs();return;}
+          if(stage==='review')turns.pop();
+          getReady();
+        },
         key(key,down){
           if(!down||stage!=='play')return false;
           if(key==='ArrowDown'){mark('got');return true;}
