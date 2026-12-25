@@ -444,7 +444,7 @@ function buildMassScenario(requested){
   if(options.funeral)applyFuneral(steps,options,initialPos,initialProps,visible);
 
   for(const s of steps){
-    for(const field of ['mv','acts','orans']){
+    for(const field of ['mv','acts','orans','face','kneel']){
       for(const role of Object.keys(s[field]||{}))if(!visible.has(role))delete s[field][role];
     }
     s.say=(s.say||[]).filter(([who])=>who==='ppl'||visible.has(who));
@@ -1814,7 +1814,7 @@ function applyGoodFriday(steps,options,initialPos,initialProps){
 
   // 10. Showing of the Holy Cross (key 16.5)
   // The Deacon, or another suitable minister, brings the Cross from the sacristy (n. 15); a Priest alone goes himself.
-  const crossBearer=options.deacon?'D':hasS?(options.serverCount===2?'X':'S'):'P',alone=crossBearer==='P';
+  const crossBearer=options.deacon?'D':hasS?(options.serverCount===2||options.serverCount>=4?'X':'S'):'P',alone=crossBearer==='P';
   const lights=options.serverCount>=3,priestAt=[500,220];
   const showing={
     key:16.5,part:'The Adoration of the Holy Cross',title:'Showing of the Holy Cross (Ecce lignum Crucis)',dur:46,posture:[['stand',0],['kneel',.89]],
@@ -1843,8 +1843,8 @@ function applyGoodFriday(steps,options,initialPos,initialProps){
   if(!alone){
     showing.mv[crossBearer]=[
       M([SACRISTY_DOOR],0,.17),
-      M([...FROM_SACRISTY,[465,250]],.2,.4),
-      crossBearer==='D'?M([[460,220]],.45,.48):M([HOME[crossBearer]],.48,.66)
+      M([...FROM_SACRISTY,[460,220]],.2,.4),
+      ...(crossBearer==='D'?[]:[M([HOME[crossBearer]],.48,.66)])
     ];
     showing.acts[crossBearer]=[['brings the veiled Cross from the sacristy',.02,.42]];
   }
@@ -1879,19 +1879,19 @@ function applyGoodFriday(steps,options,initialPos,initialProps){
     ref:'Roman Missal, Friday of the Passion of the Lord, nn. 18–21',
     mv:{
       P:[
-        M([[535,245],venerate],.045,.14),
+        M([[535,245],venerate],.1,.18),
         ...(alone?[]:[M([[530,270],[600,262],CHAIR],.38,.6)])
       ]
     },
-    face:{P:[[holyCross,.14,.38]],...(options.deacon?{D:[[holyCross,.12,.62]]}:{})},
+    face:{P:[[holyCross,.18,.38]],...(options.deacon?{D:[[holyCross,.12,.62]]}:{})},
     acts:{
       P:[
-        ['venerates the Holy Cross with a genuflection',.15,.36],
+        ['venerates the Holy Cross with a genuflection',.19,.36],
         ...(alone?[]:[['returns to the chair',.38,.6]])
       ]
     },
     props:{
-      cross:[{at:holyCross,a:0,b:.04},{by:crossBearer,t:.64},{at:crossAt,a:.82,b:.86}]
+      cross:[{at:holyCross,a:.05,b:.09},{by:crossBearer,t:.64},{at:crossAt,a:.82,b:.86}]
     },
     say:[
       ['ppl',chant('Crucem tuam adoramus, Domine, et sanctam resurrectionem tuam laudamus et glorificamus: ecce enim propter lignum venit gaudium in universo mundo.'),.04,.72]
@@ -2105,6 +2105,8 @@ function applyGoodFriday(steps,options,initialPos,initialProps){
     if(hasS){
       for(const role of ['S','X','C1','C2','T'])recession.acts[role]=[['genuflects to the Cross and departs in silence',.1,.9]];
     }
+    // They turn to the Cross, which stands beside the altar.
+    recession.face=Object.fromEntries(Object.keys(recession.acts).map(role=>[role,[[crossAt,.1,.62]]]));
   }
 }
 

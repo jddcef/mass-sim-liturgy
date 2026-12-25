@@ -763,14 +763,17 @@ vm.runInContext(fs.readFileSync('mass-rite-exposition.js','utf8')+'\n'+fs.readFi
   // The veil comes off the Cross in three stages once the Priest has it, and after the adoration the Cross is carried to
   // its place at the altar.
   for(const serverCount of [0,1,2,3,5])for(const deacon of [true,false])for(const crossStand of ['right','left','backLeft']){
-    buildScenario({goodFriday:true,serverCount,deacon,crossStand});
+    const scenario=buildScenario({goodFriday:true,serverCount,deacon,crossStand});
     const where=JSON.stringify([serverCount,deacon,crossStand]),showing=STEPS.find(s=>s.key===16.5),i=STEPS.findIndex(s=>s.key===16.7);
     const taken=showing.props.cross.filter(e=>e.by).at(-1);
     assert.equal(taken.by,'P',where);
     assert.equal(showing.unveil.length,3,where);
     showing.unveil.forEach(([a,b],k)=>assert.ok(a<b&&a>=(k?showing.unveil[k-1][1]:taken.t)&&b<.89,'unveiled in turn, before all kneel: '+where));
     assert.deepEqual([...starts[i+1].props.cross.at],crossStand==='right'?[670,126]:[330,126],'beside the altar: '+where);
-    assert.ok(STEPS[i].props.cross[1].by,'carried there: '+where);
+    const bearer=deacon?'D':scenario.visible.has('X')?'X':serverCount?'S':'P';
+    assert.equal(showing.props.cross.find(e=>e.by).by,bearer,'fetched by the right minister: '+where);
+    assert.equal(STEPS[i].props.cross[1].by,bearer,'and carried to the altar by them: '+where);
+    for(const [role,[[spot]]] of Object.entries(STEPS.at(-1).face))assert.deepEqual([...spot],[...starts[i+1].props.cross.at],role+' genuflects towards the Cross: '+where);
   }
   let fridayFrames=0,fridayCount=0;
   for(const requested of [{goodFriday:true,serverCount:5,incense:true,deacon:true,lector:true},
