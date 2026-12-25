@@ -1047,3 +1047,12 @@ Texts are from the Roman Missal ([The Sacred Paschal Triduum](https://www.magist
 | R413 | How do cloth, cord and hair move? | They bend under the finger from start to end, and each step begins where the last one ended. The cord keeps its length: tassels that start uneven also hang uneven at the end. | Pictures that change from step to step | Earlier user feedback on movement; developer |
 | R414 | How is dressing children kept modest and kind? | The alb goes on over everyday clothes, and nothing is ever taken off. What is said is about the clothes, never about the person. Any server may have long hair. | Changing clothes | Developer |
 | R415 | What do hints change? | On at first: rings mark what is not right, a word shows when a measure is right, and a finger shows the way. Off: the player finds the faults, judges by eye and says what comes next in tying. There is no timer. | A cover card | User request; developer |
+
+## Round 76: Somebody carries everything on Good Friday
+
+> Objects should always be carried by someone (asked for in round 67, which left Good Friday open).
+
+| # | Question | Choice | Alternatives considered | Source |
+|---|---|---|---|---|
+| R420 | Who brings the Cross on Good Friday? | The Deacon, or a server when there is no Deacon. He goes to the sacristy and comes through the church with the veiled Cross, two candle-bearers before him in a team of three or more, and hands it to the Priest before the altar. A Priest without servers fetches it himself. The sacristy door is taken to be at the side of the credence. The step lasts 46 instead of 36 seconds. | Letting the Cross and the candles appear in their hands, as before | Roman Missal, Friday of the Passion of the Lord, n. 15; user request |
+| R421 | Where do the empty vessels for a second station come from, and where do they go? | A server brings them from the credence with the corporal and takes them back there after Communion. | Taking them from across the sanctuary, and letting them vanish, as before | User request |

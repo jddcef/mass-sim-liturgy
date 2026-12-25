@@ -134,14 +134,16 @@ vm.runInContext(`
     }
   }
   // The same holds for everything else: nothing changes place by itself, for whoever takes it up or puts it down goes there.
-  // Not yet on Good Friday, where the Cross, the candles and the Blessed Sacrament are still brought in without a bearer.
-  const HANDLED=1.65;
+  // On Good Friday that goes for the Cross and its candles too, in every team.
+  const HANDLED=1.7;
   for(const [name,positions] of Object.entries(LAYOUTS)){
     churchLayout=structuredClone(positions);
     for(const request of [five,three,{...five,emhc:true,bothKinds:true},{serverCount:2,deacon:true,lector:true},{serverCount:1,deacon:false,lector:true},{serverCount:0,deacon:false,lector:false},
-      ...['nativity','holyThursday','palmSunday'].map(id=>({...five,[id]:true}))]){
+      ...['nativity','holyThursday','palmSunday'].map(id=>({...five,[id]:true})),
+      ...[{...five,emhc:true},three,{...three,deacon:false},{serverCount:2,deacon:true,lector:true},{serverCount:2,deacon:false,lector:true},
+        {serverCount:1,deacon:false,lector:true},{serverCount:0,deacon:false,lector:false}].map(team=>({...team,goodFriday:true}))]){
       scenario=buildScenario(request);
-      STEPS.forEach((step,i)=>{for(const thing of ['bread','wine','chalice','corporal','missal','ciborium','ciborium2']){
+      STEPS.forEach((step,i)=>{for(const thing of ['bread','wine','chalice','corporal','missal','ciborium','ciborium2',...(request.goodFriday?['cross','cand1','cand2']:[])]){
         let last=starts[i].props[thing];
         for(const event of step.props?.[thing]||[]){
           if(event.hide!==undefined){last={...last,h:event.hide};continue;}

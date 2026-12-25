@@ -1609,6 +1609,8 @@ function applyHolyThursday(steps,options,initialPos,initialProps){
   }
 }
 
+// Where the ministers come out of the sacristy with the Cross on Good Friday, and the way through the church from there.
+const SACRISTY_DOOR=[905,240],FROM_SACRISTY=[[880,322],[500,322]];
 // Good Friday (Celebration of the Passion of the Lord / Feria VI in Passione Domini):
 // 1. Liturgy of the Word: altar stripped bare beforehand, silent entrance, prostration flat on face,
 //    Collect without "Let us pray", Passion of St John in parts without candles or incense, Solemn Intercessions.
@@ -1624,13 +1626,15 @@ function applyGoodFriday(steps,options,initialPos,initialProps){
   const hasS=options.serverCount>0;
 
   // 1. Initial props: bare altar beforehand, veiled cross in sacristy, main tabernacle empty
-  initialProps.cross={at:[1180,190],h:true};
-  initialProps.cand1={at:[1180,190],h:true};
-  initialProps.cand2={at:[1180,190],h:true};
+  initialProps.cross={at:SACRISTY_DOOR.slice(),h:true};
+  initialProps.cand1={at:[905,205],h:true};
+  initialProps.cand2={at:[905,275],h:true};
   initialProps.corporal={at:[866,120],h:true};
   // No Book of the Gospels is carried and nothing is offered: the hosts wait at the Altar of Repose.
-  for(const name of ['gospels','bread','wine','chalice','ewer'])initialProps[name]={at:[1180,190],h:true};
+  for(const name of ['gospels','wine','chalice','ewer',...(options.emhc?[]:['bread'])])initialProps[name]={at:[1180,190],h:true};
   initialProps.ciborium={at:REPOSE.slice(),h:true};
+  // An empty vessel for whoever else gives Communion waits on the credence.
+  if(options.emhc)initialProps.bread={at:[866,140],h:false};
 
   // 2. Entrance in silence (key 0)
   const entrance=at(0);
@@ -1809,53 +1813,55 @@ function applyGoodFriday(steps,options,initialPos,initialProps){
   }
 
   // 10. Showing of the Holy Cross (key 16.5)
+  // The Deacon, or another suitable minister, brings the Cross from the sacristy (n. 15); a Priest alone goes himself.
+  const crossBearer=options.deacon?'D':hasS?(options.serverCount===2?'X':'S'):'P',alone=crossBearer==='P';
+  const lights=options.serverCount>=3,priestAt=[500,220];
   const showing={
-    key:16.5,part:'The Adoration of the Holy Cross',title:'Showing of the Holy Cross (Ecce lignum Crucis)',dur:36,posture:[['stand',0],['kneel',.86]],
-    text:'The veiled Cross is brought in procession from the sacristy to the altar accompanied by two altar servers with lighted candles. At the altar, the Priest uncovers the upper part, the right arm, and then the entire Cross, raising it three times and singing: "Behold the wood of the Cross, on which hung the salvation of the world." All respond: "Come, let us adore." Each time all kneel for a moment and adore in silence, while the Priest stands and holds the Cross raised.',
+    key:16.5,part:'The Adoration of the Holy Cross',title:'Showing of the Holy Cross (Ecce lignum Crucis)',dur:46,posture:[['stand',0],['kneel',.89]],
+    text:(options.deacon?'The Deacon':alone?'The Priest':'A server')+' goes to the sacristy and brings the veiled Cross in procession through the church to the middle of the sanctuary'+(lights?', accompanied by two altar servers with lighted candles':'')+'. Standing before the altar, the Priest '+(alone?'':'receives the Cross and ')+'uncovers the upper part, the right arm, and then the entire Cross, raising it three times and singing: "Behold the wood of the Cross, on which hung the salvation of the world." All respond: "Come, let us adore." Each time all kneel for a moment and adore in silence, while the Priest stands and holds the Cross raised.',
     ref:'Roman Missal, Friday of the Passion of the Lord, n. 15',
     mv:{
-      P:[
-        M([CHAIR],0,.08),
-        M([[500,170],[500,220]],.1,.25),
-        M([[500,220]],.25,1)
-      ]
+      P:alone?[M([SACRISTY_DOOR],0,.17),M([...FROM_SACRISTY,priestAt],.2,.4)]:M([[500,214],priestAt],.24,.37)
     },
     acts:{
       P:[
-        ['goes to the altar and receives the veiled Cross',.1,.25],
-        ['unveils the Cross in three stages, singing "Ecce lignum Crucis"',.26,.85],
-        ['stands and holds the Cross raised while all kneel and adore in silence',.86,1]
+        alone?['brings the veiled Cross from the sacristy',.02,.4]:['goes to the altar and receives the veiled Cross',.24,.42],
+        ['unveils the Cross in three stages, singing "Ecce lignum Crucis"',.43,.88],
+        ['stands and holds the Cross raised while all kneel and adore in silence',.89,1]
       ]
     },
     props:{
-      cross:[{hide:false,t:.15},{by:'P',t:.25}]
+      cross:[{hide:false,t:.17},{by:crossBearer,t:.18},...(alone?[]:[{by:'P',t:.42}])]
     },
     say:[
-      ['P',chant('Ecce lignum Crucis, in quo salus mundi pependit.'),.26,.55],
-      ['ppl',chant('Venite, adoremus.'),.58,.84]
+      ['P',chant('Ecce lignum Crucis, in quo salus mundi pependit.'),.43,.65],
+      ['ppl',chant('Venite, adoremus.'),.67,.87]
     ]
   };
-  if(options.deacon){
-    showing.mv.D=[
-      M([DCHAIR],0,.08),
-      M([[460,170],[460,220]],.1,.25),
-      M([[460,220]],.25,1)
+  if(!alone){
+    showing.mv[crossBearer]=[
+      M([SACRISTY_DOOR],0,.17),
+      M([...FROM_SACRISTY,[465,250]],.2,.4),
+      crossBearer==='D'?M([[460,220]],.45,.48):M([HOME[crossBearer]],.48,.66)
     ];
-    showing.acts.D=[
-      ['assists the Priest in the unveiling of the Cross',.26,.85],
-      ['kneels and adores the Cross in silence',.86,1]
-    ];
-  }else if(options.lector){
+    showing.acts[crossBearer]=[['brings the veiled Cross from the sacristy',.02,.42]];
+  }
+  if(options.deacon)showing.acts.D.push(
+    ['assists the Priest in the unveiling of the Cross',.48,.88],
+    ['kneels and adores the Cross in silence',.89,1]
+  );
+  if(!options.deacon&&options.lector){
     showing.mv.L=at(17).mv.L; // back from the ambo
     delete at(17).mv.L;
   }
-  if(options.serverCount>=3){
-    showing.mv.C1=M([[392,152],[440,240]],.15,.35);
-    showing.mv.C2=M([[612,152],[560,240]],.15,.35);
-    showing.acts.C1=[['accompanies the Cross with a lighted candle',.15,.85]];
-    showing.acts.C2=[['accompanies the Cross with a lighted candle',.15,.85]];
-    showing.props.cand1=[{hide:false,t:.15},{by:'C1',t:.15}];
-    showing.props.cand2=[{hide:false,t:.15},{by:'C2',t:.15}];
+  if(lights){
+    // They walk before the Cross.
+    showing.mv.C1=[M([[905,205]],0,.15),M([...FROM_SACRISTY,[440,240]],.18,.36)];
+    showing.mv.C2=[M([[905,275]],0,.16),M([...FROM_SACRISTY,[560,240]],.19,.36)];
+    showing.acts.C1=[['accompanies the Cross with a lighted candle',.02,.88]];
+    showing.acts.C2=[['accompanies the Cross with a lighted candle',.02,.88]];
+    showing.props.cand1=[{hide:false,t:.15},{by:'C1',t:.16}];
+    showing.props.cand2=[{hide:false,t:.15},{by:'C2',t:.165}];
   }
   steps.splice(steps.indexOf(intercessions)+1,0,showing);
 
@@ -1915,8 +1921,16 @@ function applyGoodFriday(steps,options,initialPos,initialProps){
     // The corporal and the Missal are brought as at Mass; there is no chalice.
     if(options.deacon&&hasS)prep.mv.D=M([ALT_D],0,.35);
     prep.acts={[minister]:[['spreads the cloth and the corporal and puts the Missal in place',hasS?.56:.72,.92]]};
-    const fetched=prep.props.corporal[0];
+    const fetchedAll=prep.props.corporal,fetched=fetchedAll[0];
     prep.props={corporal:[{hide:false,t:fetched.t},...prep.props.corporal],missal:prep.props.missal};
+    // The empty vessels for further stations go to the altar with the corporal.
+    for(const [name,to] of [['ciborium2',[455,170]],['bread',[500,160]]])if(name==='bread'?options.emhc:at(35)?.props?.ciborium2)
+      prep.props[name]=fetchedAll.map(e=>e.at?{at:to,a:hasS&&name==='ciborium2'?.6:e.a,b:hasS&&name==='ciborium2'?.65:e.b}:{...e});
+    if(hasS&&prep.props.ciborium2){
+      // It stands on the other side of the altar, so the server stays a little longer.
+      const way=segs(prep.mv.S);
+      prep.mv.S=way.map((part,k)=>k<way.length-2?part:{...part,...(k===way.length-2?{a:.7,b:.85}:{a:.87,b:.96})});
+    }
   }
 
   // 13. Bringing the Blessed Sacrament from the Altar of Repose (key 17.5)
@@ -1986,7 +2000,7 @@ function applyGoodFriday(steps,options,initialPos,initialProps){
     const vessel=options.emhc?'bread':'ciborium';
     delete comm.props.chalice;
     delete comm.props.bread;
-    comm.props[vessel]=[...(options.emhc?[{hide:false,t:.2}]:[]),{by:'P',t:.2},{at:[500,options.emhc?160:168],a:.985,b:1}];
+    comm.props[vessel]=[{by:'P',t:.2},{at:[500,options.emhc?160:168],a:.985,b:1}];
     if(options.emhc)comm.props.ciborium=[{by:'P',t:.24},{by:'E',t:.3},{by:ordinary,t:.98}];
     comm.acts={P:[['receives the Body of Christ and distributes Holy Communion',.1,.9]]};
     if(options.deacon){
@@ -2018,10 +2032,16 @@ function applyGoodFriday(steps,options,initialPos,initialProps){
         ['returns to the chair',.5,.85]
       ]
     };
+    // The empty vessels are taken from the altar once the ciborium has gone.
+    const clearing=(t=.66)=>hasS?[{by:'S',t},{at:[866,152],a:.88,b:.92}]:[];
     purif.props={
       ciborium:[{by:ordinary,t:.1},{at:REPOSE,a:.45,b:.5},{hide:true,t:.5}],
-      ciborium2:[{hide:true,t:.06}],bread:[{hide:true,t:.06}]
+      ...(comm?.props?.ciborium2?{ciborium2:clearing()}:{}),...(options.emhc?{bread:clearing(.73)}:{})
     };
+    if(hasS&&(comm?.props?.ciborium2||options.emhc)){
+      purif.mv.S=[M([[640,152]],.5,.64),M([[850,100]],.77,.87),M([HOME.S],.93,.99)];
+      purif.acts.S=[['takes the empty vessels to the credence',.5,.9]];
+    }
     if(ordinary==='D'){
       purif.mv.P=M([[560,90],CHAIR],0,.2);
       purif.acts.P=[['sits in silence during the reposition',.1,.85]];
