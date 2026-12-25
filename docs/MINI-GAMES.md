@@ -38,7 +38,7 @@ make a standalone mini-game Done.
 | MG17 | Carry the candle | Done | Hold Walk to stay level with the processional cross, hold Shield when a draught blows. Easy, Full speed and No timing. | Implemented (local); R276-R282 |
 | MG18 | Build the nativity scene | Done | Eleven seeded figures: drag or tap each to its place, or keep it for later. Then Christmas night, the Epiphany with the meaning of the three gifts, and free arranging with extra visitors. With or without clues. | [PR #39](https://github.com/jddcef/mass-sim-liturgy/pull/39) (merged); R315-R319 |
 | MG19 | Decorate the Christmas tree | Done | Turn the tree to wind on the lights, hang six of fourteen seeded Bible signs, decorate freely all round, choose the top and the gift that matters, then light it. Signs of the story or Just decorate. | [PR #39](https://github.com/jddcef/mass-sim-liturgy/pull/39) (merged); R315-R319 |
-| MG24 | Parish charades | In progress | Party game for one phone on the forehead: the others explain or act a word, the holder guesses. Eight packs (about 230 cards, each with a hint for whoever explains), one to four teams, 60 or 90 seconds, tilt or buttons. Words seen today come last. More packs and languages remain future work. | R410-R415 |
+| MG24 | Parish charades | In progress | Party game for one phone on the forehead: the others explain or act a word, the holder guesses. Eight packs (about 230 cards, each with a hint for whoever explains), one to four teams, 60 or 90 seconds, tilt or buttons. Words seen today come last. More packs and languages remain future work. | [PR #52](https://github.com/jddcef/mass-sim-liturgy/pull/52); R410-R415 |
 
 ## Proposed practice-room design
 
