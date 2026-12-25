@@ -151,6 +151,11 @@ the light bulb switches **Hints** on and off in the games that have them.
   Saints and the Bible. Play alone, or with up to six people who pass one phone round.
   Every answer comes with a short fact, and every right answer lights a candle. The
   light bulb takes two wrong answers away; tap the clock to switch it off.
+- **Parish charades** (MG24): a party game for one phone. Hold it sideways on your
+  forehead; your friends explain or act the word on it, and you guess before the time is
+  up. Nod the phone down for **Got it** and tilt it up to **Pass**, or use the two
+  buttons. **Auto** starts with easy words and slowly gets
+  harder; or choose one of eight packs. Up to four teams, 60 or 90 seconds.
 
 **Side quests:** one of these games may also be offered in the main game, just before Mass and just
 after it, to suit your role. The altar server can also watch for the Priest's signs during the

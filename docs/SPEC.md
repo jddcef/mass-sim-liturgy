@@ -70,6 +70,7 @@ Classic scripts load in this order and share globals:
 | `mass-game-practice-palm.js` | Mini-game MG21 Fold a palm cross; the shape of the strip comes from `practicePalmShape`. |
 | `mass-game-practice-run.js` | Mini-game MG22 Late for Mass!: a road in pieces that move past the runner, obstacles taken from a pool, and the arrival at church. |
 | `mass-game-practice-trivia.js` | MG23 Did you know?: the quiz for one to six players, its clock and its candle stand. The questions are in `PRACTICE_TRIVIA` in `mass-game-logic.js`. |
+| `mass-game-practice-party.js`, `mass-game-practice-party.css` | MG24 Parish charades: pages, the big card turned to the long side of the phone, tilt (`deviceorientation`) and wake lock. Cards, tilt rules and score are in `mass-game-logic.js`. |
 | `mass-game-ui.js` | Hover tips, search and index card, feedback dialog. |
 | `feedback-config.js` | `FEEDBACK_ENDPOINT` (empty means offline fallback). |
 | `mass-game.js` | Game controller: setup form, phases, questions, the Missal view, scene extras (sacristy, cupboard, doors). |

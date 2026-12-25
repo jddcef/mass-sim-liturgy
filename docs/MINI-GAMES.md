@@ -42,6 +42,7 @@ make a standalone mini-game Done.
 | MG21 | Fold a palm cross | In progress | One strip of palm bends under the finger through the twelve real steps. The player places four folds; without hints, also chooses what comes next. No timer. | R382-R387 |
 | MG22 | Late for Mass! | In progress | A three-lane run from home to the church door against the clock: go round or jump 28 seeded obstacles with a Cape Town flavour, and pick up the coins of the collection envelope. Quicker on the way and from round to round; a crash ends the run. | R390-R395 |
 | MG23 | Did you know? | In progress | A quiz of 58 sourced questions, each with a short fact. One player, or up to six who pass one phone round; every right answer lights a candle. | [PR #53](https://github.com/jddcef/mass-sim-liturgy/pull/53); R400-R405 |
+| MG24 | Parish charades | In progress | Party game for one phone on the forehead: the others explain or act a word, the holder guesses. Auto (easy words first, then slowly harder) or eight packs (about 230 cards, each with a hint for whoever explains), one to four teams, 60 or 90 seconds, tilt or buttons. Words seen today come last. More packs and languages remain future work. | [PR #52](https://github.com/jddcef/mass-sim-liturgy/pull/52); R410-R416 |
 
 ## Proposed practice-room design
 

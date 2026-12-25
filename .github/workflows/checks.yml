@@ -57,6 +57,7 @@ jobs:
           node --check mass-game-practice-palm.js
           node --check mass-game-practice-run.js
           node --check mass-game-practice-trivia.js
+          node --check mass-game-practice-party.js
           node --check mass-game-practice.js
           node --check mass-game-quests.js
           node --check feedback-config.js

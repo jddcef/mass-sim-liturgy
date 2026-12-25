@@ -460,3 +460,13 @@ source in `PRACTICE_TRIVIA`. The paragraphs were read in these editions:
 That the First Eucharistic Prayer names Melchizedek, that St Cecilia is kept on
 22 November and which words of the Mass echo these verses is common knowledge and was
 not looked up again.
+
+MG24 (Parish charades) uses short, playful hints, not definitions. That Good Friday has
+no Mass, but a celebration of the Passion with Communion, follows
+[Paschale Solemnitatis 59 and following](https://www.magisterium.com/docs/07c1c817-f198-4432-9ad0-cd4d270f3252/ref/V.%2059).
+Blessed Benedict Daswa, a school principal from Limpopo, was beatified on 13 September 2015
+([Vatican News](https://www.vaticannews.va/en/africa/news/2020-09/benedict-daswa-died-with-a-prayer-on-his-lips.html));
+St Carlo Acutis was canonised on 7 September 2025
+([PBS](https://www.pbs.org/newshour/world/pope-leo-xiv-canonizes-gods-influencer-carlo-acutis-as-the-first-millennial-saint)).
+Dragons, a burden that grows heavier and the cloth of Veronica belong to legend and
+tradition, and are used as such.

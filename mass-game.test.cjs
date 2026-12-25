@@ -657,6 +657,8 @@ const G=name=>run(name);
   assert.equal(stars(result(perfect).correct,result(perfect).total),3);
   assert.match(place('left',5,size).text,/much longer/);assert.match(place('left',3,size).said,/little shorter/);
   assert.equal(G('PRACTICE_PALM_WHY').options.filter(o=>o.right).length,1);
+}
+
 // MG23: Did you know?
 {
   const bank=G('PRACTICE_TRIVIA'),topics=G('PRACTICE_TRIVIA_TOPICS'),create=G('practiceTriviaRound'),turns=G('practiceTriviaTurns'),seenList=G('practiceTriviaSeen'),result=G('practiceTriviaResult');
@@ -695,6 +697,57 @@ const G=name=>run(name);
   assert.equal(result(three,three.map(q=>({choice:q.a})),3).title,'It is a draw!');
   assert.equal(result(three,three.map(q=>({choice:q.player?q.a:''})),3).title,'Blue and Green win!');
   assert.equal(result(three,three.map(()=>({choice:''})),3).title,'Nobody scored this time');
+}
+
+// MG24: Parish charades
+{
+  const packs=G('PRACTICE_PARTY_PACKS'),draw=G('practicePartyDraw'),pose=G('practicePartyPose'),tilt=G('practicePartyTilt'),raised=G('practicePartyRaised'),score=G('practicePartyScore'),icons=G('GameIcons').PATHS;
+  const plain=t=>t.normalize('NFD').toLowerCase().replace(/[^a-z ]/g,'');
+  for(const p of packs){
+    assert.ok(icons[p.icon]&&p.about&&p.cards.length>=30,p.id);
+    assert.equal(new Set(p.cards.map(c=>c[0])).size,p.cards.length,p.id+' has every word once');
+    for(const [word,hint] of p.cards){
+      assert.ok(word.length<=36&&hint&&hint.length<=70,word);
+      // Whoever explains may not say the word, so the hint does not either.
+      if(!p.act)for(const part of plain(word).split(' '))if(part.length>3&&!['with','after'].includes(part))
+        assert.ok(!plain(hint).split(' ').includes(part),word+' is not in its own hint');
+    }
+  }
+  const act=packs.find(p=>p.act);
+  assert.ok(!act.cards.some(([w])=>/consecrat|elevat|communion|confess|baptis|crucif|bless|host|chalice|priest/i.test(w)),'nothing sacred is acted');
+  assert.ok(!packs.find(p=>p.id==='mix').cards.some(c=>act.cards.includes(c)));
+  same(draw('bible',new Set(),1),draw('bible',new Set(),1));
+  const first=draw('bible',new Set(),1).slice(0,10).map(c=>c.word),rest=draw('bible',new Set(first),2);
+  same(rest.slice(-10).map(c=>c.word).sort(),[...first].sort(),'words already seen come last');
+  assert.throws(()=>draw('bogus',new Set(),1),/Unknown/);
+  // Auto: easy words first, slowly harder in a turn and from round to round, and no word twice.
+  const level=G('practicePartyLevel'),mix=packs.find(p=>p.id==='mix').cards.map(c=>c[0]),mean=l=>l.reduce((s,c)=>s+level(c.word),0)/l.length;
+  assert.equal(packs[0].id,'auto');
+  for(const w of [...G('PRACTICE_PARTY_EASY'),...G('PRACTICE_PARTY_HARD')])assert.ok(mix.includes(w),w+' is a card');
+  assert.ok(!G('PRACTICE_PARTY_EASY').some(w=>G('PRACTICE_PARTY_HARD').includes(w)));
+  const starts=[],later=[],rounds=[0,2,4,6].map(()=>[]);
+  for(let seed=0;seed<40;seed++){
+    const d=draw('auto',new Set(),seed);same(d.map(c=>c.word).sort(),[...mix].sort());
+    assert.equal(level(d[0].word),1);starts.push(...d.slice(0,4));later.push(...d.slice(10,16));
+    rounds.forEach((r,i)=>r.push(...draw('auto',new Set(),seed,i*2).slice(0,8)));
+  }
+  assert.ok(mean(starts)<1.25&&mean(later)>1.5&&mean(later)<2.1);
+  rounds.reduce((a,r)=>{assert.ok(mean(r)>a+.1,'harder every round');return mean(r);},0);
+  const known=new Set(draw('auto',new Set(),3).slice(0,150).map(c=>c.word));
+  assert.ok(draw('auto',known,4).slice(0,mix.length-150).every(c=>!known.has(c.word)),'new words before words already seen');
+  // A phone lying on the table, standing upright, and held sideways on the forehead.
+  const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-9,a+' is '+b);
+  near(pose(0,0).face,1);near(pose(180,0).face,-1);near(pose(90,0).face,0);near(pose(90,0).side,0);
+  near(pose(0,-90).side,1);near(pose(0,90).side,-1);
+  assert.ok(raised(pose(0,-85))&&raised(pose(0,88))&&!raised(pose(90,0))&&!raised(pose(10,-45)));
+  // Each nod counts once, and only after the phone has been upright.
+  let ready=false;const marks=[];
+  for(const face of [.9,.1,-.5,-.7,-.9,-.7,-.5,-.65,-.2,0,.5,.7,.9,.1]){const t=tilt(ready,{side:1,face});ready=t.ready;if(t.mark)marks.push(t.mark);}
+  same(marks,['got','pass']);
+  const s=score([{team:0,got:4},{team:1,got:9},{team:0,got:5}],2,60);
+  same([s.totals,s.even,s.leaders,s.best,s.correct,s.total],[[9,9],false,[0,1],9,8,8]);
+  assert.ok(score([{team:0,got:4},{team:1,got:9}],2,60).even);assert.ok(!score([{team:0,got:1}],3,60).even);
+  same([score([{team:0,got:3}],1,90).correct,score([{team:0,got:3}],1,90).total],[3,12]);
 }
 
 // MG04, MG05, MG08, MG13 and expanded practice metadata
