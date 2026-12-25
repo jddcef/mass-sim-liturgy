@@ -141,15 +141,22 @@ const PracticeRoom=(()=>{
     byId('practiceHelp').before(b);
   }
   // A game with a clock (`clock:true`, or a choice of pace) shows its scene and waits for the first tap. That tap
-  // only starts the clock: the game does not get it. The pace can be changed here, and after starting over.
+  // only starts the clock: the game does not get it. A tap on a pace starts at that pace.
   function getReady(me){
     me.waiting=me.paused=true;
     const box=node('div','');box.id='practiceReady';
-    const go=button('',()=>{me.waiting=me.paused=false;box.remove();if(byId('practiceSheet').hidden)byId('practiceTask').focus({preventScroll:true});},'practiceGo');
+    const begin=()=>{if(!me.waiting)return;me.waiting=me.paused=false;box.remove();byId('practiceTask').focus({preventScroll:true});};
+    const go=button('',begin,'practiceGo');
+    // Anywhere below the top bar, also when the finger slides a little, which a phone does not count as a click.
+    // The click that a phone sends after the touch must not reach the buttons underneath.
+    const onPace=event=>event.target.closest('.practiceSegments button');
+    box.addEventListener('pointerup',event=>{if(!onPace(event))begin();});
+    box.addEventListener('touchend',event=>{if(!onPace(event)&&event.cancelable)event.preventDefault();});
     go.append(node('span','Tap to start'));box.append(go);
     const low=node('div','','practiceReadyLow'),pace=questionsOf(me.game).find(q=>q.pace);
     if(pace)low.append(segments(me,pace,value=>{
-      start(me.id,false,{[pace.key]:value});byId('practiceReady')?.querySelector('[data-option="'+value+'"]')?.focus({preventScroll:true});
+      if(value!==me.chosen[pace.key])start(me.id,false,{[pace.key]:value});
+      byId('practiceReady')?.querySelector('.practiceGo').click();
     }));
     if(me.game.caution)low.append(node('p',me.game.caution));
     box.append(low);byId('practiceDock').after(box);go.focus({preventScroll:true});
