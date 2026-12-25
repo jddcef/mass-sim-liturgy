@@ -14,7 +14,7 @@ Object.assign(PracticeGames,(()=>{
 
   const palm={
     hints:true,
-    how:['Take the leaf with your finger and pull it over. It bends as you drag.','Where you see a mark, move it first: that is where the leaf will fold.','Hints show each step. Switch them off, and you say what comes next.'],
+    how:['Take the leaf with your finger and pull it over. It bends as you drag.','Where you see a mark, move it first. Then tap \u201CFold here\u201D, or drag the leaf over.','Hints show each step. Switch them off, and you say what comes next.'],
     note:'This is one common way to fold a palm cross. Your parish may have its own. Try it afterwards with a real strip of palm, or of paper.',
     start(c){
       const S=c.S,V=S.V,size={...PRACTICE_PALM.best},motion={wrap:0,loose:1,back:0},marks=[];
@@ -80,7 +80,8 @@ Object.assign(PracticeGames,(()=>{
       // ---------- the mark where the leaf will fold ----------
       const amber=S.ownMat({color:'#ff9d1e'}),mark=S.group(),bar=S.group(mark);
       S.box(bar,W*2.1,W*.13,W*.05,amber);for(const x of [-1,1])S.ball(bar,W*.3,amber,x*W*1.25,0,0);mark.visible=false;
-      const beside=S.group(mark);S.spot(beside,'Fold here',null,{kind:'tag',alone:true});
+      const beside=S.group(mark);
+      const here=S.spot(beside,'Fold here',()=>{if(pulled)pulled=false;else run();},{kind:'place glow',alone:true}).el;let pulled=false;
       const zone=S.part(S.scene,new THREE.PlaneGeometry(W*1.5,W*1.5),S.ownMat({color:'#3ce882',transparent:true,opacity:.42,depthWrite:false}),0,0,0);zone.visible=false;
       // The place of the mark in the picture as the player sees it, in widths from the middle of the cross.
       function markAt(key,value){
@@ -93,7 +94,7 @@ Object.assign(PracticeGames,(()=>{
         mark.visible=on;zone.visible=on&&hints()&&key!=='left';
         if(!on)return;
         const [x,y]=markAt(key,size[key]);mark.position.set(x*W,y*W,.3*W);
-        if(key==='height'||key==='head')beside.position.set(W*(key==='head'?-4:4.6),0,0);else beside.position.set(0,W*2.1,0);
+        if(key==='height'||key==='head')beside.position.set(W*(key==='head'?-4.6:5.4),0,0);else beside.position.set(0,W*2.7,0);
         bar.rotation.z=key==='head'?-Math.PI/4:key==='height'?0:Math.PI/2;
         if(zone.visible){
           const [zx,zy]=markAt(key,practicePalmBest(key,size)),wide=key==='height'?1.6*2:1.5;
@@ -230,8 +231,8 @@ Object.assign(PracticeGames,(()=>{
       const flat=new THREE.Plane(new THREE.Vector3(0,0,1),0);
       other.holder.visible=true;motion.wrap0=0;
       draw();bend();begin();look(1);
-      return {
-        down(x,y){
+      const play={
+        down(x,y,onMark){
           if(stage==='ask'){c.say('Choose what comes next.','hint');return true;}
           if(stage!=='do'||busy||auto)return true;
           press={x,y,from:at,moved:false};
@@ -239,7 +240,7 @@ Object.assign(PracticeGames,(()=>{
           if(key&&at<.02){
             const p=S.onPlane(x,y,flat),[mx,my]=markAt(key,size[key]);
             const far=p?Math.hypot(p.x/W-mx,p.y/W-my):99;
-            if(far<2.1)press.mark={value:size[key],x:p.x/W,y:p.y/W};
+            if(p&&(onMark||far<2.1))press.mark={value:size[key],x:p.x/W,y:p.y/W};
           }
           return true;
         },
@@ -288,6 +289,14 @@ Object.assign(PracticeGames,(()=>{
           if(dirty){dirty=false;draw();}
         }
       };
+      // A tap on the words folds the leaf there. Dragging them moves the mark, like dragging the mark itself.
+      const spots=here.parentNode,point=event=>{const r=spots.getBoundingClientRect();return [event.clientX-r.left,event.clientY-r.top];};
+      let held=null;here.style.touchAction='none';
+      here.onpointerdown=event=>{if(held!==null)return;held=event.pointerId;pulled=false;try{here.setPointerCapture(held);}catch{}play.down(...point(event),true);};
+      here.onpointermove=event=>{if(event.pointerId!==held)return;play.move(...point(event));if(press?.moved)pulled=true;};
+      here.onpointerup=event=>{if(event.pointerId!==held)return;held=null;play.up();};
+      here.onpointercancel=here.onlostpointercapture=event=>{if(event.pointerId!==held)return;held=null;play.cancel();};
+      return play;
     }
   };
   return {MG21:palm};
