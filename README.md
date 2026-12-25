@@ -83,7 +83,7 @@ universal requirements.
 ### Practice room
 
 Choose **Mini-games** at the top of setup (in every menu layout), or directly
-in the simulator header, for twenty-one optional 3D games. Each one fills the whole
+in the simulator header, for twenty-five optional games, nearly all in 3D. Each one fills the whole
 screen: one line at the top says what to do, and large buttons sit under your
 thumbs at the bottom (or on the right when a phone is held sideways). A game
 that has nothing to ask opens at once; the others first ask for their choices. A game
@@ -156,6 +156,10 @@ the light bulb switches **Hints** on and off in the games that have them.
   up. Nod the phone down for **Got it** and tilt it up to **Pass**, or use the two
   buttons. **Auto** starts with easy words and slowly gets
   harder; or choose one of eight packs. Up to four teams, 60 or 90 seconds.
+- **Dress the altar servers** (MG25): look at each server from top to bottom and put right
+  what is not: pull the alb on and turn it straight, tuck in a collar, pull down a sleeve,
+  tie back long hair, tie the cincture step by step and lift a hem that is too long. The group
+  is ready when everyone is. Without hints, you find the faults and say how the cincture goes on.
 
 **Side quests:** one of these games may also be offered in the main game, just before Mass and just
 after it, to suit your role. The altar server can also watch for the Priest's signs during the

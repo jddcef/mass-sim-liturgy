@@ -71,6 +71,7 @@ Classic scripts load in this order and share globals:
 | `mass-game-practice-run.js` | Mini-game MG22 Late for Mass!: a road in pieces that move past the runner, obstacles taken from a pool, and the arrival at church. |
 | `mass-game-practice-trivia.js` | MG23 Did you know?: the quiz for one to six players, its clock and its candle stand. The questions are in `PRACTICE_TRIVIA` in `mass-game-logic.js`. |
 | `mass-game-practice-party.js`, `mass-game-practice-party.css` | MG24 Parish charades: pages, the big card turned to the long side of the phone, tilt (`deviceorientation`) and wake lock. Cards, tilt rules and score are in `mass-game-logic.js`. |
+| `mass-game-practice-dress.js` | Mini-game MG25 Dress the altar servers: the figures' own alb moved point by point (`warp`), the cincture from `practiceDressCord`, and locks of hair. |
 | `mass-game-ui.js` | Hover tips, search and index card, feedback dialog. |
 | `feedback-config.js` | `FEEDBACK_ENDPOINT` (empty means offline fallback). |
 | `mass-game.js` | Game controller: setup form, phases, questions, the Missal view, scene extras (sacristy, cupboard, doors). |
@@ -273,6 +274,10 @@ one with a hint, and the result is a scoreboard (`result.board`): no stars are r
 because they belong to one player. The 30-second clock starts after a tap, stops while the
 answer is explained, and can be switched off. Each question keeps its source (`ref`), shown only with
 "Show sources" (PR #46).
+MG25 gives a point for each server looked over well, one for calling the group ready only when it is, for each measure that is right without
+going past it (level tassels, straight alb, snug cincture, knot at the side, length of the hem)
+and, with hints off, for each step of tying chosen at the first try. The hem waits for the
+cincture, and everything waits for the alb.
 MG09-MG12, MG14, MG16, MG17 and MG20 have Easy (default), Full speed and No timing modes;
 the pace does not cap stars. Games add no animation loops of their own and pause while a card is open.
 Finishing always counts as completion; performance

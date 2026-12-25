@@ -750,6 +750,63 @@ const G=name=>run(name);
   same([score([{team:0,got:3}],1,90).correct,score([{team:0,got:3}],1,90).total],[3,12]);
 }
 
+// MG25: dressing the altar servers
+{
+  const faults=G('PRACTICE_DRESS_FAULTS'),places=G('PRACTICE_DRESS_PLACES').map(p=>p[0]),tie=G('PRACTICE_DRESS_TIE'),measure=G('PRACTICE_DRESS_MEASURE');
+  const round=G('practiceDressRound'),judge=G('practiceDressJudge'),at=G('practiceDressAt'),choices=G('practiceDressChoices'),result=G('practiceDressResult');
+  for(const [id,f] of Object.entries(faults))assert.ok(places.includes(f.place)&&f.name&&f.why&&f.steps.length,id);
+  same(tie.map(s=>s.id),['middle','fold','round','thread','snug','side']);same(faults.tie.steps,tie.map(s=>s.id));
+  const seen=new Set();
+  for(let seed=0;seed<60;seed++){
+    const list=round(seed);same(list,round(seed));assert.equal(list.length,4);
+    assert.equal(new Set(list.map(s=>s.name)).size,4);
+    assert.ok(list[3].faults.includes('alb'),'the server beside the clothes stand still has to dress');
+    assert.equal(list.filter(s=>s.faults.includes('alb')).length,1);
+    assert.equal(list.filter(s=>!s.faults.length).length,1,'one server is ready already');
+    assert.equal(list.filter(s=>s.faults.includes('hair')).length,1,'loose long hair in every round');
+    assert.equal(list.filter(s=>s.faults.includes('tie')).length,2,'the cincture is tied twice, so that it is learned');
+    for(const s of list){
+      s.faults.forEach(f=>seen.add(f));if(s.faults.includes('hair'))assert.ok(s.long);
+      // Whatever is wrong starts clearly wrong, and everything can be put right in some order.
+      for(const f of s.faults)for(const step of faults[f].steps)if(measure[step])assert.equal(judge(step,step==='snug'?.3:s.start[step]).right,false,f+' '+step);
+      const left=[...s.faults];let guard=20;
+      while(left.length&&guard--){const now=places.map(p=>at(left,p).fault).find(Boolean);assert.ok(now,left.join());left.splice(left.indexOf(now),1);}
+      assert.equal(left.length,0);
+    }
+  }
+  assert.equal(seen.size,Object.keys(faults).length,'every fault comes up');
+  same(at(['alb','tie'],'cincture'),{wait:'First the alb.'});same(at(['loose','long'],'hem'),{wait:'First the cincture, then the hem.'});
+  same(at(['long'],'hem'),{fault:'long'});same(at(['long'],'neck'),{});
+  for(const [id,m] of Object.entries(measure)){
+    const [low,high]=m.right;assert.ok(m.range[0]<low&&high<m.range[1]);
+    same([judge(id,m.range[0]).at,judge(id,(low+high)/2).at,judge(id,m.range[1]).at],[-1,0,1],id);
+  }
+  for(const s of tie){const c=choices(s.id,7);assert.equal(new Set(c).size,3);assert.ok(c.includes(s.id));}
+  same([result([{correct:true},{correct:false,text:'x'}]).correct,result([{correct:true},{correct:false,text:'x'}]).total],[1,2]);
+
+  // The cord keeps its length and never jumps, from the hand to the finished knot.
+  const cord=G('practiceDressCord'),waist=.15,shape={y:1.02,half:1.75,hold:[-.3,1.69,.33],waist:()=>waist,robe:(a,y)=>waist+(1.02-y)*.09};
+  const length=l=>l.slice(1).reduce((sum,p,i)=>sum+Math.hypot(...p.map((v,j)=>v-l[i][j])),0);
+  const state={off:.12,fold:0,at:0,round:0,thread:0,snug:.3,side:0};let last=null;
+  for(const [key,to] of [['off',.02],['fold',1],['at',1],['round',1],['thread',1],['snug',1],['side',.62]]){
+    const from=state[key];
+    for(let i=0;i<=60;i++){
+      state[key]=from+(to-from)*i/60;const lines=cord(state,shape);
+      lines.forEach((line,k)=>{
+        assert.ok(line.flat().every(Number.isFinite));assert.ok(line.every(p=>p[1]>0),'nothing below the floor');
+        assert.ok(Math.abs(length(line)/(1.75+(k?1:-1)*state.off)-1)<.06,key+' '+i+' '+length(line));
+        if(last)line.forEach((p,n)=>assert.ok(Math.hypot(...p.map((v,j)=>v-last[k][n][j]))<.16,key+' '+i+' moves smoothly'));
+      });
+      last=lines;
+    }
+  }
+  // At the end both tassels hang at the side, level and well above the shoes.
+  const ends=last.map(l=>l[l.length-1]);
+  assert.ok(ends.every(p=>p[0]>.05&&p[1]>.25&&p[1]<.8),JSON.stringify(ends));assert.ok(Math.abs(ends[0][1]-ends[1][1])<.08);
+  // Round the body, not through it.
+  for(const line of last)for(const p of line)if(Math.abs(p[1]-1.02)<.02)assert.ok(Math.hypot(p[0],p[2])>waist);
+}
+
 // MG04, MG05, MG08, MG13 and expanded practice metadata
 {
   const games=G('PRACTICE_GAMES'),meta=G('PRACTICE_GAME_META'),icons=G('GameIcons').PATHS;
