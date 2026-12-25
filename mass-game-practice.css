@@ -15,8 +15,17 @@
 #practiceBar { display:flex; align-items:center; gap:8px; width:100%; }
 #practiceBar button { pointer-events:auto; min-width:44px; min-height:44px; border-radius:22px; border:1px solid #a1824e; background:#fffaf0; color:#2b2116; font-weight:700; padding:0 14px; box-shadow:0 1px 5px #0003; }
 #practiceHelp, #practiceClose { padding:0 !important; }
+/* The light bulb: lit, with a green dot, while the hints are on. */
+#practiceBar #practiceHints { position:relative; display:flex; flex:none; flex-direction:column; align-items:center; justify-content:center; width:48px; height:48px; padding:0; border-radius:50%; }
+#practiceHints svg { display:block; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+#practiceHints span { font-size:.62rem; line-height:1; }
+#practiceHints::after { content:''; position:absolute; top:1px; right:1px; width:11px; height:11px; border-radius:50%; border:2px solid #fffaf0; background:#8d8577; }
+#practiceHints[aria-pressed=true] { background:#fff0b8; border-color:#b07a12; }
+#practiceHints[aria-pressed=true] .glass { fill:#ffcf33; }
+#practiceHints[aria-pressed=true]::after { background:#2f8a50; }
+#practiceRoom #practiceChoices button.wide { grid-column:1/-1; }
 #practiceTitle { flex:1; min-width:0; text-align:center; font-size:1rem; line-height:1.2; padding:6px 4px; }
-#practiceRoom:not([data-sheet=hub]) #practiceTitle { visibility:hidden; }
+#practiceRoom:not([data-sheet=hub]) #practiceTitle { visibility:hidden; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 #practiceProgress { display:flex; gap:4px; width:min(520px,100%); }
 #practiceProgress i { flex:1; height:6px; border-radius:3px; background:#fffaf0b0; box-shadow:0 0 0 1px #5a472a55; }
 #practiceProgress i.done { background:#2f8a50; }
@@ -30,6 +39,9 @@
 .practiceSpot { position:absolute; left:0; top:0; white-space:nowrap; will-change:transform; }
 #practiceRoom .practiceSpot.place { pointer-events:auto; min-height:32px; padding:4px 11px; border-radius:16px; border:1px solid #8b6f3f; background:#fffaf0f0; font-size:.85rem; font-weight:700; line-height:1.1; box-shadow:0 1px 4px #0004; }
 .practiceSpot.place::after { content:''; position:absolute; inset:-7px -3px; }
+/* Small labels for a crowded scene. The area for the finger stays as large as that of the others. */
+#practiceRoom .practiceSpot.place.small { min-height:22px; padding:2px 7px; border-radius:11px; font-size:.74rem; }
+.practiceSpot.place.small::after { inset:-12px -8px; }
 .practiceSpot.place.right { background:#d6f3dd !important; border-color:#2f8a50 !important; }
 .practiceSpot.place.wrong { background:#ffdcd3 !important; border-color:#b9422c !important; }
 .practiceSpot.place.glow, .practiceSpot.place.chosen { background:#ffe58f !important; border-color:#b07a12 !important; }
