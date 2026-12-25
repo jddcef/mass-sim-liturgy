@@ -9,7 +9,7 @@ const PracticeGames=(()=>{
   const CALM_NOTE='A game for coordination only. Never copy it with a real flame, hot charcoal or sacred vessels.';
   const scenarioOption=(ids,value)=>({label:'Which Mass?',value,
     values:[['weekday','Weekday'],['sunday','Sunday'],['incense','Sunday with incense and Deacon'],['lector','Sunday with a lector in the procession']].filter(([id])=>ids.includes(id))});
-  const paceOption=(value='slow')=>({label:'Pace',value,values:[['slow','Easy'],['standard','Full speed'],['assisted','No timing']]});
+  const paceOption=(value='slow')=>({pace:true,label:'Pace',value,values:[['slow','Easy'],['standard','Full speed'],['assisted','No timing']]});
   const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
   // A name in the middle of a sentence: small letters, except in the names of books and of the Easter candle.
   const inline=s=>/^The /.test(s)?inline(s.slice(4)):/^(Roman|Book|Easter|Lectionary|Missal)/.test(s)?s:s.charAt(0).toLowerCase()+s.slice(1);
@@ -622,7 +622,7 @@ const PracticeGames=(()=>{
   // ---------- MG10: Swing the thurible ----------
   const thurible={
     how:['A ring closes on the left, in the centre or on the right.','When it turns green, swing that way: tap the ring, swipe, or use the buttons.','Eight swings. A steady rhythm scores best.'],
-    note:CALM_NOTE+' It is not a guide to how incense is used at Mass.',option:paceOption(),
+    caution:CALM_NOTE,note:CALM_NOTE+' It is not a guide to how incense is used at Mass.',option:paceOption(),
     start(c){
       const S=c.S,dirs=['left','centre','right'],hard=c.option==='standard',still=c.option==='assisted';
       let hand=practiceHandsOn('MG10',c.option,c.seed);
@@ -706,7 +706,7 @@ const PracticeGames=(()=>{
   // ---------- MG11: Light the candles ----------
   const candles={
     how:['Drag anywhere to move the flame.','Keep the flame on the wick until the ring is full.','The breeze pushes the flame, so steer against it. If wax hides the wick, trim it first.'],
-    note:CALM_NOTE+' The order here runs from easy to hard. It is not a rule for lighting the candles at church.',option:paceOption(),
+    caution:CALM_NOTE,note:CALM_NOTE+' The order here runs from easy to hard. It is not a rule for lighting the candles at church.',option:paceOption(),
     start(c){
       const S=c.S,still=c.option==='assisted';
       let hand=practiceHandsOn('MG11',c.option,c.seed),aim={x:hand.x,y:hand.y},drag=null,windAt=0,over=false;
@@ -801,7 +801,7 @@ const PracticeGames=(()=>{
   // ---------- MG12: Light the charcoal ----------
   const charcoal={
     how:['Press and hold: the coal glows brighter and the marker climbs.','Let go when the marker is in the green.','Light all three coals.'],
-    note:CALM_NOTE,option:paceOption(),
+    caution:CALM_NOTE,note:CALM_NOTE,option:paceOption(),
     start(c){
       const S=c.S,still=c.option==='assisted';
       let hand=practiceHandsOn('MG12',c.option,c.seed),over=false;

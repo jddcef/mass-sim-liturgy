@@ -273,7 +273,7 @@ Object.assign(PracticeGames,(()=>{
   // ---------- MG17: Carry the candle ----------
   const candle={
     how:['You carry the candle on the left of the cross. Hold \u201CWalk\u201D to walk, and let go to slow down.','Stay on the green carpet, level with the cross.','When a draught blows, hold \u201CShield\u201D to cup your hand round the flame.'],
-    note:CALM_NOTE+' In the procession the cross goes between two lighted candles (GIRM 120b).',
+    caution:CALM_NOTE,note:CALM_NOTE+' In the procession the cross goes between two lighted candles (GIRM 120b).',
     option:paceOption(),
     start(c){
       const S=c.S,V=S.V,still=c.option==='assisted';
