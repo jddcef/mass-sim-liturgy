@@ -1689,13 +1689,13 @@ const PRACTICE_GAMES=[
   ['MG01','Know your church'],['MG02','Sacristy scramble'],['MG03','Line up the procession'],
   ['MG04','What comes next?'],['MG05','Book-marker challenge'],['MG06','M.C. spot-check'],
   ['MG07','Route rehearsal'],['MG08','Pack away properly'],['MG09','Sound desk'],
-  ['MG10','Swing the thurible'],['MG11','Light the candle'],['MG12','Light the charcoal for the thurible'],
+  ['MG10','Swing the thurible'],['MG11','Light the candles'],['MG12','Light the charcoal for the thurible'],
   ['MG13','At the altar'],['MG14','Ring the tower bells'],['MG15','Colour of the day'],
   ['MG16','Ring the altar bell'],['MG17','Carry the candle'],
   ['MG18','Build the nativity scene'],['MG19','Decorate the Christmas tree'],
   ['MG20','Watch the Priest'],['MG21','Fold a palm cross'],
   ['MG22','Late for Mass!'],['MG23','Did you know?'],['MG24','Parish charades'],
-  ['MG25','Dress the altar servers']
+  ['MG25','Dress the altar servers'],['MG27','Candles and brass']
 ];
 const PRACTICE_GAME_META={
   MG01:{id:'MG01',category:'orientation',categoryLabel:'Church & Order',icon:'church',modeLabel:'Explore',tagline:'Fly around the church and find what you are asked for.'},
@@ -1708,7 +1708,7 @@ const PRACTICE_GAME_META={
   MG08:{id:'MG08',category:'preparation',categoryLabel:'Preparation & Care',icon:'chalice',modeLabel:'Decide',tagline:'After Mass: do it, skip it, or never do it?'},
   MG09:{id:'MG09',category:'sound',categoryLabel:'Bells & Music',icon:'screen',modeLabel:'Get ready',tagline:'Open the right microphone, music and slide in time.'},
   MG10:{id:'MG10',category:'handson',categoryLabel:'Virtual Coordination',icon:'thurible',modeLabel:'Rhythm',tagline:'Swing the thurible as each ring closes.'},
-  MG11:{id:'MG11',category:'handson',categoryLabel:'Virtual Coordination',icon:'candle',modeLabel:'Steady hand',tagline:'Carry the flame to the wick against the breeze.'},
+  MG11:{id:'MG11',category:'handson',categoryLabel:'Virtual Coordination',icon:'candle',modeLabel:'Steady hand',tagline:'Matches, a taper, even a blow torch: pick a lighter and mind the wax!'},
   MG12:{id:'MG12',category:'handson',categoryLabel:'Virtual Coordination',icon:'lamp',modeLabel:'Hold & release',tagline:'Hold to make the coal glow. Let go in the green.'},
   MG13:{id:'MG13',category:'handson',categoryLabel:'Virtual Coordination',icon:'altar',modeLabel:'First person',tagline:'Prepare the altar and break the Host, through the Priest\u2019s eyes.'},
   MG14:{id:'MG14',category:'sound',categoryLabel:'Bells & Music',icon:'bell',modeLabel:'Music',tagline:'Pull the ropes in time and play a tune on the bells.'},
@@ -1722,33 +1722,73 @@ const PRACTICE_GAME_META={
   MG22:{id:'MG22',category:'orientation',categoryLabel:'Church & Order',icon:'timer',modeLabel:'Run and jump',tagline:'You overslept! Dodge, jump and get to church on time.'},
   MG23:{id:'MG23',category:'together',categoryLabel:'With Friends',icon:'choices',modeLabel:'Quiz',tagline:'Play alone, or pass one phone round. Every answer teaches you something.'},
   MG24:{id:'MG24',category:'together',categoryLabel:'With Friends',icon:'person',modeLabel:'Party game',tagline:'Hold up the phone and guess the word that your friends explain or act.'},
-  MG25:{id:'MG25',category:'preparation',categoryLabel:'Preparation & Care',icon:'vestment',modeLabel:'Dress up',tagline:'Tie the cincture, straighten the albs and check the whole group.'}
+  MG25:{id:'MG25',category:'preparation',categoryLabel:'Preparation & Care',icon:'vestment',modeLabel:'Dress up',tagline:'Tie the cincture, straighten the albs and check the whole group.'},
+  MG27:{id:'MG27',category:'preparation',categoryLabel:'Preparation & Care',icon:'candle',modeLabel:'Trim & polish',tagline:'Trim the old wax, then rub the candlestick until you see the window in it.'}
 };
-function practiceHandsOn(id,mode,seed){
-  if(!['MG10','MG11','MG12'].includes(id)||!['standard','slow','assisted'].includes(mode))
+// ---------- levels ----------
+// One settings object for each level of a game; the first is the game as it opens. `note` says what is new, `timed`
+// is added to it when the game has a clock, and `hints:false` starts that level without hints. The rest is read by the
+// game itself. MG24 grows harder by itself and has none.
+const PRACTICE_LEVELS={
+  MG01:[{},{note:'Every place in the sanctuary',count:8},{note:'Every place, and only its description to go by',count:8,hints:false}],
+  MG02:[{},{},{note:'The places have no names',blind:true},{note:'The places have no names',blind:true}],
+  MG03:[{},{note:'No hints',bare:true},{note:'No hints',bare:true}],
+  MG04:[{},{note:'Eight questions',next:5,order:3,near:7},{note:'Ten questions, with closer answers',next:6,order:4,near:4}],
+  MG05:[{},{note:'Five ribbons',ribbons:5},{note:'Six ribbons',ribbons:6}],
+  MG06:[{},{note:'Eight scenes, and more that can be missing',scenes:8,more:true},{note:'Ten scenes and no hints',scenes:10,more:true,bare:true}],
+  MG07:[{},{note:'Eight errands, always with something in the way',count:8,blocks:1},{note:'Two things in the way each time',count:8,blocks:2}],
+  MG08:[{},{note:'Twelve jobs',jobs:12},{note:'Every job there is',jobs:15}],
+  MG09:[{},{note:'Ten moments',count:10,quick:1.25,timed:'less time for each'},{note:'Twelve moments, and two microphones squeal',count:12,quick:1.5,timed:'even less time'}],
+  MG10:[{},{note:'Ten swings',swings:10,pace:1.15,timed:'a quicker rhythm'},{note:'Twelve swings',swings:12,pace:1.3,timed:'quicker again'},{note:'Fourteen swings',swings:14,pace:1.45,timed:'the quickest rhythm'}],
+  MG11:[{},{note:'Five candles, any lighter',candles:'five',breeze:1.35,timed:'more breeze'},{note:'Only a box with ten matches',candles:'four',lighters:['match'],box:10,breeze:1.35},
+    {note:'Four candles, each with a different lighter',candles:'four',once:true,breeze:1.5,timed:'a strong breeze'},{note:'Only the blow torch is left!',candles:'close',lighters:['torch']}],
+  MG12:[{},{note:'Four coals',coals:4,pace:1.15,band:.85,timed:'a smaller green zone'},{note:'Five coals',coals:5,pace:1.3,band:.7,timed:'a very small green zone'}],
+  MG13:[{},{note:'From memory: nobody tells you what comes next',memory:true},{note:'From memory, and nothing has its name on it',memory:true,blind:true}],
+  MG14:[{},{timed:'a little quicker',quick:1.04},{timed:'a little quicker',quick:1.08},{timed:'quicker',quick:1.12},{timed:'quicker',quick:1.16},{timed:'the quickest',quick:1.2}],
+  MG15:[{},{note:'Ten days, with feasts you have not seen yet',count:10,more:true},{note:'Twelve days',count:12,more:true}],
+  MG16:[{},{note:'Only his words and movements to go by',quiet:true,quick:1.1,timed:'he moves on a little sooner'},{note:'Only his words and movements to go by',quiet:true,quick:1.2,timed:'he moves on sooner'}],
+  MG17:[{},{note:'More draughts',draughts:4,pace:1.1,zone:.88,timed:'a quicker walk'},{note:'Five draughts',draughts:5,pace:1.2,zone:.78,timed:'the quickest walk'}],
+  MG18:[{},{note:'From memory: the places have no names',hints:false,blind:true},{note:'From memory, and the places do not even show',hints:false,blind:true,hidden:true}],
+  MG19:[{},{note:'Eight signs, new ones first',count:8},{note:'Ten signs, with four to choose from',count:10,choices:4}],
+  MG20:[{},{note:'More signs from the Priest',signs:1,window:.8,timed:'and they are shorter'},{note:'A sign at almost every moment',signs:2,window:.65,timed:'and they are very short'}],
+  MG21:[{},{note:'From memory: no finger shows the way',hints:false},{note:'From memory, and every fold has to be exact',hints:false,strict:.6}],
+  MG22:[{},{note:'Quicker, with new things on the road'},...Array.from({length:6},()=>({note:'Quicker again'}))],
+  MG23:[{},{note:'New questions',seconds:20,timed:'20 seconds each'},{note:'New questions',seconds:12,timed:'12 seconds each'}],
+  MG25:[{},{note:'No hints, and nobody is ready yet',hints:false,busy:true},{note:'No hints, and five servers to dress',hints:false,busy:true,servers:5}],
+  MG27:[{},{note:'The little saw, for a thick rim of wax',candle:'altar',stick:'knop',saw:true,drips:7},{note:'A pair of candlesticks, and more old wax',candle:'altar',stick:'tall',saw:true,drips:9,units:2,soil:1.3},
+    {note:'The Easter Candle and its tall stand, without hints',candle:'easter',stick:'easter',saw:true,drips:11,soil:1.6,hints:false}]
+};
+// What a game asks about first (which Mass, whose book, which tune) changes by itself from level to level.
+const PRACTICE_TURNS={
+  MG02:['sunday','lector','incense','weekday'],MG03:['sunday','lector','incense'],MG04:['sunday','incense','weekday'],
+  MG05:['P','D','PEW','P_WEEKDAY'],MG08:['sunday','incense','weekday'],
+  MG14:['angelus','call','joyful','praise','faithful','silent'],MG16:['ii','iii']
+};
+// Things not met yet on this visit come first.
+const unmetFirst=(list,met,key='id')=>[...list.filter(x=>!met.includes(x[key])),...list.filter(x=>met.includes(x[key]))];
+// `rules`: MG10 {swings, pace}, MG12 {coals, band, pace}.
+function practiceHandsOn(id,mode,seed,rules={}){
+  if(!['MG10','MG12'].includes(id)||!['standard','slow','assisted'].includes(mode))
     throw new RangeError('Unsupported hands-on practice');
   const random=seededRandom(seed);
+  const swings=rules.swings||8,coals=rules.coals||3;
   const dirs=['left','centre','right'],pattern=[];
-  for(let i=0;i<8;i++){
+  for(let i=0;i<swings;i++){
     let d=dirs[Math.floor(random()*3)];
     if(i>=2&&pattern[i-1]===d&&pattern[i-2]===d)d=dirs[(dirs.indexOf(d)+1+Math.floor(random()*2))%3];
     pattern.push(d);
   }
   return {id,mode,index:0,phase:0,elapsed:0,correct:0,attempts:0,streak:0,bestStreak:0,lastSwing:null,swingSeq:0,
-    x:24,y:78,tilt:0,ignite:0,wind:0,trimsUsed:0,glow:0,lit:[],pulseSeq:0,lastPulse:null,
+    glow:0,lit:[],pulseSeq:0,lastPulse:null,
     pattern,
-    candles:[
-      {name:'Small candle',x:42,y:56,difficulty:'Easy',wellDepth:0,reach:11,steady:28,breeze:.55,trimmed:false},
-      {name:'Tall candle',x:58,y:44,difficulty:'Medium',wellDepth:.45,reach:8.5,steady:24,breeze:1,trimmed:false},
-      {name:'Easter Candle',x:74,y:32,difficulty:'Hard',wellDepth:.9,reach:7,steady:20,breeze:1.45,trimmed:false}
-    ],
-    glows:shuffled([45,62,80],random),band:mode==='standard'?9:14,holding:false,message:'Ready.',done:false};
+    goals:id==='MG10'?swings:coals,pace:rules.pace||1,
+    glows:shuffled(coals===5?[40,50,60,72,84]:coals===4?[42,55,68,82]:[45,62,80],random),band:(mode==='standard'?9:14)*(rules.band||1),holding:false,message:'Ready.',done:false};
 }
 function practiceHandsOnTick(state,seconds){
   if(state.done||state.mode==='assisted')return state;
   const dt=Math.max(0,Math.min(.1,seconds));
   if(state.id==='MG10'){
-    const speed=state.mode==='slow'?.5:1;
+    const speed=(state.mode==='slow'?.5:1)*state.pace;
     const elapsed=state.elapsed+dt*speed;
     return {...state,elapsed,phase:.5-.5*Math.cos(elapsed*Math.PI)};
   }
@@ -1756,52 +1796,12 @@ function practiceHandsOnTick(state,seconds){
   const next={...state,elapsed:state.elapsed+dt*speed,phase:(state.phase+dt*speed/2)%1};
   if(state.id==='MG12'){
     // Held: the coal brightens. Let go: it dims again.
-    next.glow=Math.max(0,state.glow+dt*(state.holding?(state.mode==='slow'?26:46):-40));
+    next.glow=Math.max(0,state.glow+dt*(state.holding?(state.mode==='slow'?26:46)*state.pace:-40));
     if(next.glow>=100)return {...next,glow:0,holding:false,attempts:state.attempts+1,
       pulseSeq:state.pulseSeq+1,lastPulse:{ok:false,index:state.index,seq:state.pulseSeq+1},
       message:'Too bright! Let go while the marker is in the green.'};
   }
-  if(state.id==='MG11'){
-    const target=state.candles[state.index];
-    const wind=Math.sin(next.elapsed*1.4+state.index*1.7)*.65+Math.cos(next.elapsed*2.3+state.index)*.35;
-    next.wind=wind;
-    next.tilt=Math.max(-100,Math.min(100,state.tilt+wind*dt*speed*14*(target?.breeze||1)));
-    if(Math.abs(next.tilt)>=75)return {...next,x:24,y:78,tilt:0,ignite:0,attempts:next.attempts+1,
-      message:'The flame tipped too far. Start again from the side.'};
-    const reached=target&&Math.hypot(next.x-target.x,next.y-target.y)<=(target.reach||9);
-    const balanced=Math.abs(next.tilt)<=(target?.steady||24);
-    if(reached&&balanced){
-      next.ignite=Math.min(1,(state.ignite||0)+dt*1.35);
-      if(next.ignite>=1){
-        next.lit=[...state.lit,state.index];
-        next.correct++;next.attempts++;next.index++;
-        next.x=24;next.y=78;next.tilt=0;next.ignite=0;
-        next.done=next.index>=3;
-        next.message=target.name+' is lit.';
-      }
-    }else{
-      next.ignite=Math.max(0,(state.ignite||0)-dt*1.8);
-    }
-  }
   return next;
-}
-function practiceHandsOnAim(state,targetX,targetY,seconds){
-  if(!state||state.done||state.id!=='MG11')return state;
-  const dt=Math.max(0,Math.min(.1,seconds||.016));
-  const tx=Math.max(6,Math.min(94,targetX)),ty=Math.max(6,Math.min(94,targetY));
-  const step=Math.min(1,dt*11);
-  // The breeze pushes the flame off the point aimed at, so the player steers against it.
-  const push=(state.wind||0)*(state.candles[state.index]?.breeze||0)*(state.mode==='slow'?2.5:5);
-  const nx=Math.max(6,Math.min(94,state.x+(tx+push-state.x)*step)),ny=state.y+(ty-state.y)*step;
-  const dx=nx-state.x;
-  let tilt=state.tilt+dx*.35;
-  if(Math.abs(dx)<1.2)tilt*=Math.max(0,1-dt*3.2);
-  tilt=Math.max(-100,Math.min(100,tilt));
-  if(Math.abs(tilt)>=75){
-    return {...state,x:24,y:78,tilt:0,ignite:0,attempts:state.attempts+1,
-      message:'The flame tipped too far. Start again from the side.'};
-  }
-  return {...state,x:nx,y:ny,tilt};
 }
 function practiceHandsOnAction(state,action){
   if(state.done)return state;
@@ -1813,7 +1813,6 @@ function practiceHandsOnAction(state,action){
   }
   if(action==='skip'){
     next.index++;
-    if(state.id==='MG11'){next.x=24;next.y=78;next.tilt=0;next.ignite=0;}
     next.message='Skipped.';
   }else if(state.id==='MG10'&&['left','centre','right'].includes(action)){
     const dist=Math.abs(state.phase-.5);
@@ -1835,40 +1834,6 @@ function practiceHandsOnAction(state,action){
     else if(direction)next.message='Right way, but wait for the green.';
     else next.message='That was '+action+'. The ring was '+expected+'.';
     if(state.mode==='assisted')next.phase=0;
-  }else if(state.id==='MG11'){
-    const target=state.candles[state.index];
-    const moves={left:[-5,0],right:[5,0],up:[0,-5],down:[0,5]};
-    if(moves[action]){
-      const [dx,dy]=moves[action];
-      next.x=Math.max(6,Math.min(94,state.x+dx));next.y=Math.max(6,Math.min(94,state.y+dy));
-      next.tilt=Math.max(-100,Math.min(100,state.tilt+dx*.55+dy*.25));
-      next.message='Flame moved. Hold it steady at the wick.';
-    }else if(action==='balanceLeft'||action==='balanceRight'){
-      next.tilt=Math.max(-100,Math.min(100,state.tilt+(action==='balanceLeft'?-10:10)));
-      next.message='Balance adjusted.';
-    }else if(action==='trim'){
-      if(!target||target.wellDepth<=0||target.trimmed){
-        next.message='This wick is already clear.';
-        return next;
-      }
-      next.candles=state.candles.map((c,i)=>i===state.index?{...c,trimmed:true,wellDepth:0,reach:c.reach+3.5,steady:c.steady+6}:c);
-      next.trimsUsed=(state.trimsUsed||0)+1;
-      next.message='Wax trimmed. '+target.name+' is easier to light now.';
-      return next;
-    }else if(action==='light'){
-      const reached=Math.hypot(state.x-target.x,state.y-target.y)<=(target.reach||9);
-      const balanced=Math.abs(state.tilt)<=(target.steady||24);
-      next.attempts++;
-      if(reached&&balanced){
-        next.lit=[...state.lit,state.index];next.correct++;next.index++;
-        next.message=target.name+' is lit.';
-      }else next.message=!reached?'Not at the wick yet. Bring the flame closer.':'At the wick, but tipping. Hold it steady.';
-    }
-    if(Math.abs(next.tilt)>=75){
-      next.x=24;next.y=78;next.tilt=0;next.ignite=0;next.attempts++;
-      next.message='The flame tipped too far. Start again from the side.';
-    }
-    if(next.index!==state.index){next.x=24;next.y=78;next.tilt=0;next.ignite=0;}
   }else if(state.id==='MG12'){
     if(action==='less'||action==='more'){
       next.glow=Math.max(0,Math.min(100,state.glow+(action==='less'?-5:5)));
@@ -1890,11 +1855,11 @@ function practiceHandsOnAction(state,action){
       }else next.message=state.glow<target?'Too dim: hold a little longer.':'Too bright: let go a little sooner.';
     }
   }
-  next.done=next.index>=(state.id==='MG10'?8:3);
+  next.done=next.index>=state.goals;
   return next;
 }
 function practiceHandsOnResult(state){
-  const units=state.id==='MG10'?2:1,goals=state.id==='MG10'?8:3;
+  const units=state.id==='MG10'?2:1,goals=state.goals;
   return {correct:state.correct,total:Math.max(goals,state.attempts)*units,details:[]};
 }
 const PRACTICE_ALTAR_MODES={
@@ -2035,7 +2000,7 @@ function practiceTableau(key){
   const posture=Array.isArray(step.posture)?step.posture.filter(([,t])=>t<=.5).pop()[0]:step.posture;
   return {key,posture,at,orans:!!step.orans?.P,raise:step.raise?.[0]?.[0]||''};
 }
-function practiceChurchRound(entries,seed){
+function practiceChurchRound(entries,seed,count=5,met=[]){
   const clues={
     altar:['The table at the centre of the Eucharistic celebration.','GIRM 296'],
     ambo:['The place from which the readings are proclaimed.','GIRM 309'],
@@ -2046,9 +2011,9 @@ function practiceChurchRound(entries,seed){
     chalice:['The cup prepared for the Eucharistic celebration.','GIRM 118c'],
     cross:['The cross carried at the entrance.','GIRM 120b']
   };
-  return shuffled(entries.filter(e=>clues[e.key]&&
-    (e.kind==='object'?!['altar','ambo','chair','credence','tabernacle'].includes(e.key):e.kind==='place')),seededRandom(seed))
-    .slice(0,5).map(e=>({...e,clue:clues[e.key][0],ref:clues[e.key][1]}));
+  return unmetFirst(shuffled(entries.filter(e=>clues[e.key]&&
+    (e.kind==='object'?!['altar','ambo','chair','credence','tabernacle'].includes(e.key):e.kind==='place')),seededRandom(seed)),met,'key')
+    .slice(0,count).map(e=>({...e,clue:clues[e.key][0],ref:clues[e.key][1]}));
 }
 function practiceSacristyRound(id,seed){
   const options=practiceOptions(id);
@@ -2068,18 +2033,21 @@ function practiceSacristyCards(id,seed){
   }
   return items.filter(item=>!drop.has(item.id));
 }
-function practiceInspectionRound(seed){
+// `more`: the cross, the candles or the cruets can be missing too.
+function practiceInspectionRound(seed,{scenes=6,more=false}={}){
   const random=seededRandom(seed);
-  const faults=shuffled(['chalice','lectionary','missal','missingBook','cloth'],random).slice(0,4);
+  const faults=shuffled(['chalice','lectionary','missal','missingBook','cloth',...(more?['cross','candles','cruets']:[])],random).slice(0,scenes-2);
   return shuffled([...faults,'ready','ready'],random).map((fault,index)=>{
     const props={chalice:'credence',lectionary:'ambo',missal:'chair'};
     if(fault==='chalice')props.chalice='altar';
     if(fault==='lectionary')props.lectionary='chair';
     if(fault==='missal')props.missal='ambo';
     if(fault==='missingBook')delete props.lectionary;
-    return {id:index,fault,props,cloth:fault!=='cloth',gospels:random()<.5,
+    return {id:index,fault,props,cloth:fault!=='cloth',cross:fault!=='cross',candles:fault!=='candles',cruets:fault!=='cruets',gospels:random()<.5,
       hint:fault==='ready'?'Check the books, vessels and altar cloth. A permitted arrangement is not an error.':
         fault==='cloth'?'Look at the altar surface.':
+        fault==='cross'?'Look at what stands near the altar.':fault==='candles'?'Look at what should burn during Mass.':
+        fault==='cruets'?'Count what is ready for the preparation of the gifts.':
         fault==='missingBook'?'Look at the reading place.':'Check where each book and vessel has been prepared.'};
   });
 }
@@ -2090,7 +2058,10 @@ function practiceInspectionAnswer(scene,target){
     lectionary:{target:'lectionary',text:'The Lectionary belongs at the ambo, not on the chair.',ref:'GIRM 118b'},
     missal:{target:'missal',text:'Prepare the Missal near the chair, not on the ambo.',ref:'GIRM 118a'},
     missingBook:{target:'ambo',text:'The reading place is missing its Lectionary. Prepare it at the ambo.',ref:'GIRM 118b'},
-    cloth:{target:'altar',text:'The altar needs at least one white cloth before this ordinary Mass.',ref:'GIRM 117'}
+    cloth:{target:'altar',text:'The altar needs at least one white cloth before this ordinary Mass.',ref:'GIRM 117'},
+    cross:{target:'crossStand',text:'On or close to the altar there is a cross with the figure of Christ crucified. Nobody carries one in today, so it must be in place.',ref:'GIRM 117'},
+    candles:{target:'altar',text:'At least two lighted candles stand on or next to the altar. Nobody carries them in today, so they must be in place.',ref:'GIRM 117'},
+    cruets:{target:'credence',text:'The wine and the water belong on the credence table, because nobody brings up the gifts today.',ref:'GIRM 118c'}
   };
   const answer=cases[scene.fault];
   if(!answer)throw new RangeError('Unsupported inspection scene');
@@ -2139,17 +2110,17 @@ const PRACTICE_SEQUENCE_SCENARIOS=[
   ['weekday','Weekday Mass'],
   ['incense','Sunday Mass with incense']
 ];
-function practiceSequenceRound(scenarioId,seed){
+function practiceSequenceRound(scenarioId,seed,{next=4,order=2,near=10}={}){
   const steps=practiceScenarioSteps(scenarioId);
   const random=seededRandom(seed);
   const postureName=p=>typeof p==='string'?p:Array.isArray(p)&&p[0]?p[0][0]:'stand';
-  // Pick 4 distinct step indices (0 <= i < steps.length - 1) for "what comes next?"
-  const nextIndices=shuffled(Array.from({length:steps.length-1},(_,i)=>i),random).slice(0,4);
+  // Pick distinct step indices (0 <= i < steps.length - 1) for "what comes next?"
+  const nextIndices=shuffled(Array.from({length:steps.length-1},(_,i)=>i),random).slice(0,next);
   const nextQuestions=nextIndices.map((idx,qIdx)=>{
     const cur=steps[idx],nxt=steps[idx+1];
     const pool=steps.filter((_,j)=>j!==idx&&j!==idx+1)
       .sort((a,b)=>Math.abs(steps.indexOf(a)-idx)-Math.abs(steps.indexOf(b)-idx));
-    const nearby=pool.slice(0,Math.min(10,pool.length));
+    const nearby=pool.slice(0,Math.min(near,pool.length));
     const distractors=shuffled(nearby,random).slice(0,3);
     const options=shuffled([nxt,...distractors],random).map(s=>({
       id:String(s.key),title:s.title,part:s.part,posture:postureName(s.posture)
@@ -2161,10 +2132,10 @@ function practiceSequenceRound(scenarioId,seed){
       options,correctId:String(nxt.key),correctTitle:nxt.title,ref:nxt.ref||cur.ref||'GIRM'
     };
   });
-  // Pick 2 non-overlapping 4-step windows for ordering.
+  // Pick non-overlapping 4-step windows for ordering.
   const windows=[];
   for(let k=0;k<=steps.length-4;k+=4)windows.push(k);
-  const chosenStarts=shuffled(windows,random).slice(0,2);
+  const chosenStarts=shuffled(windows,random).slice(0,order);
   const orderQuestions=chosenStarts.map((start,qIdx)=>{
     const slice=steps.slice(start,start+4);
     const items=slice.map(s=>({id:String(s.key),title:s.title,part:s.part,posture:postureName(s.posture),ref:s.ref||''}));
@@ -2203,9 +2174,11 @@ const PRACTICE_RIBBON_COLOURS=[
   {id:'gold',name:'Gold ribbon',hex:'#c8962e'},
   {id:'crimson',name:'Crimson ribbon',hex:'#9f2d2d'},
   {id:'green',name:'Green ribbon',hex:'#2f6f46'},
-  {id:'ivory',name:'Ivory ribbon',hex:'#6f6351'}
+  {id:'ivory',name:'Ivory ribbon',hex:'#6f6351'},
+  {id:'violet',name:'Violet ribbon',hex:'#6a3d8f'},
+  {id:'blue',name:'Blue ribbon',hex:'#2b62c0'}
 ];
-function practiceBookRound(roleId,seed){
+function practiceBookRound(roleId,seed,count=4){
   const spec={
     P:{sayRole:'P',scenario:'incense',bookName:'Roman Missal (Sunday)'},
     P_WEEKDAY:{sayRole:'P',scenario:'weekday',bookName:'Roman Missal (Weekday)'},
@@ -2222,16 +2195,16 @@ function practiceBookRound(roleId,seed){
       if(sec.today)todaySections.push({pageIndex,part:page.part,key:sec.key,title:sec.title,ref:sec.ref||'Order of Mass',lines:sec.lines});
     }
   });
-  // Spread across distinct pages first, then fill up to 4 targets.
+  // Spread across distinct pages first, then fill up.
   const pageGroups=shuffled(pages.map((_,i)=>i),random);
   const picked=[];
   for(const pi of pageGroups){
-    if(picked.length>=4)break;
+    if(picked.length>=count)break;
     const pool=todaySections.filter(s=>s.pageIndex===pi&&!picked.some(p=>p.key===s.key));
     if(pool.length)picked.push(shuffled(pool,random)[0]);
   }
   const rest=shuffled(todaySections.filter(s=>!picked.some(p=>p.key===s.key)),random);
-  while(picked.length<4&&rest.length)picked.push(rest.shift());
+  while(picked.length<count&&rest.length)picked.push(rest.shift());
   const targets=picked.map((sec,idx)=>{
     const rawLine=sec.lines[0]||'';
     const clean=rawLine.replace(/[♪]/g,'').trim();
@@ -2266,7 +2239,7 @@ const PRACTICE_PACK_BINS=[
   ['skip','Not used in this Mass'],
   ['refuse','Refuse / Never do']
 ];
-function practicePackAwayRound(scenarioId,seed){
+function practicePackAwayRound(scenarioId,seed,count=10){
   const options=practiceOptions(scenarioId);
   const random=seededRandom(seed);
   const pool=new Set(['candlesOut','procBack','booksBack','vessels','linens','cruets','thuribleOut',
@@ -2274,8 +2247,8 @@ function practicePackAwayRound(scenarioId,seed){
   const all=sacristanPackAway(options).filter(item=>pool.has(item.id))
     .map(item=>({...item,expected:item.trap?'refuse':item.needed?'do':'skip'}));
   const refuseItems=shuffled(all.filter(i=>i.expected==='refuse'),random).slice(0,3);
-  const skipItems=shuffled(all.filter(i=>i.expected==='skip'),random).slice(0,2);
-  const doCount=Math.max(0,10-refuseItems.length-skipItems.length);
+  const skipItems=shuffled(all.filter(i=>i.expected==='skip'),random).slice(0,count>10?9:2);
+  const doCount=Math.max(0,count-refuseItems.length-skipItems.length);
   const doItems=shuffled(all.filter(i=>i.expected==='do'),random).slice(0,doCount);
   return shuffled([...doItems,...skipItems,...refuseItems],random);
 }
@@ -2339,10 +2312,10 @@ function bellScore(tune){
   }
   return {notes,beats:beat};
 }
-function practiceBells(tuneId,mode){
+function practiceBells(tuneId,mode,quick=1){
   const tune=Object.hasOwn(PRACTICE_BELL_TUNES,tuneId)&&PRACTICE_BELL_TUNES[tuneId],rules=Object.hasOwn(BELL_MODES,mode)&&BELL_MODES[mode];
   if(!tune||!rules)throw new RangeError('Unsupported bell practice');
-  const seconds=60/(tune.bpm*(mode==='standard'?1:tune.easy)),{notes}=bellScore(tune);
+  const seconds=60/(tune.bpm*(mode==='standard'?1:tune.easy)*quick),{notes}=bellScore(tune);
   // At the easy pace the quick notes in between ring by themselves.
   const all=notes.map((n,i)=>({i,t:n.beat*seconds,lane:n.lane,midi:n.midi,section:n.section,
     hold:n.hold&&mode!=='assisted'?(n.beats-1.5)*seconds:0,auto:mode==='slow'&&n.beats<1}));
@@ -2442,8 +2415,23 @@ const PRACTICE_COLOUR_DAYS=[
   {id:'allSouls',name:'All Souls, 2 November',colour:'purple',also:['white'],why:'Violet may be worn at Masses for the Dead. Some countries also allow white or black.',ref:'GIRM 346d\u2013e'},
   {id:'king',name:'Christ the King',colour:'white',why:'White is used for celebrations of the Lord other than of his Passion.',ref:'GIRM 346a'}
 ];
-function practiceColourRound(seed,count=8){
-  const random=seededRandom(seed+'|colours'),deck=shuffled(PRACTICE_COLOUR_DAYS,random);
+// Days that come up from the second level on.
+const PRACTICE_COLOUR_MORE=[
+  {id:'paul',name:'Conversion of St Paul, 25 January',colour:'white',why:'Feasts of the Apostles are red, but this one is white.',ref:'GIRM 346a'},
+  {id:'chair',name:'Chair of St Peter, 22 February',colour:'white',why:'Feasts of the Apostles are red, but this one is white.',ref:'GIRM 346a'},
+  {id:'joseph',name:'St Joseph, 19 March',colour:'white',why:'White is used for saints who were not martyrs, even in Lent.',ref:'GIRM 346a'},
+  {id:'annunciation',name:'The Annunciation, 25 March',colour:'white',why:'White is used for celebrations of the Lord other than of his Passion, even in Lent.',ref:'GIRM 346a'},
+  {id:'mark',name:'St Mark, 25 April',colour:'red',why:'Red is used on the feasts of the Evangelists.',ref:'GIRM 346b'},
+  {id:'transfiguration',name:'The Transfiguration, 6 August',colour:'white',why:'White is used for celebrations of the Lord other than of his Passion.',ref:'GIRM 346a'},
+  {id:'lawrence',name:'St Lawrence, 10 August',colour:'red',why:'This deacon of Rome was a martyr. Red is used for martyrs.',ref:'GIRM 346b'},
+  {id:'holyCross',name:'The Exaltation of the Holy Cross, 14 September',colour:'red',why:'Red is used for celebrations of the Lord\u2019s Passion.',ref:'GIRM 346b'},
+  {id:'archangels',name:'Saints Michael, Gabriel and Raphael, 29 September',colour:'white',why:'White is used for celebrations of the Holy Angels.',ref:'GIRM 346a'},
+  {id:'immaculate',name:'The Immaculate Conception, 8 December',colour:'white',why:'White is used for celebrations of the Blessed Virgin Mary, even in Advent.',ref:'GIRM 346a'},
+  {id:'stephen',name:'St Stephen, 26 December',colour:'red',why:'He was the first martyr. His feast is red, even in the Christmas season.',ref:'GIRM 346b'},
+  {id:'innocents',name:'The Holy Innocents, 28 December',colour:'red',why:'These children are honoured as martyrs. Red is used for martyrs.',ref:'GIRM 346b'}
+];
+function practiceColourRound(seed,count=8,{more=false,met=[]}={}){
+  const random=seededRandom(seed+'|colours'),deck=unmetFirst(shuffled(more?[...PRACTICE_COLOUR_DAYS,...PRACTICE_COLOUR_MORE]:PRACTICE_COLOUR_DAYS,random),met);
   // Every colour comes up at least once.
   const first=PRACTICE_VEST_COLOURS.map(colour=>deck.find(d=>d.colour===colour));
   return shuffled([...first,...deck.filter(d=>!first.includes(d)).slice(0,count-first.length)],random);
@@ -2455,7 +2443,7 @@ function practiceColourAnswer(day,colour){
 // ---------- MG16: Ring the altar bell ----------
 const PRACTICE_BELL_PRAYERS={ii:'Eucharistic Prayer II',iii:'Eucharistic Prayer III'};
 // `pose` is what the Priest does; `ring`: true, false, or 'free' where local customs differ.
-function practiceAltarBell(prayer,mode,seed){
+function practiceAltarBell(prayer,mode,seed,quick=1){
   if(!Object.hasOwn(PRACTICE_BELL_PRAYERS,prayer)||!['slow','standard','assisted'].includes(mode))throw new RangeError('Unsupported altar bell practice');
   const two=prayer==='ii',random=seededRandom(seed+'|'+prayer);
   const early='Not yet. He has only taken it into his hands. Wait until he shows it.',words='Not during these words. Wait until he lifts it up to show it.';
@@ -2475,7 +2463,7 @@ function practiceAltarBell(prayer,mode,seed){
     {id:'mystery',words:'The mystery of faith.',action:'Everyone answers.',pose:'pray',ring:false,why:'Now the people answer. The bell is silent.',dur:5},
     {id:'doxology',words:'Through him, and with him, and in him\u2026',action:'He lifts up the paten and the chalice.',pose:'both',ring:false,why:'He lifts them, but this is not the moment for the bell. The people answer Amen.',dur:6}
   ];
-  const beats=parts.map(p=>({...p,dur:p.dur*(.85+random()*.45)*(mode==='standard'?.85:1.15)}));
+  const beats=parts.map(p=>({...p,dur:p.dur*(.85+random()*.45)*(mode==='standard'?.85:1.15)/quick}));
   return {id:'MG16',prayer,mode,beats,index:0,time:0,points:0,wrong:[],rung:beats.map(()=>''),message:'',ok:null,seq:0,done:false};
 }
 const ALTAR_BELL_PROMPT={slow:2.4,standard:1.5,assisted:Infinity};
@@ -2518,9 +2506,10 @@ function practiceAltarBellResult(state){
 
 // ---------- MG17: Carry the candle ----------
 const CANDLE_AISLE=21,CANDLE_STRETCHES=12;
-function practiceCandleWalk(mode,seed){
+// `rules`: more `draughts`, a quicker `pace`, and a narrower `zone` beside the cross.
+function practiceCandleWalk(mode,seed,rules={}){
   if(!['slow','standard','assisted'].includes(mode))throw new RangeError('Unsupported candle practice');
-  const random=seededRandom(seed+'|candle'),pace=mode==='standard'?1:.78;
+  const random=seededRandom(seed+'|candle'),pace=(mode==='standard'?1:.78)*(rules.pace||1),gusts=rules.draughts||3;
   // How the cross goes: a list of [metres, speed]; speed 0 is a stop, and its first number is then in seconds.
   const plan=[[1.6,.75]];
   let made=1.6;
@@ -2531,12 +2520,12 @@ function practiceCandleWalk(mode,seed){
     plan.push([length,kind==='quick'?1.25:kind==='slow'?.6:.95]);made+=length;
   }
   plan.push([CANDLE_AISLE-made,.6]);
-  const draughts=[.22,.47,.74].map((k,i)=>({at:CANDLE_AISLE*(k+random()*.08),side:random()<.5?-1:1,length:1.9+random()*.6,id:i}));
+  const draughts=(gusts===5?[.13,.3,.47,.64,.81]:gusts===4?[.16,.38,.6,.8]:[.22,.47,.74]).map((k,i)=>({at:CANDLE_AISLE*(k+random()*.08),side:random()<.5?-1:1,length:1.9+random()*.6,id:i}));
   // Without timing: what the cross does turn by turn.
-  const turns=shuffled([0,1,1,2,'draught',1,0,2,'draught',1,2,0],random);
+  const turns=shuffled([0,1,1,2,'draught',1,0,2,'draught',1,2,0,...Array(gusts-3).fill(['draught',2,1]).flat()],random);
   if(turns[0]===0)turns.push(turns.shift());
   return {id:'MG17',mode,pace,plan,part:0,partAt:0,cross:0,me:0,speed:0,crossSpeed:0,shield:false,flame:1,out:0,draughts,draught:null,
-    zone:mode==='standard'?.42:.6,stretch:0,inside:0,ticks:0,lost:false,marks:[],outs:0,turns,turn:0,done:false};
+    zone:(mode==='standard'?.42:.6)*(rules.zone||1),stretch:0,inside:0,ticks:0,lost:false,marks:[],outs:0,turns,turn:0,done:false};
 }
 function practiceCandleTick(state,seconds,{walk=false,shield=false}={}){
   if(state.done||state.mode==='assisted')return state;
@@ -2703,8 +2692,6 @@ function practiceRunResult(state){
   return {correct:state.next+(home?R.arrive:0),total:state.rows.length+R.arrive,
     details:kind?[{correct:false,text:kind==='low'?'Green means jump: swipe up a moment before you reach it':'Red means go round: swipe left or right in good time'}]:[]};
 }
-// Whoever reaches the church starts the next round quicker.
-const practiceRunLevel=state=>state.done&&!state.crash?Math.min(PRACTICE_RUN.levels,state.level+1):state.level;
 
 // ---------- MG07: Route rehearsal ----------
 // The training church on the simulator's floor plan: [left, top, right, bottom].
@@ -2737,11 +2724,20 @@ const inBox=([x,y],[l,t,r,b],room=0)=>x>l-room&&x<r+room&&y>t-room&&y<b+room;
 function routeBlock(errand,point,room=ROUTE_ROOM){
   const [l,t,r,b]=PRACTICE_FLOOR.bounds;
   if(point[0]<l+room-1||point[0]>r-room+1||point[1]<t||point[1]>b)return {id:'wall',name:'the wall'};
-  return [...PRACTICE_FLOOR.blocks,...(errand.extra?[errand.extra]:[])].find(o=>inBox(point,o.box,room))||null;
+  return [...PRACTICE_FLOOR.blocks,...(errand.extra?[errand.extra]:[]),...(errand.also?[errand.also]:[])].find(o=>inBox(point,o.box,room))||null;
 }
-function practiceRouteRound(seed,count=6){
+// `blocks`: how many things stand in the way of every errand. There is always a way left.
+function practiceRouteRound(seed,count=6,{blocks=0,met=[]}={}){
   const random=seededRandom(seed+'|routes');
-  return shuffled(PRACTICE_ERRANDS,random).slice(0,count).map(e=>{
+  return unmetFirst(shuffled(PRACTICE_ERRANDS,random),met).slice(0,count).map(e=>{
+    if(blocks){
+      const all=Object.values(PRACTICE_FLOOR_EXTRAS),sets=blocks>1?all.map(x=>all.filter(y=>y!==x)):all.map(x=>[x]);
+      const open=shuffled(sets,random).filter(([extra,also])=>practiceRouteBest({...e,extra,also}));
+      // One that belongs to this errand first, because that one stands where people usually walk.
+      const suits=x=>e.extras.some(id=>id&&PRACTICE_FLOOR_EXTRAS[id]===x);
+      const [extra,also]=open.find(set=>set.some(suits))||open[0]||[null];
+      return {...e,extra,...(also?{also}:{})};
+    }
     const extra=PRACTICE_FLOOR_EXTRAS[shuffled(e.extras,random)[0]]||null;
     return {...e,extra};
   });
@@ -2790,7 +2786,7 @@ function practiceRouteBest(errand){
 }
 function practiceRouteResult(errands,tries){
   const details=errands.map((e,i)=>({correct:tries[i]===1,points:tries[i]===1?2:tries[i]===2?1:0,
-    text:e.task.replace(/\.$/,'')+': '+(e.extra?e.extra.note.replace(/\.$/,'').replace(/^./,m=>m.toLowerCase())+', so choose another way':'keep to the aisles and go round the furniture'),ref:''}));
+    text:e.task.replace(/\.$/,'')+': '+(e.extra?[e.extra,e.also].filter(Boolean).map(x=>x.note.replace(/\.$/,'').replace(/^./,m=>m.toLowerCase())).join(' and ')+', so choose another way':'keep to the aisles and go round the furniture'),ref:''}));
   return {correct:details.reduce((sum,d)=>sum+d.points,0),total:errands.length*2,details};
 }
 
@@ -2817,12 +2813,13 @@ const PRACTICE_DESK_MOMENTS=[
 function practiceDeskRound(seed,count=8){
   const random=seededRandom(seed+'|desk'),order=new Map(PRACTICE_DESK_MOMENTS.map((m,i)=>[m.id,i]));
   const pick=(list,n)=>shuffled(list,random).slice(0,n),chosen=new Set([PRACTICE_DESK_MOMENTS[order.get('silence')]]);
-  for(const [channel,n] of [['music',3],['ambo',2],['priest',2]])for(const m of pick(PRACTICE_DESK_MOMENTS.filter(m=>m.live[0]===channel),n))chosen.add(m);
+  for(const [channel,n] of [['music',count>8?4:3],['ambo',count>11?4:count>8?3:2],['priest',count>11?3:2]])for(const m of pick(PRACTICE_DESK_MOMENTS.filter(m=>m.live[0]===channel),n))chosen.add(m);
   const list=[...chosen].slice(0,count).sort((a,b)=>order.get(a.id)-order.get(b.id));
   const slides=PRACTICE_DESK_MOMENTS.filter(m=>m.slide).map(m=>m.slide);
-  // One microphone squeals during the round.
-  const live=list.filter(m=>m.live.length&&m.live[0]!=='music'),squeal=live[Math.floor(random()*live.length)]?.id||'';
-  return list.map(m=>({...m,squeal:m.id===squeal,slides:m.slide?shuffled([m.slide,...pick(slides.filter(s=>s!==m.slide),2)],random):[]}));
+  // One microphone squeals during the round, and two in a long one.
+  const live=list.filter(m=>m.live.length&&m.live[0]!=='music'),squeal=[live[Math.floor(random()*live.length)]?.id];
+  if(count>11)squeal.push(live.find((m,i)=>m.id!==squeal[0]&&live[i-1]?.id!==squeal[0]&&live[i+1]?.id!==squeal[0])?.id);
+  return list.map(m=>({...m,squeal:squeal.includes(m.id),slides:m.slide?shuffled([m.slide,...pick(slides.filter(s=>s!==m.slide),2)],random):[]}));
 }
 function practiceDeskAnswer(moment,up,slide){
   const missing=moment.live.filter(id=>!up.includes(id)),extra=up.filter(id=>!moment.live.includes(id)),slideOk=!moment.slide||slide===moment.slide;
@@ -2897,10 +2894,10 @@ const PRACTICE_TREE_GIFTS=[
   {id:'poor',name:'Something for the poor',right:true},{id:'big',name:'The biggest box'},{id:'self',name:'One for myself'}
 ];
 const PRACTICE_TREE_GIFT={asks:'Which gift should every family remember?',why:'Among the gifts there should be something for the poor. They belong to every Christian family.',ref:'Directory on Popular Piety 109'};
-function practiceTreeRound(seed,count=6){
+function practiceTreeRound(seed,count=6,{met=[],choices=3}={}){
   const random=seededRandom(seed+'|tree'),order=new Map(PRACTICE_TREE_SIGNS.map((s,i)=>[s.id,i]));
-  return shuffled(PRACTICE_TREE_SIGNS,random).slice(0,count).sort((a,b)=>order.get(a.id)-order.get(b.id))
-    .map(sign=>({...sign,choices:shuffled([sign,...shuffled(PRACTICE_TREE_SIGNS.filter(s=>s!==sign),random).slice(0,2)],random).map(s=>s.id)}));
+  return unmetFirst(shuffled(PRACTICE_TREE_SIGNS,random),met).slice(0,count).sort((a,b)=>order.get(a.id)-order.get(b.id))
+    .map(sign=>({...sign,choices:shuffled([sign,...shuffled(PRACTICE_TREE_SIGNS.filter(s=>s!==sign),random).slice(0,choices-1)],random).map(s=>s.id)}));
 }
 // A thing on the tree hangs at an angle `a` round the trunk and a height `h` from 0 (lowest branches) to 1 (top).
 // `sizes` is how far each thing reaches from the point where it hangs, so that no two ever touch.
@@ -3019,11 +3016,12 @@ const PRACTICE_WATCH_MESSAGES=[
 const PRACTICE_WATCH_DISTRACTIONS=['friend','child','bird'];
 const WATCH_WINDOW={slow:4.6,standard:2.7},WATCH_REST=1.1,WATCH_AWAY=2.8,WATCH_CALM=1.6;
 // The longest a sign can last: seen at the second time, or missed.
-const watchSpan=mode=>2*(WATCH_WINDOW[mode]||WATCH_WINDOW.slow)+WATCH_REST;
+const watchSpan=(mode,part=1)=>2*(WATCH_WINDOW[mode]||WATCH_WINDOW.slow)*part+WATCH_REST;
 // `before`: the plan of the round just played, so that the next one is as unlike it as can be.
-function practiceWatch(mode,seed,before=null){
+// `more` signs than usual, and `part` of the usual time to see each.
+function practiceWatch(mode,seed,before=null,{signs:more=0,window:part=1}={}){
   if(!['slow','standard','assisted'].includes(mode))throw new RangeError('Unsupported watching practice');
-  const random=seededRandom(seed+'|watch'),count=mode==='standard'?7:6,pick=list=>list[Math.floor(random()*list.length)];
+  const random=seededRandom(seed+'|watch'),count=(mode==='standard'?7:6)+more,pick=list=>list[Math.floor(random()*list.length)];
   const open=PRACTICE_WATCH_BEATS.filter(b=>b.needs.length).map(b=>b.id);
   // Which moments have a sign, and for what: all four needs come up, and none more than twice (three times at full speed).
   const draw=()=>{
@@ -3053,7 +3051,7 @@ function practiceWatch(mode,seed,before=null){
     // The gesture of the Mass and the sign come in either order, clear of each other.
     // The player sees how much of the moment is left, so a moment that could have a sign keeps room for one either
     // way: its length must not give the sign away.
-    const span=watchSpan(mode),room=b.needs.length>0,first=lead+random()*1.8,signFirst=room&&random()<.4;
+    const span=watchSpan(mode,part),room=b.needs.length>0,first=lead+random()*1.8,signFirst=room&&random()<.4;
     const signAt=signFirst?first:first+3.6+random()*2.4;
     beat.gestureAt=signFirst?first+span+.6:first;
     beat.signAt=need?signAt:null;
@@ -3072,7 +3070,7 @@ function practiceWatch(mode,seed,before=null){
       turns.push(...(b.gestureAt>b.signAt?own.reverse():own));
     }
   }
-  return {id:'MG20',mode,plan,beats,turns,turn:0,index:turns.length?turns[0].beat:0,time:0,phase:'watch',signal:null,distraction:null,away:0,looks:0,
+  return {id:'MG20',mode,part,window:(WATCH_WINDOW[mode]||WATCH_WINDOW.slow)*part,plan,beats,turns,turn:0,index:turns.length?turns[0].beat:0,time:0,phase:'watch',signal:null,distraction:null,away:0,looks:0,
     points:0,calm:0,gesture:-9,marks:[],falses:[],message:'',ok:null,done:false};
 }
 function practiceWatchTick(state,seconds){
@@ -3089,12 +3087,12 @@ function practiceWatchTick(state,seconds){
     const signal=s.signal={...s.signal,left:s.signal.left-dt};
     if(signal.left<=0){
       // Not seen: he waits a moment and gives a clearer sign. After that it is missed.
-      if(signal.stage===1)s.signal={stage:2,left:WATCH_WINDOW[s.mode]+WATCH_REST};
+      if(signal.stage===1)s.signal={stage:2,left:s.window+WATCH_REST};
       else return practiceWatchMiss(s);
     }
     return s;
   }
-  if(now(beat.signAt))s.signal={stage:1,left:WATCH_WINDOW[s.mode]};
+  if(now(beat.signAt))s.signal={stage:1,left:s.window};
   else if(s.time>=beat.dur){
     if(s.index+1<s.beats.length)Object.assign(s,{index:s.index+1,time:0,gesture:-9});else s.done=true;
     // Nothing keeps the player from a prayer.
@@ -3145,7 +3143,7 @@ function practiceWatchAct(state,action){
   if(verb==='resume'&&(state.phase==='resolved'||state.phase==='missed')){
     const next={...state,phase:'watch',signal:null,ok:null,message:'',calm:0};
     // After a sign the moment carries on from where the sign would have ended.
-    if(!untimed)next.time=Math.max(next.time,beat.signAt+watchSpan(state.mode));
+    if(!untimed)next.time=Math.max(next.time,beat.signAt+watchSpan(state.mode,state.part));
     if(untimed){next.turn++;next.done=next.turn>=next.turns.length;if(!next.done)next.index=next.turns[next.turn].beat;}
     return next;
   }
@@ -3271,8 +3269,9 @@ const PALM_WORDS={
   left:['Both arms are the same.','Nearly the same: this arm is a little {}.','This arm is much {} than the other.','longer','shorter','The second arm']
 };
 // How well a fold is placed: two points, one or none.
-function practicePalmPlace(key,value,size){
-  const best=practicePalmBest(key,size),off=value/best-1,[near,far]=key==='left'?[.09,.22]:key==='height'?[.15,.27]:[.24,.45];
+// `strict` below 1 leaves less room for a fold that is only nearly right.
+function practicePalmPlace(key,value,size,strict=1){
+  const best=practicePalmBest(key,size),off=value/best-1,[near,far]=(key==='left'?[.09,.22]:key==='height'?[.15,.27]:[.24,.45]).map(x=>x*strict);
   const points=Math.abs(off)<=near?2:Math.abs(off)<=far?1:0,words=PALM_WORDS[key];
   const text=words[2-points].replace('{}',off>0?words[3]:words[4]);
   return {key,points,of:2,said:text,text:words[5]+': '+text.charAt(0).toLowerCase()+text.slice(1)};
@@ -3530,9 +3529,11 @@ const PRACTICE_DRESS_MEASURE={
 const PRACTICE_DRESS_NAMES=['Thandi','Liam','Naledi','Daniel','Grace','Sipho','Amahle','Peter','Zinhle','Joseph','Lerato','Michael'];
 // Four servers: one in everyday clothes, one with the cincture in the hand, one untidy and one who is ready.
 // Somebody always has long hair that hangs loose. The one who still has to dress stands at the end, beside the alb.
-function practiceDressRound(seed){
+// `busy`: nobody is ready yet. `servers`: four or five.
+function practiceDressRound(seed,{servers:count=4,busy=false}={}){
   const random=seededRandom(seed+'|dress'),names=shuffled(PRACTICE_DRESS_NAMES,random),pick=list=>list[Math.floor(random()*list.length)];
-  const lists=[['alb','twist','tie'],['tie',pick(['sleeve','neck'])],[pick(['loose','side']),'long'],[]];
+  const lists=[['alb','twist','tie'],['tie',pick(['sleeve','neck'])],[pick(['loose','side']),'long'],busy?[pick(['neck','sleeve'])]:[]];
+  if(count>4)lists.push([pick(['loose','side']),pick(['neck','sleeve'])]);
   const loose=Math.floor(random()*3);lists[loose].push('hair');
   const servers=lists.map((faults,i)=>{
     const sign=random()<.5?-1:1;
@@ -3622,6 +3623,402 @@ function dressEven(line,length,count){
     for(let n=1;n<count-1;n++){const here=out[n][j];out[n][j]=here*.5+(before+out[n+1][j])*.25;before=here;}
   }
   return out;
+}
+// ---------- MG11: Light the candles ----------
+// The scene and these rules share one set of measures: x to the right and y upwards from the top of the table.
+// Each lighter handles in its own way:
+//   gas    burns all the time; the breeze bends its flame.
+//   match  is struck first, with a quick and level stroke, and burns down.
+//   taper  takes its flame from the little lamp or from a candle that burns, and goes out when it is rushed.
+//   arc    has no flame, so no breeze; the wick must be right between its two prongs, and its charge is short.
+//   torch  lights at once, but kicks, and melts all the wax that it touches.
+const LIGHTERS=[
+  {id:'gas',name:'Gas lighter',short:'Lighter'},{id:'match',name:'Matches',short:'Matches'},{id:'taper',name:'Taper',short:'Taper'},
+  {id:'arc',name:'Electric arc lighter',short:'Arc'},{id:'torch',name:'Blow torch',short:'Torch'}
+];
+const LAMP_FLAME={x:-1.12,y:.2};
+const CANDLE_SETS={
+  three:[['Small candle',-.42,.12,.47,.083,0],['Tall candle',.22,.16,.83,.076,.05],['Easter Candle',.92,.2,1.12,.120,.075]],
+  four:[['First candle',-.5,.12,.56,.081,0],['Second candle',0,.12,.92,.076,.05],['Third candle',.5,.12,.69,.081,0],['Fourth candle',1,.12,1.06,.076,.06]],
+  five:[['First candle',-.68,.12,.49,.081,0],['Second candle',-.24,.12,.76,.076,.05],['Third candle',.2,.12,1.03,.076,0],['Fourth candle',.64,.12,.76,.076,.06],['Fifth candle',1.08,.12,.49,.081,0]],
+  close:[['First candle',-.55,.12,.67,.081,0],['Second candle',-.17,.12,.90,.076,0],['Third candle',.21,.12,.58,.081,.05],['Fourth candle',.59,.12,1.01,.076,0],['Fifth candle',.97,.12,.76,.081,0]]
+};
+const WAX_ROWS=38,WAX_COLUMNS=32,WICK_LENGTH=.09;
+// The wax of one candle is a grid of radii, row by row from the bottom. Heat takes wax away, the molten wax runs
+// down along the channels that it finds, and sets again as drips. Where the candle gets thin, it bends over.
+function practiceWax(height,radius,rim,random=Math.random,rows=WAX_ROWS,columns=WAX_COLUMNS){
+  const n=rows*columns,channel=[];
+  for(let j=0;j<columns;j++)channel.push(random());
+  return {height,radius,rows,columns,step:(height+rim)/(rows-1),
+    r:new Float32Array(n).fill(radius),liquid:new Float32Array(n),top:new Float32Array(columns).fill(height+rim),
+    channel,middle:height,wick:height+WICK_LENGTH,pool:0,bend:0,bendAt:height*.5,soft:0,melted:0,whole:radius*radius*n,wet:false};
+}
+const waxRim=wax=>wax.top.reduce((sum,t)=>sum+t,0)/wax.columns-wax.middle;
+const waxBuried=wax=>waxRim(wax)>.028;
+const waxLeft=wax=>Math.max(0,1-wax.melted/wax.whole);
+// The middle line of the candle at a height: straight below the thin place, bent over above it.
+function waxLine(wax,y){
+  const from=wax.bendAt,soft=.16;
+  if(!wax.bend||y<=from)return {x:0,y,turn:0};
+  let x=0,at=from,turn=0;const parts=8,step=Math.min(soft,y-from)/parts;
+  for(let i=0;i<parts;i++){turn=wax.bend*(i+.5)*step/soft;x-=Math.sin(turn)*step;at+=Math.cos(turn)*step;}
+  turn=wax.bend*Math.min(1,(y-from)/soft);
+  if(y>from+soft){x-=Math.sin(wax.bend)*(y-from-soft);at+=Math.cos(wax.bend)*(y-from-soft);}
+  return {x,y:at,turn};
+}
+// `y` is the height of the hot spot on the candle; the heat comes from the left (column columns/2).
+function practiceWaxHeat(wax,y,strength,seconds){
+  const m=wax.columns,spread=.045,amount=strength*seconds;
+  for(let j=0;j<m;j++){
+    const face=.16+.84*Math.max(0,-Math.cos(j/m*Math.PI*2));
+    const gap=wax.top[j]-y,edge=gap<0?0:Math.exp(-gap*gap/(2*spread*spread));
+    const fall=Math.min(amount*2.2*edge*face,Math.max(0,wax.top[j]-.03));
+    if(fall){
+      wax.top[j]-=fall;const row=Math.max(0,Math.min(wax.rows-1,Math.floor(wax.top[j]/wax.step)));
+      wax.liquid[row*m+j]+=fall*.35;wax.melted+=wax.r[row*m+j]**2*fall/wax.step;wax.wet=true;
+    }
+    for(let i=Math.max(0,Math.floor((y-3*spread)/wax.step));i<wax.rows&&i*wax.step<Math.min(wax.top[j],y+3*spread);i++){
+      const d=i*wax.step-y,k=i*m+j,melt=Math.min(amount*Math.exp(-d*d/(2*spread*spread))*face,Math.max(0,wax.r[k]-wax.radius*.16));
+      if(melt>0){wax.melted+=2*wax.r[k]*melt;wax.r[k]-=melt;wax.liquid[k]+=melt*1.1;wax.wet=true;}
+    }
+  }
+  wax.soft=Math.min(1,wax.soft+seconds*strength*9);
+}
+function practiceWaxFlow(wax,seconds){
+  if(!wax.wet&&!wax.soft)return false;
+  const m=wax.columns,down=Math.min(.9,seconds*.42/wax.step),set=Math.min(.5,seconds*1.5),side=Math.min(.3,seconds*12);
+  let wet=0;
+  for(let i=0;i<wax.rows;i++)for(let j=0;j<m;j++){
+    const k=i*m+j;let l=wax.liquid[k];if(l<1e-6){wax.liquid[k]=0;continue;}
+    const run=l*down;l-=run;
+    if(i)wax.liquid[k-m]+=run;else wax.pool+=run;
+    const left=(j+m-1)%m,right=(j+1)%m,to=wax.channel[left]>wax.channel[right]?left:right;
+    if(wax.channel[to]>wax.channel[j]){const move=l*side;l-=move;wax.liquid[i*m+to]+=move;}
+    const room=Math.max(0,wax.radius*1.6-wax.r[k]),hard=Math.min(l*set,room);
+    wax.r[k]+=hard;wax.liquid[k]=l-hard;wet+=wax.liquid[k];
+  }
+  // The rim levels out a little, and the wax in the middle sinks with it.
+  const top=wax.top.slice(),ease=Math.min(.24,seconds*2.5*wax.soft);
+  for(let j=0;j<m;j++)wax.top[j]+=(top[(j+1)%m]+top[(j+m-1)%m]-2*top[j])*ease;
+  const level=wax.top.reduce((sum,t)=>sum+t,0)/m;
+  wax.middle=Math.min(wax.middle,level);wax.wick=Math.min(wax.wick,wax.middle+.17);
+  let thin=1;
+  for(let i=2;i*wax.step<wax.middle-.05;i++){
+    let sum=0;for(let j=0;j<m;j++)sum+=wax.r[i*m+j];
+    const here=sum/m/wax.radius;if(here<thin){thin=here;if(wax.bend<.05)wax.bendAt=Math.max(.02,i*wax.step-.08);}
+  }
+  const goal=Math.max(0,Math.min(1.5,(.76-thin)*5.5));
+  if(goal>wax.bend)wax.bend+=(goal-wax.bend)*Math.min(1,seconds*1.7*wax.soft);
+  wax.soft=Math.max(0,wax.soft-seconds*.4);wax.wet=wet>1e-4;
+  return true;
+}
+function practiceLighting(mode,seed,rules={}){
+  if(!['standard','slow','assisted'].includes(mode))throw new RangeError('Unsupported pace');
+  const random=seededRandom(seed),lighters=rules.lighters||LIGHTERS.map(l=>l.id);
+  const state={mode,rules,random,lighters:[...lighters],tool:null,x:-.08,y:.3,wind:0,time:random()*20,alight:false,burn:0,charge:1,firing:false,
+    heat:0,at:-1,relight:0,rush:0,kick:0,box:rules.box||20,slips:0,ruined:0,boxes:0,used:[],done:false,
+    candles:CANDLE_SETS[rules.candles||'three'].map(([name,x,base,height,radius,rim])=>({name,x,base,height,radius,rim,lit:false,by:null,gone:0,warned:false,wax:practiceWax(height,radius,rim,random)}))};
+  if(lighters.length===1)practiceTakeLighter(state,lighters[0]);
+  return state;
+}
+function practiceTakeLighter(state,id){
+  if(state.done||!state.lighters.includes(id)||state.tool===id)return false;
+  Object.assign(state,{tool:id,alight:id==='gas',burn:0,charge:1,firing:false,heat:0,at:-1,relight:0,rush:0,kick:0});
+  return true;
+}
+// Where the wick of a candle is: its middle, and its tip.
+function practiceWick(candle){
+  const wax=candle.wax,at=waxLine(wax,wax.middle+Math.min(.05,(wax.wick-wax.middle)*.55)),tip=waxLine(wax,wax.wick);
+  return {x:candle.x+at.x,y:candle.base+at.y,tipX:candle.x+tip.x,tipY:candle.base+tip.y,turn:tip.turn};
+}
+// One stroke along the box. `length` is measured in strips, `slant` is sideways movement for each step along it.
+function practiceStrike(state,{length,seconds,slant=0}){
+  if(state.tool!=='match'||state.alight||state.done)return null;
+  const easy=state.mode!=='standard';
+  const how=state.mode==='assisted'?'lit':slant>(easy?.85:.6)?'crooked':length<.6?'short':seconds/length<(easy?.055:.08)?'hard':seconds/length>(easy?1:.65)?'slow':'lit';
+  if(how==='short'||how==='slow')return how;
+  state.box--;state.burn=0;state.heat=0;
+  if(how==='lit')state.alight=true;else{state.slips++;refillMatches(state);}
+  return how;
+}
+// Nobody is left without a match: the next box costs a point instead.
+function refillMatches(state){if(state.box<=0){state.box=state.rules.box||20;state.boxes++;}}
+function practiceTrimWick(state,index){
+  const c=state.candles[index];if(!c||c.lit||c.gone||!waxBuried(c.wax))return false;
+  c.wax.top.fill(c.wax.middle);return true;
+}
+// How near the wick must be, and how long that takes.
+const LIGHTER_REACH={gas:[.14,.7],match:[.12,.65],taper:[.12,.7],arc:[.042,.75],torch:[.055,.28]};
+// Returns what happened: [{kind, index}]. The state itself is changed, because the wax is a large grid.
+// `haste`: how much faster than a finger the hand may go before a taper goes out; a mouse is quicker.
+function practiceLightingTick(state,seconds,{x,y,fire=false,haste=1}){
+  const events=[],happen=(kind,index)=>events.push({kind,index}),dt=Math.max(0,Math.min(.05,seconds));
+  if(!dt)return events;
+  const calm=state.mode==='assisted',easy=state.mode!=='standard',tool=state.tool,ease=easy?1.3:1;
+  state.time+=dt*(easy?.6:1);
+  state.wind=calm||state.done?0:(Math.sin(state.time*1.4)*.65+Math.cos(state.time*2.3)*.35)*(state.rules.breeze||1);
+  for(const [index,c] of state.candles.entries()){
+    if(c.gone){c.gone-=dt;if(c.gone<=0){c.gone=0;c.warned=false;c.wax=practiceWax(c.height,c.radius,0,state.random);happen('fresh',index);}}
+    else practiceWaxFlow(c.wax,dt);
+  }
+  if(!tool||state.done)return events;
+  const step=Math.min(1,dt*12),dx=(x-state.x)*step,dy=(y-state.y)*step,speed=Math.hypot(dx,dy)/dt;
+  state.x+=dx;state.y+=dy;
+  // What shakes the hand: nothing much, but the torch kicks for as long as it burns.
+  state.firing=fire&&(tool==='torch'||tool==='arc'&&state.charge>0&&!state.flat);
+  if(!fire)state.flat=false;
+  state.kick=tool==='torch'&&state.firing&&!calm?Math.min(1,state.kick+dt*.9):Math.max(0,state.kick-dt*3);
+  const kick=state.kick*(easy?.5:1),shake=calm?0:tool==='arc'?.007/ease:0;
+  const tip=state.tip={x:state.x-kick*.07+Math.sin(state.time*5)*shake,y:state.y+kick*.06*(1+Math.sin(state.time*9)*.8)+Math.cos(state.time*6.1)*shake};
+  const bends={gas:.055,match:.075,taper:.08}[tool]||0;
+  const hot=state.hot={x:tip.x+state.wind*bends*(easy?.6:1),y:tip.y};
+  if(tool==='match'&&state.alight&&!calm){
+    state.burn+=dt/(easy?15:9);
+    if(state.burn>=1){state.alight=false;state.burn=0;state.heat=0;state.slips++;refillMatches(state);happen('burnt');}
+  }
+  if(tool==='arc'&&!calm){
+    if(state.firing){state.charge-=dt/(easy?3.4:2.4);if(state.charge<=0){state.charge=0;state.flat=true;state.firing=false;state.slips++;happen('flat');}}
+    else state.charge=Math.min(1,state.charge+dt*.55);
+  }
+  if(tool==='taper'){
+    if(state.alight){
+      // One quick jerk does no harm: the flame goes out when the rush lasts.
+      state.rush=calm?0:Math.max(0,state.rush+(speed>(easy?3.2:2.3)*haste?dt:-dt*2));
+      if(state.rush>.13){state.alight=false;state.rush=0;state.heat=0;state.relight=0;state.slips++;happen('out');}
+    }
+    else{
+      const flames=[LAMP_FLAME,...state.candles.filter(c=>c.lit&&!c.gone).map(c=>{const w=practiceWick(c);return {x:w.tipX,y:w.tipY+.05};})];
+      const near=flames.some(f=>Math.hypot(f.x-state.x,f.y-state.y)<.13*ease);
+      state.relight=near?state.relight+dt/.45:Math.max(0,state.relight-dt*2);
+      if(state.relight>=1){state.relight=0;state.alight=true;happen('taken');}
+    }
+  }
+  if(tool==='torch'&&state.firing)for(const [index,c] of state.candles.entries()){
+    if(c.gone)continue;
+    // The jet runs from the nozzle, left of its hot tip, to the right and fades behind it.
+    const line=waxLine(c.wax,Math.max(0,Math.min(c.wax.middle,tip.y-c.base))),along=c.x+line.x-c.radius-tip.x;
+    if(along<-.24||along>.7)continue;
+    const strength=.085*(easy?.7:1)*(along>0?Math.exp(-along/.2):1);
+    let height=tip.y-c.base;
+    // On a candle that has bent over, the jet meets the wax where the bent part is.
+    if(c.wax.bend>.1&&height>c.wax.bendAt)height=c.wax.bendAt+Math.min(c.wax.middle-c.wax.bendAt,(height-c.wax.bendAt)/Math.max(.35,Math.cos(c.wax.bend*.7)));
+    if(height>-.05)practiceWaxHeat(c.wax,height,strength,dt);
+    if(!c.warned&&waxLeft(c.wax)<.9){c.warned=true;happen('melting',index);}
+    if(c.wax.bend>1.02||c.wax.middle<c.height*.34){c.lit=false;c.gone=2.2;state.ruined++;state.heat=0;happen('melted',index);}
+  }
+  // The nearest candle that still has to be lit.
+  let best=-1,distance=9;
+  for(const [index,c] of state.candles.entries()){
+    if(c.lit||c.gone)continue;
+    const w=practiceWick(c);let d;
+    if(tool==='torch'){const along=w.x-tip.x;d=along<-.14?9:Math.hypot(Math.max(0,along-.1),w.y-tip.y);}
+    else if(tool==='arc')d=Math.hypot(w.x-tip.x,(w.y-tip.y)*.8);
+    else d=Math.hypot(w.x-hot.x,(w.tipY-hot.y)*.9);
+    if(d<distance){distance=d;best=index;}
+  }
+  if(best!==state.at){state.at=best;state.heat=0;}
+  const c=state.candles[best],burning=tool==='arc'||tool==='torch'?state.firing:state.alight;
+  let near=false;
+  if(c){
+    const buried=waxBuried(c.wax),[reach,time]=LIGHTER_REACH[tool];
+    // Under a rim of wax the prongs do not reach the wick at all; the torch has to melt its way in.
+    near=distance<reach*ease*(buried?(tool==='arc'?0:tool==='torch'?.6:.5):1);
+    if(tool==='arc'&&buried&&state.firing&&distance<.09&&!state.told){state.told=true;happen('buried',best);}
+    if(near&&burning){
+      state.heat+=dt/time;
+      if(state.heat>=1){
+        c.lit=true;c.by=tool;state.heat=0;state.at=-1;state.used.push(tool);state.told=false;happen('lit',best);
+        if(state.rules.once&&state.candles.some(k=>!k.lit)&&state.lighters.length>1){state.lighters=state.lighters.filter(id=>id!==tool);state.tool=null;state.firing=false;state.alight=false;}
+      }
+    }else state.heat=Math.max(0,state.heat-dt*1.6);
+  }
+  state.near=near;
+  if(state.candles.every(k=>k.lit&&!k.gone)){state.done=true;state.firing=false;happen('done');}
+  return events;
+}
+function practiceLightingResult(state){
+  const total=state.candles.length*4,left=state.candles.map(c=>waxLeft(c.wax));
+  // The first small slip is free. A candle that melted away costs as much as the candle.
+  const lost=Math.max(0,state.slips-1)+state.boxes+state.ruined*4+left.reduce((sum,l)=>sum+(l<.55?2:l<.8?1:0),0);
+  return {correct:Math.max(0,total-lost),total,details:[],wax:Math.round(left.reduce((a,b)=>a+b,0)/left.length*100)};
+}
+// MG27: old wax on a candle, and tarnish on its candlestick.
+// Trimming: drips stand out from the side (a grid of radii, as in MG11) and an uneven rim stands above the wick.
+//   knife  takes off a little with every stroke. On cold wax it is slow, and a wild stroke breaks a piece out of the
+//          candle. Soft wax comes away in curls. Wax that is too soft is dented.
+//   saw    works to and fro through the rim, and best in cold wax: soft wax sticks to its teeth.
+// A candle that burns for a while gets soft, and cools again; one that burns too long makes new drips.
+const TRIM_CANDLES={
+  small:{name:'candle',height:.62,radius:.1,rim:.045,tough:1},
+  altar:{name:'altar candle',height:.7,radius:.115,rim:.1,tough:2.6},
+  easter:{name:'Easter Candle',height:1.02,radius:.135,rim:.12,tough:3}
+};
+const TRIM_ROWS=60,TRIM_COLUMNS=64,TRIM_COLD=.32,TRIM_SOFT=.9;
+const roundWay=(d,n)=>{d=((d%n)+n)%n;return d>n/2?d-n:d;};
+function trimDrip(state,column,length,size){
+  const w=state.wax,wide=1.5+state.random()*1.1,from=w.middle+.01,end=Math.max(.03,from-length),bend=state.random()*6;
+  for(let i=0;i<w.rows;i++){
+    const y=i*w.step;if(y<end-.05)continue;
+    // Thin where it ran down, with a bead at its end.
+    const bead=Math.exp(-(((y-end-.012)/.024)**2)),along=y<end?bead:.62+.12*Math.sin(y*31+bend)+.5*bead,mid=column+Math.sin(y*9+bend)*.8;
+    for(let j=0;j<w.columns;j++){
+      const d=roundWay(j-mid,w.columns)/(wide*(1+bead*.35)),k=i*w.columns+j;
+      w.r[k]=Math.min(w.radius*1.45,Math.max(w.r[k],w.radius+size*along*Math.exp(-d*d)));
+    }
+  }
+}
+const trimOver=w=>{let sum=0;for(let i=0;i*w.step<=w.middle;i++)for(let j=0;j<w.columns;j++)sum+=Math.max(0,w.r[i*w.columns+j]-w.radius);return sum;};
+function practiceTrim(kind,seed,{drips=5,saw=false}={}){
+  const k=TRIM_CANDLES[kind];if(!k)throw new RangeError('Unsupported candle');
+  const random=seededRandom(seed+'|trim'),wax=practiceWax(k.height,k.radius,k.rim*1.35,random,TRIM_ROWS,TRIM_COLUMNS);
+  const state={kind,...k,wax,random,saw,soft:0,lit:false,burnt:0,over:0,chips:0,dents:0,rush:0,press:0,clogged:false,done:false,kerf:new Float32Array(TRIM_COLUMNS)};
+  wax.wick=wax.middle+.055;
+  const a=random()*6,b=random()*6;
+  for(let j=0;j<TRIM_COLUMNS;j++){const t=j/TRIM_COLUMNS*Math.PI*2;wax.top[j]=wax.middle+k.rim*(1+.2*Math.sin(t+a)+.13*Math.sin(t*3+b));}
+  for(let i=0;i<drips;i++)trimDrip(state,(i+random()*.6)/drips*TRIM_COLUMNS,k.height*(.22+random()*.6),k.radius*(.19+random()*.15));
+  state.first=trimOver(wax);return state;
+}
+function practiceTrimLight(state,on){if(state.done||state.lit===on)return false;state.lit=on;state.over=0;return true;}
+function practiceTrimTick(state,seconds){
+  const dt=Math.max(0,Math.min(.05,seconds)),events=[];
+  if(state.done)return events;
+  state.soft=Math.max(0,Math.min(1,state.soft+(state.lit?dt/6:-dt/22)));
+  if(state.lit&&state.soft>=1){
+    state.over+=dt;
+    if(state.over>1.8){state.over=0;state.burnt++;trimDrip(state,state.random()*TRIM_COLUMNS,state.height*.3,state.radius*.2);events.push('drip');}
+  }
+  if(state.soft<.3)state.clogged=false;
+  return events;
+}
+function trimGouge(state,column,y,deep){
+  const w=state.wax;
+  for(let i=0;i<w.rows;i++)for(let j=0;j<w.columns;j++){
+    const d=roundWay(j-column,w.columns)/3,e=(i*w.step-y)/.035,k=i*w.columns+j;w.r[k]=Math.max(Math.min(w.r[k],w.radius*.7),w.r[k]-Math.exp(-d*d-e*e)*(Math.max(0,w.r[k]-w.radius)+deep));
+  }
+}
+// One small movement of the blade. `column` and `y`: where it is on the wax; `front`: the column that faces the player;
+// `move`: how far it went, `across`: how much of that to the side. Returns {taken, event, piece}.
+function practiceTrimCut(state,{tool='knife',column,y,front=column,move,across=0,seconds}){
+  const w=state.wax,out={taken:0,event:'',piece:null};
+  if(state.done||state.lit||!(move>0)||!(seconds>0))return out;
+  if(tool==='saw'){
+    if(!state.saw||Math.abs(y-w.middle)>.13)return out;
+    const sticky=state.soft>.45,rate=1.3*(sticky?.15:1),side=[];let work=0;
+    for(let d=-11;d<=11;d++){
+      const j=((Math.round(front)+d)%w.columns+w.columns)%w.columns;
+      if(w.top[j]-w.middle<=.001)continue;
+      const add=Math.min(1-state.kerf[j],Math.abs(across)*rate);state.kerf[j]+=add;work+=add;side.push(j);
+    }
+    out.taken=work*.002;
+    if(work&&sticky&&!state.clogged){state.clogged=true;out.event='clog';}
+    if(side.length&&side.every(j=>state.kerf[j]>=1)){
+      out.piece={columns:side,tops:side.map(j=>w.top[j])};out.event='piece';for(const j of side)w.top[j]=w.middle;
+    }
+    return out;
+  }
+  const speed=move/seconds,warm=Math.max(0,Math.min(1,(state.soft-.12)/(TRIM_COLD-.12))),rate=.09+.86*warm;
+  for(let i=Math.max(0,Math.floor((y-.045)/w.step));i<w.rows&&i*w.step<=Math.min(w.middle+w.step,y+.045);i++)for(let d=-5;d<=5;d++){
+    const j=((Math.round(column)+d)%w.columns+w.columns)%w.columns,k=i*w.columns+j,extra=w.r[k]-w.radius;
+    if(extra<=0)continue;
+    const e=(i*w.step-y)/.045,take=Math.min(extra,move*rate*Math.max(0,1-e*e)*Math.max(.15,1-(d/5.5)**2));w.r[k]-=take;out.taken+=take;
+  }
+  if(y>w.middle-.05)for(let d=-5;d<=5;d++){
+    const j=((Math.round(column)+d)%w.columns+w.columns)%w.columns,extra=w.top[j]-w.middle;
+    if(extra<=0)continue;
+    const take=Math.min(extra,move*rate*.95/state.tough*(1-(d/6)**2));w.top[j]-=take;out.taken+=take*2;
+  }
+  // The blade only does harm while it is really cutting.
+  state.rush=out.taken>1e-5&&!warm&&speed>2.6?state.rush+seconds:Math.max(0,state.rush-seconds*1.5);
+  state.press=out.taken>1e-5&&state.soft>TRIM_SOFT?state.press+seconds:Math.max(0,state.press-seconds);
+  if(state.rush>.14){state.rush=0;state.chips++;trimGouge(state,column,Math.min(y,w.middle-.05),state.radius*.2);out.event='chip';}
+  else if(state.press>.4){state.press=0;state.dents++;trimGouge(state,column,Math.min(y,w.middle-.05),state.radius*.12);out.event='dent';}
+  return out;
+}
+// What is left to do: shares of the drips and of the rim, and the column where most of it is.
+function practiceTrimLeft(state){
+  const w=state.wax,sums=new Float32Array(w.columns);let drips=0,rim=0,high=0;
+  for(let j=0;j<w.columns;j++){
+    for(let i=0;i*w.step<=w.middle;i++){const e=Math.max(0,w.r[i*w.columns+j]-w.radius);drips+=e;sums[j]+=e;high=Math.max(high,e);}
+    const r=Math.max(0,w.top[j]-w.middle);rim=Math.max(rim,r);sums[j]+=r;
+  }
+  let at=0,most=-1;
+  for(let j=0;j<w.columns;j++){let s=0;for(let d=-6;d<=6;d++)s+=sums[(j+d+w.columns)%w.columns];if(s>most){most=s;at=j;}}
+  return {drips:Math.min(1,drips/state.first),rim:rim/state.rim,at,clean:drips<state.first*.05&&high<state.radius*.09&&rim<.014};
+}
+// The last crumbs go by themselves: `k` runs from 0 to 1.
+function practiceTrimFinish(state,k=1){
+  const w=state.wax;state.done=true;state.lit=false;
+  for(let i=0;i<w.r.length;i++)if(w.r[i]>w.radius)w.r[i]-=(w.r[i]-w.radius)*k;
+  for(let j=0;j<w.columns;j++)w.top[j]-=(w.top[j]-w.middle)*k;
+}
+
+// The candlesticks: outlines [radius, height] from the foot to the rim of the cup.
+const BRASS_STICKS={
+  plain:{name:'candlestick',line:[[.2,0],[.2,.03],[.17,.05],[.08,.085],[.045,.13],[.036,.2],[.036,.33],[.05,.36],[.036,.39],[.045,.43],[.12,.47],[.135,.5]]},
+  knop:{name:'candlestick',line:[[.21,0],[.21,.03],[.185,.05],[.15,.06],[.07,.11],[.04,.17],[.038,.23],[.065,.26],[.092,.305],[.065,.35],[.038,.38],[.038,.46],[.055,.49],[.14,.53],[.155,.56]]},
+  tall:{name:'candlestick',line:[[.21,0],[.21,.03],[.18,.06],[.09,.1],[.045,.15],[.07,.18],[.04,.21],[.035,.31],[.06,.34],[.09,.38],[.06,.42],[.035,.45],[.035,.54],[.06,.57],[.14,.61],[.155,.64]]},
+  easter:{name:'stand',line:[[.25,0],[.25,.035],[.22,.06],[.12,.1],[.06,.16],[.085,.19],[.05,.23],[.045,.36],[.075,.4],[.115,.455],[.075,.51],[.045,.55],[.045,.68],[.075,.71],[.17,.76],[.185,.79]]}
+};
+const BRASS_ROWS=64,BRASS_COLUMNS=64;
+// `t` is the tarnish and `g` the dirty film of polish on each small patch; brass shines where both are gone.
+// Polish loosens the tarnish and leaves the film; a clean cloth takes the film off and gets black from it.
+function practiceBrass(kind,seed,{soil=1}={}){
+  const stick=BRASS_STICKS[kind];if(!stick)throw new RangeError('Unsupported candlestick');
+  const random=seededRandom(seed+'|brass'),line=stick.line,lengths=[0];
+  for(let i=1;i<line.length;i++)lengths.push(lengths[i-1]+Math.hypot(line[i][0]-line[i-1][0],line[i][1]-line[i-1][1]));
+  const length=lengths[lengths.length-1],points=[];
+  for(let n=0;n<BRASS_ROWS;n++){
+    const at=n/(BRASS_ROWS-1)*length;let i=1;while(i<line.length-1&&lengths[i]<at)i++;
+    const k=(at-lengths[i-1])/(lengths[i]-lengths[i-1]);points.push([line[i-1][0]+(line[i][0]-line[i-1][0])*k,line[i-1][1]+(line[i][1]-line[i-1][1])*k]);
+  }
+  const n=BRASS_ROWS*BRASS_COLUMNS,t=new Float32Array(n),g=new Float32Array(n),waves=Array.from({length:7},()=>[1+Math.floor(random()*5),2+random()*14,random()*6]);
+  for(let i=0;i<BRASS_ROWS;i++)for(let j=0;j<BRASS_COLUMNS;j++){
+    const v=i/BRASS_ROWS,u=j/BRASS_COLUMNS*Math.PI*2;let s=0;for(const [a,b,c] of waves)s+=Math.sin(u*a+v*b*2+c);
+    t[i*BRASS_COLUMNS+j]=Math.max(.45,Math.min(1,.78+s*.07+random()*.08));
+  }
+  let all=0;for(const x of t)all+=x;
+  return {kind,name:stick.name,points,length,t,g,rows:BRASS_ROWS,columns:BRASS_COLUMNS,soil,dirt:0,room:all*.42/soil,black:false,smear:0,smears:0,folds:0,done:false};
+}
+// One small movement of the cloth: `u` round the brass (0 to 1), `v` from foot to rim (0 to 1).
+function practiceBrassRub(state,{tool,u,v,move}){
+  const out={work:0,event:''};if(state.done||!(move>0))return out;
+  const reach=.112*Math.max(1,state.points[0][0]*4.8),m=state.columns,row=v*(state.rows-1),col=u*m,step=state.length/(state.rows-1);
+  for(let i=Math.max(0,Math.ceil(row-reach/step));i<=Math.min(state.rows-1,row+reach/step);i++){
+    const dy=(i-row)*step/reach,turn=2*Math.PI*Math.max(.03,state.points[i][0])/m;
+    // A cloth bends round a thin stem, but not to its back.
+    const most=Math.min(m*.24,reach/turn);
+    for(let d=-Math.floor(most);d<=most;d++){
+      const near=1-dy*dy-(d/(most+.5))**2;if(near<=0)continue;
+      const j=((Math.round(col)+d)%m+m)%m,k=i*m+j,w=Math.min(1,near*1.6);
+      if(tool==='polish'){
+        const take=Math.min(state.t[k],move*4.8*w);state.t[k]-=take;
+        state.g[k]=Math.min(1,Math.max(state.g[k]+take*.85,Math.min(.4,state.g[k]+move*2*w)));out.work+=take;
+      }else if(state.black)state.g[k]=Math.min(.6,Math.max(state.g[k],Math.min(.5,state.g[k]+move*.7*w)));
+      else{const take=Math.min(state.g[k],move*6.5*w);state.g[k]-=take;state.dirt+=take/state.room;out.work+=take;}
+    }
+  }
+  if(tool==='cloth'){
+    if(state.black){const was=state.smear;state.smear+=move;if(was<=2&&state.smear>2){state.smears++;out.event='smear';}}
+    else if(state.dirt>=1){state.dirt=1;state.black=true;state.smear=0;out.event='black';}
+  }
+  return out;
+}
+function practiceBrassTurnCloth(state){if(state.done||state.dirt<.02)return false;state.dirt=0;state.black=false;state.smear=0;state.folds++;return true;}
+function practiceBrassLeft(state){
+  const m=state.columns,sums=new Float32Array(m);let tarnish=0,film=0,spots=0;
+  for(let k=0;k<state.t.length;k++){const a=state.t[k],b=state.g[k];tarnish+=a;film+=b;sums[k%m]+=a+b;if(Math.max(a,b)>.3)spots++;}
+  let at=0,most=-1;
+  for(let j=0;j<m;j++){let s=0;for(let d=-6;d<=6;d++)s+=sums[(j+d+m)%m];if(s>most){most=s;at=j;}}
+  const n=state.t.length;tarnish/=n;film/=n;
+  return {tarnish,film,at,shine:Math.max(0,1-(tarnish+film)/.8),clean:tarnish<.04&&film<.045&&spots<n*.04};
+}
+function practiceBrassFinish(state,k=1){state.done=true;for(let i=0;i<state.t.length;i++){state.t[i]*=1-k;state.g[i]*=1-k;}}
+// Four points for each candle and each candlestick. The first small slip is free.
+function practiceCareResult(candles,sticks){
+  const total=(candles.length+sticks.length)*4,add=(list,key)=>list.reduce((sum,x)=>sum+x[key],0);
+  const slips={chips:add(candles,'chips'),dents:add(candles,'dents'),drips:add(candles,'burnt'),smears:add(sticks,'smears')};
+  const lost=Math.max(0,Object.values(slips).reduce((a,b)=>a+b,0)-1);
+  return {correct:Math.max(0,total-lost),total,details:[],slips};
 }
 function practiceStars(correct,total){
   const percent=total>0?correct/total*100:0;
@@ -4618,7 +5015,7 @@ function normaliseMenuLayout(id){
 
 if(typeof module!=='undefined')module.exports={GAME_LEVELS,defaultGameLevel,normaliseExposition,EXPOSITION_ROLES,normaliseBaptismRite,BAPTISM_ROLES,normaliseFuneralRite,FUNERAL_ROLES,normaliseCorpusRite,CORPUS_ROLES,RITE_ROLES,isDevotionRite,devotionPreTasks,devotionPostTasks,isGuided,setCrossPlaces,autoAnswer,GAME_ROLES,GAME_PLACES,normaliseGameOptions,deriveDuties,buildDecision,checkAnswer,scoreDecision,maxPoints,recordSkipped,planLapses,deriveCues,sacristanSetup,sacristanPackAway,sacristanOpening,cupboardOrder,hintDelay,SACRISTAN_ARRIVAL,CUPBOARD,deriveSoundCues,preProcessionBell,rewindCues,buildBook,preMassTasks,postMassTasks,setPewLayout,inPews,routeBetween,buildSearchIndex,searchEntries,nextUseFor,SEARCH_CATEGORIES,SEARCH_OBJECTS,GAME_PRESETS,applyPreset,matchingPreset,presetForOptions,PATH_BRANCHES,CELEBRATIONS,SENIORITY_RANKS,MARK_NAMES,MARK_STARS,TWO_STAR_PERCENT,THREE_STAR_PERCENT,celebrationById,celebrationAvailable,celebrationForPreset,emptyProgress,normaliseProgress,markFor,recordCelebration,celebrationStatus,seniorityFor,nextRank,nextRecommended,liturgicalBreviary,LITURGICAL_COLOUR_HEX,LITURGICAL_LATIN_NAME,GIRM_COLOUR_RATIONALE};
 if(typeof module!=='undefined')Object.assign(module.exports,{PRACTICE_STORAGE_KEY,PRACTICE_SCENARIOS,
-  PRACTICE_GAMES,PRACTICE_GAME_META,practiceHandsOn,practiceHandsOnTick,practiceHandsOnAim,practiceHandsOnAction,practiceHandsOnResult,
+  PRACTICE_GAMES,PRACTICE_GAME_META,PRACTICE_LEVELS,PRACTICE_TURNS,practiceHandsOn,practiceHandsOnTick,practiceHandsOnAction,practiceHandsOnResult,
   PRACTICE_ALTAR_MODES,PRACTICE_ALTAR_STEPS,practiceAltarRound,practiceAltarAction,practiceAltarResult,
   practiceOptions,practiceScenarioBrief,practiceTableau,practiceChurchRound,practiceSacristyRound,practiceSacristyCards,practiceInspectionRound,practiceInspectionAnswer,practiceProcessionRound,
   PRACTICE_WATCH_BEATS,PRACTICE_WATCH_SIGNS,PRACTICE_WATCH_GESTURES,PRACTICE_WATCH_NEEDS,PRACTICE_WATCH_PLACES,practiceWatch,practiceWatchTick,practiceWatchAct,practiceWatchLeft,practiceWatchResult,
@@ -4627,9 +5024,10 @@ if(typeof module!=='undefined')Object.assign(module.exports,{PRACTICE_STORAGE_KE
   PRACTICE_BOOK_ROLES,PRACTICE_RIBBON_COLOURS,practiceBookRound,practiceBookRibbonResult,practiceBookFindAnswer,
   PRACTICE_PACK_BINS,practicePackAwayRound,practicePackAwayResult,
   PRACTICE_BELL_TUNES,PRACTICE_BELL_DAYS,practiceBells,practiceBellsTick,practiceBellsPull,practiceBellsRelease,practiceBellsResult,practiceBellDays,
-  PRACTICE_VEST_COLOURS,PRACTICE_VESTING,PRACTICE_COLOUR_DAYS,practiceColourRound,practiceColourAnswer,
+  PRACTICE_VEST_COLOURS,PRACTICE_VESTING,PRACTICE_COLOUR_DAYS,PRACTICE_COLOUR_MORE,practiceColourRound,practiceColourAnswer,
   PRACTICE_BELL_PRAYERS,practiceAltarBell,practiceAltarBellTick,practiceAltarBellAct,practiceAltarBellResult,
-  PRACTICE_RUN,practiceRun,practiceRunX,practiceRunAct,practiceRunHeight,practiceRunTick,practiceRunStage,practiceRunPace,practiceRunResult,practiceRunLevel,
+  PRACTICE_RUN,practiceRun,practiceRunX,practiceRunAct,practiceRunHeight,practiceRunTick,practiceRunStage,practiceRunPace,practiceRunResult,
+  LIGHTERS,LAMP_FLAME,CANDLE_SETS,practiceLighting,practiceTakeLighter,practiceStrike,practiceTrimWick,practiceWick,practiceLightingTick,practiceLightingResult,practiceWax,practiceWaxHeat,practiceWaxFlow,TRIM_CANDLES,BRASS_STICKS,practiceTrim,practiceTrimTick,practiceTrimLight,practiceTrimCut,practiceTrimLeft,practiceTrimFinish,practiceBrass,practiceBrassRub,practiceBrassTurnCloth,practiceBrassLeft,practiceBrassFinish,practiceCareResult,waxLine,waxLeft,waxBuried,
   practiceCandleWalk,practiceCandleTick,practiceCandleTurn,practiceCandleResult,
   PRACTICE_FLOOR,PRACTICE_FLOOR_EXTRAS,PRACTICE_ERRANDS,practiceRouteRound,practiceRouteCheck,practiceRouteBest,practiceRouteResult,
   withoutSources,PRACTICE_DESK_CHANNELS,PRACTICE_DESK_MOMENTS,practiceDeskRound,practiceDeskAnswer,

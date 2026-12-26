@@ -265,6 +265,34 @@ const GameAudio=(()=>{
   function step(){if(enabled&&ensure()){const now=ctx.currentTime;soft(240,now,.07,.18,.7,900,'triangle');noiseBurst(now,.04,1400,.35,.9);}}
   function splash(){if(enabled&&ensure()){const now=ctx.currentTime;for(const [at,long,f,g] of [[0,.16,1300,1],[.05,.26,2400,.8],[.16,.22,3300,.5]])noiseBurst(now+at,long,f,g,.7);}}
   function hoot(){if(enabled&&ensure()){const now=ctx.currentTime;for(const at of [0,.2])for(const f of [740,932])soft(f,now+at,.17,.14,1,3200,'triangle');}}
+  // The lighters: a spark wheel, a match along its box, one that catches and one that snaps. Scratchy sounds, which a
+  // phone's small speaker carries well.
+  function flick(){if(enabled&&ensure()){const now=ctx.currentTime+.005;noiseBurst(now,.035,3400,4.2,.8);noiseBurst(now+.05,.16,1500,1.4,.7);}}
+  function scrape(){if(enabled&&ensure()){const now=ctx.currentTime;for(let i=0;i<4;i++)noiseBurst(now+i*.035,.08,2600+i*350,.75,.9);}}
+  function match(){if(enabled&&ensure()){const now=ctx.currentTime;noiseBurst(now,.1,3600,1.1,.8);noiseBurst(now+.06,.5,1900,1.5,.5);noiseBurst(now+.1,.75,950,.9,.6);}}
+  function snap(){if(enabled&&ensure()){const now=ctx.currentTime+.005;noiseBurst(now,.04,2300,7.5,.9);noiseBurst(now+.035,.07,1350,4,1);}}
+  // Cleaning: a blade through wax, one stroke of a small saw, and a cloth that rubs brass and squeaks once it is clean.
+  function shave(soft=1){if(enabled&&ensure()){const now=ctx.currentTime;noiseBurst(now,.09,soft?1500:2700,soft?.7:1.1,soft?.7:1.6);}}
+  function sawing(){if(enabled&&ensure()){const now=ctx.currentTime;for(let i=0;i<5;i++)noiseBurst(now+i*.024,.03,1500+i*160,1.5,1.8);}}
+  function rub(clean=0){if(enabled&&ensure()){const now=ctx.currentTime;noiseBurst(now,.1,1100+clean*900,.55,.6);if(clean>.85&&Math.random()<.4)soft(1750+Math.random()*500,now+.01,.07,.05,1.3,5000);}}
+  // What sounds for as long as it burns: the roar of the blow torch, or the buzz of the electric arc.
+  let burning=null;const burnerSound={};
+  function burner(name){
+    if((burning?.name||null)===(name||null))return;
+    if(burning){const {src,g}=burning,now=ctx.currentTime;burning=null;g.gain.cancelScheduledValues(now);g.gain.setTargetAtTime(0,now,.035);src.stop(now+.25);}
+    if(!name||!enabled||!ensure())return;
+    if(!burnerSound[name]){
+      const rate=22050,length=rate*2,data=(burnerSound[name]=ctx.createBuffer(1,length,rate)).getChannelData(0);
+      if(name==='arc')for(let i=0;i<length;i++){const t=i/rate,beat=Math.pow(Math.abs(Math.sin(2*Math.PI*50*t)),6);data[i]=beat*((Math.random()*2-1)*.5+Math.sin(2*Math.PI*2100*t)*.3+Math.sin(2*Math.PI*3300*t)*.2);}
+      else{let low=0;for(let i=0;i<length;i++){const white=Math.random()*2-1;low+=(white-low)*.32;data[i]=low*1.1*(1+.25*Math.sin(2*Math.PI*7*i/rate));}
+        // The end runs into the beginning, so that the loop has no seam.
+        for(let i=0;i<2000;i++){const k=i/2000;data[length-2000+i]=data[length-2000+i]*(1-k)+data[i]*k;}}
+    }
+    const src=ctx.createBufferSource(),g=ctx.createGain(),now=ctx.currentTime;
+    src.buffer=burnerSound[name];src.loop=true;if(name!=='arc')src.loopStart=2000/22050;
+    g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(name==='arc'?.5:.55,now+.06);
+    src.connect(g).connect(master);src.start(now);burning={src,g,name};
+  }
   let track=null;
   const PROGRESSIONS=[[0,5,7,0],[0,9,5,7],[0,7,9,5],[0,4,5,7],[0,5,9,7]];
   // Cloth that is pulled straight: a soft rustle, in the range the small speaker of a phone carries.
@@ -308,7 +336,7 @@ const GameAudio=(()=>{
       setTimeout(()=>state.bus.disconnect(),(fade+3)*1000);
     }
   }
-  return {ensure,towerBell,chime,prepareBells,organ,thud,gust,squeal,lightSwitch,pages,leaf,micHum,hop,step,splash,hoot,cloth,altarBell,sacristyBell,thurible,silence,unlock,correct,wrong,tick,startTrack,stopTrack,
+  return {ensure,shave,sawing,rub,flick,scrape,match,snap,burner,towerBell,chime,prepareBells,organ,thud,gust,squeal,lightSwitch,pages,leaf,micHum,hop,step,splash,hoot,cloth,altarBell,sacristyBell,thurible,silence,unlock,correct,wrong,tick,startTrack,stopTrack,
     get trackPlaying(){return track?.name||null;},
-    setEnabled(v){enabled=!!v;if(!enabled){stopTrack(.2);micHum(false);}},get enabled(){return enabled;}};
+    setEnabled(v){enabled=!!v;if(!enabled){stopTrack(.2);micHum(false);burner(null);}},get enabled(){return enabled;}};
 })();

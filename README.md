@@ -83,7 +83,7 @@ universal requirements.
 ### Practice room
 
 Choose **Mini-games** at the top of setup (in every menu layout), or directly
-in the simulator header, for twenty-five optional games, nearly all in 3D. Each one fills the whole
+in the simulator header, for twenty-six optional games, nearly all in 3D. Each one fills the whole
 screen: one line at the top says what to do, and large buttons sit under your
 thumbs at the bottom (or on the right when a phone is held sideways). A game
 that has nothing to ask opens at once; the others first ask for their choices. A game
@@ -114,8 +114,10 @@ the light bulb switches **Hints** on and off in the games that have them.
   are needed and choose the slide. Turn a squealing microphone down quickly.
 - **Swing the thurible** (MG10): a ring closes on the left, centre or right. Swing
   that way when it turns green: tap the ring, swipe, or use the buttons.
-- **Light the candle** (MG11): drag anywhere to carry the flame to the wick and
-  hold it there against the breeze. Trim the wax when it hides the wick.
+- **Light the candles** (MG11): pick up a gas lighter, matches, a taper, an electric
+  arc lighter or a blow torch. Each one handles in its own way: a match snaps when it
+  is struck too hard, a taper goes out when it is rushed, and the torch melts the
+  candle. Trim the wax when it hides the wick. Five levels.
 - **Light the charcoal for the thurible** (MG12): press and hold to make the coal
   glow; let go when the marker is in the green.
 - **At the altar** (MG13): through the Priest's eyes, bring the corporal, Missal,
@@ -160,6 +162,10 @@ the light bulb switches **Hints** on and off in the games that have them.
   what is not: pull the alb on and turn it straight, tuck in a collar, pull down a sleeve,
   tie back long hair, tie the cincture step by step and lift a hem that is too long. The group
   is ready when everyone is. Without hints, you find the faults and say how the cincture goes on.
+- **Candles and brass** (MG27): cut the old wax off a candle with a knife, and later with a
+  little saw. Cold wax breaks when you hurry; light the candle for a while and the wax gets
+  soft, but too long and it drips again. Then rub the candlestick with polish and with a cloth
+  until you see the window in it, and turn the cloth over when it is black. Four levels.
 
 **Side quests:** one of these games may also be offered in the main game, just before Mass and just
 after it, to suit your role. The altar server can also watch for the Priest's signs during the

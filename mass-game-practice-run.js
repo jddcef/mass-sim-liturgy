@@ -6,8 +6,6 @@ Object.assign(PracticeGames,(()=>{
   const LANE=1.3,SKY='#cfe6f2',CHUNK=13,AHEAD=92,DOOR=10;
   const B=Object.fromEntries(PeopleModels.BONES.map((name,i)=>[name,i]));
   const sound=(name,...args)=>{try{if(typeof GameAudio!=='undefined')GameAudio[name]?.(...args);}catch{}};
-  // Kept while the page is open: how quick the next round is.
-  let level=1;
   const playedBefore=()=>{try{return !!normalisePracticeRecords(JSON.parse(localStorage.getItem(PRACTICE_STORAGE_KEY))).games.MG22;}catch{return false;}};
   // "When the Saints Go Marching In" (traditional): [note, beats].
   const TUNE=[[72,1],[76,1],[77,1],[79,5],[72,1],[76,1],[77,1],[79,5],[72,1],[76,1],[77,1],[79,2],[76,2],[72,2],[76,2],[74,5],
@@ -202,11 +200,13 @@ Object.assign(PracticeGames,(()=>{
   const HEIGHTS={dog:1,puddle:1,naartjies:1,cement:1,penguin:1.4,bin:1.75,taxi:2.6,auntie:2.25,braai:2.25,baboon:1.8,ostrich:2.85};
 
   const run={
-    how:['You overslept! Reach the church before Mass begins.','Swipe left or right to change lanes, and up to jump. You can also tap that side of the road, or use the buttons.','Green: jump over it. Red: go round it. If you run into anything, you start again.','You run faster and faster, and every round is quicker than the last. Pick up the coins that fell out of your collection envelope.'],
+    how:['You overslept! Reach the church before Mass begins.','Swipe left or right to change lanes, and up to jump. You can also tap that side of the road, or use the buttons.','Green: jump over it. Red: go round it. If you run into anything, you start again.','You run faster and faster, and every level is quicker than the last. Pick up the coins that fell out of your collection envelope.'],
     note:'The light bulb switches the signs above the obstacles on and off.',
     hints:true,clock:true,quick:true,
+    // The road goes on behind the buttons: what to do stands at the top, with the clock.
+    top:true,
     start(c){
-      const S=c.S,V=S.V,lessons=level===1&&!playedBefore(),R=PRACTICE_RUN;
+      const S=c.S,V=S.V,level=c.level,lessons=level===1&&!playedBefore(),R=PRACTICE_RUN;
       let state=practiceRun(level,c.seed,lessons),over=false,shift=0,phase=0,coinRun=0,coinAt=0,note=0,noteIn=.8,asked='',quiet=0,shown='',bellAt=0,arrived=0,strong=0,fade=0,fell=0;
       S.orbit.on=false;S.scene.background=S.tint(SKY);S.scene.fog=new THREE.Fog(new THREE.Color(SKY),38,88); // mixed in on screen, so not converted
       backdrop(S);
@@ -277,7 +277,7 @@ Object.assign(PracticeGames,(()=>{
       }
       const button=(text,move,aria)=>({text,aria,hold:on=>{if(on)go(move);},once:true,kind:move==='jump'?'primary':''});
       c.dock([button('\u25C0','left','Go left'),button('Jump','jump','Jump'),button('\u25B6','right','Go right')],{columns:3});
-      tell(level>1?'Round '+level+': faster!':'You overslept! Run to church.');showWay();showTime();
+      tell(level>1?'Level '+level+': faster!':'You overslept! Run to church.');showWay();showTime();
 
       function crash({thing:t,row}){
         const thing=R.things[t.id],at=V(state.x*LANE-shift,.6,-.7);
@@ -289,7 +289,7 @@ Object.assign(PracticeGames,(()=>{
         c.cue('thud');if(t.id==='taxi')sound('hoot');else if(t.id==='puddle')sound('splash');
         const it=live.get(row+':'+t.lane);if(it&&['naartjies','bin'].includes(t.id))it.fall=.001;
         const r=practiceRunResult(state),way=Math.round(state.me/state.length*100);
-        c.later(1700,()=>{clock.remove();c.finish({...r,title:'Oh no!',cue:'bad',note:'You were '+way+'% of the way to church.'});});
+        c.later(1700,()=>{clock.remove();c.finish({...r,stay:true,title:'Oh no!',cue:'bad',note:'You were '+way+'% of the way to church.'});});
       }
       function pickUp(e){
         coinRun=S.clock-coinAt<1?coinRun+1:0;coinAt=S.clock;sound('chime',84+[0,2,4,7,9,12,14,16][Math.min(7,coinRun)],.05);
@@ -360,11 +360,10 @@ Object.assign(PracticeGames,(()=>{
       function ring(gain){bellAt=S.clock+1.6;sound('towerBell',62,gain);}
       function end(){
         over=true;state={...state,lane:0};c.say('');c.dock([]);c.progress(PARTS,PARTS);clock.remove();
-        const r=practiceRunResult(state),before=level,coins=state.got.length+' of '+state.coins.length+' coins saved for the collection.';
-        level=practiceRunLevel(state);
+        const r=practiceRunResult(state),coins=state.got.length+' of '+state.coins.length+' coins saved for the collection.';
         c.task('You made it! Now slow down.','Take a breath, and bless yourself with holy water as you go in.');
         for(const ms of [100,1500,2900])c.later(ms,()=>ring(.2));
-        c.later(4600,()=>c.finish({...r,title:'On time for Mass!',again:level>before?'Next round':'Play again',note:coins+(level>before?' Round '+level+' is faster!':' That was the fastest round there is!')}));
+        c.later(4600,()=>c.finish({...r,title:'On time for Mass!',note:coins+(level<R.levels?'':' That was the fastest level there is!')}));
       }
 
       // The street as it is seen before the first tap.
