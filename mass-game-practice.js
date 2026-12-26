@@ -230,12 +230,13 @@ const PracticeRoom=(()=>{
     const game=PracticeGames[id],chosen=chosenOptions[id]={hints:game.hints,...Object.fromEntries(questionsOf(game).map(q=>[q.key,q.value])),...chosenOptions[id],...change};
     stop();
     const me=round={id,game,church:!!game.usesChurch,chosen,seed:Date.now()+':'+(++serial),timers:[],paused:false,ended:false};
-    byId('practiceTitle').textContent=titleOf(id);showAddress(id);
+    byId('practiceTitle').textContent=titleOf(id);
     byId('practiceMenu').hidden=!!quest;byId('practiceHelp').hidden=false;
     showHints(me);byId('practiceRestart').hidden=false;
     closeSheet();
     me.stage=PracticeStage.create({spots:byId('practiceSpots'),church:me.church?{scene,camera:camera3d,target:controls.target}:null});
     layout();
+    showAddress(id);
     const live=action=>(...args)=>{if(round===me&&!me.ended&&!me.paused)action(...args);};
     me.play=game.start({
       S:me.stage,option:chosen.option||'',pace:chosen.pace||'',seed:me.seed,get hints(){return !!chosen.hints;},setHints(on){chosen.hints=on;showHints(me);},task,say,cue:playCue,leave:menu,
@@ -363,13 +364,13 @@ const PracticeRoom=(()=>{
       for(const d of missed)list.append(node('li',d.text.replace(/\.$/,'')+PracticeGames.cite(d.ref)));
       parts.push(node('h4','Worth another look'),list);
     }
+    if(!quest)parts.push(shareButton(me.id,'Share this game'));
     if(storageError)parts.push(node('p',storageError,'practiceWarning'));
     const row=node('div','','practiceSheetButtons'),again=button(result.again||'Play again',()=>{
       // In a quick game the tap on this button is the first tap as well.
       start(me.id);if(me.game.quick)startNow();
     },quest?'':'primary big');
     const on=button(quest?quest.back:'Other games',menu,quest?'primary big':'');
-    if(!quest)parts.push(shareButton(me.id,'Share this game'));
     row.append(...(quest?[on,again]:[again,on]));parts.push(row);
     sheet('card result',board?'Result: '+result.title:'Result: '+count+' of 3 stars',...parts);(quest?on:again).focus({preventScroll:true});
   }

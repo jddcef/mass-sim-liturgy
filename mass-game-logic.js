@@ -3623,23 +3623,6 @@ function dressEven(line,length,count){
   }
   return out;
 }
-// ---------- links to one mini-game ----------
-// The address ends in #mg21-fold-a-palm-cross. Only the number counts when it is opened, so a link that somebody
-// has already sent keeps working when the game gets another name. Every game in PRACTICE_GAMES has its link.
-const GAME_ADDRESS='https://jddcef.github.io/mass-sim-liturgy/mass-game.html';
-function practiceLinkName(id){
-  const entry=PRACTICE_GAMES.find(game=>game[0]===id);
-  if(!entry)throw new RangeError('Unknown mini-game: '+id);
-  return (id+'-'+entry[1]).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-+$/,'');
-}
-function practiceLink(id){return GAME_ADDRESS+'#'+practiceLinkName(id);}
-// The game that an address names, '' when it names a mini-game that is not here, or null for anything else.
-function practiceLinkGame(hash){
-  const found=/^#?(mg\d+)(?:-|$)/i.exec(hash||'');
-  if(!found)return null;
-  const id=found[1].toUpperCase();
-  return PRACTICE_GAMES.some(game=>game[0]===id)?id:'';
-}
 function practiceStars(correct,total){
   const percent=total>0?correct/total*100:0;
   return percent>=THREE_STAR_PERCENT?3:percent>=TWO_STAR_PERCENT?2:1;
@@ -4631,6 +4614,24 @@ const SETUP_MENU_LAYOUTS={
 };
 function normaliseMenuLayout(id){
   return Object.hasOwn(SETUP_MENU_LAYOUTS,id)?id:'lobby';
+}
+
+// ---------- links to one mini-game ----------
+// The address ends in #mg21-fold-a-palm-cross. Only the number counts when it is opened, so a link that somebody
+// has already sent keeps working when the game gets another name. Every game in PRACTICE_GAMES has its link.
+const GAME_ADDRESS='https://jddcef.github.io/mass-sim-liturgy/mass-game.html';
+function practiceLinkName(id){
+  const entry=PRACTICE_GAMES.find(game=>game[0]===id);
+  if(!entry)throw new RangeError('Unknown mini-game: '+id);
+  return (id+'-'+entry[1]).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-+$/,'');
+}
+function practiceLink(id){return GAME_ADDRESS+'#'+practiceLinkName(id);}
+// The game that an address names, '' when it names a mini-game that is not here, or null for anything else.
+function practiceLinkGame(hash){
+  const found=/^#?(mg\d+)(?:-|$)/i.exec(hash||'');
+  if(!found)return null;
+  const id=found[1].toUpperCase();
+  return PRACTICE_GAMES.some(game=>game[0]===id)?id:'';
 }
 
 if(typeof module!=='undefined')module.exports={GAME_LEVELS,defaultGameLevel,normaliseExposition,EXPOSITION_ROLES,normaliseBaptismRite,BAPTISM_ROLES,normaliseFuneralRite,FUNERAL_ROLES,normaliseCorpusRite,CORPUS_ROLES,RITE_ROLES,isDevotionRite,devotionPreTasks,devotionPostTasks,isGuided,setCrossPlaces,autoAnswer,GAME_ROLES,GAME_PLACES,normaliseGameOptions,deriveDuties,buildDecision,checkAnswer,scoreDecision,maxPoints,recordSkipped,planLapses,deriveCues,sacristanSetup,sacristanPackAway,sacristanOpening,cupboardOrder,hintDelay,SACRISTAN_ARRIVAL,CUPBOARD,deriveSoundCues,preProcessionBell,rewindCues,buildBook,preMassTasks,postMassTasks,setPewLayout,inPews,routeBetween,buildSearchIndex,searchEntries,nextUseFor,SEARCH_CATEGORIES,SEARCH_OBJECTS,GAME_PRESETS,applyPreset,matchingPreset,presetForOptions,PATH_BRANCHES,CELEBRATIONS,SENIORITY_RANKS,MARK_NAMES,MARK_STARS,TWO_STAR_PERCENT,THREE_STAR_PERCENT,celebrationById,celebrationAvailable,celebrationForPreset,emptyProgress,normaliseProgress,markFor,recordCelebration,celebrationStatus,seniorityFor,nextRank,nextRecommended,liturgicalBreviary,LITURGICAL_COLOUR_HEX,LITURGICAL_LATIN_NAME,GIRM_COLOUR_RATIONALE};
