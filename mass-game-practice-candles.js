@@ -132,17 +132,24 @@ Object.assign(PracticeGames,(()=>{
     arc:'Prongs round the wick, then hold the button.',
     torch:'Dots on the wick, short bursts: wax melts!'
   };
+  // With a mouse the lighter follows the pointer, and the button of the mouse does what the lighter can do.
+  const MOUSE_HINT={
+    gas:'Point at a wick and stay there.',
+    taper:'Move it calmly: a rushed taper goes out.',
+    arc:'Prongs round the wick, then click and hold.',
+    torch:'Dots on the wick, then short clicks: wax melts!'
+  };
   const MISS={hard:'Too hard! The match snapped.',crooked:'The match snapped. Keep the stroke level.',slow:'Only a scrape. Strike a little faster.',short:'Too short. Go right along the box.'};
 
   const candles={
     how:['Slide over the bench and let go to pick up a lighter. You can change it at any time.','Matches: swipe along the box in one quick, level stroke. Too hard and the match snaps.',
       'Taper: light it at the little lamp first, then move it calmly.','Arc lighter: the wick has to be right between the prongs. The charge is short.',
-      'Blow torch: aim at the wick, never at the wax. Short bursts!','If a wick is deep in wax, trim it first.'],
+      'Blow torch: aim at the wick, never at the wax. Short bursts!','If a wick is deep in wax, trim it first.','With a mouse: the lighter follows the pointer, and a click sparks, fires or trims.'],
     caution:CALM_NOTE,note:CALM_NOTE+' Light the candles in any order here; at church, do it as your parish does.',option:paceOption(),
     start(c){
       const S=c.S,still=c.option==='assisted',rules=c.rules||{};
       const state=practiceLighting(c.option,c.seed,rules),V=S.V;
-      let aim={x:state.x,y:state.y},drag=null,choice=null,fire=false,stroke=null,over=false,armed=still,docked='',note=null,power=0,windAt=0,dripAt=0,strokeKey=0,boxOut=0;
+      let aim={x:state.x,y:state.y},drag=null,choice=null,hovered=null,fire=false,stroke=null,over=false,armed=still,docked='',note=null,power=0,windAt=0,dripAt=0,strokeKey=0,boxOut=0;
       PracticeStage.church(S,{wall:-1.9,step:false,crucifix:false});S.dusk();
       const table=F.table(S,2.75);table.position.y=TABLE-table.userData.top;table.scale.z=.62;S.scene.add(table);
       const bench=S.group(S.scene,0,0,BENCH_Z);
@@ -171,8 +178,13 @@ Object.assign(PracticeGames,(()=>{
         S.part(ring,new THREE.RingGeometry(.9,1,44,1),zone);const fill=S.part(ring,new THREE.RingGeometry(.84,1.05,60,1),full,0,0,.01);fill.rotation.z=Math.PI/2;fill.scale.x=-1;
         return {g,stand,skin,wick,pool,fire,ring,zone,full,fill,grow:0,seen:0,wax:t.wax,trim:null};
       });
-      const lampRing=S.group(world,LAMP_FLAME.x,LAMP_FLAME.y,.06),lampZone=S.ownMat({color:WAIT,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false});
-      S.part(lampRing,new THREE.RingGeometry(.1,.112,40,1),lampZone);
+      // While the taper needs a flame: a bright ring that beats, waves that run outwards from it, and a label. Blue is the
+      // one colour that nothing else on the table has.
+      const lampRing=S.group(world,LAMP_FLAME.x,LAMP_FLAME.y,.08),ringMat=colour=>S.ownMat({color:colour,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false});
+      const lampZone=ringMat('#1f7bff'),lampEdge=ringMat('#ffffff');
+      const beat=S.group(lampRing);S.part(beat,new THREE.RingGeometry(.112,.15,48,1),lampEdge);S.part(beat,new THREE.RingGeometry(.118,.144,48,1),lampZone,0,0,.004);
+      const waves=[0,.5].map(at=>{const mat=ringMat('#1f7bff');return {at,mat,mesh:S.part(lampRing,new THREE.RingGeometry(.122,.14,48,1),mat,0,0,-.004)};});
+      const lampLabel=S.spot(V(LAMP_FLAME.x,TABLE+LAMP_FLAME.y+.26,.08),'Light it here',null,{kind:'tag call off',alone:true});let lampShown=0;
 
       // ---------- the lighters on the bench ----------
       const ready=state.lighters.slice(),wide=2.42/ready.length,tools={};
@@ -202,20 +214,27 @@ Object.assign(PracticeGames,(()=>{
 
       // ---------- what the player reads and presses ----------
       const buried=()=>state.candles.findIndex(k=>!k.lit&&!k.gone&&waxBuried(k.wax));
+      // With a mouse, a click trims the candle at the lighter, so that the pointer need not leave it.
+      const deepNear=()=>{
+        const k=state.candles[state.at],p=state.tip;if(!k||!p||!state.tool||state.tool==='torch'||over||models[state.at].trim||k.lit||k.gone||!waxBuried(k.wax))return -1;
+        const w=practiceWick(k);return Math.hypot(w.tipX-p.x,w.tipY-p.y)<.3?state.at:-1;
+      };
+      let deepShown=-1;
       const waiting=()=>state.candles.filter(k=>!k.lit).length;
       function ask(){
         if(over)return;
         const left=waiting(),t=state.tool;let text,hint;
-        if(choice?.id){c.task(tools[choice.id].info.name,'Let go to pick it up.');return;}
+        deepShown=c.mouse?deepNear():-1;
+        if(under()){c.task(tools[under()].info.name,choice?'Let go to pick it up.':'Click to pick it up.');return;}
         if(!t){text=state.used.length?'Now take a different lighter.':'Take a lighter from the bench.';hint=rules.once?'Each one lights only one candle.':'Each one handles in its own way.';}
-        else if(t==='match'&&!state.alight){text=still?'Strike a match.':'Swipe along the match box.';hint=still?'':'One quick, level stroke. Too hard and it snaps.';}
+        else if(t==='match'&&!state.alight){text=still?'Strike a match.':'Swipe along the match box.';hint=still?'':c.mouse?'Hold the mouse button for one quick, level stroke.':'One quick, level stroke. Too hard and it snaps.';}
         else if(t==='taper'&&!state.alight){text='Light the taper at the little lamp.';hint=state.candles.some(k=>k.lit)?'Or at a candle that is burning.':'Hold its tip in the flame on the left.';}
         else{
           const deep=t!=='torch'&&left===state.candles.filter(k=>!k.lit&&waxBuried(k.wax)).length;
           text=left===1?'Light the last candle.':'Light the '+(left===state.candles.length?'':'other ')+['','','two','three','four','five'][left]+' candles.';
-          hint=deep?'The wick is deep in wax. Trim it first.':t==='match'?'Drag it to a wick before it burns down.':HINT[t];
+          hint=c.mouse&&deepShown>=0?'This wick is deep in wax. Click to trim it.':deep?'The wick is deep in wax. Trim it first.':t==='match'?(c.mouse?'Take':'Drag')+' it to a wick before it burns down.':(c.mouse?MOUSE_HINT:HINT)[t];
         }
-        c.task(text,note?note.text:hint);buttons();
+        c.task(text,note&&deepShown<0?note.text:hint);buttons();
       }
       function tell(text,seconds=2.8){note={text,left:seconds};ask();}
       function buttons(){
@@ -247,9 +266,18 @@ Object.assign(PracticeGames,(()=>{
         const l=(bx-ax)**2+(by-ay)**2,k=l?clamp(((x-ax)*(bx-ax)+(y-ay)*(by-ay))/l,0,1):0;
         return Math.hypot(x-ax-(bx-ax)*k,y-ay-(by-ay)*k)<(id==='torch'?34:24);
       }
+      const under=()=>choice?choice.id:hovered;
+      // The hot end goes to the pointer. Over the bench it stays where it was, clear of the other lighters.
+      function follow(x,y){
+        if(!state.tool||striking()||!aboveBench(y))return;
+        const p=S.onPlane(x,y,HAND);if(!p)return;
+        aim={x:clamp(p.x,-1.25,1.3),y:clamp(p.y-TABLE,-.05,1.5)};armed=true;
+      }
+      const HAND=new THREE.Plane(V(0,0,1),-.03),aboveBench=y=>y<spotOf(V(0,BENCH+.32,BENCH_Z+.12))[1];
+      function hoverOver(id){if(id===hovered)return;hovered=id;if(id)c.cue('tick');ask();}
       function choose(x,y){
         const id=benchAt(x,y);
-        if(!id&&y<spotOf(V(0,BENCH+.32,BENCH_Z+.12))[1]){
+        if(!id&&aboveBench(y)){
           const last=choice.last;choice=null;
           if(!state.tool&&last)take(last);else ask();
           grip(x,y);return;
@@ -353,22 +381,35 @@ Object.assign(PracticeGames,(()=>{
       return {
         down(x,y){
           if(over)return true;
+          if(c.mouse){
+            const id=benchAt(x,y);if(id){hovered=null;take(id);return true;}
+            if(striking())grip(x,y);else{follow(x,y);if(deepNear()>=0&&(state.tool!=='match'||state.alight)&&(state.tool!=='taper'||state.alight))trim(deepNear());else if(state.tool==='arc'||state.tool==='torch')press(true);}
+            return true;
+          }
+          if(hovered)hoverOver(null);
           if(!onHeld(x,y)){const id=benchAt(x,y);if(id){choice={id,last:id};c.cue('tick');ask();return true;}}
           grip(x,y);return true;
         },
         move(x,y){
           if(choice){choose(x,y);return;}
+          if(c.mouse&&!stroke){follow(x,y);return;}
           if(stroke){strokeMove(x,y);if(state.alight)drag={x,y,ax:aim.x,ay:aim.y};return;}
           if(!drag||!state.tool)return;
           // A little finger movement moves the flame a little more, so the finger never covers it.
           const k=1.15*2*Math.tan(S.cam.fov*Math.PI/360)*S.cam.position.distanceTo(V(0,TABLE+.5,0))/S.size.h;
           aim={x:clamp(drag.ax+(x-drag.x)*k,-1.25,1.3),y:clamp(drag.ay-(y-drag.y)*k,-.05,1.5)};
         },
+        hover(x,y){
+          if(over)return '';
+          const id=benchAt(x,y);hoverOver(id);if(id)return 'pointer';
+          follow(x,y);return state.tool&&!striking()&&aboveBench(y)?'none':'';
+        },
         up(){
+          if(c.mouse)press(false);
           if(choice){const {id}=choice;choice=null;if(id)take(id);else ask();return;}
           if(stroke){const s=stroke;stroke=null;if(s.far>.12)struckOnce(practiceStrike(state,{length:Math.min(.5,s.far),seconds:.2}));}drag=null;
         },
-        cancel(){const was=choice;stroke=drag=choice=null;if(was)ask();},
+        cancel(){const was=choice;press(false);stroke=drag=choice=null;if(was)ask();},
         key(k,down){
           if(k===' '||k==='Enter'){if(state.tool==='arc'||state.tool==='torch'){press(down);return true;}if(striking()){keyStroke(down);return true;}return false;}
           if(!down)return false;
@@ -376,12 +417,13 @@ Object.assign(PracticeGames,(()=>{
           if(k==='x'&&state.tool!=='torch'&&buried()>=0){trim(buried());return true;}
           return false;
         },keyUp:true,
-        leave(){press(false);stroke=drag=choice=null;ask();sound('burner',null);},
+        leave(){press(false);stroke=drag=choice=hovered=null;ask();sound('burner',null);},
         stop(){sound('burner',null);},
         update(dt){
           const t=S.clock,had=state.alight,tool=state.tool;
           // Nothing blows or burns down until the player has taken hold of something.
-          if(!over&&armed)for(const e of practiceLightingTick(state,dt,{x:aim.x,y:aim.y,fire}))heard(e);
+          if(!over&&armed)for(const e of practiceLightingTick(state,dt,{x:aim.x,y:aim.y,fire,haste:c.mouse?1.4:1}))heard(e);
+          if(c.mouse&&!under()&&deepNear()!==deepShown)ask();
           if(had!==state.alight||tool!==state.tool)ask();
           if(note&&(note.left-=dt)<=0){note=null;ask();}
           power+=((state.firing&&!over?1:0)-power)*Math.min(1,dt*14);
@@ -402,13 +444,13 @@ Object.assign(PracticeGames,(()=>{
               u.head.material.color.copy(S.tint(state.alight&&mine?'#241c18':'#a8322a'));
             }
             q.g.position.set(q.home.x+(x-q.home.x)*e,q.home.y+(y-q.home.y)*e+Math.sin(Math.PI*e)*.12,q.home.z+(z-q.home.z)*e);
-            q.over+=((choice?.id===q.id?1:0)-q.over)*Math.min(1,dt*14);
+            q.over+=((under()===q.id?1:0)-q.over)*Math.min(1,dt*14);
             size=q.size*(1+.7*q.over*(1-e))+(1-q.size)*e;q.g.position.y+=q.over*(1-e)*.2;q.g.position.z+=q.over*(1-e)*.1;
             q.shine.material.opacity=q.over*(1-e)*.5;q.shine.visible=q.shine.material.opacity>.01;
             if(gone&&!q.held)q.away=Math.min(1,(q.away||0)+dt*2.5);
             q.g.scale.setScalar(size*(gone&&!q.held?Math.max(.001,1-q.away):1));q.g.visible=!(gone&&!q.held&&q.away>=1);
             q.box.visible=!gone&&!mine&&!over;
-            if(q.label){q.label.mark('chosen',mine||choice?.id===q.id);const big=choice?.id===q.id;if(big!==!!q.big){q.big=big;q.label.mark('large',big);q.label.w=0;}q.label.mark('off',gone||over);}
+            if(q.label){q.label.mark('chosen',mine||under()===q.id);const big=under()===q.id;if(big!==!!q.big){q.big=big;q.label.mark('large',big);q.label.w=0;}q.label.mark('off',gone||over);}
             if(q.flame){
               q.lit+=((mine&&state.alight?1:0)-q.lit)*Math.min(1,dt*10);q.flame.visible=q.lit>.03;
               q.flame.userData.flicker(t);q.flame.scale.setScalar(Math.max(.01,q.lit)*(q.id==='match'?1+Math.max(0,.6-state.burn*9):q.id==='taper'?1-Math.min(.6,state.rush*4.5):1));
@@ -452,7 +494,14 @@ Object.assign(PracticeGames,(()=>{
               m.full.opacity=m.seen;m.fill.geometry.setDrawRange(0,Math.round(60*Math.min(1,mark?state.heat:0))*6);
             }
           });
-          const wants=!over&&state.tool==='taper'&&!state.alight?1:0;lampZone.opacity+=(wants*(.7+Math.sin(t*4)*.2)-lampZone.opacity)*Math.min(1,dt*9);lampRing.visible=lampZone.opacity>.02;
+          const wants=!over&&state.tool==='taper'&&!state.alight?1:0;lampShown+=(wants-lampShown)*Math.min(1,dt*9);
+          lampRing.visible=lampShown>.02;lampLabel.mark('off',!wants);
+          if(lampRing.visible){
+            const pulse=.5+.5*Math.sin(t*6);
+            lampZone.color.copy(S.tint(state.relight>0?GO:'#1f7bff'));lampZone.opacity=lampEdge.opacity=lampShown;beat.scale.setScalar(.94+pulse*.18);
+            for(const w of waves){const k=(t*.75+w.at)%1;w.mesh.scale.setScalar(1+k*1.1);w.mat.opacity=lampShown*(1-k)*.8;}
+          }
+          lampFire.scale.setScalar(1+lampShown*(.35+.15*Math.sin(t*6)));
 
           // drops of wax, and the breeze that can be seen
           if(state.firing&&state.tool==='torch'&&t-dripAt>.07){

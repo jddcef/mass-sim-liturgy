@@ -3747,7 +3747,8 @@ function practiceTrimWick(state,index){
 // How near the wick must be, and how long that takes.
 const LIGHTER_REACH={gas:[.14,.7],match:[.12,.65],taper:[.12,.7],arc:[.042,.75],torch:[.055,.28]};
 // Returns what happened: [{kind, index}]. The state itself is changed, because the wax is a large grid.
-function practiceLightingTick(state,seconds,{x,y,fire=false}){
+// `haste`: how much faster than a finger the hand may go before a taper goes out; a mouse is quicker.
+function practiceLightingTick(state,seconds,{x,y,fire=false,haste=1}){
   const events=[],happen=(kind,index)=>events.push({kind,index}),dt=Math.max(0,Math.min(.05,seconds));
   if(!dt)return events;
   const calm=state.mode==='assisted',easy=state.mode!=='standard',tool=state.tool,ease=easy?1.3:1;
@@ -3779,7 +3780,7 @@ function practiceLightingTick(state,seconds,{x,y,fire=false}){
   if(tool==='taper'){
     if(state.alight){
       // One quick jerk does no harm: the flame goes out when the rush lasts.
-      state.rush=calm?0:Math.max(0,state.rush+(speed>(easy?3.2:2.3)?dt:-dt*2));
+      state.rush=calm?0:Math.max(0,state.rush+(speed>(easy?3.2:2.3)*haste?dt:-dt*2));
       if(state.rush>.13){state.alight=false;state.rush=0;state.heat=0;state.relight=0;state.slips++;happen('out');}
     }
     else{

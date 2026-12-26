@@ -69,6 +69,8 @@
 #practiceRoom .practiceSpot.number { pointer-events:auto; width:46px; height:46px; padding:0; border-radius:50%; border:3px solid #165ab8; background:#fff; color:#123a72; font-size:1.15rem; font-weight:800; box-shadow:0 2px 8px #0005; }
 .practiceSpot.number.done { background:#d6f3dd !important; border-color:#2f8a50 !important; }
 .practiceSpot.tag { padding:3px 9px; border-radius:12px; background:#14182699; color:#fff; font-size:.8rem; font-weight:700; }
+/* Calls the eye to one place. */
+.practiceSpot.tag.call { background:#1f5fd0; box-shadow:0 0 0 2px #fff; font-size:.85rem; }
 .practiceSpot.tag.right { background:#2f8a50; }
 #practiceRoom .practiceSpot.ghost { width:min(62vw,300px); height:44px; overflow:hidden; opacity:0; background:none; border:0; border-radius:8px; color:transparent; }
 #practiceRoom .practiceSpot.ghost:focus-visible { opacity:1; }

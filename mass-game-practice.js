@@ -252,7 +252,7 @@ const PracticeRoom=(()=>{
     const game=PracticeGames[id],chosen=chosenOptions[id]={hints:game.hints,...Object.fromEntries(questionsOf(game).map(q=>[q.key,q.value])),...chosenOptions[id],...change};
     stop();
     const me=round={id,game,church:!!game.usesChurch,chosen,seed:Date.now()+':'+(++serial),timers:[],paused:false,ended:false,
-      level:levels[id]||1,rules:rulesOf(id)};
+      level:levels[id]||1,rules:rulesOf(id),mouse:!!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches};
     byId('practiceTitle').textContent=titleOf(id);
     byId('practiceMenu').hidden=!!quest;byId('practiceHelp').hidden=false;
     showHints(me);showLevel(me);byId('practiceRestart').hidden=false;
@@ -262,7 +262,7 @@ const PracticeRoom=(()=>{
     layout();
     const live=action=>(...args)=>{if(round===me&&!me.ended&&!me.paused)action(...args);};
     me.play=game.start({
-      S:me.stage,option:chosen.option||'',pace:chosen.pace||'',seed:me.seed,level:me.level,rules:me.rules,met:met[id]||(met[id]=[]),goesOn:on,get hints(){return !!chosen.hints;},setHints(on){chosen.hints=on;showHints(me);},task,say,cue:playCue,leave:menu,
+      S:me.stage,option:chosen.option||'',pace:chosen.pace||'',seed:me.seed,level:me.level,rules:me.rules,met:met[id]||(met[id]=[]),goesOn:on,get mouse(){return me.mouse;},get hints(){return !!chosen.hints;},setHints(on){chosen.hints=on;showHints(me);},task,say,cue:playCue,leave:menu,
       progress,
       dock:(list,opts)=>dock(list.map(b=>({...b,act:b.act&&live(b.act),hold:b.hold&&live(b.hold)})),opts),
       pressed(on,which){
@@ -546,6 +546,7 @@ const PracticeRoom=(()=>{
     const place=event=>{const r=surface.getBoundingClientRect();return [event.clientX-r.left,event.clientY-r.top];};
     surface.addEventListener('pointerdown',event=>{
       if(!playing())return;
+      round.mouse=event.pointerType==='mouse';
       const [x,y]=place(event);
       if(round.play.multi){
         // Games for two thumbs follow every finger by itself.
@@ -557,10 +558,11 @@ const PracticeRoom=(()=>{
       press={id:event.pointerId,x,y,lastX:x,lastY:y,moved:false,mine:!!round.play.down?.(x,y)};
     });
     surface.addEventListener('pointermove',event=>{
-      if(!playing())return;
+      if(!playing()){surface.style.cursor='';return;}
       const [x,y]=place(event);
       if(!press){
-        if(event.pointerType==='mouse')surface.style.cursor=round.stage.hitAt(x,y)?'pointer':'';
+        // A game may follow the mouse while no button is down; `hover(x,y)` then answers with the pointer to show.
+        if(event.pointerType==='mouse'){round.mouse=true;surface.style.cursor=round.play.hover?round.play.hover(x,y):round.stage.hitAt(x,y)?'pointer':'';}
         return;
       }
       if(event.pointerId!==press.id)return;
