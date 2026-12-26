@@ -50,6 +50,9 @@ jobs:
           node --check mass-game-path.js
           node --check mass-game-practice-3d.js
           node --check mass-game-practice-games.js
+          node --check mass-game-practice-candles.js
+          node --check mass-game-practice-clean.js
+          node --check mass-game-practice-linen.js
           node --check mass-game-practice-bells.js
           node --check mass-game-practice-walks.js
           node --check mass-game-practice-christmas.js
@@ -59,6 +62,7 @@ jobs:
           node --check mass-game-practice-trivia.js
           node --check mass-game-practice-party.js
           node --check mass-game-practice-dress.js
+          node --check mass-game-practice-keys.js
           node --check mass-game-practice.js
           node --check mass-game-quests.js
           node --check feedback-config.js

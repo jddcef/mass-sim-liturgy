@@ -193,7 +193,7 @@ Object.assign(PracticeGames,(()=>{
           return;
         }
         busy=true;c.dock([]);let wait=350;
-        if(key){const r=practicePalmPlace(key,size[key],size);marks.push(r);c.cue(r.points===2?'ok':'tick');c.say(r.said,r.points===2?'ok':'hint');wait=1500;}
+        if(key){const r=practicePalmPlace(key,size[key],size,c.rules.strict);marks.push(r);c.cue(r.points===2?'ok':'tick');c.say(r.said,r.points===2?'ok':'hint');wait=1500;}
         else c.cue('tick');
         if(s.id==='tight'){finale();return;}
         c.later(wait,()=>{c.say('');index++;begin();});

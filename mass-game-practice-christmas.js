@@ -324,7 +324,8 @@ Object.assign(PracticeGames,(()=>{
       };
       const ringShape=S.own(new THREE.RingGeometry(.24,.3,36)),ringMat=S.ownMat({color:'#ffe9a8',transparent:true,opacity:.6,depthWrite:false,side:THREE.DoubleSide});
       for(const [id,p] of Object.entries(spots)){
-        p.spot=S.spot(p.label,p.name,()=>choose(id),{kind:'place small'});
+        // At a higher level the names come only with the answer, and then the places do not show either.
+        p.spot=S.spot(p.label,c.rules.blind?'?':p.name,()=>choose(id),{kind:'place small',...(c.rules.blind?{aria:p.name}:{})});
         p.marks=p.rings.map(r=>{
           const m=new THREE.Mesh(ringShape,ringMat);m.position.copy(r);if(!p.up)m.rotation.x=-Math.PI/2;S.scene.add(m);
           const pad=S.part(m,new THREE.CircleGeometry(.36,20),S.ownMat({transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}));S.tap(pad,()=>choose(id));return m;
@@ -338,7 +339,7 @@ Object.assign(PracticeGames,(()=>{
         angel:p=>p==='above'?[-1.0,2.62,-.4,.25]:used.star==='roof'?[-.62,land.ridge-.28,.2,.1]:[0,land.ridge+.12,.14,0],
         star:p=>p==='above'?[0,used.angel==='above'?3.05:3.2,-.6,0]:used.angel==='roof'?[.62,land.ridge-.3,.24,0]:[0,land.ridge+.14,.2,0]
       };
-      const mark=on=>{for(const p of Object.values(spots)){p.spot.mark('off',!on).mark('right',false).mark('wrong',false);for(const m of p.marks)m.visible=on;}};
+      const mark=on=>{for(const p of Object.values(spots)){p.spot.mark('off',!on).mark('right',false).mark('wrong',false).mark('unseen',!!c.rules.hidden);if(c.rules.blind)p.spot.say('?');for(const m of p.marks)m.visible=on;}};
       function held(id,px,fy=.83){
         const it=PracticeStage.item(S,bake(S,Crib[id](S)));
         show=PracticeStage.present(S,it,.5,fy,px);show.px=px;return it;
@@ -362,6 +363,7 @@ Object.assign(PracticeGames,(()=>{
         const f=deck[index],r=practiceCribAnswer(f,id),it=item;
         if(r.correct)correct++;details.push(r);
         c.cue(r.correct?'ok':'bad');
+        if(c.rules.blind)for(const place of [id,r.goal])spots[place]?.spot.mark('unseen',false).say(spots[place].name);
         if(spots[id])spots[id].spot.mark(r.correct?'right':'wrong');
         if(!r.correct&&spots[r.goal])spots[r.goal].spot.mark('right');
         if(r.goal==='later'){const {at:p}=S.inFront(.5,1.35,50);S.fly(it,{at:p,scale:.02,lift:0},520,()=>{it.visible=false;});}
@@ -387,7 +389,7 @@ Object.assign(PracticeGames,(()=>{
       function night(){
         stage='child';busy=false;land.mood('night');S.view({at:[0,.78,-.1],dir:[0,.3,1],w:2.5,h:2.55,d:.5},1500);
         item=held('jesus',Math.min(104,roomy()*.24),.86);
-        spots.middle.spot.say('Manger');spots.middle.spot.mark('off',false).mark('glow');
+        spots.middle.spot.say('Manger');spots.middle.spot.mark('off',false).mark('unseen',false).mark('glow');
         c.progress(deck.length,STEPS);c.task('It is Christmas night.','Lay the Child Jesus in the manger.');
         c.dock([{text:'Lay him in the manger',kind:'primary',act:lay}]);
       }
@@ -549,7 +551,7 @@ Object.assign(PracticeGames,(()=>{
         },
         update(dt){
           if(show?.on)show.frame(dt);
-          tune?.(dt);land.update();ringMat.opacity=.5+Math.sin(S.clock*3.5)*.2;
+          tune?.(dt);land.update();ringMat.opacity=c.rules.hidden?0:.5+Math.sin(S.clock*3.5)*.2;
           if(starItem)starItem.rotation.z=Math.sin(S.clock*1.1)*.05;
           for(const {a,y,i} of choir)if(a.visible)a.position.y=y+Math.sin(S.clock*1.3+i*2)*.05;
           for(const m of movers){
@@ -600,9 +602,10 @@ Object.assign(PracticeGames,(()=>{
   const tree={
     how:['Swipe to turn the tree and wind on the lights.','Hear a part of the Bible story, choose its sign, and hang it where you like.','Decorate the tree all the way round. Then light it.'],
     note:'A Christmas tree is a custom of homes and parishes, not a part of the Mass. Never put real candles on a tree.',
+    plain:'free',
     option:{label:'What will you do?',value:'signs',values:[['signs','Signs of the story'],['free','Just decorate']]},
     start(c){
-      const S=c.S,V=S.V,{radius,rise,sizes}=PRACTICE_TREE,LOW=.62,round=c.option==='signs'?practiceTreeRound(c.seed):[],STEPS=round.length+5;
+      const S=c.S,V=S.V,{radius,rise,sizes}=PRACTICE_TREE,LOW=.62,round=c.option==='signs'?practiceTreeRound(c.seed,c.rules.count,{met:c.met,choices:c.rules.choices}):[],STEPS=round.length+5;
       const {hemi,sun}=S.scene.userData.lights,hung=[],answers=[],pretty=[];
       let stage='lights',index=0,step=0,yaw=0,speed=0,press=null,turning=false,busy=false,tray=[],item=null,show=null,gift=null,tune=null,lit=-1,chosen='red';
       room();
@@ -697,7 +700,7 @@ Object.assign(PracticeGames,(()=>{
       const pixels=()=>Math.min(92,(S.size.w-S.free.l-S.free.r)*.23,(S.size.h-S.free.t-S.free.b)*.2);
       function ask(){
         const sign=round[index];let first=true;stage='ask';busy=false;S.view(above,700);
-        c.task(sign.asks,'Which sign tells this part of the story?');
+        c.met.push(sign.id);c.task('Which sign tells this story?',sign.asks);
         const name=id=>PRACTICE_TREE_SIGNS.find(s=>s.id===id).name;
         const pick=(id,b)=>{
           if(stage!=='ask'||busy)return;
@@ -709,9 +712,9 @@ Object.assign(PracticeGames,(()=>{
           c.task('Hang the '+sign.name.toLowerCase()+' on the tree.','Tap a place, or drag it there. Swipe to turn the tree.');
           c.dock([{text:'Hang it here',kind:'primary',act:()=>hangSign(practiceTreeFree(hung,-yaw,sizes.sign))}]);
         };
-        const buttons=c.dock(sign.choices.map(id=>({text:name(id),act:b=>pick(id,b)})),{columns:3});
+        const buttons=c.dock(sign.choices.map(id=>({text:name(id),act:b=>pick(id,b)})),{columns:sign.choices.length>3?2:3});
         tray=sign.choices.map((id,i)=>{
-          const it=PracticeStage.item(S,bake(S,medal(S,id))),s=PracticeStage.present(S,it,.17+i*.33,.87,pixels()),t={id,it,show:s,button:null};
+          const it=PracticeStage.item(S,bake(S,medal(S,id))),s=PracticeStage.present(S,it,sign.choices.length>3?.14+i*.24:.17+i*.33,.87,pixels()*(sign.choices.length>3?.78:1)),t={id,it,show:s,button:null};
           S.tap(it,()=>pick(id));return t;
         });
         tray.forEach((t,i)=>{t.button=buttons[i];});
@@ -798,7 +801,7 @@ Object.assign(PracticeGames,(()=>{
       const warm=[[-1.5,1.4,1.9],[1.5,2.3,1.9]].map(([x,y,z])=>{const l=new THREE.PointLight(S.tint('#ffcf8a'),0,6,1.4);l.position.set(x,y,z);S.scene.add(l);return l;});
       function shineOut(){
         if(stage!=='ready')return;
-        stage='shine';c.dock([]);c.wide();c.task('','');
+        stage='shine';c.wide({top:false});c.task('','');
         const h0=hemi.intensity,s0=sun.intensity,b0=S.tint('#cfdde2'),b1=S.tint('#141a30'),panes=S.scene.userData.panes||[];
         S.tween(1300,k=>{hemi.intensity=h0+(.16-h0)*k;sun.intensity=s0+(.1-s0)*k;S.scene.background=b0.clone().lerp(b1,k);for(const p of panes)p.color.setRGB(1,1,1).lerp(S.tint('#4d5a86'),k);},()=>{
           lit=0;tune=carol('silent',4);

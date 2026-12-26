@@ -1102,3 +1102,105 @@ pull request #35 found four faults.
 | # | Question | Choice | Alternatives considered | Source |
 |---|---|---|---|---|
 | R438 | How is the player's own setup changed on the Quick start page? | In the sentence "Now set to": role, celebration and involvement have dots underneath and each opens the device's own list with every choice. A Start button beside it begins with those choices; "Choose for yourself" still opens the full page. | Only the separate page; a pop-up of our own | User request |
+
+## Round 81: Further levels, and the question beside the answers
+
+Players who enjoyed a mini-game could only repeat it, and the question stood at
+the top of the screen while the answers stood at the bottom. MG11 (Light the
+candle) is changed separately, and MG24 (Parish charades) already grows harder
+by itself.
+
+| # | Question | Choice | Alternatives considered | Source |
+|---|---|---|---|---|
+| R439 | What happens when a round ends? | "Next level" is the first button, with one line on what is new. "Play again" and "Other games" stand below it. After the last level the first button is "Another round", with other content where the game has it. | Only a replay; unlocking levels with stars | User request |
+| R440 | What is a level? | More to do, less help, less time or content not met yet, fixed for each game in `PRACTICE_LEVELS`. The first level is the game as it was. Most games have three. | One general difficulty slider | Developer |
+| R441 | Can a player skip ahead? | Yes. A round button in the top bar shows the level and lists them all. A game that is opened again starts at level 1, and nothing is locked or saved. | Locked levels; remembering the level | Developer |
+| R442 | Does a side quest in the Mass have levels? | It starts at level 1, and "Back to Mass" stays the first button. "Next level" stands below it. | No further levels there; "Next level" first | R370-R374 |
+| R443 | Where does the question stand? | Right above the answers, at the bottom of the screen, in every mini-game. Feedback stands above the question. The answers keep their place while the next question comes. | Leave it at the top and point to it | User request |
+| R444 | Which games keep a question at the top? | Only MG14 (bells) and MG22 (the run), which have no answers to choose from while they are played: there the eyes follow the ropes or the road. | One place for all without exception | Developer |
+| R445 | What if the game asks which Mass, book, tune or prayer first? | The next level takes the next one in the list by itself, and says its name on the button. The choice can still be changed. | Ask again before every level | Developer |
+| R446 | How is a repeat avoided? | Questions, signs, errands and days that have not come up on this visit come first. | A random draw each time | Developer |
+| R447 | Do timed games get quicker without a clock too? | No. With "No timing" only the content changes, and the button does not promise a quicker pace. "Easy" keeps its longer windows at every level. | No further levels without timing | Developer |
+| R448 | How hard may the last level be? | It can always be won. The tests play every level of MG10 and MG12 up to .07 seconds off, of MG16 with a second and of MG20 with six tenths of a second to react, and MG17 with a steady walk. | Endless growth | Developer |
+| R449 | Which further faults can be shown before Mass (MG06)? | No cross at the altar, no lighted candles, no cruets on the credence table. The question says that nothing is carried in today and nobody brings up the gifts, because the cross and candles may also come in the entrance procession, and the bread and wine may be presented by the faithful. | Flowers and other things that are custom rather than rule | GIRM 117, 118 |
+| R450 | Which further days are in Colour of the day (MG15)? | White: Conversion of St Paul, Chair of St Peter, St Joseph, the Annunciation, the Transfiguration, the Archangels, the Immaculate Conception. Red: St Mark, St Lawrence, the Holy Cross, St Stephen, the Holy Innocents. The vesting comes only at level 1. | Days whose colour differs from country to country | GIRM 346 |
+| R451 | How many things stand in the way in Route rehearsal (MG07)? | One at level 2, two at level 3. Each combination is checked first, so that there is always a way. | Random ones without a check | Developer |
+| R452 | Does Watch the Priest (MG20) get more signs during prayers? | No. There are up to eight signs, one in each moment that can have one, and none in the Collect, the Eucharistic Prayer or the blessing. | Signs at any moment | R350-R357 |
+| R453 | Why did the closing cross leave the screen on a narrow phone? | The simulator's play bar was wider than 360 pixels and widened the whole page. The timeline may now shrink there. | A smaller page scale | Developer |
+
+## Round 82: Which menu comes first
+
+| # | Question | Choice | Alternatives considered | Source |
+|---|---|---|---|---|
+| R454 | Which menu does a new player see first? | Quick start. Anyone who picked another menu under Layout keeps it. | Mobile Lobby, as before | User choice |
+
+## Round 90: Open the church
+
+| # | Question | Choice | Alternatives considered | Source |
+|---|---|---|---|---|
+| R460 | What is the way through MG26? | One straight walk: the gate, the sacristy door, through the church to the big doors, opened from inside, and as a bonus the toilet door outside. | Separate scenes with a cut between them | User request; developer |
+| R461 | How does the player know the right key? | The lock shows it: the metal of its plate, the sign above the keyhole for the head, and a stud for every tooth. A small lock shows a colour and a sign. Exactly one key matches, and a wrong key says which part to look at again. A small red x stays on every key already tried in this lock. | Trying keys until one fits | Developer |
+| R462 | How is a key used? | Swipe the bunch round, drag the front key to the keyhole, where it turns to point into it, then turn it by circling with the finger. Tapping and buttons do the same. | Buttons only | User request; developer |
+| R463 | How do the bolts and bars work? | A bolt's handle swings out first, then the bolt slides. A bar is lifted near its middle, or one end after the other. They may be undone in any order, but the lower bar hangs in front of the lock. | A fixed order | User request; developer |
+| R464 | Is there a clock? | Only in the bonus round, from the first touch: a large clock beside the lock counts the seconds and turns red for the last ten. Running out costs nothing. | A clock throughout | Developer |
+| R465 | What do further levels bring? | More keys (10 to 18), more that look alike, a second bar and a third bolt, locks that turn the other way, and on every third level load-shedding: a torch, and a padlock and chain on the gate. There are seven levels, chosen and shown as in every other mini-game (R439-R441); nothing grows harder after the seventh. | The same round again; levels without end | User request; developer |
+| R466 | Where is the instruction? | Right above the buttons, beside the keys, so that the eyes stay in one place. | At the top | User request |
+
+## Round 95: A choice of lighters for the candle game
+
+| # | Question | Choice | Alternatives considered | Source |
+|---|---|---|---|---|
+| R470 | Which lighters are there in MG11? | A gas lighter, matches, a taper, an electric arc lighter and a blow torch, standing on a bench in front of the table. They are picked up and changed on the game screen itself, at any time. | A question before the game | User request |
+| R471 | How do they differ? | In handling, not only in looks. Gas: always burning, bent by the breeze. Match: struck first, burns down. Taper: takes its flame from a lamp or a burning candle, goes out when rushed. Arc: no breeze, exact aim, a short charge that comes back. Torch: lights at once, kicks, melts wax. | One way of steering for all | User request, details by the developer |
+| R472 | When does a match break? | When the stroke along the box is too fast, or slants too far. A slow or short stroke only scrapes and costs nothing. An empty box is replaced, for a point, so that nobody is stuck. | Breaking at random | User request |
+| R473 | How does the wax melt? | The wax is a grid of radii. Heat takes wax away, it runs down in channels, sets again as drips and a pool, and where the candle gets thin it bends towards the torch. A candle that falls over is replaced by a new one. | A ready-made animation | User request |
+| R474 | How are the arc and the torch switched on? | Aim first with a finger anywhere, then hold a button. Moving with the flame on would melt every candle on the way. | Burning while the finger is down | Developer |
+| R475 | Which levels are there? | Three candles; five candles; only a box of ten matches; four candles, each with a different lighter; five candles close together with only the blow torch. | The same round again | User request |
+| R476 | In which order are the candles lit? | In any order. The order from easy to hard is gone, and the note still says that a parish has its own practice. | A fixed order | Developer |
+| R477 | What costs stars? | The first small slip is free. After that a snapped or burnt match, a lost flame or an empty charge costs one point, much melted wax one or two, and a candle that melted away four, out of four points for each candle. | Counting attempts | Developer |
+| R478 | How is a lighter chosen with a finger? | The one under the finger grows and lights up, and letting go takes it. A finger that slides upwards off the bench moves the lighter in the hand and never swaps it; with an empty hand it pulls the new one out. The lighter in the hand waits above the bench. | Taking it at the first touch, which swapped lighters by accident | User request |
+| R479 | How is MG11 played with one mouse? | The lighter follows the pointer without a button held, and the mouse button does the rest: it sparks, fires, or trims a wick that is deep in wax. A lighter on the bench lights up under the pointer and is taken with a click. A taper may move somewhat faster than with a finger. The buttons and the keyboard still work. | Dragging with the button held, which leaves nothing to fire with | User request |
+| R480 | How does the player see where the taper is lit? | A blue ring with a white edge beats round the little lamp, waves run outwards from it, its flame grows, and a label says "Light it here". It turns green while the taper catches. | The thin yellow ring of the candles | User request |
+
+## Round 100: Candles and brass
+
+| # | Question | Choice | Alternatives considered | Source |
+|---|---|---|---|---|
+| R490 | What does the player do in MG27? | Trim the old wax off a candle, then polish its candlestick. At the end the candle stands in it and burns. | Two separate games | User request |
+| R491 | How do the knife and the saw differ? | The knife is there from the first level and does everything, slowly on a thick rim. The saw comes at level 2, where the rim is thick, and takes it off in whole pieces. It only cuts the rim, so the drips still need the knife. | The saw as a harder tool; the saw instead of the knife | User request, details by the developer |
+| R492 | What does lighting the candle do? | It softens the wax, and the wax cools again slowly. Cold wax is cut slowly and a wild stroke breaks a piece out; soft wax comes off in curls. Half a second in the red part of the meter and new drips run down, again and again until the candle is blown out (one slip each time). Wax that is too soft dents. The saw works best in cold wax, because soft wax sticks to its teeth. | Warming as decoration only; always warming first | User request, details by the developer |
+| R493 | Which control is used for polishing? | Rubbing to and fro over the brass while it is turned. No other mini-game has it: they use tapping, dragging to a place, drawing a way, folding, holding, timing, swiping, tilting and turning a key. | Circles, tilting the phone, a rhythm | User request, choice by the developer |
+| R494 | How does the brass begin to shine? | In two steps. Polish loosens the tarnish and leaves a grey film; a cloth takes the film off. The cloth gets black and then has to be turned over, or it smears. The shine is a mirror of the sacristy with its window. | One cloth that rubs the dirt away | Developer |
+| R495 | How are tools picked up? | With buttons, never by dragging, so that a tool is not swapped by accident. With a mouse the tool follows the pointer and cuts or rubs while the button is down. A finger works a little above where it touches, so that it does not hide the place. | A bench as in MG11 | R478, R479 |
+| R496 | How is the candle or candlestick turned? | By dragging beside it, or with two arrow buttons. The arrow keys stroke with the tool. | Only buttons | Developer |
+| R497 | Must every last crumb go? | No. When nearly all is clean, the rest goes by itself. Hints say which side still needs work. | Looking for the last speck | Developer |
+| R498 | Does the game say what may be polished? | The card behind "?" says that lacquered brass is washed with warm water and soap instead, and to ask the sacristan first. | Nothing; rules for sacred vessels, for which there is no source yet | [Church Supplies](https://churchsupplies.com/blogs/how-to/cleaning-and-caring-for-candle-shells) |
+
+## Round 110: A link for every mini-game
+
+The user wants to share links to a specific mini-game.
+
+| # | Question | Choice | Alternatives considered | Source |
+|---|---|---|---|---|
+| R510 | What does a link look like? | The address of the game with `#`, the number and the name: `mass-game.html#mg21-fold-a-palm-cross`. Only the number is read. | The number alone, which says nothing to whoever receives it; the name alone, which breaks when a game is renamed; a page for each game, which has to be made for every new one | Developer |
+| R511 | Where is a game shared from? | A share button on its card in the list, on the ? card and on the result card. | One more button in the bar during play, where a phone has no room left | Developer |
+| R512 | What does the button do? | A device used by touch opens its own list of apps. A computer copies the link and says so. If neither is allowed, the link is shown to copy by hand. | Always copy; buttons for single messaging services | Developer |
+| R513 | What does the receiver see? | The game itself, on a first visit too. "Games" leads to all mini-games and the cross to the start menu. A number that this version does not know opens the list of games. | A welcome page first | User (no cover screens) |
+| R514 | Which address is shared? | Always the published game, also from a copy opened as a file. While a game is open its link stands in the address bar as well, except in a side quest, which belongs to the Mass. | The address of the page as it is, which is useless for a local file | Developer |
+
+## Round 120: Care for the altar linens
+
+| # | Question | Choice | Alternatives considered | Source |
+|---|---|---|---|---|
+| R520 | What does the player do in MG28? | The whole care of the linens in its real order: sort, rinse, pour out, wash, iron, fold. Folding has the most steps, because it is the hardest to learn from words. | Folding only | User request |
+| R521 | What is law and what is custom? | Only the clean linens and the praised first washing by hand are in a document of the universal Church, which calls it praiseworthy and not required. Ironing and folding are laid down nowhere, so the card behind "?" and the result say that the folds are common ones and that the parish's own way comes first. | Teaching the folds as rules | [Redemptionis Sacramentum 120](https://www.vatican.va/roman_curia/congregations/ccdds/documents/rc_con_ccdds_doc_20040423_redemptionis-sacramentum_en.html) |
+| R522 | Which linens are rinsed first? | Corporal, purificator and the cover of the pall. The finger towel goes straight to the wash. The altar cloth is rinsed only if the Precious Blood was spilled on it. | Rinsing everything, as some parishes do | [USCCB, The Care and Cleansing of Altar Linens](https://www.ewtn.com/catholicism/library/care-and-cleansing-of-altar-linens-4211), [St Clare of Assisi, Acworth](https://stclarecc.org/altar-linen-care-procedure/) |
+| R523 | Where does the first water go? | Into the sacrarium, or on the earth where nobody walks. The two are never offered against each other, because both are right. | Only the sacrarium | [Redemptionis Sacramentum 120](https://www.vatican.va/roman_curia/congregations/ccdds/documents/rc_con_ccdds_doc_20040423_redemptionis-sacramentum_en.html), [St Theresa Altar Society](https://sainttheresaparish.com/wp-content/uploads/How-to-Wash-Press-Altar-Linens.pdf) |
+| R524 | What if a particle of a host is found? | The player is told to tell the Priest. The game does not say more. | Letting the player deal with it | [USCCB, The Care and Cleansing of Altar Linens](https://www.ewtn.com/catholicism/library/care-and-cleansing-of-altar-linens-4211) |
+| R525 | Why cold water for the stain? | Heat can make a wine stain stay. This is advice for any laundry and is not a church rule. One parish guide soaks in hot water instead. | No word about it | Household advice; [Immaculate Conception, Wilmington](https://www.iccwilm.org/uploads/4/1/7/9/41798621/guidelines_altar_linen_caretakers_may_2020.pdf) |
+| R526 | How is the corporal folded? | Cross side up, near third, far third, then the two sides, so that the cross side is inside and it opens like a book. Either side may go over first, because parishes differ. Its cross is near the front edge. | Cross in the middle; sides first | [USCCB, The Care and Cleansing of Altar Linens](https://www.ewtn.com/catholicism/library/care-and-cleansing-of-altar-linens-4211), [St Clare of Assisi, Acworth](https://stclarecc.org/altar-linen-care-procedure/), [Immaculate Conception, Wilmington](https://www.iccwilm.org/uploads/4/1/7/9/41798621/guidelines_altar_linen_caretakers_may_2020.pdf) |
+| R527 | How is the purificator folded? | Cross side down, in three lengthwise and in three again, then turned over with the cross on top. | Lengthwise in three and then in half, with the crease through the cross or just beside it | [St Theresa Altar Society](https://sainttheresaparish.com/wp-content/uploads/How-to-Wash-Press-Altar-Linens.pdf); others: [Immaculate Conception, Wilmington](https://www.iccwilm.org/uploads/4/1/7/9/41798621/guidelines_altar_linen_caretakers_may_2020.pdf), [St Wenceslaus, Iowa City](https://stwenc-ic.com/images/stories/documents/Linen_Ministry_Instructions.pdf) |
+| R528 | How is the finger towel folded? | In three lengthwise and then in half. Either side may be up. | The same fold as the purificator | [St Theresa Altar Society](https://sainttheresaparish.com/wp-content/uploads/How-to-Wash-Press-Altar-Linens.pdf); other: [St Bernard](https://irp.cdn-website.com/d9b85542/files/uploaded/Linens+Instructions+2022.pdf) |
+| R529 | Does the game speak about starch? | Only that the purificator gets none, because it has to soak up. For the corporal parishes differ from none to very much, so the game does not teach either. | Starch for the corporal as a step | [Catholic Encyclopedia, Altar Linens](https://www.newadvent.org/cathen/01355a.htm), [St Bernard](https://irp.cdn-website.com/d9b85542/files/uploaded/Linens+Instructions+2022.pdf) |
+| R530 | How does the player fold? | An edge is pulled over with one finger or the mouse and follows it without a jump. Near the right place it settles by itself; otherwise it goes back and the game says whether it was too short or too far. The four arrow buttons and the arrow keys fold too. A wrong edge or the wrong side up gets its reason. | Tapping through pictures; marks to place first, as in MG21 | User request, details by the developer |
+| R531 | How do ironing and washing work? | The iron irons where it moves and leaves a brown mark if it rests for more than two seconds, after a warning. Buttons do the same work strip by strip. All sounds are low and soft. | A timer | User request, details by the developer |

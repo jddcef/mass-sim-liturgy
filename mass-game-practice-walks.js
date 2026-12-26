@@ -14,7 +14,7 @@ Object.assign(PracticeGames,(()=>{
     how:['Read where to go. A flag marks the place.','Put your finger on the person and draw the way along the floor.','Keep to the aisles. Go round the benches, the furniture and anyone in the way.','Rather not draw? Tap \u201CUse arrows\u201D.'],
     note:'This is a training church. Learn the ways through your own church by walking them before Mass.',
     start(c){
-      const S=c.S,V=S.V,errands=practiceRouteRound(c.seed),tall=S.size.h-S.free.t-S.free.b>S.size.w-S.free.l-S.free.r;
+      const S=c.S,V=S.V,errands=practiceRouteRound(c.seed,c.rules.count,{blocks:c.rules.blocks,met:c.met}),tall=S.size.h-S.free.t-S.free.b>S.size.w-S.free.l-S.free.r;
       // The floor is drawn longer on an upright phone, so that it fills the screen.
       const K=.0125,D=tall?.0195:.0125;
       const X=x=>(x-500)*K,Z=y=>(y-455)*D,plan=p=>[p.x/K+500,p.z/D+455],at=p=>V(X(p[0]),0,Z(p[1]));
@@ -42,10 +42,12 @@ Object.assign(PracticeGames,(()=>{
       const SIZE=tall?1:.85;
       [[230,1],[400,2],[330,4],[620,0],[720,2],[800,3],[600,5]].forEach(([x,row],i)=>{const p=S.person({vest:'lay',seed:'pew'+i,x:X(x),z:Z(372+row*53.5)-.02,turn:Math.PI,scale:SIZE});p.extra={seat:.32};p.set('sit');});
       const extras=S.group(),built={};
-      function obstacle(e){
+      function obstacles(list){
         for(const o of Object.values(built))o.visible=false;
-        for(const q of queue)q.root.visible=e?.id==='queue';
-        if(!e||e.id==='queue')return;
+        for(const q of queue)q.root.visible=list.some(e=>e.id==='queue');
+        for(const e of list)if(e.id!=='queue')obstacle(e);
+      }
+      function obstacle(e){
         if(!built[e.id]){
           const [l,t,r,b]=e.box,g=built[e.id]=S.group(extras,X((l+r)/2),0,Z((t+b)/2));
           if(e.id==='pram'){
@@ -91,13 +93,13 @@ Object.assign(PracticeGames,(()=>{
         const e=errands[index];stage='draw';tries=0;bumps=0;bumpAt='';path=null;
         for(const [id,w] of Object.entries(walkers))w.root.visible=id===e.who;
         me=walkers[e.who];home();
-        obstacle(e.extra);flag.position.copy(at(e.to));goalSpot.target.copy(at(e.to)).setY(1.75);goalSpot.say(e.place);
+        c.met.push(e.id);obstacles([e.extra,e.also].filter(Boolean));flag.position.copy(at(e.to));goalSpot.target.copy(at(e.to)).setY(1.75);goalSpot.say(e.place);
         startRing.position.copy(at(e.from)).setY(.05);cross.visible=false;drawWay([],'#1e569c');
         c.progress(index,errands.length);ask();
       }
       function ask(){
         const e=errands[index];startRing.visible=!steps;
-        c.task(e.task,(e.extra?e.extra.note+' ':'')+(steps?'Use the arrows to walk there.':'Draw the way to the flag.'));
+        c.task(e.task,[e.extra,e.also].filter(Boolean).map(x=>x.note+' ').join('')+(steps?'Use the arrows to walk there.':'Draw the way to the flag.'));
         if(steps)c.dock([['\u25C0','Left',-1,0],['\u25B2','Up',0,-1],['\u25BC','Down',0,1],['\u25B6','Right',1,0]].map(([text,aria,dx,dy])=>({text,aria,act:()=>step(dx,dy)})).concat({text:'Draw instead',kind:'wide',act:()=>steer(false)}),{columns:4});
         else c.dock([{text:'Use arrows',act:()=>steer(true)},{text:'Show me the way',act:()=>showWay(true)}]);
       }
@@ -190,7 +192,7 @@ Object.assign(PracticeGames,(()=>{
     how:['Help the Priest to vest: alb, stole, chasuble.','Read which day it is.','Tap the vestment in the colour of that day.'],
     note:'Colours follow the General Instruction of the Roman Missal, n. 346. Your diocese may have its own feasts and customs, so check the calendar in the sacristy.',
     start(c){
-      const S=c.S,V=S.V,days=practiceColourRound(c.seed),wood=S.mat('#7a5433','wood');
+      const S=c.S,V=S.V,days=practiceColourRound(c.seed,c.rules.count,{more:c.rules.more,met:c.met}),wood=S.mat('#7a5433','wood');
       PracticeStage.church(S,{wall:-1.75,step:false,windows:false,crucifix:4.55});
       // A long wardrobe with the five colours on a rail.
       const GAP=.66,X=i=>(i-2)*GAP,RAIL=2.98;
@@ -218,7 +220,8 @@ Object.assign(PracticeGames,(()=>{
       wear('lay');for(const p of Object.values(looks))p.turn=0;
       S.view({at:[0,1.72,-.35],dir:[0,.17,1],w:3.75,h:4.1,d:.75},1);S.orbit.maxYaw=.35;S.orbit.maxPitch=.12;
       let index=-1,worn=0,first=true,busy=false,correct=0;
-      const details=[],total=days.length+PRACTICE_VESTING.length;
+      // He is dressed step by step at the first level only.
+      const details=[],VESTING=c.level>1?0:PRACTICE_VESTING.length,total=days.length+VESTING;
       const things=()=>PRACTICE_VESTING.filter((v,i)=>i>=worn);
       function vest(){
         const missed={};
@@ -231,7 +234,7 @@ Object.assign(PracticeGames,(()=>{
             if(v!==right){first=false;missed[right.id]=true;b.disabled=true;b.classList.add('wrong');c.cue('bad');c.say('Not yet.','bad');return;}
             busy=true;if(first)correct++;details.push({correct:first,text:right.why.replace(/\.$/,''),ref:right.ref});
             c.cue('ok');c.say(right.why+cite(right.ref),'ok');worn++;spin(()=>wear(right.id));c.progress(worn,total);c.dock([]);
-            c.later(1900,()=>{busy=false;c.say('');if(worn<3)ask();else{for(const r of robes)r.spot.mark('off',false);c.wide();next();}});
+            c.later(1900,()=>{busy=false;c.say('');if(worn<3)ask();else{for(const r of robes)r.spot.mark('off',false);next();}});
           }})),{columns:list.length});
         };
         ask();
@@ -243,7 +246,7 @@ Object.assign(PracticeGames,(()=>{
       }
       function next(){
         index++;first=true;busy=false;
-        c.progress(PRACTICE_VESTING.length+index,total);
+        c.met.push(days[index].id);c.progress(VESTING+index,total);
         c.task(days[index].name,'Which colour does the Priest wear?');
       }
       function choose(id){
@@ -256,16 +259,16 @@ Object.assign(PracticeGames,(()=>{
         c.say((r.correct?'Yes, '+COLOUR_NAMES[id].toLowerCase()+'. ':'It is '+COLOUR_NAMES[day.colour].toLowerCase()+'. ')+day.why+cite(day.ref),r.correct?'ok':'bad');
         // The vestment leaves the rail and he puts it on.
         S.fly(right.g,{at:V(0,.35,1.1),scale:.85,lift:.25},620,()=>{right.g.visible=false;PeopleModels.setColour(vested.figure,TINTS[wearing]);spin(()=>wear('chasuble'));});
-        c.progress(PRACTICE_VESTING.length+index+1,total);
+        c.progress(VESTING+index+1,total);
         const go=()=>{
           c.say('');for(const x of robes)x.spot.mark('right',false).mark('wrong',false);
           right.g.visible=true;right.g.position.copy(right.home);right.g.scale.setScalar(1);
-          if(index+1<days.length){c.wide();next();}else c.finish({correct,total,details});
+          if(index+1<days.length)next();else c.finish({correct,total,details});
         };
         // Next comes when he is wearing it.
         if(r.correct)c.later(3000,go);else c.later(1450,()=>c.next(go));
       }
-      vest();
+      if(VESTING)vest();else{worn=3;wear('stole');next();}
       return {update(){for(const [i,r] of robes.entries())if(r.g.visible&&!busy)r.g.rotation.z=Math.sin(S.clock*1.1+i)*.012;}};
     }
   };
@@ -277,7 +280,7 @@ Object.assign(PracticeGames,(()=>{
     option:paceOption(),
     start(c){
       const S=c.S,V=S.V,still=c.option==='assisted';
-      let state=practiceCandleWalk(c.option,c.seed),over=false,walk=false,shield=false,wait=1.6,gustAt=0,moved=0,showing=null,busy=false;
+      let state=practiceCandleWalk(c.option,c.seed,c.rules),over=false,walk=false,shield=false,wait=1.6,gustAt=0,moved=0,showing=null,busy=false;
       // The church moves past; the three who walk stay in the middle of the view.
       const world=S.group(),church=PracticeStage.church(S,{wall:-CANDLE_AISLE-5.2});world.add(church);
       const END=-CANDLE_AISLE-2.6,altar=F.altar(S);altar.position.set(0,0,END-.5);world.add(altar);

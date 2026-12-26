@@ -13,7 +13,7 @@ Object.assign(PracticeGames,(()=>{
     options:[{key:'option',label:'What will you ring?',value:'joyful',values:Object.entries(PRACTICE_BELL_TUNES).map(([id,t])=>[id,t.name])},{key:'pace',...paceOption()}],
     start(c){
       const S=c.S,V=S.V,tune=PRACTICE_BELL_TUNES[c.option],still=c.pace==='assisted',details=[];
-      let state=practiceBells(c.option,c.pace),phase='wait',seen=0,over=false,droneAt=-9,shownSection=-1,dove=null;
+      let state=practiceBells(c.option,c.pace,c.rules.quick),phase='wait',seen=0,over=false,droneAt=-9,shownSection=-1,dove=null;
       // A low screen gets a lower tower, so that the bells stay in sight.
       const room=S.size.h-S.free.t-S.free.b,low=room<520||S.size.w>room*1.1,HANG=low?5.15:5.98,TOP=HANG-(low?1.05:1.23);
       const n=state.bells,GAP=.86,HIT=.95,laneX=i=>(i-(n-1)/2)*GAP,FALL=(TOP-HIT)/state.lead;
@@ -230,8 +230,8 @@ Object.assign(PracticeGames,(()=>{
     note:'The Missal asks for the bell a little before the consecration \u201Cwhen appropriate\u201D, and at the showing of the Host and the chalice \u201Caccording to local custom\u201D (GIRM 150). Your parish may do it a little differently. The prayers are shortened.',
     options:[{key:'option',label:'Which prayer?',value:'ii',values:Object.entries(PRACTICE_BELL_PRAYERS)},{key:'pace',...paceOption()}],
     start(c){
-      const S=c.S,V=S.V,still=c.pace==='assisted',helped=c.pace!=='standard';
-      let state=practiceAltarBell(c.option,c.pace,c.seed),shown=-1,ringing=0,over=false,sayAt=0,started=1.2,raised=0,rise=0;
+      const S=c.S,V=S.V,still=c.pace==='assisted',helped=c.pace!=='standard'&&!c.rules.quiet;
+      let state=practiceAltarBell(c.option,c.pace,c.seed,c.rules.quick),shown=-1,ringing=0,over=false,sayAt=0,started=1.2,raised=0,rise=0;
       PracticeStage.church(S,{wall:-2.7});
       const altar=F.altar(S);altar.position.set(0,0,-.35);
       for(const x of [-.78,.78]){const k=P.candle(S,.24);k.position.set(x,.99,-.5);S.scene.add(k);}
@@ -258,7 +258,7 @@ Object.assign(PracticeGames,(()=>{
       }
       function ask(){
         const beat=state.beats[state.index];c.progress(state.index,state.beats.length);
-        c.task(beat.words?'\u201C'+beat.words+'\u201D':'(Silence)',helped?beat.action:'');
+        c.task(beat.words?'\u201C'+beat.words+'\u201D':'(Silence)',helped?beat.action:'Do you ring the bell now?');
         if(still)c.dock([{text:'Ring the bell',kind:'primary',icon:'bell',act:ring},{text:'Stay silent',act:()=>{state=practiceAltarBellAct(state,'silent');tell(true);}}],{columns:2});
       }
       function tell(force){
@@ -329,7 +329,7 @@ Object.assign(PracticeGames,(()=>{
     note:'Every church has its own sound system. Here one fader is the Priest\u2019s microphone, one is at the ambo, and one is the music.',
     option:paceOption(),
     start(c){
-      const S=c.S,V=S.V,still=c.option==='assisted',moments=practiceDeskRound(c.seed),limit=c.option==='standard'?8:15;
+      const S=c.S,V=S.V,still=c.option==='assisted',moments=practiceDeskRound(c.seed,c.rules.count),quick=c.rules.quick||1,limit=(c.option==='standard'?8:15)/quick;
       PracticeStage.church(S,{wall:-5.2,windows:false,crucifix:false});
       const cross=P.procCross(S,2);cross.position.set(-1.3,0,-4.5);S.scene.add(cross);
       const altar=F.altar(S);altar.position.set(0,0,-3.5);
@@ -391,7 +391,7 @@ Object.assign(PracticeGames,(()=>{
       }
       function next(){
         const m=moments[index];stage='set';left=limit;chosen='';
-        c.progress(index,moments.length);c.task('Next: '+m.name,m.cue+(m.slide?' Choose the slide too.':''));
+        c.progress(index,moments.length);c.task(m.name+': which faders go up?',m.cue+(m.slide?' Choose the slide too.':''));
         slide.redraw('');place(m);buttons();paint();
       }
       function judge(){
@@ -414,7 +414,7 @@ Object.assign(PracticeGames,(()=>{
         if(ok)c.later(700,goOn);else c.next(()=>{c.say('');goOn();});
       }
       function squeal(m){
-        stage='squeal';squealing=channels.find(ch=>ch.id===m.live[0]);left=still?Infinity:c.option==='standard'?4:7;squealAt=0;
+        stage='squeal';squealing=channels.find(ch=>ch.id===m.live[0]);left=still?Infinity:(c.option==='standard'?4:7)/quick;squealAt=0;
         c.say('');c.task('The '+squealing.name+' microphone squeals!','Quick: tap its red fader to turn it down a little.');c.dock([]);paint();
       }
       function calm(ok){

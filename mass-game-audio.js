@@ -265,10 +265,59 @@ const GameAudio=(()=>{
   function step(){if(enabled&&ensure()){const now=ctx.currentTime;soft(240,now,.07,.18,.7,900,'triangle');noiseBurst(now,.04,1400,.35,.9);}}
   function splash(){if(enabled&&ensure()){const now=ctx.currentTime;for(const [at,long,f,g] of [[0,.16,1300,1],[.05,.26,2400,.8],[.16,.22,3300,.5]])noiseBurst(now+at,long,f,g,.7);}}
   function hoot(){if(enabled&&ensure()){const now=ctx.currentTime;for(const at of [0,.2])for(const f of [740,932])soft(f,now+at,.17,.14,1,3200,'triangle');}}
+  // The lighters: a spark wheel, a match along its box, one that catches and one that snaps. Scratchy sounds, which a
+  // phone's small speaker carries well.
+  function flick(){if(enabled&&ensure()){const now=ctx.currentTime+.005;noiseBurst(now,.035,3400,4.2,.8);noiseBurst(now+.05,.16,1500,1.4,.7);}}
+  function scrape(){if(enabled&&ensure()){const now=ctx.currentTime;for(let i=0;i<4;i++)noiseBurst(now+i*.035,.08,2600+i*350,.75,.9);}}
+  function match(){if(enabled&&ensure()){const now=ctx.currentTime;noiseBurst(now,.1,3600,1.1,.8);noiseBurst(now+.06,.5,1900,1.5,.5);noiseBurst(now+.1,.75,950,.9,.6);}}
+  function snap(){if(enabled&&ensure()){const now=ctx.currentTime+.005;noiseBurst(now,.04,2300,7.5,.9);noiseBurst(now+.035,.07,1350,4,1);}}
+  // Cleaning: a blade through wax, one stroke of a small saw, and a cloth that rubs brass and squeaks once it is clean.
+  // They swell and fade without a click, and hardly anything is left above `top`, so that they sound dull and full.
+  function scuff(at,length,top,gain){
+    const frames=Math.ceil(ctx.sampleRate*length),buffer=ctx.createBuffer(1,frames,ctx.sampleRate),data=buffer.getChannelData(0);
+    for(let i=0;i<frames;i++)data[i]=(Math.random()*2-1)*Math.sin(Math.PI*Math.pow(i/frames,.6));
+    const src=ctx.createBufferSource(),low=ctx.createBiquadFilter(),again=ctx.createBiquadFilter(),high=ctx.createBiquadFilter(),g=ctx.createGain();
+    src.buffer=buffer;low.type=again.type='lowpass';low.frequency.value=again.frequency.value=top;low.Q.value=again.Q.value=.5;high.type='highpass';high.frequency.value=260;g.gain.value=gain;
+    src.connect(low).connect(again).connect(high).connect(g).connect(master);src.start(at);
+  }
+  function shave(soft=1){if(enabled&&ensure())scuff(ctx.currentTime,.19,soft?800:1150,soft?.5:.4);}
+  function sawing(){if(enabled&&ensure()){const now=ctx.currentTime;for(let i=0;i<4;i++)scuff(now+i*.036,.06,1250,.7);}}
+  function rub(clean=0){if(enabled&&ensure())scuff(ctx.currentTime,.2,850+clean*350,.33);}
+  // The altar linens: a fold laid over, the iron on damp linen, hands in water and water poured out. All low and soft.
+  function linen(){if(enabled&&ensure()){const now=ctx.currentTime;scuff(now,.26,620,.42);scuff(now+.16,.18,460,.4);}}
+  function ironing(){if(enabled&&ensure())scuff(ctx.currentTime,.3,520,.34);}
+  function swish(){if(enabled&&ensure()){const now=ctx.currentTime;scuff(now,.34,760,.4);scuff(now+.14,.3,560,.34);}}
+  function pour(){if(enabled&&ensure()){const now=ctx.currentTime;for(let i=0;i<9;i++)scuff(now+i*.15,.3,620+90*(i%3),.36);}}
+  // What sounds for as long as it burns: the roar of the blow torch, or the buzz of the electric arc.
+  let burning=null;const burnerSound={};
+  function burner(name){
+    if((burning?.name||null)===(name||null))return;
+    if(burning){const {src,g}=burning,now=ctx.currentTime;burning=null;g.gain.cancelScheduledValues(now);g.gain.setTargetAtTime(0,now,.035);src.stop(now+.25);}
+    if(!name||!enabled||!ensure())return;
+    if(!burnerSound[name]){
+      const rate=22050,length=rate*2,data=(burnerSound[name]=ctx.createBuffer(1,length,rate)).getChannelData(0);
+      if(name==='arc')for(let i=0;i<length;i++){const t=i/rate,beat=Math.pow(Math.abs(Math.sin(2*Math.PI*50*t)),6);data[i]=beat*((Math.random()*2-1)*.5+Math.sin(2*Math.PI*2100*t)*.3+Math.sin(2*Math.PI*3300*t)*.2);}
+      else{let low=0;for(let i=0;i<length;i++){const white=Math.random()*2-1;low+=(white-low)*.32;data[i]=low*1.1*(1+.25*Math.sin(2*Math.PI*7*i/rate));}
+        // The end runs into the beginning, so that the loop has no seam.
+        for(let i=0;i<2000;i++){const k=i/2000;data[length-2000+i]=data[length-2000+i]*(1-k)+data[i]*k;}}
+    }
+    const src=ctx.createBufferSource(),g=ctx.createGain(),now=ctx.currentTime;
+    src.buffer=burnerSound[name];src.loop=true;if(name!=='arc')src.loopStart=2000/22050;
+    g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(name==='arc'?.5:.55,now+.06);
+    src.connect(g).connect(master);src.start(now);burning={src,g,name};
+  }
   let track=null;
   const PROGRESSIONS=[[0,5,7,0],[0,9,5,7],[0,7,9,5],[0,4,5,7],[0,5,9,7]];
   // Cloth that is pulled straight: a soft rustle, in the range the small speaker of a phone carries.
   function cloth(){if(enabled&&ensure()){const now=ctx.currentTime+.01;for(const [at,long,gain] of [[0,.16,.3],[.1,.22,.42],[.27,.14,.22]])noiseBurst(now+at,long,1500+at*2600,gain,.6);}}
+  // A bunch of keys that swings, a key or a bolt that goes home, the motor of a gate, and hinges that want oil.
+  function keys(loud=1){if(enabled&&ensure()){const now=ctx.currentTime+.01;for(let i=0;i<4;i++)clink(now+i*.045+Math.random()*.02,2500+Math.random()*2200,.05*loud,.09);}}
+  function bolt(loud=1){if(enabled&&ensure()){const now=ctx.currentTime+.01;clink(now,900,.11*loud,.1);soft(190,now,.12,.24*loud,.7,900,'triangle');noiseBurst(now,.05,1500,.8*loud,1);}}
+  function gateMotor(seconds=3){if(enabled&&ensure()){const now=ctx.currentTime+.01;for(const [f,gain] of [[118,.03],[236,.03],[708,.012]]){
+    const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.setValueAtTime(f*.8,now);o.frequency.linearRampToValueAtTime(f,now+.4);
+    g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(gain,now+.25);g.gain.setValueAtTime(gain,now+seconds-.3);g.gain.linearRampToValueAtTime(0,now+seconds);
+    o.connect(g).connect(master);o.start(now);o.stop(now+seconds+.05);}bolt(.6);}}
+  function creak(){if(enabled&&ensure()){const now=ctx.currentTime+.01;for(let i=0;i<9;i++)soft(300+i*22+Math.random()*30,now+i*.085,.08,.035,1.12,2600,'sawtooth');}}
   function startTrack(name='hymn'){
     stopTrack(.2);
     if(!enabled||!ensure())return;
@@ -308,7 +357,7 @@ const GameAudio=(()=>{
       setTimeout(()=>state.bus.disconnect(),(fade+3)*1000);
     }
   }
-  return {ensure,towerBell,chime,prepareBells,organ,thud,gust,squeal,lightSwitch,pages,leaf,micHum,hop,step,splash,hoot,cloth,altarBell,sacristyBell,thurible,silence,unlock,correct,wrong,tick,startTrack,stopTrack,
+  return {ensure,keys,bolt,gateMotor,creak,linen,ironing,swish,pour,shave,sawing,rub,flick,scrape,match,snap,burner,towerBell,chime,prepareBells,organ,thud,gust,squeal,lightSwitch,pages,leaf,micHum,hop,step,splash,hoot,cloth,altarBell,sacristyBell,thurible,silence,unlock,correct,wrong,tick,startTrack,stopTrack,
     get trackPlaying(){return track?.name||null;},
-    setEnabled(v){enabled=!!v;if(!enabled){stopTrack(.2);micHum(false);}},get enabled(){return enabled;}};
+    setEnabled(v){enabled=!!v;if(!enabled){stopTrack(.2);micHum(false);burner(null);}},get enabled(){return enabled;}};
 })();

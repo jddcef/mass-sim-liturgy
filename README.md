@@ -64,8 +64,8 @@ ordinary Sunday Mass. Pick a different celebration to change its type.
 Corpus Christi is listed under Eucharistic worship; its canopy, lights and
 prayer-station choices appear only for that rite.
 
-**Quick start** is a newer, plainer menu to try beside the others: choose it under
-**Layout**, or open `mass-game.html?menu=quick`. One tap starts a Sunday Mass that
+**Quick start** is the menu a new player sees first; the others are under **Layout**,
+and the one you choose there is remembered. One tap starts a Sunday Mass that
 you watch, serve at or lead as the Priest. **Choose for yourself** asks three
 things (which Mass, who you are, how much help); everything else is behind **More
 options**. A one-tap start does not change the choices you made for yourself.
@@ -83,13 +83,19 @@ universal requirements.
 ### Practice room
 
 Choose **Mini-games** at the top of setup (in every menu layout), or directly
-in the simulator header, for twenty-five optional games, nearly all in 3D. Each one fills the whole
+in the simulator header, for twenty-eight optional games, nearly all in 3D. Each one fills the whole
 screen: one line at the top says what to do, and large buttons sit under your
 thumbs at the bottom (or on the right when a phone is held sideways). A game
 that has nothing to ask opens at once; the others first ask for their choices. A game
 with a clock waits for your first tap, and there you can also change its pace. The
 **?** button shows how to play and pauses the game, the round arrow starts it over, and
 the light bulb switches **Hints** on and off in the games that have them.
+
+Every mini-game has a link of its own, such as
+<https://jddcef.github.io/mass-sim-liturgy/mass-game.html#mg21-fold-a-palm-cross>,
+which opens straight on that game. The share button on each game in the list, on
+the **?** card and on the result card sends it: a phone offers its messaging apps, a
+computer copies the link.
 
 - **Know your church** (MG01): tap a numbered marker in the simulator's church to
   fly in, then say whether this is what you were asked to find. With hints you
@@ -114,8 +120,10 @@ the light bulb switches **Hints** on and off in the games that have them.
   are needed and choose the slide. Turn a squealing microphone down quickly.
 - **Swing the thurible** (MG10): a ring closes on the left, centre or right. Swing
   that way when it turns green: tap the ring, swipe, or use the buttons.
-- **Light the candle** (MG11): drag anywhere to carry the flame to the wick and
-  hold it there against the breeze. Trim the wax when it hides the wick.
+- **Light the candles** (MG11): pick up a gas lighter, matches, a taper, an electric
+  arc lighter or a blow torch. Each one handles in its own way: a match snaps when it
+  is struck too hard, a taper goes out when it is rushed, and the torch melts the
+  candle. Trim the wax when it hides the wick. Five levels.
 - **Light the charcoal for the thurible** (MG12): press and hold to make the coal
   glow; let go when the marker is in the green.
 - **At the altar** (MG13): through the Priest's eyes, bring the corporal, Missal,
@@ -160,6 +168,20 @@ the light bulb switches **Hints** on and off in the games that have them.
   what is not: pull the alb on and turn it straight, tuck in a collar, pull down a sleeve,
   tie back long hair, tie the cincture step by step and lift a hem that is too long. The group
   is ready when everyone is. Without hints, you find the faults and say how the cincture goes on.
+- **Open the church** (MG26): open the gate with the remote, then find the right key on a full
+  bunch for the sacristy and for the big church doors, where bolts and heavy bars must go too.
+  Swipe to turn the bunch, drag the key to the keyhole and turn it with your finger. The lock
+  shows what its key looks like. As a bonus, somebody is waiting for the toilet. Each level has
+  more keys and more that look alike, and on every third one the electricity is off.
+- **Candles and brass** (MG27): cut the old wax off a candle with a knife, and later with a
+  little saw. Cold wax breaks when you hurry; light the candle for a while and the wax gets
+  soft, but too long and it drips again. Then rub the candlestick with polish and with a cloth
+  until you see the window in it, and turn the cloth over when it is black. Four levels.
+- **Care for the altar linens** (MG28): a training in washing, ironing and folding. Sort the
+  linens, rinse by hand what touched the Sacred Species and pour that water into the
+  sacrarium or on the earth, wash out the stains, iron every cloth without scorching it, and
+  fold the corporal, the purificator and the finger towel by pulling their edges over. Later
+  levels add a church without a sacrarium, the pall, the altar cloth, and folding from memory.
 
 **Side quests:** one of these games may also be offered in the main game, just before Mass and just
 after it, to suit your role. The altar server can also watch for the Priest's signs during the
@@ -257,7 +279,7 @@ Results depend on the viewport, display frame-rate limits and current
 antialiasing. Recheck after a reload if antialiasing changes, and lower detail
 if a different view is slower. Hiding the tab or resizing cancels the check.
 
-On the setup screen, choose between three live-3D mobile-game menu layouts (**Mobile
+On the setup screen, choose between **Quick start** (shown first), three live-3D mobile-game menu layouts (**Mobile
 Lobby**, **Hero Stage**, **Tabbed Hub**) or four classic form sheets (**Card stacks**,
 **Dashboard**, **Step by step**, **Original menu**) anytime using the **Layout**
 switcher (or `?menu=`) without losing any role, celebration or setting choices.

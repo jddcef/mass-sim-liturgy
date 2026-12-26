@@ -61,7 +61,8 @@ Classic scripts load in this order and share globals:
 | `mass-game-path.js` | The Path map, list and detail panel (`PathView`), progress storage. |
 | `mass-game-practice.js`, `mass-game-practice.css` | Practice room shell (`PracticeRoom`): full-screen layout, hub, how-to-play and result cards, records, input and pausing. |
 | `mass-game-practice-3d.js` | `PracticeStage`: the isolated 3D stage for the mini-games (camera fitted to the free part of the screen, tappable labels, tweens, figures, furniture and vessel models, disposal). |
-| `mass-game-practice-games.js` | `PracticeGames`: the first eleven mini-game scenes and helpers shared by the rest. Pure rounds, scoring and records remain in `mass-game-logic.js`. |
+| `mass-game-practice-games.js` | `PracticeGames`: ten of the first mini-game scenes and helpers shared by the rest. Pure rounds, scoring and records remain in `mass-game-logic.js`. |
+| `mass-game-practice-candles.js` | Mini-game MG11 Light the candles: the five lighters, the match box and the skin drawn over the wax. The handling of each lighter and the wax grid (`practiceWax...`) are in `mass-game-logic.js`. |
 | `mass-game-practice-bells.js` | Mini-games with sound: MG14 tower bells, MG16 altar bell, MG09 sound desk. |
 | `mass-game-practice-walks.js` | Mini-games about moving and dressing: MG07 route, MG15 colour of the day, MG17 candle. |
 | `mass-game-practice-christmas.js` | Mini-games for Christmas: MG18 nativity scene and MG19 Christmas tree, with their own small figures, joined into few meshes (`bake`). |
@@ -71,7 +72,10 @@ Classic scripts load in this order and share globals:
 | `mass-game-practice-run.js` | Mini-game MG22 Late for Mass!: a road in pieces that move past the runner, obstacles taken from a pool, and the arrival at church. |
 | `mass-game-practice-trivia.js` | MG23 Did you know?: the quiz for one to six players, its clock and its candle stand. The questions are in `PRACTICE_TRIVIA` in `mass-game-logic.js`. |
 | `mass-game-practice-party.js`, `mass-game-practice-party.css` | MG24 Parish charades: pages, the big card turned to the long side of the phone, tilt (`deviceorientation`) and wake lock. Cards, tilt rules and score are in `mass-game-logic.js`. |
+| `mass-game-practice-clean.js` | Mini-game MG27 Candles and brass: the tools, the shavings, the groove of the saw, and brass whose shine is drawn from a mask of tarnish and polish. It uses `waxSkin` of `mass-game-practice-candles.js`; the wax and brass grids (`practiceTrim...`, `practiceBrass...`) are in `mass-game-logic.js`. |
+| `mass-game-practice-linen.js` | Mini-game MG28 Care for the altar linens: the washing corner, the places to pour out the first water, the iron, and a cloth that is laid out again from `practiceLinenPoint` whenever a fold moves. The linens, their folds, the iron and the stains (`PRACTICE_LINENS`, `practiceLinen...`, `practiceIron...`, `practiceStain...`) are in `mass-game-logic.js`. |
 | `mass-game-practice-dress.js` | Mini-game MG25 Dress the altar servers: the figures' own alb moved point by point (`warp`), the cincture from `practiceDressCord`, and locks of hair. |
+| `mass-game-practice-keys.js` | Mini-game MG26 Open the church: the bunch of keys (in the hand, on its way to the lock and hanging from it), locks, bolts, bars and doors. Keys, locks, levels and score are in `mass-game-logic.js`. |
 | `mass-game-ui.js` | Hover tips, search and index card, feedback dialog. |
 | `feedback-config.js` | `FEEDBACK_ENDPOINT` (empty means offline fallback). |
 | `mass-game.js` | Game controller: setup form, phases, questions, the Missal view, scene extras (sacristy, cupboard, doors). |
@@ -85,7 +89,7 @@ startup must appear **before** the `<script>` tags in the HTML.
 
 ### 4.1 Setup
 
-- **Setup layout**: Card stacks is the default, with grouped roles, illustrated
+- **Setup layout**: Quick start is the default. Card stacks has grouped roles, illustrated
   involvement choices and collapsed advanced settings. Challenge & assistance
   contains decision frequency, minister lapses, Sacristan opening tasks and
   symbols; sound/camera settings are separate. A seasonal browser and grouped
@@ -200,15 +204,20 @@ or rebuilding the celebration. Playback, answer time and pending game delays
 pause and the music stops; closing restores the prior setup visibility, camera,
 playback state and music.
 
-All twenty-five games are played on the whole screen, all but MG24 in 3D. On every screen size:
+All twenty-eight games are played on the whole screen, all but MG24 in 3D. On every screen size:
 
-- one instruction line at the top, and the choices as large buttons (54 px high, or
-  44 px on a sideways phone) at the bottom or, on a sideways phone, at the right;
+- the choices as large buttons (54 px high, or 44 px on a sideways phone) at the bottom
+  or, on a sideways phone, at the right, with the question or instruction right above them
+  (at the top only in MG14 and MG22, which have nothing to choose from during play);
 - the camera fits the action into the space those leave free, so nothing needed
   for play is ever covered by a panel;
 - no instructions before play: a card opens first only to ask what shapes the round,
   a game with a clock waits for the first tap, and how to play (at most three steps)
   is behind **?**, which pauses the game;
+- every game in `PRACTICE_GAMES` has a link, `mass-game.html#mg21-fold-a-palm-cross`, that opens
+  it on a first visit too. Only the number is read, so a link survives a new name; an unknown
+  number opens the list of games. The share buttons and the address bar (while a game is
+  open, except in a side quest) give this link; closing leads to the ordinary start menu;
 - each scene has named, focusable labels, so touch, mouse, keyboard and screen
   readers all use the same places. A button that is held can also be held with
   Space or Enter, and a screen reader's click switches it on and off. Opening the
@@ -223,9 +232,9 @@ Missal/chair, chalice/credence and white altar cloth. Correct Book of the Gospel
 placement on the altar is permitted. Tapping the misplaced object, where it stands
 or the place left empty all count as finding the fault. Explanations cite GIRM
 117-118 and 306. This is a fixed training scene, not a saved parish inspection.
-MG10 is rhythm and direction, not a universal incensation pattern. MG11 moves a
-virtual flame to three candles ending at the Easter Candle, not a ritual lighting
-order. MG12 is a hold-and-release game with no real units, ignition procedure or
+MG10 is rhythm and direction, not a universal incensation pattern. MG11 lights
+candles with one of five lighters, in any order, which is not a ritual lighting
+order; the melting candle is a joke of the game, and nobody is hurt. MG12 is a hold-and-release game with no real units, ignition procedure or
 heat advice. MG17 keeps a virtual candle level with the processional cross and
 shields it from draughts; a flame that goes out is lit again. No activity instructs
 real fire handling or depicts injury.
@@ -278,6 +287,17 @@ MG25 gives a point for each server looked over well, one for calling the group r
 going past it (level tassels, straight alb, snug cincture, knot at the side, length of the hem)
 and, with hints off, for each step of tying chosen at the first try. The hem waits for the
 cincture, and everything waits for the alb.
+MG26 gives one point at the gate (first try), two each for the sacristy and church keys (one at
+the second try) and one for pulling the big doors only when nothing holds them any more. The toilet
+in time can make up for one missed point and never costs one. Exactly one key on the bunch matches
+what a lock shows. What each level brings is in `practiceKeysLevel`, and its
+name in `PRACTICE_LEVELS`.
+MG27 gives four points for each candle and each candlestick. A piece broken out of cold wax, a dent
+in wax that is too soft, a new drip from burning too long and a smear from a black cloth each
+cost one; the first is free. There is no timer, but warm wax slowly cools again.
+MG28 gives a point for each linen that is sorted right at the first try, two for the place of the
+first water, one for each linen without a scorch mark, and up to three for each folded linen: the
+side that is up, the order of the edges, and the size of the parts (one miss is free). No timer.
 MG09-MG12, MG14, MG16, MG17 and MG20 have Easy (default), Full speed and No timing modes;
 the pace does not cap stars. Games add no animation loops of their own and pause while a card is open.
 Finishing always counts as completion; performance

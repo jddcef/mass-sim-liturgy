@@ -128,10 +128,10 @@ const G=name=>run(name);
 }
 
 {
-  const create=G('practiceHandsOn'),act=G('practiceHandsOnAction'),tick=G('practiceHandsOnTick'),aim=G('practiceHandsOnAim'),result=G('practiceHandsOnResult');
+  const create=G('practiceHandsOn'),act=G('practiceHandsOnAction'),tick=G('practiceHandsOnTick'),result=G('practiceHandsOnResult');
   assert.throws(()=>create('MG04','standard',1),/Unsupported/);
   assert.throws(()=>create('MG10','invalid',1),/Unsupported/);
-  for(const id of ['MG10','MG11','MG12']){
+  for(const id of ['MG10','MG12']){
     for(const mode of ['standard','slow','assisted']){
       let s=create(id,mode,42),original=JSON.stringify(s);
       assert.equal(result(s).correct,0);assert.equal(G('practiceStars')(result(s).correct,result(s).total),1);
@@ -168,7 +168,7 @@ const G=name=>run(name);
   }
   for(const [id,correct,attempts,stars] of [
     ['MG10',11,8,1],['MG10',12,8,2],['MG10',14,8,2],['MG10',15,8,3],
-    ['MG11',2,2,1],['MG11',3,4,2],['MG11',3,5,1],['MG12',3,3,3],['MG12',3,4,2]
+    ['MG12',2,2,1],['MG12',3,5,1],['MG12',3,3,3],['MG12',3,4,2]
   ]){
     const points=result({...create(id,'assisted',1),correct,attempts});
     assert.equal(G('practiceStars')(points.correct,points.total),stars,'full round denominator and retry penalties');
@@ -185,52 +185,6 @@ const G=name=>run(name);
   let wrong=create('MG10','standard',1);
   while(!wrong.done)wrong=act(wrong,wrong.pattern[wrong.index]==='left'?'right':'left');
   assert.equal(result(wrong).correct,0,'wrong direction and off-beat still completes');
-
-  // MG11 3D Candle lighting (progressive Easy -> Hard + Trim boost)
-  let candle=create('MG11','assisted',1);
-  assert.equal(candle.candles[0].difficulty,'Easy');assert.equal(candle.candles[0].wellDepth,0);
-  assert.equal(candle.candles[1].difficulty,'Medium');assert.ok(candle.candles[1].wellDepth>0);
-  assert.equal(candle.candles[2].difficulty,'Hard');assert.ok(candle.candles[2].wellDepth>candle.candles[1].wellDepth);
-  candle=act(candle,'light');assert.equal(candle.correct,0);assert.match(candle.message,/Not at/);
-  let unstable={...candle,x:42,y:56,tilt:29};
-  assert.match(act(unstable,'light').message,/tipping/);
-  const litOne=act({...unstable,tilt:28},'light');
-  assert.equal(litOne.correct,1);same(litOne.lit,[0]);
-  // Trimming an already-open candle is a safe no-op; trimming Tall candle widens reach & steadiness without penalty
-  assert.match(act(candle,'trim').message,/already clear/);
-  const preTrim=act({...candle,x:42,y:56,tilt:0},'light');
-  const trimmed=act(preTrim,'trim');
-  assert.equal(trimmed.candles[1].trimmed,true);assert.equal(trimmed.candles[1].wellDepth,0);
-  assert.ok(trimmed.candles[1].reach>preTrim.candles[1].reach&&trimmed.candles[1].steady>preTrim.candles[1].steady);
-  assert.equal(trimmed.attempts,preTrim.attempts,'trim boost carries no attempt penalty');
-  assert.equal(preTrim.candles[1].trimmed,false,'trim does not mutate previous state');
-  const contact=act({...candle,tilt:74},'balanceRight');
-  assert.equal(contact.x,24);assert.equal(contact.tilt,0);assert.equal(contact.attempts,candle.attempts+1);
-  assert.equal(tick({...candle,mode:'standard',tilt:75,elapsed:.7},.1).tilt,0);
-  // Hold-to-ignite auto-lights when steady in reach
-  let hold={...create('MG11','standard',1),x:42,y:56,tilt:0,ignite:0};
-  for(let i=0;i<15&&hold.index===0;i++)hold=tick(hold,.1);
-  assert.equal(hold.index,1);assert.equal(hold.correct,1);same(hold.lit,[0]);
-  // Aim helper moves flame toward target without mutating input
-  const beforeAim=create('MG11','standard',1),afterAim=aim(beforeAim,50,56,.1);
-  assert.ok(afterAim.x>beforeAim.x&&afterAim.y<beforeAim.y);
-  assert.equal(beforeAim.x,24);
-  candle=create('MG11','assisted',1);
-  while(!candle.done){
-    const target=candle.candles[candle.index];
-    while(candle.x<target.x)candle=act(candle,'right');
-    while(candle.y>target.y)candle=act(candle,'up');
-    while(candle.tilt>24)candle=act(candle,'balanceLeft');
-    while(candle.tilt< -24)candle=act(candle,'balanceRight');
-    candle=act(candle,'light');
-  }
-  assert.equal(candle.candles[2].name,'Easter Candle');same(result(candle),{correct:3,total:3,details:[]});
-  same(candle.lit,[0,1,2]);
-  assert.equal(act({...create('MG11','assisted',1),x:94},'right').x,94);
-  // The breeze pushes the flame off the point aimed at, less in Slow.
-  const gust={...create('MG11','standard',1),index:2,wind:1,x:74,y:32};
-  const pushed=aim(gust,50,32,.1).x-50,pushedSlow=aim({...gust,mode:'slow'},50,32,.1).x-50;
-  assert.ok(pushed>pushedSlow&&pushedSlow>0);
 
   // MG12: hold to brighten, let go in the green
   let coal=create('MG12','standard',1);
@@ -263,6 +217,63 @@ const G=name=>run(name);
   assert.equal(act(create('MG12','assisted',1),'less').glow,0);
   const saved=G('recordPractice')(G('recordPractice')(null,'MG12',3),'MG12',1);
   assert.equal(saved.games.MG12.completed,2);assert.equal(saved.games.MG12.stars,3);
+}
+
+{
+  // MG11: each lighter lights every candle when it is used well, and each one has a fault of its own.
+  const make=G('practiceLighting'),take=G('practiceTakeLighter'),strike=G('practiceStrike'),trim=G('practiceTrimWick'),wick=G('practiceWick'),
+    tick=G('practiceLightingTick'),result=G('practiceLightingResult'),left=G('waxLeft'),buried=G('waxBuried'),lamp=G('LAMP_FLAME'),stars=G('practiceStars');
+  const all=[...G('LIGHTERS')].map(l=>l.id),levels=[...G('PRACTICE_LEVELS').MG11],kinds=list=>[...list].map(e=>e.kind);
+  assert.throws(()=>make('quick',1),/Unsupported/);
+  same(all,['gas','match','taper','arc','torch']);
+  // Goes to a place without hurry, and works the button when it is there.
+  function play(s,pick){
+    const seen=[];
+    for(let i=0;i<4000&&!s.done;i++){
+      if(!s.tool)take(s,pick(s));
+      if(s.tool==='match'&&!s.alight)strike(s,{length:1,seconds:.25});
+      const at=s.candles.findIndex(c=>!c.lit&&!c.gone);if(at>=0&&s.tool!=='torch')trim(s,at);
+      const fine=s.tool==='arc'||s.tool==='torch',w=at<0?null:wick(s.candles[at]);
+      let goal=s.tool==='taper'&&!s.alight?lamp:!w?s:fine?w:{x:w.tipX-s.wind*.045,y:w.tipY};
+      const gap=Math.hypot(goal.x-s.x,goal.y-s.y),k=Math.min(1,.1/(gap||1));
+      seen.push(...kinds(tick(s,1/60,{x:s.x+(goal.x-s.x)*k,y:s.y+(goal.y-s.y)*k,fire:fine&&gap<.03})));
+    }
+    return seen;
+  }
+  for(const mode of ['standard','slow','assisted'])for(const id of all)for(const rules of [{},...levels.filter(l=>!l.lighters&&!l.once)]){
+    const s=make(mode,7,rules);take(s,id);const seen=play(s,()=>id);
+    assert.ok(s.done,mode+' '+id);assert.equal(seen.filter(e=>e==='lit').length,s.candles.length);
+    assert.equal(stars(result(s).correct,result(s).total),3,'three stars for clean work with '+id);
+  }
+  for(const rules of levels){const s=make('standard',3,rules);play(s,q=>q.lighters[0]);assert.ok(s.done);if(rules.once)assert.equal(new Set(s.used).size,s.candles.length,'every candle has another lighter');}
+  // One lighter is in the hand from the start when there is only one.
+  assert.equal(make('slow',1,{lighters:['torch']}).tool,'torch');assert.equal(take(make('slow',1,{lighters:['torch']}),'gas'),false);
+  // The stroke: quick, long and level. A poor stroke only scrapes; a wild one costs the match.
+  const box=make('standard',1,{lighters:['match'],box:3});
+  assert.equal(strike(box,{length:1,seconds:1.2}),'slow');assert.equal(strike(box,{length:.3,seconds:.1}),'short');assert.equal(box.box,3);
+  assert.equal(strike(box,{length:1,seconds:.03}),'hard');assert.equal(strike(box,{length:1,seconds:.2,slant:1}),'crooked');assert.equal(box.box,1);
+  assert.equal(strike(box,{length:1,seconds:.2}),'lit');assert.equal(strike(box,{length:1,seconds:.2}),null,'one match at a time');
+  let ends=[];for(let i=0;i<700;i++)ends.push(...kinds(tick(box,1/60,{x:0,y:.3})));
+  same(ends,['burnt']);assert.equal(box.alight,false);assert.equal(box.box,3,'a new box, so nobody is stuck');assert.equal(box.boxes,1);
+  const patient=make('assisted',1);take(patient,'match');assert.equal(strike(patient,{length:1,seconds:.001}),'lit');
+  for(let i=0;i<3000;i++)tick(patient,1/60,{x:0,y:.3});assert.equal(patient.alight,true,'without timing a match does not burn down');
+  // The taper takes its flame from the lamp, and loses it in a long rush but not in a jerk.
+  const taper=make('standard',1);take(taper,'taper');assert.equal(taper.alight,false);
+  for(let i=0;i<90;i++)tick(taper,1/60,lamp);assert.equal(taper.alight,true);
+  for(let i=0;i<20;i++)tick(taper,1/60,{x:lamp.x+.4,y:.3});assert.equal(taper.alight,true);
+  for(let i=0;i<30;i++)tick(taper,1/60,{x:1.2,y:1});assert.equal(taper.alight,false);
+  // The arc does not reach a wick that is deep in wax, whose rim is trimmed away; its charge runs out and comes back.
+  const arc=make('standard',1);take(arc,'arc');assert.ok(buried(arc.candles[1].wax));
+  const deep=wick(arc.candles[1]);ends=[];for(let i=0;i<200;i++)ends.push(...kinds(tick(arc,1/60,{...deep,fire:true})));
+  same(ends,['buried','flat']);assert.equal(arc.candles[1].lit,false);assert.equal(trim(arc,1),true);assert.equal(trim(arc,1),false);assert.equal(left(arc.candles[1].wax),1);
+  for(let i=0;i<60;i++)tick(arc,1/60,{x:0,y:.3});assert.ok(arc.charge>.5);
+  // The torch on the wax: it runs, sets again as drips, bends the candle over, and in the end there is a new candle.
+  const torch=make('standard',1);take(torch,'torch');const fat=torch.candles[1];let bent=0,wide=0;ends=[];
+  for(let i=0;i<420;i++){ends.push(...kinds(tick(torch,1/60,{x:.14,y:.6,fire:!torch.ruined})));bent=Math.max(bent,fat.wax.bend);wide=Math.max(wide,...fat.wax.r);
+    assert.ok(fat.wax.r.every(r=>r>0&&r<=fat.radius*1.61)&&fat.wax.top.every(Number.isFinite));}
+  same(ends,['melting','melted','fresh']);assert.ok(bent>1&&wide>fat.radius*1.2);assert.equal(fat.wax.bend,0);assert.equal(left(fat.wax),1);assert.equal(torch.ruined,1);
+  assert.equal(left(torch.candles[0].wax),1,'nothing behind the nozzle melts');
+  assert.ok(stars(result({...torch,slips:0}).correct,result(torch).total)<3);
 }
 
 // MG14: the tower bells. A steady ringer can ring every tune at every pace.
@@ -366,9 +377,144 @@ const G=name=>run(name);
   while(!s.done){const w=s.turns[s.turn];s=turn(s,w==='draught'?'shield':w);}
   same([result(s).correct,result(s).total],[12,12]);
 }
+// Levels: each game offers more than the round it opens with, and every level can be won.
+{
+  const levels=G('PRACTICE_LEVELS'),turns=G('PRACTICE_TURNS'),games=G('PRACTICE_GAMES'),stars=G('practiceStars');
+  // MG24 is a party game that grows harder by itself.
+  same(games.map(g=>g[0]).filter(id=>!levels[id]),['MG24']);
+  for(const [id,list] of Object.entries(levels)){
+    assert.ok(games.some(g=>g[0]===id),id);assert.ok(list.length>=3,id+' has further levels');same(list[0],{},id+' opens as it always did');
+    for(const [i,l] of list.entries())assert.ok(!i||l.note||l.timed||turns[id],id+' '+(i+1)+' says what is new');
+  }
+  for(const [id,list] of Object.entries(turns)){assert.ok(levels[id],id);assert.equal(new Set(list).size,list.length,id);}
+  for(const id of ['MG02','MG03','MG04','MG08'])for(const key of turns[id])assert.ok(G('PRACTICE_SCENARIOS').some(s=>s.id===key),id+' '+key);
+  for(const key of turns.MG14)assert.ok(G('PRACTICE_BELL_TUNES')[key],key);
+  same(G('unmetFirst')([{id:'a'},{id:'b'},{id:'c'}],['a','b']).map(x=>x.id),['c','a','b']);
+
+  // The church, the inspection, the sequence, the book and packing away.
+  const entries=G('buildSearchIndex')([]),church=G('practiceChurchRound'),inspect=G('practiceInspectionRound');
+  const first=church(entries,'one'),more=church(entries,'two',levels.MG01[1].count,first.map(e=>e.key));
+  assert.equal(new Set(more.map(e=>e.key)).size,8);assert.ok(more.every(e=>e.clue&&e.ref));
+  assert.ok(more.slice(0,3).every(e=>!first.some(f=>f.key===e.key)),'new things come first');
+  const faults=new Set();
+  for(let seed=0;seed<40;seed++){
+    for(const rules of levels.MG06.slice(1)){
+      const scenes=inspect(seed,rules);same(scenes,inspect(seed,rules));assert.equal(scenes.length,rules.scenes);
+      assert.equal(scenes.filter(s=>s.fault==='ready').length,2,'two scenes have everything');
+      for(const s of scenes){faults.add(s.fault);assert.equal(Number(!s.cross)+Number(!s.candles)+Number(!s.cruets),['cross','candles','cruets'].includes(s.fault)?1:0);}
+    }
+    assert.ok(inspect(seed).every(s=>s.cross&&s.candles&&s.cruets),'the first level keeps to its own five');
+    for(const key of turns.MG04)for(const rules of levels.MG04){
+      const r=G('practiceSequenceRound')(key,seed,rules);same(r,G('practiceSequenceRound')(key,seed,rules));
+    }
+    for(const [i,rules] of levels.MG05.entries())for(const role of turns.MG05){
+      const targets=G('practiceBookRound')(role,seed,rules.ribbons).targets;assert.equal(targets.length,rules.ribbons||4,role+' '+(i+1));
+      assert.ok(targets.length<=G('PRACTICE_RIBBON_COLOURS').length,'a ribbon for every place');
+    }
+    for(const rules of levels.MG08)for(const key of turns.MG08){
+      const jobs=G('practicePackAwayRound')(key,seed,rules.jobs);assert.equal(new Set(jobs.map(j=>j.id)).size,jobs.length);
+      assert.ok(jobs.length>=10&&jobs.length<=(rules.jobs||10),key+' '+jobs.length);
+    }
+  }
+  for(const f of ['cross','candles','cruets'])assert.ok(faults.has(f),f+' comes up');
+
+  // Vestments: Red and White as in GIRM 346, and the new days are really new.
+  const days=G('PRACTICE_COLOUR_DAYS'),later=G('PRACTICE_COLOUR_MORE'),of=c=>later.filter(d=>d.colour===c).map(d=>d.id);
+  same(of('red'),['mark','lawrence','holyCross','stephen','innocents']);
+  same(of('white'),['paul','chair','joseph','annunciation','transfiguration','archangels','immaculate']);
+  for(const d of later)assert.equal(d.ref,d.colour==='red'?'GIRM 346b':'GIRM 346a',d.id);
+  assert.equal(new Set([...days,...later].map(d=>d.id)).size,days.length+later.length);
+  const seen=G('practiceColourRound')(5).map(d=>d.id),next=G('practiceColourRound')(6,10,{more:true,met:seen});
+  assert.equal(next.length,10);assert.ok(next.every(d=>!seen.includes(d.id)),'ten days not met yet');
+
+  // Errands: one or two things in the way of each, and always a way round them.
+  const best=G('practiceRouteBest'),route=G('practiceRouteCheck');
+  for(let seed=0;seed<12;seed++)for(const {count,blocks} of levels.MG07.slice(1)){
+    const list=G('practiceRouteRound')(seed,count,{blocks});assert.equal(new Set(list.map(e=>e.id)).size,count);
+    for(const e of list){assert.equal([e.extra,e.also].filter(Boolean).length,blocks,e.id);assert.notEqual(e.extra,e.also);const way=best(e);assert.ok(way&&route(e,way).ok,e.id+' has a way');}
+  }
+
+  // Sound desk: the moments stay in order, and microphones squeal only while live.
+  for(let seed=0;seed<30;seed++)for(const [i,rules] of levels.MG09.entries()){
+    const list=G('practiceDeskRound')(seed,rules.count),all=G('PRACTICE_DESK_MOMENTS').map(m=>m.id),at=list.map(m=>all.indexOf(m.id));
+    assert.equal(list.length,rules.count||8);assert.ok(at.every((n,k)=>!k||n>at[k-1]),'in the order of Mass');
+    const squeals=list.filter(m=>m.squeal);assert.equal(squeals.length,i===2?2:1);assert.ok(squeals.every(m=>m.live.length));
+  }
+
+  // Thurible and coals: a player who is up to .07 seconds off still wins every level.
+  const hands=G('practiceHandsOn'),act=G('practiceHandsOnAction'),tick=G('practiceHandsOnTick'),scored=G('practiceHandsOnResult');
+  for(const mode of ['slow','standard'])for(let seed=0;seed<10;seed++){
+    for(const rules of levels.MG10){
+      let s=hands('MG10',mode,seed,rules),steps=0;const late=[-.07,0,.07],speed=(mode==='slow'?.5:1)*(rules.pace||1);
+      while(!s.done&&steps++<9000){s=tick(s,1/120);if(Math.abs(s.elapsed%1-.5-late[s.index%3]*speed)<=speed/240)s=act(s,s.pattern[s.index]);}
+      const r=scored(s);assert.ok(s.done,'MG10');assert.equal(stars(r.correct,r.total),3,mode+' swings '+rules.swings+': '+r.correct+'/'+r.total);
+    }
+    for(const rules of levels.MG12){
+      let s=hands('MG12',mode,seed,rules),steps=0,tries=0;const late=[-.07,0,.07];
+      assert.equal(s.glows.length,rules.coals||3);assert.ok(s.glows.every(g=>g-s.band>8&&g+s.band<98),'the whole green zone can be reached');
+      while(!s.done&&steps++<9000){
+        if(!s.holding)s=act(s,'hold');
+        s=tick(s,1/120);const speed=(mode==='slow'?26:46)*(rules.pace||1);
+        if(s.holding&&s.glow>=s.glows[s.index]+late[s.index%3]*speed){s=act(s,'release');tries++;}
+      }
+      const r=scored(s);assert.equal(r.correct,r.total,mode+' coals '+rules.coals);assert.equal(tries,rules.coals||3,'at the first try');
+    }
+  }
+
+  // Tower bells, altar bell and the candle beside the cross.
+  const bells=G('practiceBells');
+  for(const tune of turns.MG14)for(const {quick} of levels.MG14){
+    const n=bells(tune,'standard',quick).notes;assert.ok(n.every((x,i)=>!i||x.t-n[i-1].t>.2),tune+' '+quick+' leaves time for each rope');
+  }
+  for(const prayer of turns.MG16)for(const {quick} of levels.MG16)for(const mode of ['slow','standard']){
+    let s=G('practiceAltarBell')(prayer,mode,7,quick),guard=0;
+    while(!s.done&&guard++<9000){const b=s.beats[s.index];if(b.ring===true&&s.time>1&&!s.rung[s.index])s=G('practiceAltarBellAct')(s,'ring');s=G('practiceAltarBellTick')(s,1/30);}
+    const r=G('practiceAltarBellResult')(s);assert.equal(stars(r.correct,r.total),3,'a second is time enough: '+prayer+' '+mode+' '+quick+' '+r.correct+'/'+r.total);
+  }
+  for(const mode of ['slow','standard'])for(let seed=0;seed<8;seed++)for(const rules of levels.MG17){
+    let s=G('practiceCandleWalk')(mode,seed,rules),t=0;assert.equal(s.draughts.length,rules.draughts||3);
+    while(!s.done&&t<90){s=G('practiceCandleTick')(s,1/60,{walk:s.me+s.speed*.12<s.cross+s.crossSpeed*.12,shield:!!s.draught});t+=1/60;}
+    const r=G('practiceCandleResult')(s);assert.ok(s.done&&!s.outs&&r.correct>=10,mode+' '+seed+' '+rules.draughts+': '+r.correct+'/'+r.total);
+    let a=G('practiceCandleWalk')('assisted',seed,rules);while(!a.done){const w=a.turns[a.turn];a=G('practiceCandleTurn')(a,w==='draught'?'shield':w);}
+    const ar=G('practiceCandleResult')(a);assert.equal(ar.correct,ar.total,'without a clock');
+  }
+
+  // Watch the Priest: more signs, never while he prays, and six tenths of a second to react is enough.
+  const watch=G('practiceWatch');
+  for(const mode of ['slow','standard'])for(let seed=0;seed<12;seed++)for(const rules of levels.MG20){
+    let s=watch(mode,seed,null,rules),t=0,since=0;
+    const own=s.beats.filter(b=>b.sign);assert.equal(own.length,Math.min(8,(mode==='standard'?7:6)+(rules.signs||0)),mode+' '+rules.signs);
+    assert.ok(own.every(b=>!b.quiet));
+    while(!s.done&&t++<60000){
+      if(s.phase==='answer')s=G('practiceWatchAct')(s,'need:'+s.beats[s.index].sign.need);
+      else if(s.phase==='message')s=G('practiceWatchAct')(s,'errand:'+s.beats[s.index].message.to);
+      else if(s.phase!=='watch')s=G('practiceWatchAct')(s,'resume');
+      else if(s.signal&&(since+=1/30)>.6)s=G('practiceWatchAct')(s,'notice');
+      if(!s.signal)since=0;
+      s=G('practiceWatchTick')(s,1/30);
+    }
+    const r=G('practiceWatchResult')(s);assert.ok(s.done);assert.equal(r.correct,r.total,mode+' '+seed+' '+rules.signs);
+  }
+
+  // Jesse tree, palm cross, quiz and dressing.
+  for(let seed=0;seed<30;seed++)for(const rules of levels.MG19){
+    const list=G('practiceTreeRound')(seed,rules.count,{choices:rules.choices});assert.equal(new Set(list.map(s=>s.id)).size,rules.count||6);
+    for(const s of list){assert.equal(new Set(s.choices).size,rules.choices||3);assert.ok(s.choices.includes(s.id));}
+  }
+  const place=G('practicePalmPlace'),palm=G('PRACTICE_PALM');
+  const size={...palm.best},strict=levels.MG21[2].strict;
+  for(const key of ['left','right','head','height'])for(const off of [.95,1,1.05])assert.equal(place(key,G('practicePalmBest')(key,size)*off,size,strict).points,2,key+' within a twentieth');
+  assert.ok(place('left',3.5*1.08,size).points===2&&place('left',3.5*1.08,size,strict).points<2,'the last level asks for more care');
+  assert.ok(levels.MG23.slice(1).every(l=>l.seconds>=12&&l.seconds<30));
+  for(let seed=0;seed<40;seed++)for(const rules of levels.MG25.slice(1)){
+    const list=G('practiceDressRound')(seed,rules);same(list,G('practiceDressRound')(seed,rules));
+    assert.equal(list.length,rules.servers||4);assert.equal(new Set(list.map(s=>s.name)).size,list.length);
+    assert.ok(list.every(s=>s.faults.length),'nobody is ready yet');assert.ok(list[list.length-1].faults.includes('alb'));
+  }
+}
 // MG22: the run to church
 {
-  const create=G('practiceRun'),tick=G('practiceRunTick'),act=G('practiceRunAct'),result=G('practiceRunResult'),R=G('PRACTICE_RUN'),stars=G('practiceStars'),level=G('practiceRunLevel');
+  const create=G('practiceRun'),tick=G('practiceRunTick'),act=G('practiceRunAct'),result=G('practiceRunResult'),R=G('PRACTICE_RUN'),stars=G('practiceStars');
   const is=(row,lane,kind)=>row.things.some(t=>t.lane===lane&&R.things[t.id].kind===kind),tall=(row,lane)=>is(row,lane,'tall'),low=(row,lane)=>is(row,lane,'low');
   // A player who looks at the next row only, and stops caring after `until` rows.
   function play(lvl,seed,{until=99,lessons=false,fps=60}={}){
@@ -394,7 +540,7 @@ const G=name=>run(name);
       assert.ok(s.done&&!s.crash,'level '+lvl+' seed '+seed+' can be run to the end');
       assert.equal(r.correct,r.total);same(r.details,[]);assert.ok(s.got.length>10,'coins on the way');
       assert.ok(s.left>3,'the clock allows for the whole way: '+s.left.toFixed(1));assert.ok(top>s.base*1.45,'quicker towards the end');
-      assert.equal(level(s),Math.min(R.levels,lvl+1));longest=Math.max(longest,t);
+      longest=Math.max(longest,t);
       for(const [i,row] of s.rows.entries()){
         assert.ok([-1,0,1].some(l=>!tall(row,l)),'never a wall');assert.equal(new Set(row.things.map(x=>x.lane)).size,row.things.length);
         for(const x of row.things){const d=R.things[x.id];if(d.far)assert.ok(!s.rows.slice(Math.max(0,i-d.far+1),i).some(q=>q.things.some(z=>z.id===x.id)),x.id+' is not seen twice at once');}
@@ -406,7 +552,7 @@ const G=name=>run(name);
   for(let seed=0;seed<30;seed++){
     const {s,events}=play(2,seed,{until:5}),r=result(s);
     assert.ok(s.crash&&s.done&&s.next>=5&&s.next<28);assert.equal(events.filter(e=>e==='crash').length,1);
-    assert.ok(r.correct<r.total&&r.correct===s.next);assert.equal(level(s),2);assert.match(r.details[0].text,R.things[s.crash.thing.id].kind==='low'?/jump/:/go round/);
+    assert.ok(r.correct<r.total&&r.correct===s.next);assert.match(r.details[0].text,R.things[s.crash.thing.id].kind==='low'?/jump/:/go round/);
     same(tick(s,1/60),s);
   }
   // Nothing ever makes the runner wait: without a crash the way gets shorter with every step, also in the first round.
@@ -807,10 +953,168 @@ const G=name=>run(name);
   for(const line of last)for(const p of line)if(Math.abs(p[1]-1.02)<.02)assert.ok(Math.hypot(p[0],p[2])>waist);
 }
 
+// MG26: the keys of the church
+{
+  const round=G('practiceKeysRound'),attempt=G('practiceKeysTry'),tell=G('practiceKeysTell'),rules=G('practiceKeysLevel');
+  for(let level=1;level<=12;level++)for(let seed=0;seed<25;seed++){
+    const r=round(level,seed);same(r,round(level,seed));
+    assert.equal(r.bunch.length,r.keys);assert.equal(new Set(r.bunch.map(tell)).size,r.keys,'no two keys are the same');
+    same(r.bunch.map(k=>k.id),r.bunch.map((k,i)=>i));
+    assert.equal(!!r.locks.gate,level%3===0,'without electricity the gate has a padlock');
+    assert.equal(r.remote.filter(b=>b.does==='gate').length,1);assert.equal(new Set(r.remote.map(b=>b.colour)).size,4);assert.equal(new Set(r.remote.map(b=>b.sign)).size,4);
+    for(const lock of Object.values(r.locks)){
+      // Exactly one key opens a lock, and the lock shows which: this is never a matter of guessing.
+      same(r.bunch.filter(k=>attempt(k,lock).opens).map(k=>k.id),[lock.key]);assert.equal(tell(r.bunch[lock.key]),tell(lock));
+      for(const k of r.bunch)if(k.id!==lock.key)assert.ok(attempt(k,lock).said);
+      assert.ok(level>1||lock.way===1,'the first level only turns clockwise');
+    }
+    assert.ok(r.bunch.some(k=>attempt(k,r.locks.church).in&&!attempt(k,r.locks.church).opens),'a key with other teeth goes in but does not turn');
+    for(const k of r.bunch)assert.ok(!(k.opens&&k.of),'a key of the game is not said to open something else');
+  }
+  assert.ok(rules(1).keys<rules(2).keys&&rules(2).keys<rules(3).keys);assert.equal(rules(50).keys,18);assert.ok(rules(50).seconds>=18);assert.equal(rules(0).level,1);
+  // What the level list promises is what the level brings.
+  [...G('PRACTICE_LEVELS').MG26].forEach(({note},i)=>{if(!note)return assert.equal(i,0);
+    assert.equal(Number(note.match(/^\d+/)[0]),rules(i+1).keys);assert.equal(/electricity/.test(note),rules(i+1).powerCut);});
+  // The bar: near the middle both ends rise, near an end only that one, and a cleared end stays on its bracket.
+  const lift=G('practiceBarLift'),rest=G('practiceBarRest'),free=G('practiceBarFree'),clear=G('PRACTICE_BAR_CLEAR');
+  assert.ok(free(lift([0,0],0,clear)));same(lift([0,0],.9,.2),[0,.2]);same(rest(lift([0,0],.9,.2)),[0,clear]);
+  assert.ok(free(lift(rest(lift([0,0],.9,.2)),-.9,.2)));same(rest(lift([0,0],0,.1)),[0,0]);same(lift([0,0],0,-1),[0,0]);
+  const result=G('practiceKeysResult'),best={gate:1,sacristy:1,church:1,rattles:0,inTime:true};
+  same([result(best).correct,result(best).total],[6,6]);same(result({...best,inTime:false}).correct,6);
+  same(result({gate:4,sacristy:5,church:2,rattles:2,inTime:false}).correct,1);same(result({gate:4,sacristy:5,church:2,rattles:2,inTime:true}).correct,2);
+}
+
+// MG28: the altar linens
+{
+  const linens=G('PRACTICE_LINENS'),make=G('practiceLinen'),next=G('practiceLinenNext'),sideOk=G('practiceLinenSideOk'),way=G('practiceLinenWay'),fold=G('practiceLinenFold'),add=G('practiceLinenAdd'),place=G('practiceLinenPlace'),at=G('practiceLinenPoint'),roll=G('practiceLinenRoll'),rinse=G('linenRinse'),pour=G('PRACTICE_LINEN_POUR');
+  const iron=G('practiceIron'),stroke=G('practiceIronStroke'),smooth=G('practiceIronLeft'),stains=G('practiceStains'),rub=G('practiceStainRub'),levels=G('PRACTICE_LEVELS').MG28,dt=1/60;
+  assert.throws(()=>make('wrong'),/Unsupported/);
+  // What touched the Sacred Species is rinsed first; the finger towel is not, and the altar cloth only after a spill.
+  same(Object.keys(linens).filter(k=>rinse(k,false)),['corporal','purificator','pall']);assert.ok(rinse('altar',true));
+  same(Object.keys(pour).filter(k=>pour[k].right),['sacrarium','garden']);
+  for(const l of levels){
+    for(const k of l.linens||[])assert.ok(linens[k]);
+    const to=l.pour||['sacrarium','sink'];assert.equal(to.filter(k=>pour[k].right).length,1);
+    // Every level has a stain to wash out and something to rinse.
+    assert.ok((l.linens||['purificator']).some(k=>k==='purificator'||k==='altar'&&l.spilled));
+  }
+  const all=(kind,choose)=>{const s=make(kind);s.up=linens[kind].up===true;while(next(s).length){const list=next(s);add(s,choose(list));}return s;};
+  for(const choose of [l=>l[0],l=>l[l.length-1]]){
+    for(const kind of ['corporal','purificator','towel']){
+      const s=all(kind,choose),l=linens[kind],b=s.box,wide=l.half?2:3;
+      assert.ok(Math.abs(b.right-b.left-l.w/wide)<.012&&Math.abs(b.top-b.bottom-l.h/3)<.012,kind+' has the right size');
+      // Every point lies inside the folded cloth and above the table, and no two layers are in one place.
+      const layers=new Set();
+      for(let i=0;i<=30;i++)for(let j=0;j<=30;j++){
+        const p=at(s.folds,(j/30-.5)*l.w,(i/30-.5)*l.h);
+        assert.ok(p.every(Number.isFinite)&&p[0]>b.left-.02&&p[0]<b.right+.02&&p[1]>b.bottom-.02&&p[1]<b.top+.02&&p[2]>-1e-6&&p[2]<.06,kind+' '+p);
+      }
+      for(let i=0;i<3;i++)for(let j=0;j<wide;j++)layers.add(at(s.folds,((j+.5)/wide-.5)*l.w,((i+.5)/3-.5)*l.h)[2].toFixed(4));
+      assert.equal(layers.size,3*wide,kind+' has '+3*wide+' layers');
+    }
+    // The corporal keeps its cross inside: its cross side is up, and the cross is covered. The hem and the corners of all are inside.
+    const c=all('corporal',choose),cross=at(c.folds,0,-.36*.9)[2],tops=[];for(let i=0;i<3;i++)for(let j=0;j<3;j++)tops.push(at(c.folds,(j-1)*.3,(i-1)*.3)[2]);
+    assert.ok(cross<Math.max(...tops)-1e-6);
+    // The purificator lies with its cross side down, so the cross is at the very bottom, and on top once it is turned over.
+    const p=all('purificator',choose);assert.equal(at(p.folds,0,0)[2],0);
+  }
+  // A corporal is folded near edge, far edge, sides; the others start with their long edges.
+  const c=make('corporal');assert.ok(!sideOk(c),'it is ironed face down, so it has to be turned over');c.up=true;assert.ok(sideOk(c));
+  same(next(c),['bottom']);add(c,'bottom');same(next(c),['top']);add(c,'top');same(next(c),['left','right']);add(c,'right');same(next(c),['left']);
+  const t=make('towel');assert.ok(sideOk(t));same(next(t),['bottom','top']);assert.ok(sideOk(make('purificator')));
+  // An edge that is pulled follows the finger without a jump, and has to be let go near the right place.
+  for(const side of ['bottom','top','left','right']){
+    const s=make('purificator'),flat=side==='left'||side==='right',sign=side==='right'||side==='top'?1:-1,edge=sign*(flat?s.w:s.h)/2;let was=null;
+    for(let off=0;off<=way(s,side)+.05;off+=.002){
+      const q=at([fold(s,side,off,.15)],flat?edge:0,flat?0:edge);if(was)assert.ok(Math.hypot(q[0]-was[0],q[1]-was[1],q[2]-was[2])<.012,side+' '+off);was=q;
+      assert.ok(Math.abs(q[flat?0:1]-(edge-sign*off))<.06);
+    }
+    const go=way(s,side);assert.equal(place(s,side,go),'ok');assert.equal(place(s,side,go*.7),'short');assert.equal(place(s,side,go*1.3),'far');
+    assert.equal(place(s,side,go*.86),'ok');assert.equal(place(s,side,go*.86,true),'short');
+  }
+  const a=make('altar');for(let k=0;k<=1;k+=.1)for(let x=-.85;x<=.85;x+=.05){const q=roll(a,k*.93,x,.1);assert.ok(q.every(Number.isFinite)&&q[2]>=-.02&&q[2]<.2);}
+  // The iron: a calm player gets every linen smooth without a mark; an iron that rests warns first and then burns.
+  for(const kind of Object.keys(linens)){
+    const s=iron(kind,7),l=linens[kind],rows=Math.ceil(l.h/.16);let time=0;
+    for(let pass=0;pass<4&&!smooth(s).clean;pass++)for(let r=0;r<rows;r++)for(let x=-l.w/2;x<=l.w/2;x+=.9*dt){assert.equal(stroke(s,{x,y:((r+.5)/rows-.5)*l.h,move:.9*dt,seconds:dt}).event,'');time+=dt;}
+    assert.ok(smooth(s).clean&&time<16&&!s.scorch.length,kind+' '+time);
+  }
+  const hot=iron('towel',1),events=[];for(let i=0;i<215;i++){const e=stroke(hot,{x:0,y:0,move:0,seconds:dt}).event;if(e)events.push(e);}same(events,['warn','scorch','warn']);
+  const off=iron('towel',1);for(let i=0;i<400;i++)assert.equal(stroke(off,{x:2,y:0,move:0,seconds:dt}).event,'','beside the linen it may rest');
+  for(const kind of ['purificator','altar']){
+    const list=stains(kind,3),l=linens[kind];assert.ok(list.every(q=>Math.abs(q.x)<l.w/2&&Math.abs(q.y)<l.h/2));
+    for(let n=0;n<400&&list.some(q=>q.left>.06);n++){const q=list.find(q=>q.left>.06);rub(list,q.x,q.y,.02);}assert.ok(list.every(q=>q.left<=.06));
+  }
+}
+
+// MG27: trimming candles and polishing brass
+{
+  const make=G('practiceTrim'),tick=G('practiceTrimTick'),light=G('practiceTrimLight'),cut=G('practiceTrimCut'),left=G('practiceTrimLeft'),finish=G('practiceTrimFinish');
+  const brass=G('practiceBrass'),rub=G('practiceBrassRub'),fold=G('practiceBrassTurnCloth'),dull=G('practiceBrassLeft'),result=G('practiceCareResult'),stars=G('practiceStars'),dt=1/60;
+  const levels=[...G('PRACTICE_LEVELS').MG27];
+  assert.throws(()=>make('wrong',1),/Unsupported/);assert.throws(()=>brass('wrong',1),/Unsupported/);
+  // Strokes with the knife where the most wax is; `speed` in table units a second.
+  function carve(s,speed=.9){
+    let t=0;
+    for(let n=0;n<4000&&t<300;n++){
+      const l=left(s);if(l.clean)break;
+      const top=s.wax.top,high=[...top].indexOf(Math.max(...top)),column=l.rim>.14?high:l.at+(n%5-2)*2.5;
+      if(l.rim>.14)for(let i=0;i<20;i++){cut(s,{column:column+i%10-5,y:s.wax.middle+.01,move:speed*dt,seconds:dt});t+=dt;tick(s,dt);}
+      else for(let y=s.wax.middle+.02;y>0;y-=speed*dt){cut(s,{column,y,move:speed*dt,seconds:dt});t+=dt;tick(s,dt);}
+    }
+    return t;
+  }
+  const warm=(s,to)=>{light(s,true);let t=0;while(s.soft<to){tick(s,dt);t+=dt;}light(s,false);return t;};
+  const sawOff=s=>{let pieces=0,t=0;for(let side=0;side<8;side++)for(let i=0;i<600;i++){const r=cut(s,{tool:'saw',column:side*8,front:side*8,y:s.wax.middle,move:.015,across:i%20<10?.015:-.015,seconds:dt});t+=dt;if(r.piece){pieces++;break;}if(!r.taken)break;}return {pieces,t};};
+  // The knife alone is enough on every candle. Warming the wax first saves time, on the same candle.
+  for(const kind of Object.keys(G('TRIM_CANDLES')))for(const seed of [1,2]){
+    const cold=make(kind,seed),soft=make(kind,seed),slow=carve(cold),quick=warm(soft,.8)+carve(soft);
+    assert.ok(left(cold).clean&&left(soft).clean,kind+' can be done');assert.ok(quick<slow*.8,kind+' '+quick.toFixed(0)+' '+slow.toFixed(0));
+    assert.equal(cold.chips+cold.dents+soft.chips+soft.dents+soft.burnt,0,'calm work does no harm');
+  }
+  // The saw takes the thick rim off in pieces, far sooner than the knife, but not from soft wax.
+  const saw=make('altar',3,{saw:true}),plain=make('altar',3),off=sawOff(saw);
+  assert.ok(off.pieces>=3&&left(saw).rim<.01);carve(saw);const t0=carve(plain);assert.ok(left(plain).clean&&off.t<t0*.5);
+  const sticky=make('altar',3,{saw:true});warm(sticky,.8);assert.equal(cut(sticky,{tool:'saw',column:0,y:sticky.wax.middle,move:.02,across:.02,seconds:dt}).event,'clog');
+  assert.equal(cut(make('small',1),{tool:'saw',column:0,y:.62,move:.02,across:.02,seconds:dt}).taken,0,'no saw at the first level');
+  // Wild strokes break cold wax, wax that is too soft is dented, and a candle that burns too long drips again.
+  const wild=make('small',1);carve(wild,4);assert.ok(wild.chips>0);assert.ok(Math.min(...wild.wax.r)>=wild.radius*.69);
+  const mush=make('small',1);light(mush,true);let drips=0,red=0,first=0,jump=0,before=mush.wax.r.slice();
+  for(let i=0;i<560;i++){if(mush.soft>=.9)red+=dt;drips+=tick(mush,dt).length;if(drips&&!first)first=red;mush.wax.r.forEach((r,k)=>{jump=Math.max(jump,Math.abs(r-before[k]));});before=mush.wax.r.slice();}
+  assert.ok(first>.3&&first<.8,'it drips soon after the red is reached: '+first);assert.ok(drips>=3&&mush.burnt===1,'one slip each time it burns too long');
+  assert.ok(jump<mush.radius*.12,'a drip runs down, it does not appear at once: '+jump/mush.radius);
+  assert.equal(cut(mush,{column:0,y:.3,move:.02,seconds:dt}).taken,0,'not while it burns');
+  light(mush,false);for(let n=0;n<300&&!mush.dents;n++)cut(mush,{column:left(mush).at,y:.62-n%60*.01,move:.01,seconds:dt});assert.ok(mush.dents>0);
+  finish(wild);assert.ok(left(wild).clean&&wild.wax.r.every(Number.isFinite));
+
+  // Brass: first the polish, then the cloth, all the way round. A black cloth has to be turned over.
+  function shine(s,turnOver=true){
+    let folds=0;
+    for(const tool of ['polish','cloth'])for(let pass=0;pass<14;pass++){
+      const l=dull(s);if(l.clean||tool==='polish'&&l.tarnish<.01)break;
+      for(let q=0;q<8;q++)for(let y=0;y<=s.length;y+=.07)for(let i=0;i<12;i++){
+        if(rub(s,{tool,u:q/8+.03*Math.sin(i),v:Math.min(1,y/s.length),move:.018}).event==='black'&&turnOver){fold(s);folds++;}
+      }
+    }
+    return folds;
+  }
+  for(const kind of Object.keys(G('BRASS_STICKS'))){
+    const s=brass(kind,5),before=dull(s);assert.ok(before.shine<.2);
+    for(let i=0;i<200;i++)rub(s,{tool:'cloth',u:.5,v:.5,move:.02});assert.equal(dull(s).tarnish,before.tarnish,'a cloth alone does not take tarnish off');
+    assert.ok(shine(s)>=1,kind+' makes the cloth black');assert.ok(dull(s).clean,kind+' shines');assert.equal(s.smears,0);
+  }
+  const lazy=brass('plain',5);shine(lazy,false);assert.ok(!dull(lazy).clean&&lazy.smears===1,'a black cloth only smears, and costs one point');
+  // Every level has a candle and a candlestick that exist; clean work earns three stars and the first slip is free.
+  for(const l of levels){assert.ok(make(l.candle||'small',1,l)&&brass(l.stick||'plain',1,l));}
+  const clean={chips:0,dents:0,burnt:0},cloth={smears:0};
+  same([result([clean],[cloth]).correct,result([{...clean,chips:1}],[cloth]).correct,result([{...clean,chips:3}],[{smears:9}]).correct],[8,8,0]);
+  assert.equal(stars(result([clean],[cloth]).correct,8),3);
+}
+
 // MG04, MG05, MG08, MG13 and expanded practice metadata
 {
   const games=G('PRACTICE_GAMES'),meta=G('PRACTICE_GAME_META'),icons=G('GameIcons').PATHS;
-  same(games.map(g=>g[0]),['MG01','MG02','MG03','MG04','MG05','MG06','MG07','MG08','MG09','MG10','MG11','MG12','MG13','MG14','MG15','MG16','MG17','MG18','MG19','MG20','MG21','MG22','MG23','MG24','MG25']);
+  same(games.map(g=>g[0]),['MG01','MG02','MG03','MG04','MG05','MG06','MG07','MG08','MG09','MG10','MG11','MG12','MG13','MG14','MG15','MG16','MG17','MG18','MG19','MG20','MG21','MG22','MG23','MG24','MG25','MG26','MG27','MG28']);
   for(const [id] of games){
     assert.ok(meta[id]&&meta[id].tagline&&meta[id].modeLabel&&!meta[id].duration&&icons[meta[id].icon],id+' metadata and icon exist');
   }
@@ -3247,8 +3551,8 @@ for(const role of ['P','D','S','X','C1','T','L','PEW','SAC']){
     assert.ok(['hud','sheet'].includes(def.shell),'valid shell for '+id);
     assert.equal(normalise(id),id);
   }
-  assert.equal(normalise('unknown'),'lobby');
-  assert.equal(normalise(''),'lobby');
+  assert.equal(normalise('unknown'),'quick');
+  assert.equal(normalise(''),'quick');
   // Quick start: every one-tap start is a Mass its role can take part in, with nothing to correct.
   const presets=G('GAME_PRESETS'),roles=G('GAME_ROLES'),levels=G('GAME_LEVELS');
   for(const start of G('QUICK_STARTS')){
@@ -3412,4 +3716,21 @@ console.log('mass-game tests passed');
   }
   assert.equal(seenNeeds.size,3);assert.equal(seenParts.size,6);
   assert.equal(G('sideWatchFits')('S',base,'guided'),true);assert.equal(G('sideWatchFits')('T',base,'guided'),false);
+}
+
+// Links that open one mini-game
+{
+  const games=G('PRACTICE_GAMES'),link=G('practiceLink'),opens=G('practiceLinkGame'),names=new Set();
+  for(const [id] of games){
+    const url=link(id),name=url.split('#')[1];names.add(name);
+    assert.match(url,/^https:\/\/jddcef\.github\.io\/mass-sim-liturgy\/mass-game\.html#mg\d+(-[a-z0-9]+)+$/,'letters, digits and hyphens survive every messaging app');
+    assert.equal(opens('#'+name),id);
+  }
+  assert.equal(names.size,games.length);
+  assert.equal(link('MG21').split('#')[1],'mg21-fold-a-palm-cross');
+  assert.equal(opens('#mg21-an-earlier-name'),'MG21','a link outlives the name of its game');
+  assert.equal(opens('#MG21'),'MG21');
+  assert.equal(opens('#mg999-gone'),'','an unknown game leads to the list');
+  for(const other of ['','#','#mg','#mg21x','#altar','#x-mg21',undefined])assert.equal(opens(other),null,String(other));
+  assert.throws(()=>link('MG999'),/Unknown/);
 }

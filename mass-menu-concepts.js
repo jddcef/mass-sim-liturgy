@@ -873,7 +873,7 @@ window.SetupMenus=(()=>{
     fillFromCard(cardRunning);
   }
 
-  let layout='lobby',step=0,activeFamily=0,activeDrawer=null,arcadeTab='home',drawerOpener=null;
+  let layout='quick',step=0,activeFamily=0,activeDrawer=null,arcadeTab='home',drawerOpener=null;
   const chosenRole=()=>form.querySelector('input[name="role"]:checked')?.value||'P';
   const chosenLevel=()=>form.querySelector('input[name="level"]:checked')?.value||'choice';
 
@@ -1206,7 +1206,7 @@ window.SetupMenus=(()=>{
   }
 
   function applyLayout(value,persist=false){
-    layout=typeof normaliseMenuLayout==='function'?normaliseMenuLayout(value):(Object.hasOwn(layoutDefs,value)?value:'lobby');
+    layout=typeof normaliseMenuLayout==='function'?normaliseMenuLayout(value):(Object.hasOwn(layoutDefs,value)?value:'quick');
     if(persist)saveLayout(layout);
     const def=layoutDefs[layout];
     const hudMode=def.shell==='hud';
@@ -1374,7 +1374,7 @@ window.SetupMenus=(()=>{
   window.addEventListener('practiceRecordsChanged',()=>{refreshPracticeHub();refreshHudData();});
 
   const requestedMenu=new URLSearchParams(location.search).get('menu');
-  applyLayout(requestedMenu||loadSavedLayout()||'lobby',false);
+  applyLayout(requestedMenu||loadSavedLayout(),false);
 
   return {
     syncHud,

@@ -20,19 +20,20 @@ Object.assign(PracticeGames,(()=>{
     try{localStorage.setItem(SEEN_KEY,JSON.stringify(seen));}catch{}
   }
 
-  // ---------- the clock under the question ----------
-  function makeClock(onSwitch){
+  // ---------- the clock over the question ----------
+  function makeClock(onSwitch,seconds){
     const el=document.createElement('div'),bar=document.createElement('i'),fill=document.createElement('b'),button=document.createElement('button'),text=document.createElement('span');
     el.id='practiceClock';button.type='button';bar.append(fill);button.append(text);el.append(bar,button);
     button.onclick=onSwitch;
-    document.getElementById('practiceTask').after(el);
+    // Above the question, so that the question stands right over its answers.
+    document.getElementById('practiceTask').before(el);
     let shown='';
     return {
       remove(){el.remove();},
       // It keeps its place while it is not needed, so that the scene stays still.
       show(on){el.classList.toggle('idle',!on);button.disabled=!on;},
       set(left,on){
-        fill.style.transform='scaleX('+(on?Math.max(0,left/PRACTICE_TRIVIA_SECONDS):1).toFixed(4)+')';
+        fill.style.transform='scaleX('+(on?Math.max(0,left/seconds):1).toFixed(4)+')';
         const say=on?String(Math.ceil(left)):'Off';
         if(say===shown)return;
         shown=say;text.textContent=say;el.classList.toggle('off',!on);el.classList.toggle('hurry',on&&left<=8);
@@ -106,12 +107,13 @@ Object.assign(PracticeGames,(()=>{
       const S=c.S;
       PracticeStage.church(S,{wall:-2.4,step:false,crucifix:false,windows:false});S.dusk();
       roseWindow(S,2.2,-2.33);
+      const SECONDS=c.rules.seconds||PRACTICE_TRIVIA_SECONDS;
       let players=lastPlayers,round=[],answers=[],index=-1,state='players',left=0,hinted=false,stand=null,tags=[],ticked=0,times=0;
       const clock=makeClock(()=>{
         if(state!=='ask')return;
         clockOn=!clockOn;ticked=0;clock.set(left,clockOn);c.cue('tick');
-      });
-      clock.set(PRACTICE_TRIVIA_SECONDS,clockOn);clock.show(false);
+      },SECONDS);
+      clock.set(SECONDS,clockOn);clock.show(false);
       const names=PRACTICE_TRIVIA_PLAYERS;
       // The candles stay in the upper two thirds, clear of the box in which the answer is explained.
       function see(target,ms){
@@ -148,7 +150,7 @@ Object.assign(PracticeGames,(()=>{
         c.dock([{text:'I am '+name+': show my question',colour,kind:'primary',act:ask}],{columns:1,focus:true});
       }
       function ask(){
-        state='ask';left=PRACTICE_TRIVIA_SECONDS;ticked=0;hinted=false;
+        state='ask';left=SECONDS;ticked=0;hinted=false;
         // Together, everyone starts without a hint.
         if(players>1&&c.hints)c.setHints(false);
         if(c.hints)hinted=true;
@@ -186,7 +188,8 @@ Object.assign(PracticeGames,(()=>{
         else c.finish({correct:result.correct,total:result.total,title:result.title,
           score:'Together you knew '+result.correct+' of '+result.total+' answers.',board:result.board});
       }
-      askPlayers();
+      // The same players go straight on to the next level.
+      if(c.goesOn)begin(lastPlayers);else askPlayers();
       return {
         hints(on){
           if(state!=='ask'||!on||hinted)return;
