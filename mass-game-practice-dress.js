@@ -321,7 +321,7 @@ Object.assign(PracticeGames,(()=>{
     how:['Tap a server to look closely.','Drag what is not right with your finger: the alb, the cincture, the hair.','Look at the whole group, until everyone is ready.'],
     note:'The cincture (girdle) is tied with a girth hitch, as servers commonly do. Try it afterwards with a real one. Some parishes tie it at the right side, use another knot, or wear cassock and surplice.',
     start(c){
-      const S=c.S,V=S.V,list=practiceDressRound(c.seed),marks=[],hints=()=>c.hints!==false;
+      const S=c.S,V=S.V,list=practiceDressRound(c.seed,c.rules),marks=[],hints=()=>c.hints!==false;
       const GAP=.66,X=i=>(i-(list.length-1)/2)*GAP-.2;
       // ---------- the sacristy ----------
       const wood=S.mat('#7a5433','wood'),dark=S.mat('#5b3d25','wood');

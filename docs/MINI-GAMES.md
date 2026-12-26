@@ -29,7 +29,7 @@ make a standalone mini-game Done.
 | MG08 | Pack away properly | Done | Ten seeded after-Mass tasks shown as 3D objects: Do it, Not used today, or Never do this (unsafe or improper traps such as lit charcoal in a rubbish bin). Three ordinary Mass arrangements. | Implemented (local); full-screen 3D rebuild (R271-R275) |
 | MG09 | Sound desk | Done | Eight seeded moments of the Mass: raise only the faders needed (Priest, ambo, music), choose the slide, keep silences silent and turn down a squealing microphone. Easy, Full speed and No timing. | Implemented (local); R276-R282 |
 | MG10 | Swing the thurible | Done | First-person 3D thurible. A ring closes left, centre or right; swing when it is green by tapping, swiping, buttons or arrow keys. Easy, Full speed and No timing. Not a universal incensation rubric. | [PR #28](https://github.com/jddcef/mass-sim-liturgy/pull/28), merged; 3D recreation (local); full-screen 3D rebuild (R271-R275) |
-| MG11 | Light the candle | Done | Drag anywhere to carry a 3D flame to three candles, small to Easter Candle, holding it on the wick against the breeze; trim the wax when it hides the wick. Easy, Full speed and No timing. Game progression only, not a ritual lighting order. | [PR #28](https://github.com/jddcef/mass-sim-liturgy/pull/28), merged; 3D recreation (local); full-screen 3D rebuild (R271-R275) |
+| MG11 | Light the candles | Done | Five lighters on a bench, to pick up at any time: gas lighter (drag, against the breeze), matches (swipe along the box; a wild stroke snaps the match, and it burns down), taper (lit at a lamp or a burning candle, goes out when rushed), electric arc (exact aim, hold a button, short charge) and blow torch (kicks, and melts the wax, which runs, drips and bends over). Five levels; Easy, Full speed and No timing. Game progression only, not a ritual lighting order. | [PR #28](https://github.com/jddcef/mass-sim-liturgy/pull/28), merged; 3D rebuild (R271-R275); lighters and levels (R470-R480) |
 | MG12 | Light the charcoal for the thurible | Done | 3D thurible bowl with three coals: hold to glow, let go in the green. Easy, Full speed and No timing. No real-world units, ignition procedure or hot-equipment instructions. | [PR #28](https://github.com/jddcef/mass-sim-liturgy/pull/28), merged; 3D recreation (local); full-screen 3D rebuild (R271-R275) |
 | MG13 | At the altar | Done | First-person 3D altar with the Priest's hands: pick up the next item and tap its place, then break the Host, detach a particle and place it in the chalice (GIRM 73-74, 83, 139, 141-142, 155). Both parts, preparation only, or fraction only. | Implemented (local); full-screen 3D rebuild (R271-R275) |
 | MG14 | Ring the tower bells | Done | Rhythm game: lights slide down four bell ropes; pull each at the ring, hold for a peal. The Angelus, a call to Mass and four hymn tunes, with questions on when bells stay silent. Easy, Full speed and No timing. | Implemented (local); R276-R282 |
@@ -44,6 +44,14 @@ make a standalone mini-game Done.
 | MG23 | Did you know? | In progress | A quiz of 58 sourced questions, each with a short fact. One player, or up to six who pass one phone round; every right answer lights a candle. | [PR #53](https://github.com/jddcef/mass-sim-liturgy/pull/53); R400-R405 |
 | MG24 | Parish charades | In progress | Party game for one phone on the forehead: the others explain or act a word, the holder guesses. Auto (easy words first, then slowly harder) or eight packs (about 230 cards, each with a hint for whoever explains), one to four teams, 60 or 90 seconds, tilt or buttons. Words seen today come last. More packs and languages remain future work. | [PR #52](https://github.com/jddcef/mass-sim-liturgy/pull/52); R410-R416 |
 | MG25 | Dress the altar servers | In progress | Four seeded servers in the sacristy: put on and straighten the alb, collar, sleeve, hem and long hair, and tie the cincture with a girth hitch in six steps. Check the group until everyone is ready. No timer. | R410-R415 |
+
+## Levels
+
+Every game except MG24 has further levels (R439-R453, MG11 R475). They are listed
+in `PRACTICE_LEVELS` in `mass-game-logic.js`. A new game should have some too:
+keep the first entry empty, say what is new in `note` (and in `timed`, if it is
+a quicker pace), and read the rest in the scene as `c.rules`. The question or
+instruction belongs in `c.task`, which stands right above the choices.
 
 ## Proposed practice-room design
 

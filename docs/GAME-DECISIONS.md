@@ -1102,3 +1102,44 @@ pull request #35 found four faults.
 | # | Question | Choice | Alternatives considered | Source |
 |---|---|---|---|---|
 | R438 | How is the player's own setup changed on the Quick start page? | In the sentence "Now set to": role, celebration and involvement have dots underneath and each opens the device's own list with every choice. A Start button beside it begins with those choices; "Choose for yourself" still opens the full page. | Only the separate page; a pop-up of our own | User request |
+
+## Round 81: Further levels, and the question beside the answers
+
+Players who enjoyed a mini-game could only repeat it, and the question stood at
+the top of the screen while the answers stood at the bottom. MG11 (Light the
+candle) is changed separately, and MG24 (Parish charades) already grows harder
+by itself.
+
+| # | Question | Choice | Alternatives considered | Source |
+|---|---|---|---|---|
+| R439 | What happens when a round ends? | "Next level" is the first button, with one line on what is new. "Play again" and "Other games" stand below it. After the last level the first button is "Another round", with other content where the game has it. | Only a replay; unlocking levels with stars | User request |
+| R440 | What is a level? | More to do, less help, less time or content not met yet, fixed for each game in `PRACTICE_LEVELS`. The first level is the game as it was. Most games have three. | One general difficulty slider | Developer |
+| R441 | Can a player skip ahead? | Yes. A round button in the top bar shows the level and lists them all. A game that is opened again starts at level 1, and nothing is locked or saved. | Locked levels; remembering the level | Developer |
+| R442 | Does a side quest in the Mass have levels? | It starts at level 1, and "Back to Mass" stays the first button. "Next level" stands below it. | No further levels there; "Next level" first | R370-R374 |
+| R443 | Where does the question stand? | Right above the answers, at the bottom of the screen, in every mini-game. Feedback stands above the question. The answers keep their place while the next question comes. | Leave it at the top and point to it | User request |
+| R444 | Which games keep a question at the top? | Only MG14 (bells) and MG22 (the run), which have no answers to choose from while they are played: there the eyes follow the ropes or the road. | One place for all without exception | Developer |
+| R445 | What if the game asks which Mass, book, tune or prayer first? | The next level takes the next one in the list by itself, and says its name on the button. The choice can still be changed. | Ask again before every level | Developer |
+| R446 | How is a repeat avoided? | Questions, signs, errands and days that have not come up on this visit come first. | A random draw each time | Developer |
+| R447 | Do timed games get quicker without a clock too? | No. With "No timing" only the content changes, and the button does not promise a quicker pace. "Easy" keeps its longer windows at every level. | No further levels without timing | Developer |
+| R448 | How hard may the last level be? | It can always be won. The tests play every level of MG10 and MG12 up to .07 seconds off, of MG16 with a second and of MG20 with six tenths of a second to react, and MG17 with a steady walk. | Endless growth | Developer |
+| R449 | Which further faults can be shown before Mass (MG06)? | No cross at the altar, no lighted candles, no cruets on the credence table. The question says that nothing is carried in today and nobody brings up the gifts, because the cross and candles may also come in the entrance procession, and the bread and wine may be presented by the faithful. | Flowers and other things that are custom rather than rule | GIRM 117, 118 |
+| R450 | Which further days are in Colour of the day (MG15)? | White: Conversion of St Paul, Chair of St Peter, St Joseph, the Annunciation, the Transfiguration, the Archangels, the Immaculate Conception. Red: St Mark, St Lawrence, the Holy Cross, St Stephen, the Holy Innocents. The vesting comes only at level 1. | Days whose colour differs from country to country | GIRM 346 |
+| R451 | How many things stand in the way in Route rehearsal (MG07)? | One at level 2, two at level 3. Each combination is checked first, so that there is always a way. | Random ones without a check | Developer |
+| R452 | Does Watch the Priest (MG20) get more signs during prayers? | No. There are up to eight signs, one in each moment that can have one, and none in the Collect, the Eucharistic Prayer or the blessing. | Signs at any moment | R350-R357 |
+| R453 | Why did the closing cross leave the screen on a narrow phone? | The simulator's play bar was wider than 360 pixels and widened the whole page. The timeline may now shrink there. | A smaller page scale | Developer |
+
+## Round 95: A choice of lighters for the candle game
+
+| # | Question | Choice | Alternatives considered | Source |
+|---|---|---|---|---|
+| R470 | Which lighters are there in MG11? | A gas lighter, matches, a taper, an electric arc lighter and a blow torch, standing on a bench in front of the table. They are picked up and changed on the game screen itself, at any time. | A question before the game | User request |
+| R471 | How do they differ? | In handling, not only in looks. Gas: always burning, bent by the breeze. Match: struck first, burns down. Taper: takes its flame from a lamp or a burning candle, goes out when rushed. Arc: no breeze, exact aim, a short charge that comes back. Torch: lights at once, kicks, melts wax. | One way of steering for all | User request, details by the developer |
+| R472 | When does a match break? | When the stroke along the box is too fast, or slants too far. A slow or short stroke only scrapes and costs nothing. An empty box is replaced, for a point, so that nobody is stuck. | Breaking at random | User request |
+| R473 | How does the wax melt? | The wax is a grid of radii. Heat takes wax away, it runs down in channels, sets again as drips and a pool, and where the candle gets thin it bends towards the torch. A candle that falls over is replaced by a new one. | A ready-made animation | User request |
+| R474 | How are the arc and the torch switched on? | Aim first with a finger anywhere, then hold a button. Moving with the flame on would melt every candle on the way. | Burning while the finger is down | Developer |
+| R475 | Which levels are there? | Three candles; five candles; only a box of ten matches; four candles, each with a different lighter; five candles close together with only the blow torch. | The same round again | User request |
+| R476 | In which order are the candles lit? | In any order. The order from easy to hard is gone, and the note still says that a parish has its own practice. | A fixed order | Developer |
+| R477 | What costs stars? | The first small slip is free. After that a snapped or burnt match, a lost flame or an empty charge costs one point, much melted wax one or two, and a candle that melted away four, out of four points for each candle. | Counting attempts | Developer |
+| R478 | How is a lighter chosen with a finger? | The one under the finger grows and lights up, and letting go takes it. A finger that slides upwards off the bench moves the lighter in the hand and never swaps it; with an empty hand it pulls the new one out. The lighter in the hand waits above the bench. | Taking it at the first touch, which swapped lighters by accident | User request |
+| R479 | How is MG11 played with one mouse? | The lighter follows the pointer without a button held, and the mouse button does the rest: it sparks, fires, or trims a wick that is deep in wax. A lighter on the bench lights up under the pointer and is taken with a click. A taper may move somewhat faster than with a finger. The buttons and the keyboard still work. | Dragging with the button held, which leaves nothing to fire with | User request |
+| R480 | How does the player see where the taper is lit? | A blue ring with a white edge beats round the little lamp, waves run outwards from it, its flame grows, and a label says "Light it here". It turns green while the taper catches. | The thin yellow ring of the candles | User request |
