@@ -27,8 +27,52 @@ const PracticeRoom=(()=>{
       else if(kind==='thud')GameAudio.thud();
       else if(kind==='gust')GameAudio.gust();
       else if(kind==='squeal')GameAudio.squeal();
+      else if(['out','clean','slack','clatter'].includes(kind))GameAudio.chain(kind);
+      else if(kind==='hot'){GameAudio.chain('clatter');GameAudio.hiss();}
+      else if(kind==='pour')GameAudio.trickle();
+      else if(['hiss','crackle','cloth'].includes(kind))GameAudio[kind]();
     }catch{}
   }
+  // ---------- words that are heard ----------
+  // Plays the app's own recordings one after the other, through a single player: the tap on Play unlocks it, so that
+  // phones let it speak later. A line without a recording is read by a voice of the device itself, if there is one.
+  const voice=(()=>{
+    const SILENCE='data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+    let player=null,ready=[],queue=[],line=null,left=0,held=false,turn=0,synth=false;
+    const clip=([role,text])=>window.MASS_STATIC_AUDIO?.clips?.[JSON.stringify(['en',role,text])]||'';
+    const heard=()=>typeof GameAudio==='undefined'||GameAudio.enabled;
+    function next(){
+      line=queue.shift()||null;held=false;
+      if(!line)return;
+      const me=++turn,go=()=>{if(me===turn)next();},path=clip(line.words);
+      line.shown?.(line.words[2]||line.words[1]);left=4+line.words[1].length*.14;
+      if(!heard()){go();return;}
+      if(!path){aloud(go);return;}
+      player=player||new Audio();player.onended=go;player.onerror=()=>{if(me===turn)aloud(go);};
+      player.src=path;player.play().catch(error=>{if(error.name!=='AbortError')go();});
+    }
+    function aloud(go){
+      const own=typeof localVoices==='undefined'?null:localVoices.find(v=>/^en/i.test(v.lang));
+      if(!own||!window.speechSynthesis){go();return;}
+      const u=new SpeechSynthesisUtterance(line.words[1].toLowerCase());u.voice=own;u.lang=own.lang;u.onend=u.onerror=go;synth=true;speechSynthesis.speak(u);
+    }
+    function stop(){
+      turn++;queue=[];line=null;held=false;
+      if(player){player.onended=player.onerror=null;player.pause();}
+      if(synth){synth=false;speechSynthesis.cancel();}
+    }
+    return {
+      stop,get speaking(){return !!line;},
+      // lines: [who, words, words as shown]. `shown` is told each line as it begins.
+      say(lines,shown){stop();queue=lines.map(words=>({words,shown}));next();},
+      prepare(lines){ready=heard()?lines.map(clip).filter(Boolean).map(path=>{const a=new Audio();a.preload='auto';a.src=path;return a;}):[];},
+      unlock(){if(line||!heard())return;player=player||new Audio();player.onended=player.onerror=null;player.src=SILENCE;player.play().catch(()=>{});},
+      pause(){if(line&&player&&!player.paused){held=true;player.pause();}else if(line&&synth)stop();},
+      resume(){if(held){held=false;player.play().catch(()=>{});}},
+      // A line that never ends must not hold up the game.
+      tick(dt){if(line&&(left-=dt)<0){if(player)player.pause();next();}}
+    };
+  })();
   function load(){
     storageError='';
     try{records=normalisePracticeRecords(JSON.parse(localStorage.getItem(PRACTICE_STORAGE_KEY)));}
@@ -42,8 +86,9 @@ const PracticeRoom=(()=>{
   }
 
   // ---------- the card that sits over the scene: hub, how to play, results ----------
+  let pressed=false;
   function sheet(kind,label,...children){
-    const s=byId('practiceSheet');
+    const s=byId('practiceSheet');pressed=false;
     s.className=kind;s.setAttribute('aria-label',label);s.replaceChildren(...children);s.hidden=false;s.scrollTop=0;
     byId('practiceRoom').dataset.sheet=kind;
     // The game below waits, and cannot be reached with the keyboard, while a card is open.
@@ -142,8 +187,8 @@ const PracticeRoom=(()=>{
     if(id==='MG04')return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#e6eef7"/><rect x="16" y="20" width="48" height="34" rx="6" fill="#fffaf0" stroke="#4f74a6" stroke-width="2"/><rect x="86" y="20" width="48" height="34" rx="6" fill="#fffaf0" stroke="#4f74a6" stroke-width="2"/><rect x="156" y="20" width="48" height="34" rx="6" fill="#d8f0df" stroke="#28733e" stroke-width="2"/><path d="M67 37 H82 M78 33 L83 37 L78 41 M137 37 H152 M148 33 L153 37 L148 41" stroke="#1e569c" stroke-width="2.5" fill="none" stroke-linecap="round"/><text x="40" y="41" text-anchor="middle" font-size="13" font-weight="bold" fill="#2b3e56">1</text><text x="110" y="41" text-anchor="middle" font-size="13" font-weight="bold" fill="#2b3e56">2</text><text x="180" y="41" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d5b2f">3?</text></svg>';
     if(id==='MG05')return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#efe4d2"/><rect x="36" y="10" width="148" height="52" rx="5" fill="#6b3e22"/><rect x="43" y="14" width="66" height="44" rx="2" fill="#fffaf0"/><rect x="111" y="14" width="66" height="44" rx="2" fill="#fffaf0"/><line x1="52" y1="24" x2="98" y2="24" stroke="#9b2b25" stroke-width="2.5"/><line x1="52" y1="32" x2="96" y2="32" stroke="#cbb896" stroke-width="2"/><line x1="120" y1="24" x2="166" y2="24" stroke="#9b2b25" stroke-width="2.5"/><line x1="120" y1="32" x2="164" y2="32" stroke="#cbb896" stroke-width="2"/><path d="M74 52 V69 L79 65 L84 69 V52Z" fill="#c8962e"/><path d="M102 52 V71 L107 67 L112 71 V52Z" fill="#9f2d2d"/><path d="M138 52 V69 L143 65 L148 69 V52Z" fill="#2f6f46"/></svg>';
     if(id==='MG06')return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#ece2ce"/><rect x="66" y="34" width="88" height="28" fill="#c6a37f" stroke="#7d5d3d"/><rect x="64" y="31" width="92" height="8" fill="#fffdf5"/><circle cx="110" cy="36" r="18" fill="#ffffffcc" stroke="#1e569c" stroke-width="3"/><line x1="123" y1="49" x2="137" y2="63" stroke="#1e569c" stroke-width="4" stroke-linecap="round"/><path d="M103 36 L108 41 L118 30" fill="none" stroke="#28733e" stroke-width="3" stroke-linecap="round"/></svg>';
-    if(id==='MG08')return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#efe6d3"/><rect x="18" y="18" width="56" height="44" rx="6" fill="#dff2e3" stroke="#498a5b" stroke-width="2"/><rect x="82" y="18" width="56" height="44" rx="6" fill="#e9e4d8" stroke="#8d7f66" stroke-width="2"/><rect x="146" y="18" width="56" height="44" rx="6" fill="#fbe4df" stroke="#ba553f" stroke-width="2"/><path d="M38 41 L44 47 L55 34" fill="none" stroke="#28733e" stroke-width="3" stroke-linecap="round"/><line x1="100" y1="40" x2="120" y2="40" stroke="#6b5d49" stroke-width="3" stroke-linecap="round"/><path d="M166 32 L182 48 M182 32 L166 48" stroke="#b9422c" stroke-width="3" stroke-linecap="round"/></svg>';
-    if(id==='MG10')return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#1f1a15"/><circle cx="46" cy="34" r="13" fill="none" stroke="#ffd35c" stroke-width="2.5" opacity=".7"/><circle cx="110" cy="24" r="15" fill="none" stroke="#3ce882" stroke-width="3"/><circle cx="174" cy="34" r="13" fill="none" stroke="#ffd35c" stroke-width="2.5" opacity=".7"/><line x1="110" y1="6" x2="122" y2="46" stroke="#bfa46b" stroke-width="2"/><path d="M108 46 H136 L130 60 H114Z" fill="#d9b258"/><path d="M108 46 Q122 33 136 46Z" fill="#ecc96e"/><circle cx="102" cy="30" r="6" fill="#e5e0d8" opacity=".4"/><circle cx="112" cy="22" r="8" fill="#e5e0d8" opacity=".35"/></svg>';
+    if(id==='MG08')return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#efe6d3"/><rect x="12" y="8" width="58" height="42" rx="3" fill="#8a5a34"/><rect x="17" y="13" width="48" height="14" fill="#5b3d25"/><rect x="17" y="31" width="48" height="14" fill="#5b3d25"/><rect x="22" y="15" width="7" height="12" fill="#a5322c"/><rect x="31" y="15" width="7" height="12" fill="#2c6e68"/><rect x="40" y="15" width="7" height="12" fill="#d3a33a"/><path d="M150 40 H206 Q204 54 190 55 H166 Q152 54 150 40Z" fill="#d9d0bd" stroke="#94876c" stroke-width="2"/><path d="M174 55 H182 V68 H174Z" fill="#c9bfa9"/><path d="M146 70 q6-9 12 0 q6-11 12 0 q6-9 12 0 q6-11 12 0 q6-9 12 0Z" fill="#4c8f4f"/><path d="M178 10 V28 M171 16 H185" stroke="#c89a32" stroke-width="3"/><path d="M96 60 q-1-17 14-17 t14 17Z" fill="#cfd6da" stroke="#7d878d" stroke-width="2"/><ellipse cx="110" cy="44" rx="11" ry="3" fill="#7fbfe0"/><path d="M118 32 Q134 14 150 26" fill="none" stroke="#1e569c" stroke-width="3" stroke-dasharray="2 6" stroke-linecap="round"/><path d="M146 19 L154 29 L142 31Z" fill="#1e569c"/></svg>';
+    if(id==='MG10')return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#1f1a15"/><path d="M64 60 A92 92 0 0 0 158 36" fill="none" stroke="#ecc96e" stroke-width="2" stroke-dasharray="3 6" opacity=".7"/><circle cx="160" cy="34" r="17" fill="none" stroke="#3ce882" stroke-width="3.5"/><path d="M84 4 L160 26" stroke="#bfa46b" stroke-width="2"/><g transform="rotate(-62 160 34)"><path d="M147 32 H173 L167 45 H153Z" fill="#d9b258"/><path d="M147 32 Q160 18 173 32Z" fill="#ecc96e"/></g><path d="M20 74 Q26 52 44 50 L66 48 Q72 50 68 55 L56 58 Q50 70 48 74Z" fill="#e2b696"/><path d="M8 74 L18 52 L34 58 L28 74Z" fill="#2f7a4c"/><path d="M132 60 H108 M114 54 L107 60 L114 66" stroke="#ffd35c" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="184" cy="16" r="7" fill="#e5e0d8" opacity=".4"/><circle cx="196" cy="8" r="9" fill="#e5e0d8" opacity=".3"/></svg>';
     if(id==='MG11')return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#141926"/><rect x="44" y="42" width="18" height="24" rx="2" fill="#fbf1d6"/><path d="M53 26 Q47 34 53 40 Q59 34 53 26Z" fill="#ff9f2e"/><rect x="102" y="26" width="14" height="40" rx="2" fill="#fbf1d6"/><path d="M109 11 Q104 19 109 24 Q114 19 109 11Z" fill="#ff9f2e"/><rect x="156" y="14" width="24" height="52" rx="3" fill="#fbf1d6"/><path d="M168 24 V44 M160 32 H176" stroke="#a82b24" stroke-width="3"/><circle cx="168" cy="12" r="8" fill="none" stroke="#4ee08a" stroke-width="2" stroke-dasharray="3 2"/></svg>';
     if(id==='MG13')return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#231c17"/><rect x="28" y="42" width="164" height="28" fill="#f7f1e3" stroke="#bfa97c"/><rect x="78" y="42" width="64" height="18" fill="#fffdf8" stroke="#9b2c25" stroke-width="1.2"/><path d="M132 16 H156 L149 28 H139 L144 35 V42 H147 H141 V35 L139 28 Z" fill="#d8ae48" stroke="#7d5d1a"/><path d="M101 24 A11 11 0 0 0 101 44 Z" fill="#faf0d8" stroke="#c8b38a"/><path d="M106 24 A11 11 0 0 1 106 44 Z" fill="#faf0d8" stroke="#c8b38a"/><circle cx="122" cy="24" r="2.6" fill="#faf0d8"/><path d="M44 74 L74 48 L88 53 L64 74Z" fill="#275b35"/><path d="M176 74 L146 48 L132 53 L156 74Z" fill="#275b35"/><circle cx="84" cy="49" r="5" fill="#e2b696"/><circle cx="136" cy="49" r="5" fill="#e2b696"/></svg>';
     if(id==='MG07')return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#efe6d3"/><g fill="#a5713f"><rect x="52" y="16" width="42" height="8"/><rect x="52" y="32" width="42" height="8"/><rect x="52" y="48" width="42" height="8"/><rect x="126" y="16" width="42" height="8"/><rect x="126" y="32" width="42" height="8"/><rect x="126" y="48" width="42" height="8"/></g><path d="M36 64 H110 V10 H184" fill="none" stroke="#1e569c" stroke-width="4" stroke-dasharray="2 8" stroke-linecap="round"/><circle cx="34" cy="64" r="6" fill="#1e569c"/><path d="M186 2 a8 8 0 0 1 8 8 c0 5-8 13-8 13 s-8-8-8-13 a8 8 0 0 1 8-8z" fill="#c8433a"/><circle cx="186" cy="10" r="3" fill="#fff"/></svg>';
@@ -163,7 +208,7 @@ const PracticeRoom=(()=>{
     if(id==='MG26')return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#6b4228"/><path d="M36 0V74M74 0V74M146 0V74M184 0V74" stroke="#4f2f1b" stroke-width="2"/><rect x="0" y="50" width="220" height="13" fill="#a5713f" stroke="#4f2f1b"/><path d="M24 46V67H34V46M186 46V67H196V46" fill="none" stroke="#2c2a2c" stroke-width="4"/><circle cx="110" cy="16" r="13" fill="none" stroke="#cfd6da" stroke-width="3"/><g fill="none" stroke-width="4.500" stroke-linecap="round"><g stroke="#e2b04a"><circle cx="110" cy="33" r="5"/><path d="M110 38V66M110 58h8M110 65h8"/></g><g stroke="#cfd6da"><circle cx="124" cy="29" r="5"/><path d="M127 33L143 55M138 48l6-4M142 54l6-4"/></g><g stroke="#2f2d30"><circle cx="96" cy="29" r="5"/><path d="M93 33L77 55M82 48l-6-4"/></g></g></svg>';
     if(id==='MG27')return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#e6dcc6"/><rect y="62" width="220" height="12" fill="#8a5a34"/><path d="M50 62 V20 Q51 12 57 17 Q62 21 68 15 Q74 11 76 20 V34 Q82 38 80 45 Q77 48 76 42 V62Z" fill="#fff3d0" stroke="#cdb27a" stroke-width="1.500"/><path d="M63 19 V10" stroke="#2f241a" stroke-width="2"/><path d="M74 24 L112 8 L114 14 L80 30Z" fill="#dfe5ea" stroke="#5b6670"/><path d="M112 11 L130 4" stroke="#7a4a28" stroke-width="7" stroke-linecap="round"/><path d="M146 62 Q148 54 160 52 L163 36 Q156 32 163 28 L162 20 Q148 19 147 13 H187 Q186 19 172 20 L171 28 Q178 32 171 36 L174 52 Q186 54 188 62Z" fill="#dcae45" stroke="#94701f" stroke-width="1.500"/><path d="M146 62 Q148 54 160 52 L163 36 Q156 32 163 28 L162 20 Q148 19 147 13 H164 V62Z" fill="#6b5630"/><path d="M196 10 L198 17 L205 19 L198 21 L196 28 L194 21 L187 19 L194 17Z" fill="#fff" stroke="#c89a32"/></svg>';
     if(id==='MG28')return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#8fa9b8"/><path d="M18 14 H80 V66 H18Z" fill="#fffdf6" stroke="#b9b29f" stroke-width="1.500"/><path d="M18 31 H80 M18 49 H80 M39 14 V66 M59 14 V66" stroke="#c9c2ae" stroke-dasharray="4 3"/><path d="M49 53 V62 M45 56.500 H53" stroke="#b3262d" stroke-width="2"/><path d="M88 40 H100 M95 35 L101 40 L95 45" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M108 26 H136 V54 H108Z" fill="#fffdf6" stroke="#b9b29f" stroke-width="1.500"/><path d="M108 50 H136 M132 26 V54" stroke="#c9c2ae"/><path d="M148 58 Q150 36 176 34 H204 V58Z" fill="#dfe5ea" stroke="#5b6670" stroke-width="1.500"/><path d="M146 58 H206 V63 H146Z" fill="#8d959e"/><path d="M168 34 Q170 18 186 18 H198 Q204 18 202 34" fill="none" stroke="#1f4f8f" stroke-width="7" stroke-linecap="round"/></svg>';
-    return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#1c1816"/><path d="M54 34 H166 L150 64 H70 Z" fill="#c79e43" stroke="#856522" stroke-width="2"/><ellipse cx="110" cy="34" rx="56" ry="10" fill="#3a332d" stroke="#ecc55d" stroke-width="2.5"/><circle cx="82" cy="34" r="10" fill="#ff982b"/><circle cx="110" cy="31" r="11" fill="#e54d1b"/><circle cx="138" cy="34" r="10" fill="#52565e"/><circle cx="110" cy="31" r="17" fill="none" stroke="#4ee08a" stroke-width="2"/></svg>';
+    return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#1c1816"/><rect x="66" y="46" width="16" height="28" fill="#fff7e2"/><path d="M74 14 Q62 32 74 43 Q86 32 74 14Z" fill="#ff9f2e"/><path d="M74 25 Q68 35 74 42 Q80 35 74 25Z" fill="#fff1b8"/><circle cx="74" cy="24" r="19" fill="none" stroke="#55493a" stroke-width="4"/><path d="M74 5 A19 19 0 1 1 57 33" fill="none" stroke="#4ee08a" stroke-width="4"/><ellipse cx="74" cy="22" rx="12" ry="6" fill="#4a3a33"/><path d="M63 25 Q74 31 85 25" stroke="#ff6a24" stroke-width="3" fill="none"/><path d="M84 18 L132 6 M85 23 L132 16" stroke="#b9bec4" stroke-width="3" stroke-linecap="round"/><path d="M148 44 H206 L198 66 H156Z" fill="#c79e43" stroke="#856522" stroke-width="2"/><ellipse cx="177" cy="44" rx="29" ry="6" fill="#3a332d" stroke="#ecc55d" stroke-width="2"/><circle cx="168" cy="43" r="6" fill="#ff982b"/><circle cx="184" cy="42" r="6" fill="#e54d1b"/></svg>';
   }
 
   // ---------- one game ----------
@@ -171,7 +216,7 @@ const PracticeRoom=(()=>{
     if(!round)return;
     const old=round;round=null;
     byId('practiceReady')?.remove();
-    old.ended=true;old.play?.stop?.();old.stage.dispose();
+    old.ended=true;old.play?.stop?.();old.stage.dispose();voice.stop();timer(null);
     byId('practiceSpots').replaceChildren();byId('practiceChoices').replaceChildren();
     byId('practiceChoices').style.minHeight='';
     say('');task('','');
@@ -225,7 +270,7 @@ const PracticeRoom=(()=>{
   }
   function chooseLevel(){
     const me=round;
-    me.play.leave?.();me.paused=true;
+    me.play.leave?.();voice.pause();me.paused=true;
     const list=node('div','','practiceLevels');
     levelsOf(me.id).forEach((rules,i)=>{
       const b=levelButton('Level '+(i+1),levelNote(me,i+1),()=>goTo(i+1),i+1===me.level?'now':'');
@@ -260,7 +305,7 @@ const PracticeRoom=(()=>{
   function getReady(me){
     me.waiting=me.paused=true;
     const box=node('div','');box.id='practiceReady';
-    const begin=()=>{if(!me.waiting)return;me.waiting=me.paused=false;box.remove();byId('practiceTask').focus({preventScroll:true});};
+    const begin=()=>{if(!me.waiting)return;voice.unlock();me.waiting=me.paused=false;box.remove();byId('practiceTask').focus({preventScroll:true});};
     const go=button('',begin,'practiceGo');
     // Anywhere below the top bar, also when the finger slides a little, which a phone does not count as a click.
     // The click that a phone sends after the touch must not reach the buttons underneath.
@@ -309,8 +354,8 @@ const PracticeRoom=(()=>{
     showAddress(id);
     const live=action=>(...args)=>{if(round===me&&!me.ended&&!me.paused)action(...args);};
     me.play=game.start({
-      S:me.stage,option:chosen.option||'',pace:chosen.pace||'',seed:me.seed,level:me.level,rules:me.rules,met:met[id]||(met[id]=[]),goesOn:on,get mouse(){return me.mouse;},get hints(){return !!chosen.hints;},setHints(on){chosen.hints=on;showHints(me);},task,say,cue:playCue,leave:menu,
-      progress,
+      S:me.stage,option:chosen.option||'',pace:chosen.pace||'',chosen,seed:me.seed,level:me.level,rules:me.rules,met:met[id]||(met[id]=[]),goesOn:on,get mouse(){return me.mouse;},get hints(){return !!chosen.hints;},setHints(on){chosen.hints=on;showHints(me);},task,say,cue:playCue,leave:menu,
+      progress,timer,voice,
       dock:(list,opts)=>dock(list.map(b=>({...b,act:b.act&&live(b.act),hold:b.hold&&live(b.hold)})),opts),
       pressed(on,which){
         const b=byId('practiceChoices').querySelector(which?'.hold[data-id="'+which+'"]':'.hold');if(!b)return;
@@ -329,7 +374,7 @@ const PracticeRoom=(()=>{
     layout();
     if(intro&&asks(game))howTo(true);
     else if(game.clock||questionsOf(game).some(q=>q.pace))getReady(me);
-    else byId('practiceTask').focus({preventScroll:true});
+    else{voice.unlock();byId('practiceTask').focus({preventScroll:true});}
   }
   // The instruction stands right above the buttons that answer it. Only where there are no buttons does it go to the top.
   function placeTask(top){
@@ -344,6 +389,14 @@ const PracticeRoom=(()=>{
     byId('practiceInstruction').textContent=text;
     const d=byId('practiceDetail');d.textContent=detail;d.hidden=!detail;
     byId('practiceTask').hidden=!text;
+  }
+  // The time that is left, as a clock beside the instruction; null when there is no hurry.
+  function timer(left,limit){
+    const n=byId('practiceTimer'),on=left!==null&&Number.isFinite(left);
+    if(n.hidden===on){n.hidden=!on;byId('practiceTask').classList.toggle('timed',on);layoutDirty=true;}
+    if(!on)return;
+    const text=String(Math.max(0,Math.ceil(left)));if(n.textContent!==text)n.textContent=text;
+    n.style.setProperty('--left',Math.max(0,Math.min(100,left/limit*100)).toFixed(1)+'%');n.classList.toggle('soon',left<limit*.3);
   }
   function say(text,kind=''){
     const n=byId('practiceFeedback');n.textContent=text;n.className=kind;
@@ -394,19 +447,19 @@ const PracticeRoom=(()=>{
   // ---------- how to play, and the result ----------
   function carryOn(me,again=true){
     closeSheet();byId('practiceRestart').hidden=false;showLevel(me);me.paused=!!me.waiting;
-    if(again&&!me.waiting)me.play.back?.();
+    if(!me.waiting){if(again){voice.resume();me.play.back?.();}else voice.unlock();}
     (byId('practiceReady')?.firstChild||byId('practiceTask')).focus({preventScroll:true});
   }
   function howTo(first){
     const me=round;if(!me)return;
     // Whatever is held is let go: its release would not be seen behind the card.
-    if(!first)me.play.leave?.();
+    if(!first){me.play.leave?.();voice.pause();}
     me.paused=true;
     const art=node('div','','practiceArt');art.innerHTML=gameBannerSvg(me.id);
     const parts=[art,node('h3',first?titleOf(me.id):'How to play')];
     byId('practiceRestart').hidden=first;if(first)byId('practiceLevel').hidden=true;
     // The first card only asks; the ? button explains.
-    if(!first){const steps=node('ol','','practiceSteps');for(const step of me.game.how)steps.append(node('li',step));parts.push(steps);}
+    if(!first){const steps=node('ol','','practiceSteps');for(const step of typeof me.game.how==='function'?me.game.how(me):me.game.how)steps.append(node('li',step));parts.push(steps);}
     if(first)for(const o of questionsOf(me.game)){
       const row=node('div','','practiceOption');
       row.append(node('span',o.label),segments(me,o,value=>{
@@ -424,9 +477,36 @@ const PracticeRoom=(()=>{
     parts.push(row);
     sheet('card',first?titleOf(me.id):'How to play',...parts);go.focus({preventScroll:true});
   }
+  // The end of something made rather than won: a picture to keep instead of stars.
+  function showcase(me,result){
+    playCue('fanfare');say('');byId('practiceChoices').replaceChildren();
+    const parts=[node('h3',result.title)],shot=picture(me);
+    if(shot){const img=node('img','','practicePicture');img.src=shot;img.alt=result.picture;parts.push(img);}
+    parts.push(node('p',result.text,'practiceScore'));
+    const again=button(result.again||'Play again',()=>start(me.id),'primary big'),row=node('div','','practiceSheetButtons');
+    row.append(again);
+    if(shot){const save=node('a','Save picture','practiceSave');save.href=shot;save.download=result.file;row.append(save);}
+    if(asks(me.game))row.append(button('Choose again',()=>start(me.id,true)));
+    row.append(button(quest?quest.back:'Other games',menu));
+    parts.push(row);
+    sheet('card result made',result.title,...parts);again.focus({preventScroll:true});
+  }
+  // What the middle of the scene shows now.
+  function picture(me){
+    const ratio=renderer.getPixelRatio();
+    try{
+      // Drawn finer than the screen, so that it is worth keeping.
+      if(ratio<2)renderer.setPixelRatio(2);
+      const from=renderer.domElement;me.stage.render(renderer);
+      const k=from.width/me.stage.size.w,f=me.stage.free,h=me.stage.size.h-f.t-f.b,w=Math.min(me.stage.size.w-f.l-f.r,h*.72),x=f.l+(me.stage.size.w-f.l-f.r-w)/2;
+      const to=document.createElement('canvas');to.width=Math.round(Math.min(900,w*k));to.height=Math.round(to.width*h/w);
+      to.getContext('2d').drawImage(from,x*k,f.t*k,w*k,h*k,0,0,to.width,to.height);return to.toDataURL('image/jpeg',.9);
+    }catch{return '';}finally{if(ratio<2){renderer.setPixelRatio(ratio);me.stage.render(renderer);}}
+  }
   function finish(result){
     const me=round;if(!me||me.ended)return;
-    me.ended=true;
+    me.ended=true;timer(null);
+    if(result.free){showcase(me,result);return;}
     // Several players share a `board` instead of stars, which belong to one player's records.
     const board=result.board,count=board?3:practiceStars(result.correct,result.total),best=records.games[me.id]?.stars||0;
     if(!board){
@@ -555,6 +635,7 @@ const PracticeRoom=(()=>{
     if(layoutDirty||surface.clientWidth!==me.stage.size.w||surface.clientHeight!==me.stage.size.h){if(surface.clientWidth!==me.stage.size.w)me.dockSpace=null;layout();}
     // A finished game keeps its last moment moving behind the result card.
     const step=me.paused?0:dt;
+    if(step)voice.tick(step);
     if(step&&!me.ended){
       const due=[];
       for(const t of me.timers){t.left-=step;if(t.left<=0)due.push(t);}
@@ -583,6 +664,14 @@ const PracticeRoom=(()=>{
   function initialise(){
     byId('openPractice').onclick=byId('openMiniGames').onclick=()=>open();byId('practiceClose').onclick=close;
     byId('practiceMenu').onclick=menu;addLevelButton();addHintsButton();addRestartButton();
+    // A card can open while a finger still holds a button of the game. Letting go there is not a tap on the card:
+    // only a press that began on the card counts (and the keyboard or a screen reader, whose clicks have no detail).
+    const card=byId('practiceSheet');
+    card.addEventListener('pointerdown',()=>{pressed=true;},true);
+    card.addEventListener('click',event=>{
+      const own=pressed||!event.detail;pressed=false;
+      if(!own){event.stopPropagation();event.preventDefault();}
+    },true);
     byId('practiceHelp').onclick=()=>{if(round&&!round.ended&&byId('practiceSheet').hidden)howTo(false);};
     if(typeof ResizeObserver!=='undefined'){
       const watch=new ResizeObserver(()=>{layoutDirty=true;});
@@ -607,7 +696,7 @@ const PracticeRoom=(()=>{
       }
       if(press)return;
       try{surface.setPointerCapture(event.pointerId);}catch{}
-      press={id:event.pointerId,x,y,lastX:x,lastY:y,moved:false,mine:!!round.play.down?.(x,y)};
+      press={id:event.pointerId,x,y,lastX:x,lastY:y,moved:false,mine:!!round.play.down?.(x,y,undefined,event.pointerType)};
     });
     surface.addEventListener('pointermove',event=>{
       if(!playing()){surface.style.cursor='';return;}
@@ -634,15 +723,20 @@ const PracticeRoom=(()=>{
       const p=press,[x,y]=place(event);press=null;
       if(!opened||!round)return;
       // A game may say what happens to a touch that is broken off by the phone; otherwise it simply ends.
-      if(p.mine){if(cancelled&&round.play.cancel)round.play.cancel();else round.play.up?.();return;}
+      if(p.mine){if(cancelled&&round.play.cancel)round.play.cancel();else round.play.up?.(undefined,cancelled);return;}
       if(cancelled||!playing())return;
       if(p.moved){round.play.swipe?.(x-p.x,y-p.y);return;}
       const hit=round.stage.hitAt(x,y);
-      if(!round.play.tap?.(hit)&&hit)hit.object.userData.tap();
+      if(!round.play.tap?.(hit,event.pointerType)&&hit)hit.object.userData.tap();
     };
     surface.addEventListener('pointerup',event=>release(event,false));
     surface.addEventListener('pointercancel',event=>release(event,true));
+    // A wheel or two fingers on a trackpad: only games that ask for it, such as turning pages.
+    surface.addEventListener('wheel',event=>{if(playing()&&round.play.wheel){event.preventDefault();round.play.wheel(event.deltaX,event.deltaY);}},{passive:false});
     surface.addEventListener('contextmenu',event=>event.preventDefault());
+    // After a touch the browser also sends a click to whatever is now under the finger, such as a name that has just
+    // appeared there. The scene has already dealt with the touch.
+    surface.addEventListener('touchend',event=>{if(event.cancelable)event.preventDefault();},{passive:false});
     window.addEventListener('blur',()=>{if(playing())round.play.leave?.();});
     document.addEventListener('pointerdown',()=>{byKey=false;},true);
     document.addEventListener('keydown',event=>{

@@ -55,6 +55,7 @@ jobs:
           node --check mass-game-practice-linen.js
           node --check mass-game-practice-bells.js
           node --check mass-game-practice-walks.js
+          node --check mass-game-practice-vesting.js
           node --check mass-game-practice-christmas.js
           node --check mass-game-practice-watch.js
           node --check mass-game-practice-palm.js
