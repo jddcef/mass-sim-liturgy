@@ -83,14 +83,15 @@ Object.assign(PracticeGames,(()=>{
 
   // ---------- the wax ----------
   // One skin over the grid of the rules: the side, the rim, the inside of the rim and the pool round the wick.
-  function waxSkin(S,parent,material){
-    const rows=WAX_ROWS+4,cols=WAX_COLUMNS+1,n=rows*cols;
+  // `old(cell)`: how much wax there does not belong to the candle, from 0 to 1; it is shown a little darker.
+  function waxSkin(S,parent,material,{rows:high=WAX_ROWS,columns:round=WAX_COLUMNS,old=null}={}){
+    const rows=high+4,cols=round+1,n=rows*cols;
     const place=new Float32Array(n*3),shade=new Float32Array(n*3).fill(1),uv=new Float32Array(n*2),index=[];
     for(let i=0;i<rows-1;i++)for(let j=0;j<cols-1;j++){const a=i*cols+j,b=a+cols;index.push(a,b,a+1,b,b+1,a+1);}
     const g=new THREE.BufferGeometry(),pos=new THREE.BufferAttribute(place,3),col=new THREE.BufferAttribute(shade,3),map=new THREE.BufferAttribute(uv,2);
     pos.setUsage(THREE.DynamicDrawUsage);g.setAttribute('position',pos);g.setAttribute('color',col);g.setAttribute('uv',map);g.setIndex(index);
     const mesh=S.part(parent,g,material);mesh.frustumCulled=false;
-    const cos=[],sin=[];for(let j=0;j<cols;j++){cos.push(Math.cos(j/WAX_COLUMNS*Math.PI*2));sin.push(Math.sin(j/WAX_COLUMNS*Math.PI*2));}
+    const cos=[],sin=[];for(let j=0;j<cols;j++){cos.push(Math.cos(j/round*Math.PI*2));sin.push(Math.sin(j/round*Math.PI*2));}
     const line=[];
     function draw(wax){
       const m=wax.columns,most=wax.step*(wax.rows-1);
@@ -104,7 +105,8 @@ Object.assign(PracticeGames,(()=>{
         const f=y/wax.step,lo=Math.min(wax.rows-1,Math.floor(f)),mix=f-lo,A=line[lo],B=line[lo+1];
         const turn=A.turn+(B.turn-A.turn)*mix,x=cos[j]*r;
         place[k*3]=A.x+(B.x-A.x)*mix+x*Math.cos(turn);place[k*3+1]=A.y+(B.y-A.y)*mix+x*Math.sin(turn);place[k*3+2]=sin[j]*r;
-        const warm=Math.min(1,wet*70+(i>wax.rows+1?wax.soft:0));shade[k*3+1]=1-warm*.14;shade[k*3+2]=1-warm*.46;
+        const warm=Math.min(1,wet*70+(i>wax.rows+1?wax.soft:0));const aged=old&&i<=wax.rows?old(q,c,y):0;
+        shade[k*3]=1-aged*.16;shade[k*3+1]=1-warm*.14-aged*.36;shade[k*3+2]=1-warm*.46-aged*.68*(1-warm);
         uv[k*2]=.75-j/m;uv[k*2+1]=y/most;
       }
       pos.needsUpdate=col.needsUpdate=map.needsUpdate=true;g.computeVertexNormals();
@@ -517,5 +519,7 @@ Object.assign(PracticeGames,(()=>{
       };
     }
   };
+  // Shared with mass-game-practice-clean.js.
+  Object.assign(PracticeGames.tools,{waxSkin,easterPicture});
   return {MG11:candles};
 })());

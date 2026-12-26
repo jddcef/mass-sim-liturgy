@@ -1695,7 +1695,7 @@ const PRACTICE_GAMES=[
   ['MG18','Build the nativity scene'],['MG19','Decorate the Christmas tree'],
   ['MG20','Watch the Priest'],['MG21','Fold a palm cross'],
   ['MG22','Late for Mass!'],['MG23','Did you know?'],['MG24','Parish charades'],
-  ['MG25','Dress the altar servers']
+  ['MG25','Dress the altar servers'],['MG27','Candles and brass']
 ];
 const PRACTICE_GAME_META={
   MG01:{id:'MG01',category:'orientation',categoryLabel:'Church & Order',icon:'church',modeLabel:'Explore',tagline:'Fly around the church and find what you are asked for.'},
@@ -1722,7 +1722,8 @@ const PRACTICE_GAME_META={
   MG22:{id:'MG22',category:'orientation',categoryLabel:'Church & Order',icon:'timer',modeLabel:'Run and jump',tagline:'You overslept! Dodge, jump and get to church on time.'},
   MG23:{id:'MG23',category:'together',categoryLabel:'With Friends',icon:'choices',modeLabel:'Quiz',tagline:'Play alone, or pass one phone round. Every answer teaches you something.'},
   MG24:{id:'MG24',category:'together',categoryLabel:'With Friends',icon:'person',modeLabel:'Party game',tagline:'Hold up the phone and guess the word that your friends explain or act.'},
-  MG25:{id:'MG25',category:'preparation',categoryLabel:'Preparation & Care',icon:'vestment',modeLabel:'Dress up',tagline:'Tie the cincture, straighten the albs and check the whole group.'}
+  MG25:{id:'MG25',category:'preparation',categoryLabel:'Preparation & Care',icon:'vestment',modeLabel:'Dress up',tagline:'Tie the cincture, straighten the albs and check the whole group.'},
+  MG27:{id:'MG27',category:'preparation',categoryLabel:'Preparation & Care',icon:'candle',modeLabel:'Trim & polish',tagline:'Trim the old wax, then rub the candlestick until you see the window in it.'}
 };
 // ---------- levels ----------
 // One settings object for each level of a game; the first is the game as it opens. `note` says what is new, `timed`
@@ -1753,7 +1754,9 @@ const PRACTICE_LEVELS={
   MG21:[{},{note:'From memory: no finger shows the way',hints:false},{note:'From memory, and every fold has to be exact',hints:false,strict:.6}],
   MG22:[{},{note:'Quicker, with new things on the road'},...Array.from({length:6},()=>({note:'Quicker again'}))],
   MG23:[{},{note:'New questions',seconds:20,timed:'20 seconds each'},{note:'New questions',seconds:12,timed:'12 seconds each'}],
-  MG25:[{},{note:'No hints, and nobody is ready yet',hints:false,busy:true},{note:'No hints, and five servers to dress',hints:false,busy:true,servers:5}]
+  MG25:[{},{note:'No hints, and nobody is ready yet',hints:false,busy:true},{note:'No hints, and five servers to dress',hints:false,busy:true,servers:5}],
+  MG27:[{},{note:'The little saw, for a thick rim of wax',candle:'altar',stick:'knop',saw:true,drips:7},{note:'A pair of candlesticks, and more old wax',candle:'altar',stick:'tall',saw:true,drips:9,units:2,soil:1.3},
+    {note:'The Easter Candle and its tall stand, without hints',candle:'easter',stick:'easter',saw:true,drips:11,soil:1.6,hints:false}]
 };
 // What a game asks about first (which Mass, whose book, which tune) changes by itself from level to level.
 const PRACTICE_TURNS={
@@ -3643,11 +3646,11 @@ const CANDLE_SETS={
 const WAX_ROWS=38,WAX_COLUMNS=32,WICK_LENGTH=.09;
 // The wax of one candle is a grid of radii, row by row from the bottom. Heat takes wax away, the molten wax runs
 // down along the channels that it finds, and sets again as drips. Where the candle gets thin, it bends over.
-function practiceWax(height,radius,rim,random=Math.random){
-  const n=WAX_ROWS*WAX_COLUMNS,channel=[];
-  for(let j=0;j<WAX_COLUMNS;j++)channel.push(random());
-  return {height,radius,rows:WAX_ROWS,columns:WAX_COLUMNS,step:(height+rim)/(WAX_ROWS-1),
-    r:new Float32Array(n).fill(radius),liquid:new Float32Array(n),top:new Float32Array(WAX_COLUMNS).fill(height+rim),
+function practiceWax(height,radius,rim,random=Math.random,rows=WAX_ROWS,columns=WAX_COLUMNS){
+  const n=rows*columns,channel=[];
+  for(let j=0;j<columns;j++)channel.push(random());
+  return {height,radius,rows,columns,step:(height+rim)/(rows-1),
+    r:new Float32Array(n).fill(radius),liquid:new Float32Array(n),top:new Float32Array(columns).fill(height+rim),
     channel,middle:height,wick:height+WICK_LENGTH,pool:0,bend:0,bendAt:height*.5,soft:0,melted:0,whole:radius*radius*n,wet:false};
 }
 const waxRim=wax=>wax.top.reduce((sum,t)=>sum+t,0)/wax.columns-wax.middle;
@@ -3838,6 +3841,184 @@ function practiceLightingResult(state){
   // The first small slip is free. A candle that melted away costs as much as the candle.
   const lost=Math.max(0,state.slips-1)+state.boxes+state.ruined*4+left.reduce((sum,l)=>sum+(l<.55?2:l<.8?1:0),0);
   return {correct:Math.max(0,total-lost),total,details:[],wax:Math.round(left.reduce((a,b)=>a+b,0)/left.length*100)};
+}
+// MG27: old wax on a candle, and tarnish on its candlestick.
+// Trimming: drips stand out from the side (a grid of radii, as in MG11) and an uneven rim stands above the wick.
+//   knife  takes off a little with every stroke. On cold wax it is slow, and a wild stroke breaks a piece out of the
+//          candle. Soft wax comes away in curls. Wax that is too soft is dented.
+//   saw    works to and fro through the rim, and best in cold wax: soft wax sticks to its teeth.
+// A candle that burns for a while gets soft, and cools again; one that burns too long makes new drips.
+const TRIM_CANDLES={
+  small:{name:'candle',height:.62,radius:.1,rim:.045,tough:1},
+  altar:{name:'altar candle',height:.7,radius:.115,rim:.1,tough:2.6},
+  easter:{name:'Easter Candle',height:1.02,radius:.135,rim:.12,tough:3}
+};
+const TRIM_ROWS=60,TRIM_COLUMNS=64,TRIM_COLD=.32,TRIM_SOFT=.9;
+const roundWay=(d,n)=>{d=((d%n)+n)%n;return d>n/2?d-n:d;};
+function trimDrip(state,column,length,size){
+  const w=state.wax,wide=1.5+state.random()*1.1,from=w.middle+.01,end=Math.max(.03,from-length),bend=state.random()*6;
+  for(let i=0;i<w.rows;i++){
+    const y=i*w.step;if(y<end-.05)continue;
+    // Thin where it ran down, with a bead at its end.
+    const bead=Math.exp(-(((y-end-.012)/.024)**2)),along=y<end?bead:.62+.12*Math.sin(y*31+bend)+.5*bead,mid=column+Math.sin(y*9+bend)*.8;
+    for(let j=0;j<w.columns;j++){
+      const d=roundWay(j-mid,w.columns)/(wide*(1+bead*.35)),k=i*w.columns+j;
+      w.r[k]=Math.min(w.radius*1.45,Math.max(w.r[k],w.radius+size*along*Math.exp(-d*d)));
+    }
+  }
+}
+const trimOver=w=>{let sum=0;for(let i=0;i*w.step<=w.middle;i++)for(let j=0;j<w.columns;j++)sum+=Math.max(0,w.r[i*w.columns+j]-w.radius);return sum;};
+function practiceTrim(kind,seed,{drips=5,saw=false}={}){
+  const k=TRIM_CANDLES[kind];if(!k)throw new RangeError('Unsupported candle');
+  const random=seededRandom(seed+'|trim'),wax=practiceWax(k.height,k.radius,k.rim*1.35,random,TRIM_ROWS,TRIM_COLUMNS);
+  const state={kind,...k,wax,random,saw,soft:0,lit:false,burnt:0,over:0,chips:0,dents:0,rush:0,press:0,clogged:false,done:false,kerf:new Float32Array(TRIM_COLUMNS)};
+  wax.wick=wax.middle+.055;
+  const a=random()*6,b=random()*6;
+  for(let j=0;j<TRIM_COLUMNS;j++){const t=j/TRIM_COLUMNS*Math.PI*2;wax.top[j]=wax.middle+k.rim*(1+.2*Math.sin(t+a)+.13*Math.sin(t*3+b));}
+  for(let i=0;i<drips;i++)trimDrip(state,(i+random()*.6)/drips*TRIM_COLUMNS,k.height*(.22+random()*.6),k.radius*(.19+random()*.15));
+  state.first=trimOver(wax);return state;
+}
+function practiceTrimLight(state,on){if(state.done||state.lit===on)return false;state.lit=on;state.over=0;return true;}
+function practiceTrimTick(state,seconds){
+  const dt=Math.max(0,Math.min(.05,seconds)),events=[];
+  if(state.done)return events;
+  state.soft=Math.max(0,Math.min(1,state.soft+(state.lit?dt/6:-dt/22)));
+  if(state.lit&&state.soft>=1){
+    state.over+=dt;
+    if(state.over>1.8){state.over=0;state.burnt++;trimDrip(state,state.random()*TRIM_COLUMNS,state.height*.3,state.radius*.2);events.push('drip');}
+  }
+  if(state.soft<.3)state.clogged=false;
+  return events;
+}
+function trimGouge(state,column,y,deep){
+  const w=state.wax;
+  for(let i=0;i<w.rows;i++)for(let j=0;j<w.columns;j++){
+    const d=roundWay(j-column,w.columns)/3,e=(i*w.step-y)/.035,k=i*w.columns+j;w.r[k]=Math.max(Math.min(w.r[k],w.radius*.7),w.r[k]-Math.exp(-d*d-e*e)*(Math.max(0,w.r[k]-w.radius)+deep));
+  }
+}
+// One small movement of the blade. `column` and `y`: where it is on the wax; `front`: the column that faces the player;
+// `move`: how far it went, `across`: how much of that to the side. Returns {taken, event, piece}.
+function practiceTrimCut(state,{tool='knife',column,y,front=column,move,across=0,seconds}){
+  const w=state.wax,out={taken:0,event:'',piece:null};
+  if(state.done||state.lit||!(move>0)||!(seconds>0))return out;
+  if(tool==='saw'){
+    if(!state.saw||Math.abs(y-w.middle)>.13)return out;
+    const sticky=state.soft>.45,rate=1.3*(sticky?.15:1),side=[];let work=0;
+    for(let d=-11;d<=11;d++){
+      const j=((Math.round(front)+d)%w.columns+w.columns)%w.columns;
+      if(w.top[j]-w.middle<=.001)continue;
+      const add=Math.min(1-state.kerf[j],Math.abs(across)*rate);state.kerf[j]+=add;work+=add;side.push(j);
+    }
+    out.taken=work*.002;
+    if(work&&sticky&&!state.clogged){state.clogged=true;out.event='clog';}
+    if(side.length&&side.every(j=>state.kerf[j]>=1)){
+      out.piece={columns:side,tops:side.map(j=>w.top[j])};out.event='piece';for(const j of side)w.top[j]=w.middle;
+    }
+    return out;
+  }
+  const speed=move/seconds,warm=Math.max(0,Math.min(1,(state.soft-.12)/(TRIM_COLD-.12))),rate=.09+.86*warm;
+  for(let i=Math.max(0,Math.floor((y-.045)/w.step));i<w.rows&&i*w.step<=Math.min(w.middle+w.step,y+.045);i++)for(let d=-5;d<=5;d++){
+    const j=((Math.round(column)+d)%w.columns+w.columns)%w.columns,k=i*w.columns+j,extra=w.r[k]-w.radius;
+    if(extra<=0)continue;
+    const e=(i*w.step-y)/.045,take=Math.min(extra,move*rate*Math.max(0,1-e*e)*Math.max(.15,1-(d/5.5)**2));w.r[k]-=take;out.taken+=take;
+  }
+  if(y>w.middle-.05)for(let d=-5;d<=5;d++){
+    const j=((Math.round(column)+d)%w.columns+w.columns)%w.columns,extra=w.top[j]-w.middle;
+    if(extra<=0)continue;
+    const take=Math.min(extra,move*rate*.95/state.tough*(1-(d/6)**2));w.top[j]-=take;out.taken+=take*2;
+  }
+  // The blade only does harm while it is really cutting.
+  state.rush=out.taken>1e-5&&!warm&&speed>2.6?state.rush+seconds:Math.max(0,state.rush-seconds*1.5);
+  state.press=out.taken>1e-5&&state.soft>TRIM_SOFT?state.press+seconds:Math.max(0,state.press-seconds);
+  if(state.rush>.14){state.rush=0;state.chips++;trimGouge(state,column,Math.min(y,w.middle-.05),state.radius*.2);out.event='chip';}
+  else if(state.press>.4){state.press=0;state.dents++;trimGouge(state,column,Math.min(y,w.middle-.05),state.radius*.12);out.event='dent';}
+  return out;
+}
+// What is left to do: shares of the drips and of the rim, and the column where most of it is.
+function practiceTrimLeft(state){
+  const w=state.wax,sums=new Float32Array(w.columns);let drips=0,rim=0,high=0;
+  for(let j=0;j<w.columns;j++){
+    for(let i=0;i*w.step<=w.middle;i++){const e=Math.max(0,w.r[i*w.columns+j]-w.radius);drips+=e;sums[j]+=e;high=Math.max(high,e);}
+    const r=Math.max(0,w.top[j]-w.middle);rim=Math.max(rim,r);sums[j]+=r;
+  }
+  let at=0,most=-1;
+  for(let j=0;j<w.columns;j++){let s=0;for(let d=-6;d<=6;d++)s+=sums[(j+d+w.columns)%w.columns];if(s>most){most=s;at=j;}}
+  return {drips:Math.min(1,drips/state.first),rim:rim/state.rim,at,clean:drips<state.first*.05&&high<state.radius*.09&&rim<.014};
+}
+// The last crumbs go by themselves: `k` runs from 0 to 1.
+function practiceTrimFinish(state,k=1){
+  const w=state.wax;state.done=true;state.lit=false;
+  for(let i=0;i<w.r.length;i++)if(w.r[i]>w.radius)w.r[i]-=(w.r[i]-w.radius)*k;
+  for(let j=0;j<w.columns;j++)w.top[j]-=(w.top[j]-w.middle)*k;
+}
+
+// The candlesticks: outlines [radius, height] from the foot to the rim of the cup.
+const BRASS_STICKS={
+  plain:{name:'candlestick',line:[[.2,0],[.2,.03],[.17,.05],[.08,.085],[.045,.13],[.036,.2],[.036,.33],[.05,.36],[.036,.39],[.045,.43],[.12,.47],[.135,.5]]},
+  knop:{name:'candlestick',line:[[.21,0],[.21,.03],[.185,.05],[.15,.06],[.07,.11],[.04,.17],[.038,.23],[.065,.26],[.092,.305],[.065,.35],[.038,.38],[.038,.46],[.055,.49],[.14,.53],[.155,.56]]},
+  tall:{name:'candlestick',line:[[.21,0],[.21,.03],[.18,.06],[.09,.1],[.045,.15],[.07,.18],[.04,.21],[.035,.31],[.06,.34],[.09,.38],[.06,.42],[.035,.45],[.035,.54],[.06,.57],[.14,.61],[.155,.64]]},
+  easter:{name:'stand',line:[[.25,0],[.25,.035],[.22,.06],[.12,.1],[.06,.16],[.085,.19],[.05,.23],[.045,.36],[.075,.4],[.115,.455],[.075,.51],[.045,.55],[.045,.68],[.075,.71],[.17,.76],[.185,.79]]}
+};
+const BRASS_ROWS=64,BRASS_COLUMNS=64;
+// `t` is the tarnish and `g` the dirty film of polish on each small patch; brass shines where both are gone.
+// Polish loosens the tarnish and leaves the film; a clean cloth takes the film off and gets black from it.
+function practiceBrass(kind,seed,{soil=1}={}){
+  const stick=BRASS_STICKS[kind];if(!stick)throw new RangeError('Unsupported candlestick');
+  const random=seededRandom(seed+'|brass'),line=stick.line,lengths=[0];
+  for(let i=1;i<line.length;i++)lengths.push(lengths[i-1]+Math.hypot(line[i][0]-line[i-1][0],line[i][1]-line[i-1][1]));
+  const length=lengths[lengths.length-1],points=[];
+  for(let n=0;n<BRASS_ROWS;n++){
+    const at=n/(BRASS_ROWS-1)*length;let i=1;while(i<line.length-1&&lengths[i]<at)i++;
+    const k=(at-lengths[i-1])/(lengths[i]-lengths[i-1]);points.push([line[i-1][0]+(line[i][0]-line[i-1][0])*k,line[i-1][1]+(line[i][1]-line[i-1][1])*k]);
+  }
+  const n=BRASS_ROWS*BRASS_COLUMNS,t=new Float32Array(n),g=new Float32Array(n),waves=Array.from({length:7},()=>[1+Math.floor(random()*5),2+random()*14,random()*6]);
+  for(let i=0;i<BRASS_ROWS;i++)for(let j=0;j<BRASS_COLUMNS;j++){
+    const v=i/BRASS_ROWS,u=j/BRASS_COLUMNS*Math.PI*2;let s=0;for(const [a,b,c] of waves)s+=Math.sin(u*a+v*b*2+c);
+    t[i*BRASS_COLUMNS+j]=Math.max(.45,Math.min(1,.78+s*.07+random()*.08));
+  }
+  let all=0;for(const x of t)all+=x;
+  return {kind,name:stick.name,points,length,t,g,rows:BRASS_ROWS,columns:BRASS_COLUMNS,soil,dirt:0,room:all*.42/soil,black:false,smear:0,smears:0,folds:0,done:false};
+}
+// One small movement of the cloth: `u` round the brass (0 to 1), `v` from foot to rim (0 to 1).
+function practiceBrassRub(state,{tool,u,v,move}){
+  const out={work:0,event:''};if(state.done||!(move>0))return out;
+  const reach=.112*Math.max(1,state.points[0][0]*4.8),m=state.columns,row=v*(state.rows-1),col=u*m,step=state.length/(state.rows-1);
+  for(let i=Math.max(0,Math.ceil(row-reach/step));i<=Math.min(state.rows-1,row+reach/step);i++){
+    const dy=(i-row)*step/reach,turn=2*Math.PI*Math.max(.03,state.points[i][0])/m;
+    // A cloth bends round a thin stem, but not to its back.
+    const most=Math.min(m*.24,reach/turn);
+    for(let d=-Math.floor(most);d<=most;d++){
+      const near=1-dy*dy-(d/(most+.5))**2;if(near<=0)continue;
+      const j=((Math.round(col)+d)%m+m)%m,k=i*m+j,w=Math.min(1,near*1.6);
+      if(tool==='polish'){
+        const take=Math.min(state.t[k],move*4.8*w);state.t[k]-=take;
+        state.g[k]=Math.min(1,Math.max(state.g[k]+take*.85,Math.min(.4,state.g[k]+move*2*w)));out.work+=take;
+      }else if(state.black)state.g[k]=Math.min(.6,Math.max(state.g[k],Math.min(.5,state.g[k]+move*.7*w)));
+      else{const take=Math.min(state.g[k],move*6.5*w);state.g[k]-=take;state.dirt+=take/state.room;out.work+=take;}
+    }
+  }
+  if(tool==='cloth'){
+    if(state.black){const was=state.smear;state.smear+=move;if(was<=2&&state.smear>2){state.smears++;out.event='smear';}}
+    else if(state.dirt>=1){state.dirt=1;state.black=true;state.smear=0;out.event='black';}
+  }
+  return out;
+}
+function practiceBrassTurnCloth(state){if(state.done||state.dirt<.02)return false;state.dirt=0;state.black=false;state.smear=0;state.folds++;return true;}
+function practiceBrassLeft(state){
+  const m=state.columns,sums=new Float32Array(m);let tarnish=0,film=0,spots=0;
+  for(let k=0;k<state.t.length;k++){const a=state.t[k],b=state.g[k];tarnish+=a;film+=b;sums[k%m]+=a+b;if(Math.max(a,b)>.3)spots++;}
+  let at=0,most=-1;
+  for(let j=0;j<m;j++){let s=0;for(let d=-6;d<=6;d++)s+=sums[(j+d+m)%m];if(s>most){most=s;at=j;}}
+  const n=state.t.length;tarnish/=n;film/=n;
+  return {tarnish,film,at,shine:Math.max(0,1-(tarnish+film)/.8),clean:tarnish<.04&&film<.045&&spots<n*.04};
+}
+function practiceBrassFinish(state,k=1){state.done=true;for(let i=0;i<state.t.length;i++){state.t[i]*=1-k;state.g[i]*=1-k;}}
+// Four points for each candle and each candlestick. The first small slip is free.
+function practiceCareResult(candles,sticks){
+  const total=(candles.length+sticks.length)*4,add=(list,key)=>list.reduce((sum,x)=>sum+x[key],0);
+  const slips={chips:add(candles,'chips'),dents:add(candles,'dents'),drips:add(candles,'burnt'),smears:add(sticks,'smears')};
+  const lost=Math.max(0,Object.values(slips).reduce((a,b)=>a+b,0)-1);
+  return {correct:Math.max(0,total-lost),total,details:[],slips};
 }
 function practiceStars(correct,total){
   const percent=total>0?correct/total*100:0;
@@ -4846,7 +5027,7 @@ if(typeof module!=='undefined')Object.assign(module.exports,{PRACTICE_STORAGE_KE
   PRACTICE_VEST_COLOURS,PRACTICE_VESTING,PRACTICE_COLOUR_DAYS,PRACTICE_COLOUR_MORE,practiceColourRound,practiceColourAnswer,
   PRACTICE_BELL_PRAYERS,practiceAltarBell,practiceAltarBellTick,practiceAltarBellAct,practiceAltarBellResult,
   PRACTICE_RUN,practiceRun,practiceRunX,practiceRunAct,practiceRunHeight,practiceRunTick,practiceRunStage,practiceRunPace,practiceRunResult,
-  LIGHTERS,LAMP_FLAME,CANDLE_SETS,practiceLighting,practiceTakeLighter,practiceStrike,practiceTrimWick,practiceWick,practiceLightingTick,practiceLightingResult,practiceWax,practiceWaxHeat,practiceWaxFlow,waxLine,waxLeft,waxBuried,
+  LIGHTERS,LAMP_FLAME,CANDLE_SETS,practiceLighting,practiceTakeLighter,practiceStrike,practiceTrimWick,practiceWick,practiceLightingTick,practiceLightingResult,practiceWax,practiceWaxHeat,practiceWaxFlow,TRIM_CANDLES,BRASS_STICKS,practiceTrim,practiceTrimTick,practiceTrimLight,practiceTrimCut,practiceTrimLeft,practiceTrimFinish,practiceBrass,practiceBrassRub,practiceBrassTurnCloth,practiceBrassLeft,practiceBrassFinish,practiceCareResult,waxLine,waxLeft,waxBuried,
   practiceCandleWalk,practiceCandleTick,practiceCandleTurn,practiceCandleResult,
   PRACTICE_FLOOR,PRACTICE_FLOOR_EXTRAS,PRACTICE_ERRANDS,practiceRouteRound,practiceRouteCheck,practiceRouteBest,practiceRouteResult,
   withoutSources,PRACTICE_DESK_CHANNELS,PRACTICE_DESK_MOMENTS,practiceDeskRound,practiceDeskAnswer,

@@ -953,10 +953,71 @@ const G=name=>run(name);
   for(const line of last)for(const p of line)if(Math.abs(p[1]-1.02)<.02)assert.ok(Math.hypot(p[0],p[2])>waist);
 }
 
+// MG27: trimming candles and polishing brass
+{
+  const make=G('practiceTrim'),tick=G('practiceTrimTick'),light=G('practiceTrimLight'),cut=G('practiceTrimCut'),left=G('practiceTrimLeft'),finish=G('practiceTrimFinish');
+  const brass=G('practiceBrass'),rub=G('practiceBrassRub'),fold=G('practiceBrassTurnCloth'),dull=G('practiceBrassLeft'),result=G('practiceCareResult'),stars=G('practiceStars'),dt=1/60;
+  const levels=[...G('PRACTICE_LEVELS').MG27];
+  assert.throws(()=>make('wrong',1),/Unsupported/);assert.throws(()=>brass('wrong',1),/Unsupported/);
+  // Strokes with the knife where the most wax is; `speed` in table units a second.
+  function carve(s,speed=.9){
+    let t=0;
+    for(let n=0;n<4000&&t<300;n++){
+      const l=left(s);if(l.clean)break;
+      const top=s.wax.top,high=[...top].indexOf(Math.max(...top)),column=l.rim>.14?high:l.at+(n%5-2)*2.5;
+      if(l.rim>.14)for(let i=0;i<20;i++){cut(s,{column:column+i%10-5,y:s.wax.middle+.01,move:speed*dt,seconds:dt});t+=dt;tick(s,dt);}
+      else for(let y=s.wax.middle+.02;y>0;y-=speed*dt){cut(s,{column,y,move:speed*dt,seconds:dt});t+=dt;tick(s,dt);}
+    }
+    return t;
+  }
+  const warm=(s,to)=>{light(s,true);let t=0;while(s.soft<to){tick(s,dt);t+=dt;}light(s,false);return t;};
+  const sawOff=s=>{let pieces=0,t=0;for(let side=0;side<8;side++)for(let i=0;i<600;i++){const r=cut(s,{tool:'saw',column:side*8,front:side*8,y:s.wax.middle,move:.015,across:i%20<10?.015:-.015,seconds:dt});t+=dt;if(r.piece){pieces++;break;}if(!r.taken)break;}return {pieces,t};};
+  // The knife alone is enough on every candle. Warming the wax first saves time, on the same candle.
+  for(const kind of Object.keys(G('TRIM_CANDLES')))for(const seed of [1,2]){
+    const cold=make(kind,seed),soft=make(kind,seed),slow=carve(cold),quick=warm(soft,.8)+carve(soft);
+    assert.ok(left(cold).clean&&left(soft).clean,kind+' can be done');assert.ok(quick<slow*.8,kind+' '+quick.toFixed(0)+' '+slow.toFixed(0));
+    assert.equal(cold.chips+cold.dents+soft.chips+soft.dents+soft.burnt,0,'calm work does no harm');
+  }
+  // The saw takes the thick rim off in pieces, far sooner than the knife, but not from soft wax.
+  const saw=make('altar',3,{saw:true}),plain=make('altar',3),off=sawOff(saw);
+  assert.ok(off.pieces>=3&&left(saw).rim<.01);carve(saw);const t0=carve(plain);assert.ok(left(plain).clean&&off.t<t0*.5);
+  const sticky=make('altar',3,{saw:true});warm(sticky,.8);assert.equal(cut(sticky,{tool:'saw',column:0,y:sticky.wax.middle,move:.02,across:.02,seconds:dt}).event,'clog');
+  assert.equal(cut(make('small',1),{tool:'saw',column:0,y:.62,move:.02,across:.02,seconds:dt}).taken,0,'no saw at the first level');
+  // Wild strokes break cold wax, wax that is too soft is dented, and a candle that burns too long drips again.
+  const wild=make('small',1);carve(wild,4);assert.ok(wild.chips>0);assert.ok(Math.min(...wild.wax.r)>=wild.radius*.69);
+  const mush=make('small',1);light(mush,true);let drips=0;for(let i=0;i<700;i++)drips+=tick(mush,dt).length;assert.ok(drips>=1&&mush.burnt===drips);
+  assert.equal(cut(mush,{column:0,y:.3,move:.02,seconds:dt}).taken,0,'not while it burns');
+  light(mush,false);for(let n=0;n<300&&!mush.dents;n++)cut(mush,{column:left(mush).at,y:.62-n%60*.01,move:.01,seconds:dt});assert.ok(mush.dents>0);
+  finish(wild);assert.ok(left(wild).clean&&wild.wax.r.every(Number.isFinite));
+
+  // Brass: first the polish, then the cloth, all the way round. A black cloth has to be turned over.
+  function shine(s,turnOver=true){
+    let folds=0;
+    for(const tool of ['polish','cloth'])for(let pass=0;pass<14;pass++){
+      const l=dull(s);if(l.clean||tool==='polish'&&l.tarnish<.01)break;
+      for(let q=0;q<8;q++)for(let y=0;y<=s.length;y+=.07)for(let i=0;i<12;i++){
+        if(rub(s,{tool,u:q/8+.03*Math.sin(i),v:Math.min(1,y/s.length),move:.018}).event==='black'&&turnOver){fold(s);folds++;}
+      }
+    }
+    return folds;
+  }
+  for(const kind of Object.keys(G('BRASS_STICKS'))){
+    const s=brass(kind,5),before=dull(s);assert.ok(before.shine<.2);
+    for(let i=0;i<200;i++)rub(s,{tool:'cloth',u:.5,v:.5,move:.02});assert.equal(dull(s).tarnish,before.tarnish,'a cloth alone does not take tarnish off');
+    assert.ok(shine(s)>=1,kind+' makes the cloth black');assert.ok(dull(s).clean,kind+' shines');assert.equal(s.smears,0);
+  }
+  const lazy=brass('plain',5);shine(lazy,false);assert.ok(!dull(lazy).clean&&lazy.smears===1,'a black cloth only smears, and costs one point');
+  // Every level has a candle and a candlestick that exist; clean work earns three stars and the first slip is free.
+  for(const l of levels){assert.ok(make(l.candle||'small',1,l)&&brass(l.stick||'plain',1,l));}
+  const clean={chips:0,dents:0,burnt:0},cloth={smears:0};
+  same([result([clean],[cloth]).correct,result([{...clean,chips:1}],[cloth]).correct,result([{...clean,chips:3}],[{smears:9}]).correct],[8,8,0]);
+  assert.equal(stars(result([clean],[cloth]).correct,8),3);
+}
+
 // MG04, MG05, MG08, MG13 and expanded practice metadata
 {
   const games=G('PRACTICE_GAMES'),meta=G('PRACTICE_GAME_META'),icons=G('GameIcons').PATHS;
-  same(games.map(g=>g[0]),['MG01','MG02','MG03','MG04','MG05','MG06','MG07','MG08','MG09','MG10','MG11','MG12','MG13','MG14','MG15','MG16','MG17','MG18','MG19','MG20','MG21','MG22','MG23','MG24','MG25']);
+  same(games.map(g=>g[0]),['MG01','MG02','MG03','MG04','MG05','MG06','MG07','MG08','MG09','MG10','MG11','MG12','MG13','MG14','MG15','MG16','MG17','MG18','MG19','MG20','MG21','MG22','MG23','MG24','MG25','MG27']);
   for(const [id] of games){
     assert.ok(meta[id]&&meta[id].tagline&&meta[id].modeLabel&&!meta[id].duration&&icons[meta[id].icon],id+' metadata and icon exist');
   }

@@ -106,11 +106,12 @@ The repository is `jddcef/mass-sim-liturgy`, renamed from
 and pull requests; do not commit directly to `main`. Consult the Magisterium MCP
 server for liturgical or Catholic questions and clarifications.
 
-**Next decision number: R454.** (R314 is free. R325-R329 were used by each of #44, #45 and #46, and R410-R415 by both #52
+**Next decision number: R499.** (R314 is free. R325-R329 were used by each of #44, #45 and #46, and R410-R415 by both #52
 and #54, because these were built side by side: name the round as well.)
 
 | Round | PR | Content |
 |---|---|---|
+| 100 | [#PRNUM](https://github.com/jddcef/mass-sim-liturgy/pull/PRNUM) | Mini-game MG27 Candles and brass (R490-R498): wax and brass grids, scoring and tests in `mass-game-logic.js`/`mass-game.test.cjs`, scene in the new `mass-game-practice-clean.js`; `practiceWax` and `waxSkin` take other grid sizes, and `waxSkin` can show old wax; sounds `shave`, `sawing` and `rub`. Contains #62 and #61 |
 | 95 | [#62](https://github.com/jddcef/mass-sim-liturgy/pull/62) | Mini-game MG11 has five lighters and five levels (R470-R480): rules, wax and tests in `mass-game-logic.js`/`mass-game.test.cjs`, scene in the new `mass-game-practice-candles.js`; sounds `flick`, `scrape`, `match`, `snap` and the looping `burner` in `GameAudio`. The old MG11 rules are gone from `practiceHandsOn` |
 | 81 | [#61](https://github.com/jddcef/mass-sim-liturgy/pull/61) | Further levels in the mini-games, and the question beside the answers (R439-R453): `PRACTICE_LEVELS` and `PRACTICE_TURNS` in `mass-game-logic.js` hold what each level changes, scenes read `c.level`, `c.rules` and `c.met`; `#practiceTask` stands in the dock above the choices; a level button in the top bar; twelve more days for MG15 and three more faults for MG06; the simulator's page no longer grows wider than a 360-pixel phone |
 | 80 | [#58](https://github.com/jddcef/mass-sim-liturgy/pull/58) | Quick start: the role, celebration and involvement are changed in the sentence itself, with a Start button beside it (R438) |
