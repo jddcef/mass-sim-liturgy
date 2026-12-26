@@ -76,7 +76,7 @@ Object.assign(PracticeGames,(()=>{
     }
   };
   // How each one stands ready on the bench: size, and where its hot end is.
-  const REST={gas:[.5,-.05,.33],match:[.72,-.06,.25],taper:[.42,-.05,.38],arc:[.54,-.02,.33],torch:[.5,.17,.31]};
+  const REST={gas:[.5,.065,.33],match:[.72,.085,.25],taper:[.42,.09,.38],arc:[.54,.03,.33],torch:[.5,.18,.31]};
   // In the hand: how high the hot end waits at first, so that nothing hangs in front of the bench, and where its
   // other end is.
   const HOLD={gas:[.6,-.26,-.53,.49],match:[.45,-.24,-.36,.25],taper:[.76,-.44,-.72,.67],arc:[.6,-.11,-.58,.41],torch:[.66,-.49,-.56,.45]};
@@ -135,7 +135,7 @@ Object.assign(PracticeGames,(()=>{
   const MISS={hard:'Too hard! The match snapped.',crooked:'The match snapped. Keep the stroke level.',slow:'Only a scrape. Strike a little faster.',short:'Too short. Go right along the box.'};
 
   const candles={
-    how:['Pick up a lighter from the bench. You can change it at any time.','Matches: swipe along the box in one quick, level stroke. Too hard and the match snaps.',
+    how:['Slide over the bench and let go to pick up a lighter. You can change it at any time.','Matches: swipe along the box in one quick, level stroke. Too hard and the match snaps.',
       'Taper: light it at the little lamp first, then move it calmly.','Arc lighter: the wick has to be right between the prongs. The charge is short.',
       'Blow torch: aim at the wick, never at the wax. Short bursts!','If a wick is deep in wax, trim it first.'],
     caution:CALM_NOTE,note:CALM_NOTE+' Light the candles in any order here; at church, do it as your parish does.',option:paceOption(),
@@ -182,7 +182,7 @@ Object.assign(PracticeGames,(()=>{
         const box=S.part(S.scene,new THREE.BoxGeometry(wide,.5,.1),S.ownMat({transparent:true,opacity:0,depthWrite:false}),home.x-dx,BENCH+.07,BENCH_Z+.12);
         S.tap(box,()=>take(id));
         // Lights up behind the lighter that the finger is on.
-        const shine=S.part(S.scene,new THREE.CircleGeometry(.23,32),S.ownMat({color:'#ffd35c',transparent:true,opacity:0,depthWrite:false}),home.x-dx,BENCH+.19,BENCH_Z-.03);
+        const shine=S.part(S.scene,new THREE.CircleGeometry(.21,32),S.ownMat({color:'#ffd35c',transparent:true,opacity:0,depthWrite:false}),home.x-dx,BENCH+.235,BENCH_Z-.03);
         const label=ready.length>1?S.spot(V(home.x-dx,BENCH-.075,BENCH_Z+.22),info.short,()=>take(id),{kind:'place small through',aria:'Take: '+info.name}):null;
         g.position.copy(home);g.scale.setScalar(size);
         tools[id]={id,info,g,home,size,box,shine,label,held:0,over:0,flame:g.userData.flame,lit:0};
@@ -403,7 +403,7 @@ Object.assign(PracticeGames,(()=>{
             }
             q.g.position.set(q.home.x+(x-q.home.x)*e,q.home.y+(y-q.home.y)*e+Math.sin(Math.PI*e)*.12,q.home.z+(z-q.home.z)*e);
             q.over+=((choice?.id===q.id?1:0)-q.over)*Math.min(1,dt*14);
-            size=q.size*(1+.5*q.over*(1-e))+(1-q.size)*e;q.g.position.y+=q.over*(1-e)*.13;q.g.position.z+=q.over*(1-e)*.1;
+            size=q.size*(1+.7*q.over*(1-e))+(1-q.size)*e;q.g.position.y+=q.over*(1-e)*.2;q.g.position.z+=q.over*(1-e)*.1;
             q.shine.material.opacity=q.over*(1-e)*.5;q.shine.visible=q.shine.material.opacity>.01;
             if(gone&&!q.held)q.away=Math.min(1,(q.away||0)+dt*2.5);
             q.g.scale.setScalar(size*(gone&&!q.held?Math.max(.001,1-q.away):1));q.g.visible=!(gone&&!q.held&&q.away>=1);
