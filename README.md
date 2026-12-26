@@ -160,6 +160,11 @@ the light bulb switches **Hints** on and off in the games that have them.
   what is not: pull the alb on and turn it straight, tuck in a collar, pull down a sleeve,
   tie back long hair, tie the cincture step by step and lift a hem that is too long. The group
   is ready when everyone is. Without hints, you find the faults and say how the cincture goes on.
+- **Open the church** (MG26): open the gate with the remote, then find the right key on a full
+  bunch for the sacristy and for the big church doors, where bolts and heavy bars must go too.
+  Swipe to turn the bunch, drag the key to the keyhole and turn it with your finger. The lock
+  shows what its key looks like. As a bonus, somebody is waiting for the toilet. Each level has
+  more keys and more that look alike, and on every third one the electricity is off.
 
 **Side quests:** one of these games may also be offered in the main game, just before Mass and just
 after it, to suit your role. The altar server can also watch for the Priest's signs during the

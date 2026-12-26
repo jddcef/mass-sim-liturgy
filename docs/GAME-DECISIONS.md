@@ -1102,3 +1102,17 @@ pull request #35 found four faults.
 | # | Question | Choice | Alternatives considered | Source |
 |---|---|---|---|---|
 | R438 | How is the player's own setup changed on the Quick start page? | In the sentence "Now set to": role, celebration and involvement have dots underneath and each opens the device's own list with every choice. A Start button beside it begins with those choices; "Choose for yourself" still opens the full page. | Only the separate page; a pop-up of our own | User request |
+
+## Round 90: Open the church
+
+(Numbers left free for the rounds that are being built at the same time.)
+
+| # | Question | Choice | Alternatives considered | Source |
+|---|---|---|---|---|
+| R460 | What is the way through MG26? | One straight walk: the gate, the sacristy door, through the church to the big doors, opened from inside, and as a bonus the toilet door outside. | Separate scenes with a cut between them | User request; developer |
+| R461 | How does the player know the right key? | The lock shows it: the metal of its plate, the sign above the keyhole for the head, and a stud for every tooth. A small lock shows a colour and a sign. Exactly one key matches, and a wrong key says which part to look at again. | Trying keys until one fits | Developer |
+| R462 | How is a key used? | Swipe the bunch round, drag the front key to the keyhole, where it turns to point into it, then turn it by circling with the finger. Tapping and buttons do the same. | Buttons only | User request; developer |
+| R463 | How do the bolts and bars work? | A bolt's handle swings out first, then the bolt slides. A bar is lifted near its middle, or one end after the other. They may be undone in any order, but the lower bar hangs in front of the lock. | A fixed order | User request; developer |
+| R464 | Is there a clock? | Only in the bonus round, from the first touch. Running out costs nothing. | A clock throughout | Developer |
+| R465 | What do further levels bring? | More keys (10 to 18), more that look alike, a second bar and a third bolt, locks that turn the other way, and on every third level load-shedding: a torch, and a padlock and chain on the gate. | The same round again | User request; developer |
+| R466 | Where is the instruction? | Right above the buttons, beside the keys, so that the eyes stay in one place. | At the top | User request |
