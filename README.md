@@ -83,7 +83,7 @@ universal requirements.
 ### Practice room
 
 Choose **Mini-games** at the top of setup (in every menu layout), or directly
-in the simulator header, for twenty-seven optional games, nearly all in 3D. Each one fills the whole
+in the simulator header, for twenty-eight optional games, nearly all in 3D. Each one fills the whole
 screen: one line at the top says what to do, and large buttons sit under your
 thumbs at the bottom (or on the right when a phone is held sideways). A game
 that has nothing to ask opens at once; the others first ask for their choices. A game
@@ -168,6 +168,11 @@ computer copies the link.
   what is not: pull the alb on and turn it straight, tuck in a collar, pull down a sleeve,
   tie back long hair, tie the cincture step by step and lift a hem that is too long. The group
   is ready when everyone is. Without hints, you find the faults and say how the cincture goes on.
+- **Open the church** (MG26): open the gate with the remote, then find the right key on a full
+  bunch for the sacristy and for the big church doors, where bolts and heavy bars must go too.
+  Swipe to turn the bunch, drag the key to the keyhole and turn it with your finger. The lock
+  shows what its key looks like. As a bonus, somebody is waiting for the toilet. Each level has
+  more keys and more that look alike, and on every third one the electricity is off.
 - **Candles and brass** (MG27): cut the old wax off a candle with a knife, and later with a
   little saw. Cold wax breaks when you hurry; light the candle for a while and the wax gets
   soft, but too long and it drips again. Then rub the candlestick with polish and with a cloth

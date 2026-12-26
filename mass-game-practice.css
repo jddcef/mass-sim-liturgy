@@ -272,3 +272,25 @@
 @keyframes practiceRise { from { opacity:0; margin-bottom:-8px; } }
 @keyframes practiceFade { from { opacity:0; } }
 @keyframes practiceGlow { to { box-shadow:0 0 16px 5px #ffd23f; } }
+
+/* Open the church: the instruction also says what went wrong with a key, so it changes its colour. It keeps its height,
+   and the empty place of the buttons stays, so that the picture does not move when the words change. */
+#practiceDock.keys #practiceTask { display:flex; flex-direction:column; justify-content:center; min-height:92px; transition:background-color .25s,border-color .25s; }
+#practiceDock.keys #practiceTask[data-tone=ok] { background:#e3f6e7; border-color:#2f8a50; }
+#practiceDock.keys #practiceTask[data-tone=bad] { background:#ffebe5; border-color:#b9422c; }
+#practiceDock.keys #practiceTask[data-tone=hint] { background:#fff3cd; border-color:#c58a12; }
+#practiceDock.keys #practiceChoices:empty { display:grid; min-height:54px; }
+@media (orientation:landscape) and (max-height:520px) {
+  #practiceDock.keys #practiceTask { min-height:80px; }
+  #practiceDock.keys #practiceChoices[data-columns="3"] { grid-template-columns:1fr 2fr 1fr; }
+  #practiceDock.keys #practiceChoices[data-columns="4"] { grid-template-columns:1fr 1fr; }
+}
+
+/* The countdown of Open the church, large and beside the lock. */
+.keysClock { position:absolute; z-index:2; right:max(12px,env(safe-area-inset-right)); top:calc(max(8px,env(safe-area-inset-top)) + 74px); width:98px; height:98px; display:flex; flex-direction:column; align-items:center; justify-content:center; border-radius:50%; pointer-events:none; color:#241c13; box-shadow:0 3px 14px #0006;
+  background:radial-gradient(circle,#fffaf0 0 38px,#0000 39px),conic-gradient(#2f8a50 var(--left,100%),#d9cbae 0); transition:transform .3s; }
+.keysClock b { font-size:2.35rem; line-height:1; font-variant-numeric:tabular-nums; }
+.keysClock span { font-size:.72rem; font-weight:700; line-height:1.2; }
+.keysClock.ending { transform:scale(1.12); color:#a8231a; background:radial-gradient(circle,#ffe9e2 0 38px,#0000 39px),conic-gradient(#d2321f var(--left,100%),#e9c4b8 0); }
+.keysClock.over { opacity:.65; }
+@media (orientation:landscape) and (max-height:520px) { .keysClock { right:auto; left:calc(50% - 98px); top:36px; width:92px; height:92px; } }
