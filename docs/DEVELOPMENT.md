@@ -111,6 +111,7 @@ and #54, because these were built side by side: name the round as well.)
 
 | Round | PR | Content |
 |---|---|---|
+| 121 | (this PR) | #59 to #65 joined: MG26 uses the shared levels and instruction card; a game opened from the list or by a link starts at level 1 (R441); cards and five buttons fit on a sideways phone |
 | 120 | [#65](https://github.com/jddcef/mass-sim-liturgy/pull/65) | Mini-game MG28 Care for the altar linens (R520-R531): linens, folds, iron and stains with tests in `mass-game-logic.js`/`mass-game.test.cjs`, scene in the new `mass-game-practice-linen.js`, sounds `linen`, `ironing`, `swish` and `pour`. Contains #63, #62 and #61. R499-R519 are left to #64 and other open changes |
 | 110 | [#64](https://github.com/jddcef/mass-sim-liturgy/pull/64) | A link for every mini-game (R510-R514): `practiceLink` and `practiceLinkGame` with tests in `mass-game-logic.js`/`mass-game.test.cjs`, share buttons and `followLink` in `mass-game-practice.js`. A new game in `PRACTICE_GAMES` gets its link by itself |
 | 100 | [#63](https://github.com/jddcef/mass-sim-liturgy/pull/63) | Mini-game MG27 Candles and brass (R490-R498): wax and brass grids, scoring and tests in `mass-game-logic.js`/`mass-game.test.cjs`, scene in the new `mass-game-practice-clean.js`; `practiceWax` and `waxSkin` take other grid sizes, and `waxSkin` can show old wax; sounds `shave`, `sawing` and `rub`. Contains #62 and #61 |

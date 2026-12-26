@@ -254,12 +254,16 @@
   #practiceDetail, #practiceDock #practiceDetail { font-size:.8rem; line-height:1.25; }
   #practiceDock { left:auto; width:min(270px,36%); top:62px; justify-content:flex-end; }
   #practiceChoices, #practiceChoices[data-columns] { grid-template-columns:1fr; gap:6px; }
-  #practiceChoices[data-columns]:has(> :nth-child(6)) { grid-template-columns:1fr 1fr; }
+  #practiceChoices[data-columns]:has(> :nth-child(5)) { grid-template-columns:1fr 1fr; }
   #practiceRoom #practiceChoices button { min-height:44px; font-size:.9rem; }
   #practiceChoices[data-columns="3"]:has(.slide) { grid-template-columns:repeat(3,minmax(0,1fr)); }
   #practiceRoom #practiceChoices button.slide { min-height:0; font-size:.68rem; }
   #practiceFeedback { font-size:.85rem; overflow:auto; }
-  #practiceSheet.card { bottom:8px; width:min(620px,calc(100% - 20px)); max-height:calc(100% - 16px); }
+  #practiceSheet.card { top:auto; bottom:8px; transform:translateX(-50%); width:min(620px,calc(100% - 20px)); max-height:calc(100% - 16px); }
+  #practiceSheet.card .practiceStars.large { font-size:2rem; }
+  #practiceSheet.card .practiceShare { margin-top:6px; }
+  .practiceSheetButtons.levels { flex-wrap:nowrap; }
+  #practiceRoom .practiceSheetButtons.levels button.primary { flex:2 1 0; }
   .practiceArt { display:none; }
   .practiceGo span, .practiceReadyLow { left:40%; }
 }
