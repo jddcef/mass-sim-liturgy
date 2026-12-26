@@ -1102,3 +1102,16 @@ pull request #35 found four faults.
 | # | Question | Choice | Alternatives considered | Source |
 |---|---|---|---|---|
 | R438 | How is the player's own setup changed on the Quick start page? | In the sentence "Now set to": role, celebration and involvement have dots underneath and each opens the device's own list with every choice. A Start button beside it begins with those choices; "Choose for yourself" still opens the full page. | Only the separate page; a pop-up of our own | User request |
+
+## Round 110: A link for every mini-game
+
+The user wants to share links to a specific mini-game. Rounds 81 to 109 and R439 to R509 are
+left to pull requests that are open at the same time.
+
+| # | Question | Choice | Alternatives considered | Source |
+|---|---|---|---|---|
+| R510 | What does a link look like? | The address of the game with `#`, the number and the name: `mass-game.html#mg21-fold-a-palm-cross`. Only the number is read. | The number alone, which says nothing to whoever receives it; the name alone, which breaks when a game is renamed; a page for each game, which has to be made for every new one | Developer |
+| R511 | Where is a game shared from? | A share button on its card in the list, on the ? card and on the result card. | One more button in the bar during play, where a phone has no room left | Developer |
+| R512 | What does the button do? | A device used by touch opens its own list of apps. A computer copies the link and says so. If neither is allowed, the link is shown to copy by hand. | Always copy; buttons for single messaging services | Developer |
+| R513 | What does the receiver see? | The game itself, on a first visit too. "Games" leads to all mini-games and the cross to the start menu. A number that this version does not know opens the list of games. | A welcome page first | User (no cover screens) |
+| R514 | Which address is shared? | Always the published game, also from a copy opened as a file. While a game is open its link stands in the address bar as well, except in a side quest, which belongs to the Mass. | The address of the page as it is, which is useless for a local file | Developer |

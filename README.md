@@ -91,6 +91,12 @@ with a clock waits for your first tap, and there you can also change its pace. T
 **?** button shows how to play and pauses the game, the round arrow starts it over, and
 the light bulb switches **Hints** on and off in the games that have them.
 
+Every mini-game has a link of its own, such as
+<https://jddcef.github.io/mass-sim-liturgy/mass-game.html#mg21-fold-a-palm-cross>,
+which opens straight on that game. The share button on each game in the list, on
+the **?** card and on the result card sends it: a phone offers its messaging apps, a
+computer copies the link.
+
 - **Know your church** (MG01): tap a numbered marker in the simulator's church to
   fly in, then say whether this is what you were asked to find. With hints you
   get its name; without, only a description.
