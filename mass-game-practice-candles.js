@@ -106,7 +106,7 @@ Object.assign(PracticeGames,(()=>{
         const turn=A.turn+(B.turn-A.turn)*mix,x=cos[j]*r;
         place[k*3]=A.x+(B.x-A.x)*mix+x*Math.cos(turn);place[k*3+1]=A.y+(B.y-A.y)*mix+x*Math.sin(turn);place[k*3+2]=sin[j]*r;
         const warm=Math.min(1,wet*70+(i>wax.rows+1?wax.soft:0));const aged=old&&i<=wax.rows?old(q,c,y):0;
-        shade[k*3]=1-aged*.16;shade[k*3+1]=1-warm*.14-aged*.36;shade[k*3+2]=1-warm*.46-aged*.68*(1-warm);
+        shade[k*3]=1-aged*.16;shade[k*3+1]=1-warm*.14-aged*.36*(1-warm);shade[k*3+2]=1-warm*.46-aged*.68*(1-warm);
         uv[k*2]=.75-j/m;uv[k*2+1]=y/most;
       }
       pos.needsUpdate=col.needsUpdate=map.needsUpdate=true;g.computeVertexNormals();

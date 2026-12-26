@@ -985,7 +985,10 @@ const G=name=>run(name);
   assert.equal(cut(make('small',1),{tool:'saw',column:0,y:.62,move:.02,across:.02,seconds:dt}).taken,0,'no saw at the first level');
   // Wild strokes break cold wax, wax that is too soft is dented, and a candle that burns too long drips again.
   const wild=make('small',1);carve(wild,4);assert.ok(wild.chips>0);assert.ok(Math.min(...wild.wax.r)>=wild.radius*.69);
-  const mush=make('small',1);light(mush,true);let drips=0;for(let i=0;i<700;i++)drips+=tick(mush,dt).length;assert.ok(drips>=1&&mush.burnt===drips);
+  const mush=make('small',1);light(mush,true);let drips=0,red=0,first=0,jump=0,before=mush.wax.r.slice();
+  for(let i=0;i<560;i++){if(mush.soft>=.9)red+=dt;drips+=tick(mush,dt).length;if(drips&&!first)first=red;mush.wax.r.forEach((r,k)=>{jump=Math.max(jump,Math.abs(r-before[k]));});before=mush.wax.r.slice();}
+  assert.ok(first>.3&&first<.8,'it drips soon after the red is reached: '+first);assert.ok(drips>=3&&mush.burnt===1,'one slip each time it burns too long');
+  assert.ok(jump<mush.radius*.12,'a drip runs down, it does not appear at once: '+jump/mush.radius);
   assert.equal(cut(mush,{column:0,y:.3,move:.02,seconds:dt}).taken,0,'not while it burns');
   light(mush,false);for(let n=0;n<300&&!mush.dents;n++)cut(mush,{column:left(mush).at,y:.62-n%60*.01,move:.01,seconds:dt});assert.ok(mush.dents>0);
   finish(wild);assert.ok(left(wild).clean&&wild.wax.r.every(Number.isFinite));

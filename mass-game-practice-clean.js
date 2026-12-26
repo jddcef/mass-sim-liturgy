@@ -195,7 +195,7 @@ Object.assign(PracticeGames,(()=>{
         let text,hint='';const which=units>1?(unit?'second ':'first '):'';
         if(phase==='wax'){
           const k=candles[unit];
-          if(k.lit){text=k.soft<TRIM_COLD?'Let the wax get warm.':k.soft<TRIM_SOFT?'The wax is soft. Blow it out and cut.':'Soft enough! Blow it out.';hint=k.soft>=TRIM_SOFT?'It will start to drip again.':'Watch the meter.';}
+          if(k.lit){text=k.soft<TRIM_COLD?'Let the wax get warm.':k.soft<TRIM_SOFT?'The wax is soft. Blow it out and cut.':'Soft enough! Blow it out.';hint=k.soft>=TRIM_SOFT?'In the red it starts to drip.':'Watch the meter.';}
           else{
             const rim=left&&left.rim>.2&&left.drips<.06;
             const off=left&&left.rim<.05;
@@ -345,7 +345,7 @@ Object.assign(PracticeGames,(()=>{
           c.later(2900,()=>{
             const r=practiceCareResult(candles,sticks),s=r.slips,parts=[],n=(count,one,many)=>{if(count)parts.push(count===1?one:count+many);};
             n(s.chips,'One piece broke out of the wax.',' pieces broke out of the wax.');n(s.dents,'One dent in the soft wax.',' dents in the soft wax.');
-            n(s.drips,'It burned too long and dripped again.',' new drips, because it burned too long.');n(s.smears,'One smear from a black cloth.',' smears from a black cloth.');
+            n(s.drips,'It burned too long and dripped again.',' times it burned too long and dripped again.');n(s.smears,'One smear from a black cloth.',' smears from a black cloth.');
             c.finish({...r,score:units===1?'One candle trimmed, one candlestick shining':'Two candles trimmed, two candlesticks shining',note:parts.join(' ')||'Not one slip.'});
           });
         });
@@ -420,7 +420,8 @@ Object.assign(PracticeGames,(()=>{
           candles.forEach((q,i)=>{
             const m=waxModel[i];
             if(i===unit&&phase==='wax'&&!busy){
-              const was=q.soft;for(const e of practiceTrimTick(q,dt))if(e==='drip'){stale=true;c.cue('bad');tell('It burns too long: a new drip!');}
+              const was=q.soft,ran=q.runs.length;for(const e of practiceTrimTick(q,dt,(Math.PI/2+turn)/TAU*q.wax.columns))if(e==='drip'){c.cue(q.drips===1?'bad':'tick');tell('Too hot: it drips!');}
+              if(ran||q.runs.length)stale=true;
               for(const edge of [TRIM_COLD,.45,TRIM_SOFT])if((was<edge)!==(q.soft<edge))ask();
               q.wax.soft=q.soft;m.mat.roughness=.66-.36*q.soft;
               if(stale||Math.abs((m.drawn||0)-q.soft)>.02){m.skin.draw(q.wax);if(q.saw)m.cut();m.drawn=q.soft;}

@@ -3855,7 +3855,7 @@ const TRIM_CANDLES={
 };
 const TRIM_ROWS=60,TRIM_COLUMNS=64,TRIM_COLD=.32,TRIM_SOFT=.9;
 const roundWay=(d,n)=>{d=((d%n)+n)%n;return d>n/2?d-n:d;};
-function trimDrip(state,column,length,size){
+function trimDrip(state,column,length,size,r=state.wax.r){
   const w=state.wax,wide=1.5+state.random()*1.1,from=w.middle+.01,end=Math.max(.03,from-length),bend=state.random()*6;
   for(let i=0;i<w.rows;i++){
     const y=i*w.step;if(y<end-.05)continue;
@@ -3863,30 +3863,65 @@ function trimDrip(state,column,length,size){
     const bead=Math.exp(-(((y-end-.012)/.024)**2)),along=y<end?bead:.62+.12*Math.sin(y*31+bend)+.5*bead,mid=column+Math.sin(y*9+bend)*.8;
     for(let j=0;j<w.columns;j++){
       const d=roundWay(j-mid,w.columns)/(wide*(1+bead*.35)),k=i*w.columns+j;
-      w.r[k]=Math.min(w.radius*1.45,Math.max(w.r[k],w.radius+size*along*Math.exp(-d*d)));
+      r[k]=Math.min(w.radius*1.45,Math.max(r[k],w.radius+size*along*Math.exp(-d*d)));
     }
   }
+}
+// A drip that runs down while the candle burns: what it will add, uncovered from the top by a drop of liquid wax.
+// It takes a clear place on the side that the player sees, if there is one.
+function trimRun(state,front){
+  const w=state.wax,rows=[.9,.75,.6].map(k=>Math.floor(w.middle*k/w.step)*w.columns);
+  let column=0,least=Infinity;
+  for(let n=0;n<8;n++){
+    const j=front+(state.random()-.5)*22,near=[-3,0,3].map(d=>((Math.round(j)+d)%w.columns+w.columns)%w.columns);
+    const full=rows.reduce((sum,row)=>sum+near.reduce((s,q)=>s+Math.max(0,w.r[row+q]-w.radius),0),0)+state.runs.reduce((s,run)=>s+(Math.abs(roundWay(run.column-j,w.columns))<5?1:0),0);
+    if(full<least){least=full;column=j;}
+  }
+  const length=state.height*(.25+state.random()*.2),after=w.r.slice(),add=[];
+  trimDrip(state,column,length,state.radius*.22,after);
+  for(let k=0;k<after.length;k++)if(after[k]>w.r[k])add.push([k,after[k]-w.r[k]]);
+  state.runs.push({column,length,add,at:0,shown:new Float32Array(add.length)});
+}
+function trimRunning(state,dt){
+  const w=state.wax;if(!state.runs.length)return;
+  w.liquid.fill(0);
+  for(const run of state.runs){
+    run.at=Math.min(1,run.at+dt/1.3);
+    const front=w.middle+.04-(run.length+.12)*run.at;
+    run.add.forEach(([k,more],n)=>{
+      const y=Math.floor(k/w.columns)*w.step,seen=Math.max(run.shown[n],Math.min(1,Math.max(0,(y-front)/.05)));
+      w.r[k]+=more*(seen-run.shown[n]);run.shown[n]=seen;
+    });
+    if(run.at<1)for(let i=0;i<w.rows;i++)for(let d=-5;d<=5;d++){
+      const e=(i*w.step-front-.03)/.022,j=((Math.round(run.column)+d)%w.columns+w.columns)%w.columns,k=i*w.columns+j;
+      if(Math.abs(e)<3)w.liquid[k]=Math.max(w.liquid[k],state.radius*.2*Math.exp(-e*e-d*d/5)*Math.min(1,(1-run.at)*6));
+    }
+  }
+  state.runs=state.runs.filter(run=>run.at<1);
 }
 const trimOver=w=>{let sum=0;for(let i=0;i*w.step<=w.middle;i++)for(let j=0;j<w.columns;j++)sum+=Math.max(0,w.r[i*w.columns+j]-w.radius);return sum;};
 function practiceTrim(kind,seed,{drips=5,saw=false}={}){
   const k=TRIM_CANDLES[kind];if(!k)throw new RangeError('Unsupported candle');
   const random=seededRandom(seed+'|trim'),wax=practiceWax(k.height,k.radius,k.rim*1.35,random,TRIM_ROWS,TRIM_COLUMNS);
-  const state={kind,...k,wax,random,saw,soft:0,lit:false,burnt:0,over:0,chips:0,dents:0,rush:0,press:0,clogged:false,done:false,kerf:new Float32Array(TRIM_COLUMNS)};
+  const state={kind,...k,wax,random,saw,soft:0,lit:false,burnt:0,over:0,runs:[],drips:0,chips:0,dents:0,rush:0,press:0,clogged:false,done:false,kerf:new Float32Array(TRIM_COLUMNS)};
   wax.wick=wax.middle+.055;
   const a=random()*6,b=random()*6;
   for(let j=0;j<TRIM_COLUMNS;j++){const t=j/TRIM_COLUMNS*Math.PI*2;wax.top[j]=wax.middle+k.rim*(1+.2*Math.sin(t+a)+.13*Math.sin(t*3+b));}
   for(let i=0;i<drips;i++)trimDrip(state,(i+random()*.6)/drips*TRIM_COLUMNS,k.height*(.22+random()*.6),k.radius*(.19+random()*.15));
   state.first=trimOver(wax);return state;
 }
-function practiceTrimLight(state,on){if(state.done||state.lit===on)return false;state.lit=on;state.over=0;return true;}
-function practiceTrimTick(state,seconds){
+function practiceTrimLight(state,on){if(state.done||state.lit===on)return false;state.lit=on;state.over=state.drips=0;return true;}
+// `front`: the column that faces the player.
+function practiceTrimTick(state,seconds,front=0){
   const dt=Math.max(0,Math.min(.05,seconds)),events=[];
   if(state.done)return events;
   state.soft=Math.max(0,Math.min(1,state.soft+(state.lit?dt/6:-dt/22)));
-  if(state.lit&&state.soft>=1){
+  // Half a second in the red, and it drips; then again and again until it is blown out. That counts as one slip.
+  if(state.lit&&state.soft>=TRIM_SOFT){
     state.over+=dt;
-    if(state.over>1.8){state.over=0;state.burnt++;trimDrip(state,state.random()*TRIM_COLUMNS,state.height*.3,state.radius*.2);events.push('drip');}
+    if(state.over>.5+state.drips*1.1){if(!state.drips++)state.burnt++;trimRun(state,front);events.push('drip');}
   }
+  trimRunning(state,dt);
   if(state.soft<.3)state.clogged=false;
   return events;
 }
@@ -3943,11 +3978,11 @@ function practiceTrimLeft(state){
   }
   let at=0,most=-1;
   for(let j=0;j<w.columns;j++){let s=0;for(let d=-6;d<=6;d++)s+=sums[(j+d+w.columns)%w.columns];if(s>most){most=s;at=j;}}
-  return {drips:Math.min(1,drips/state.first),rim:rim/state.rim,at,clean:drips<state.first*.05&&high<state.radius*.09&&rim<.014};
+  return {drips:Math.min(1,drips/state.first),rim:rim/state.rim,at,clean:!state.runs.length&&drips<state.first*.05&&high<state.radius*.09&&rim<.014};
 }
 // The last crumbs go by themselves: `k` runs from 0 to 1.
 function practiceTrimFinish(state,k=1){
-  const w=state.wax;state.done=true;state.lit=false;
+  const w=state.wax;state.done=true;state.lit=false;state.runs=[];w.liquid.fill(0);
   for(let i=0;i<w.r.length;i++)if(w.r[i]>w.radius)w.r[i]-=(w.r[i]-w.radius)*k;
   for(let j=0;j<w.columns;j++)w.top[j]-=(w.top[j]-w.middle)*k;
 }

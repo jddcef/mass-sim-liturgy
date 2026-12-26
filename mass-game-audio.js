@@ -272,9 +272,17 @@ const GameAudio=(()=>{
   function match(){if(enabled&&ensure()){const now=ctx.currentTime;noiseBurst(now,.1,3600,1.1,.8);noiseBurst(now+.06,.5,1900,1.5,.5);noiseBurst(now+.1,.75,950,.9,.6);}}
   function snap(){if(enabled&&ensure()){const now=ctx.currentTime+.005;noiseBurst(now,.04,2300,7.5,.9);noiseBurst(now+.035,.07,1350,4,1);}}
   // Cleaning: a blade through wax, one stroke of a small saw, and a cloth that rubs brass and squeaks once it is clean.
-  function shave(soft=1){if(enabled&&ensure()){const now=ctx.currentTime;noiseBurst(now,.09,soft?1500:2700,soft?.7:1.1,soft?.7:1.6);}}
-  function sawing(){if(enabled&&ensure()){const now=ctx.currentTime;for(let i=0;i<5;i++)noiseBurst(now+i*.024,.03,1500+i*160,1.5,1.8);}}
-  function rub(clean=0){if(enabled&&ensure()){const now=ctx.currentTime;noiseBurst(now,.1,1100+clean*900,.55,.6);if(clean>.85&&Math.random()<.4)soft(1750+Math.random()*500,now+.01,.07,.05,1.3,5000);}}
+  // They swell and fade without a click, and hardly anything is left above `top`, so that they sound dull and full.
+  function scuff(at,length,top,gain){
+    const frames=Math.ceil(ctx.sampleRate*length),buffer=ctx.createBuffer(1,frames,ctx.sampleRate),data=buffer.getChannelData(0);
+    for(let i=0;i<frames;i++)data[i]=(Math.random()*2-1)*Math.sin(Math.PI*Math.pow(i/frames,.6));
+    const src=ctx.createBufferSource(),low=ctx.createBiquadFilter(),again=ctx.createBiquadFilter(),high=ctx.createBiquadFilter(),g=ctx.createGain();
+    src.buffer=buffer;low.type=again.type='lowpass';low.frequency.value=again.frequency.value=top;low.Q.value=again.Q.value=.5;high.type='highpass';high.frequency.value=260;g.gain.value=gain;
+    src.connect(low).connect(again).connect(high).connect(g).connect(master);src.start(at);
+  }
+  function shave(soft=1){if(enabled&&ensure())scuff(ctx.currentTime,.19,soft?800:1150,soft?.5:.4);}
+  function sawing(){if(enabled&&ensure()){const now=ctx.currentTime;for(let i=0;i<4;i++)scuff(now+i*.036,.06,1250,.7);}}
+  function rub(clean=0){if(enabled&&ensure())scuff(ctx.currentTime,.2,850+clean*350,.33);}
   // What sounds for as long as it burns: the roar of the blow torch, or the buzz of the electric arc.
   let burning=null;const burnerSound={};
   function burner(name){
