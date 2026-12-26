@@ -57,8 +57,11 @@
 .practiceSpot { position:absolute; left:0; top:0; white-space:nowrap; will-change:transform; }
 #practiceRoom .practiceSpot.place { pointer-events:auto; min-height:32px; padding:4px 11px; border-radius:16px; border:1px solid #8b6f3f; background:#fffaf0f0; font-size:.85rem; font-weight:700; line-height:1.1; box-shadow:0 1px 4px #0004; }
 .practiceSpot.place::after { content:''; position:absolute; inset:-7px -3px; }
+/* A label whose touches go to the thing behind it, and the one under the finger. */
+#practiceRoom .practiceSpot.place.through { pointer-events:none; }
 /* Small labels for a crowded scene. The area for the finger stays as large as that of the others. */
 #practiceRoom .practiceSpot.place.small { min-height:22px; padding:2px 7px; border-radius:11px; font-size:.74rem; }
+#practiceRoom .practiceSpot.place.large { font-size:.95rem; }
 .practiceSpot.place.small::after { inset:-12px -8px; }
 .practiceSpot.place.right { background:#d6f3dd !important; border-color:#2f8a50 !important; }
 .practiceSpot.place.wrong { background:#ffdcd3 !important; border-color:#b9422c !important; }

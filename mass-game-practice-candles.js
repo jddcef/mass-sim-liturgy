@@ -77,6 +77,9 @@ Object.assign(PracticeGames,(()=>{
   };
   // How each one stands ready on the bench: size, and where its hot end is.
   const REST={gas:[.5,-.05,.33],match:[.72,-.06,.25],taper:[.42,-.05,.38],arc:[.54,-.02,.33],torch:[.5,.17,.31]};
+  // In the hand: how high the hot end waits at first, so that nothing hangs in front of the bench, and where its
+  // other end is.
+  const HOLD={gas:[.6,-.26,-.53,.49],match:[.45,-.24,-.36,.25],taper:[.76,-.44,-.72,.67],arc:[.6,-.11,-.58,.41],torch:[.66,-.49,-.56,.45]};
 
   // ---------- the wax ----------
   // One skin over the grid of the rules: the side, the rim, the inside of the rim and the pool round the wick.
@@ -139,7 +142,7 @@ Object.assign(PracticeGames,(()=>{
     start(c){
       const S=c.S,still=c.option==='assisted',rules=c.rules||{};
       const state=practiceLighting(c.option,c.seed,rules),V=S.V;
-      let aim={x:state.x,y:state.y},drag=null,fire=false,stroke=null,over=false,armed=still,docked='',note=null,power=0,grab=null,windAt=0,dripAt=0,strokeKey=0,boxOut=0;
+      let aim={x:state.x,y:state.y},drag=null,choice=null,fire=false,stroke=null,over=false,armed=still,docked='',note=null,power=0,windAt=0,dripAt=0,strokeKey=0,boxOut=0;
       PracticeStage.church(S,{wall:-1.9,step:false,crucifix:false});S.dusk();
       const table=F.table(S,2.75);table.position.y=TABLE-table.userData.top;table.scale.z=.62;S.scene.add(table);
       const bench=S.group(S.scene,0,0,BENCH_Z);
@@ -176,11 +179,13 @@ Object.assign(PracticeGames,(()=>{
       ready.forEach((id,i)=>{
         const info=LIGHTERS.find(l=>l.id===id),g=TOOLS[id](S),[size,dx,h]=REST[id];S.scene.add(g);
         const home=V((i-(ready.length-1)/2)*wide+dx,BENCH+h,BENCH_Z);
-        const box=S.part(S.scene,new THREE.BoxGeometry(wide*.96,.52,.1),S.ownMat({transparent:true,opacity:0,depthWrite:false}),home.x-dx,BENCH+.16,BENCH_Z+.12);
+        const box=S.part(S.scene,new THREE.BoxGeometry(wide,.5,.1),S.ownMat({transparent:true,opacity:0,depthWrite:false}),home.x-dx,BENCH+.07,BENCH_Z+.12);
         S.tap(box,()=>take(id));
-        const label=ready.length>1?S.spot(V(home.x-dx,BENCH-.075,BENCH_Z+.22),info.short,()=>take(id),{kind:'place small',aria:'Take: '+info.name}):null;
+        // Lights up behind the lighter that the finger is on.
+        const shine=S.part(S.scene,new THREE.CircleGeometry(.23,32),S.ownMat({color:'#ffd35c',transparent:true,opacity:0,depthWrite:false}),home.x-dx,BENCH+.19,BENCH_Z-.03);
+        const label=ready.length>1?S.spot(V(home.x-dx,BENCH-.075,BENCH_Z+.22),info.short,()=>take(id),{kind:'place small through',aria:'Take: '+info.name}):null;
         g.position.copy(home);g.scale.setScalar(size);
-        tools[id]={id,info,g,home,size,box,label,held:0,flame:g.userData.flame,lit:0};
+        tools[id]={id,info,g,home,size,box,shine,label,held:0,over:0,flame:g.userData.flame,lit:0};
         if(id==='match')g.userData.length(.42);
       });
       // The match box that comes forward to be struck.
@@ -201,6 +206,7 @@ Object.assign(PracticeGames,(()=>{
       function ask(){
         if(over)return;
         const left=waiting(),t=state.tool;let text,hint;
+        if(choice?.id){c.task(tools[choice.id].info.name,'Let go to pick it up.');return;}
         if(!t){text=state.used.length?'Now take a different lighter.':'Take a lighter from the bench.';hint=rules.once?'Each one lights only one candle.':'Each one handles in its own way.';}
         else if(t==='match'&&!state.alight){text=still?'Strike a match.':'Swipe along the match box.';hint=still?'':'One quick, level stroke. Too hard and it snaps.';}
         else if(t==='taper'&&!state.alight){text='Light the taper at the little lamp.';hint=state.candles.some(k=>k.lit)?'Or at a candle that is burning.':'Hold its tip in the flame on the left.';}
@@ -225,9 +231,36 @@ Object.assign(PracticeGames,(()=>{
       function take(id){
         if(over||!state.lighters.includes(id)||!practiceTakeLighter(state,id))return;
         armed=true;drag=stroke=null;press(false);
-        aim={x:state.x,y:clamp(state.y,.02,1.45)};
+        aim={x:state.x,y:clamp(state.y,HOLD[id][0],1.45)};
         if(id==='torch')aim.x=Math.max(aim.x,-.6);
         sound(id==='gas'?'flick':'tick');note=null;docked='';ask();
+      }
+      // ---------- choosing with the finger ----------
+      // The lighter under the finger grows and lights up; letting go takes it. A finger that leaves the bench upwards
+      // moves the lighter that is in the hand, and pulls a new one out only when the hand is empty.
+      const benchAt=(x,y)=>{const hit=S.hitAt(x,y);return hit?Object.values(tools).find(q=>q.box===hit.object)?.id||null:null;};
+      const spotOf=p=>{const q=p.project(S.cam);return [(q.x+1)/2*S.size.w,(1-q.y)/2*S.size.h];};
+      function onHeld(x,y){
+        const id=state.tool;if(!id||striking())return false;
+        const [,dx,dy,dz]=HOLD[id],p=tools[id].g.position;
+        const [ax,ay]=spotOf(p.clone()),[bx,by]=spotOf(V(p.x+dx,p.y+dy,p.z+dz));
+        const l=(bx-ax)**2+(by-ay)**2,k=l?clamp(((x-ax)*(bx-ax)+(y-ay)*(by-ay))/l,0,1):0;
+        return Math.hypot(x-ax-(bx-ax)*k,y-ay-(by-ay)*k)<(id==='torch'?34:24);
+      }
+      function choose(x,y){
+        const id=benchAt(x,y);
+        if(!id&&y<spotOf(V(0,BENCH+.32,BENCH_Z+.12))[1]){
+          const last=choice.last;choice=null;
+          if(!state.tool&&last)take(last);else ask();
+          grip(x,y);return;
+        }
+        if(id===choice.id)return;
+        choice.id=id;if(id){choice.last=id;c.cue('tick');}ask();
+      }
+      function grip(x,y){
+        if(!state.tool)return;
+        if(striking()&&boxOut>.6)stroke={x,y,t:performance.now(),last:performance.now(),started:0,strip:strip(),far:0,off:0};
+        else{drag={x,y,ax:aim.x,ay:aim.y};armed=true;}
       }
       function press(on){
         if(on&&(over||!state.tool))return;
@@ -259,7 +292,7 @@ Object.assign(PracticeGames,(()=>{
         stroke=null;if(!how)return;
         const g=tools.match.g;
         if(how==='lit'){
-          sound('match');state.x=aim.x=.36;state.y=aim.y=.12;
+          sound('match');state.x=aim.x=.36;state.y=.12;aim.y=HOLD.match[0];
           const p=g.position.clone();for(let i=0;i<14;i++)S.bit(p,V((Math.random()-.3)*1.6,Math.random()*1.4,.4+Math.random()*.5),{colour:i%3?'#ffd98a':'#fff6d8',life:.45,size:.013});
           note=null;
         }else if(how==='slow'||how==='short'){sound('scrape');tell(MISS[how]);}
@@ -320,21 +353,22 @@ Object.assign(PracticeGames,(()=>{
       return {
         down(x,y){
           if(over)return true;
-          const hit=S.hitAt(x,y),mine=striking()&&boxOut>.6;
-          if(hit&&!(mine&&hit.object===tools.match?.box)){hit.object.userData.tap();return true;}
-          if(!state.tool)return true;
-          if(mine){stroke={x,y,t:performance.now(),last:performance.now(),started:0,strip:strip(),far:0,off:0};return true;}
-          drag={x,y,ax:aim.x,ay:aim.y};armed=true;return true;
+          if(!onHeld(x,y)){const id=benchAt(x,y);if(id){choice={id,last:id};c.cue('tick');ask();return true;}}
+          grip(x,y);return true;
         },
         move(x,y){
+          if(choice){choose(x,y);return;}
           if(stroke){strokeMove(x,y);if(state.alight)drag={x,y,ax:aim.x,ay:aim.y};return;}
           if(!drag||!state.tool)return;
           // A little finger movement moves the flame a little more, so the finger never covers it.
           const k=1.15*2*Math.tan(S.cam.fov*Math.PI/360)*S.cam.position.distanceTo(V(0,TABLE+.5,0))/S.size.h;
           aim={x:clamp(drag.ax+(x-drag.x)*k,-1.25,1.3),y:clamp(drag.ay-(y-drag.y)*k,-.05,1.5)};
         },
-        up(){if(stroke){const s=stroke;stroke=null;if(s.far>.12)struckOnce(practiceStrike(state,{length:Math.min(.5,s.far),seconds:.2}));}drag=null;},
-        cancel(){stroke=drag=null;},
+        up(){
+          if(choice){const {id}=choice;choice=null;if(id)take(id);else ask();return;}
+          if(stroke){const s=stroke;stroke=null;if(s.far>.12)struckOnce(practiceStrike(state,{length:Math.min(.5,s.far),seconds:.2}));}drag=null;
+        },
+        cancel(){const was=choice;stroke=drag=choice=null;if(was)ask();},
         key(k,down){
           if(k===' '||k==='Enter'){if(state.tool==='arc'||state.tool==='torch'){press(down);return true;}if(striking()){keyStroke(down);return true;}return false;}
           if(!down)return false;
@@ -342,7 +376,7 @@ Object.assign(PracticeGames,(()=>{
           if(k==='x'&&state.tool!=='torch'&&buried()>=0){trim(buried());return true;}
           return false;
         },keyUp:true,
-        leave(){press(false);stroke=drag=null;sound('burner',null);},
+        leave(){press(false);stroke=drag=choice=null;ask();sound('burner',null);},
         stop(){sound('burner',null);},
         update(dt){
           const t=S.clock,had=state.alight,tool=state.tool;
@@ -368,11 +402,13 @@ Object.assign(PracticeGames,(()=>{
               u.head.material.color.copy(S.tint(state.alight&&mine?'#241c18':'#a8322a'));
             }
             q.g.position.set(q.home.x+(x-q.home.x)*e,q.home.y+(y-q.home.y)*e+Math.sin(Math.PI*e)*.12,q.home.z+(z-q.home.z)*e);
-            size=q.size+(1-q.size)*e;
+            q.over+=((choice?.id===q.id?1:0)-q.over)*Math.min(1,dt*14);
+            size=q.size*(1+.5*q.over*(1-e))+(1-q.size)*e;q.g.position.y+=q.over*(1-e)*.13;q.g.position.z+=q.over*(1-e)*.1;
+            q.shine.material.opacity=q.over*(1-e)*.5;q.shine.visible=q.shine.material.opacity>.01;
             if(gone&&!q.held)q.away=Math.min(1,(q.away||0)+dt*2.5);
             q.g.scale.setScalar(size*(gone&&!q.held?Math.max(.001,1-q.away):1));q.g.visible=!(gone&&!q.held&&q.away>=1);
             q.box.visible=!gone&&!mine&&!over;
-            if(q.label){q.label.mark('chosen',mine);q.label.mark('off',gone||over);}
+            if(q.label){q.label.mark('chosen',mine||choice?.id===q.id);const big=choice?.id===q.id;if(big!==!!q.big){q.big=big;q.label.mark('large',big);q.label.w=0;}q.label.mark('off',gone||over);}
             if(q.flame){
               q.lit+=((mine&&state.alight?1:0)-q.lit)*Math.min(1,dt*10);q.flame.visible=q.lit>.03;
               q.flame.userData.flicker(t);q.flame.scale.setScalar(Math.max(.01,q.lit)*(q.id==='match'?1+Math.max(0,.6-state.burn*9):q.id==='taper'?1-Math.min(.6,state.rush*4.5):1));
