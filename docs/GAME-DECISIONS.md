@@ -1128,6 +1128,12 @@ by itself.
 | R452 | Does Watch the Priest (MG20) get more signs during prayers? | No. There are up to eight signs, one in each moment that can have one, and none in the Collect, the Eucharistic Prayer or the blessing. | Signs at any moment | R350-R357 |
 | R453 | Why did the closing cross leave the screen on a narrow phone? | The simulator's play bar was wider than 360 pixels and widened the whole page. The timeline may now shrink there. | A smaller page scale | Developer |
 
+## Round 82: Which menu comes first
+
+| # | Question | Choice | Alternatives considered | Source |
+|---|---|---|---|---|
+| R454 | Which menu does a new player see first? | Quick start. Anyone who picked another menu under Layout keeps it. | Mobile Lobby, as before | User choice |
+
 ## Round 95: A choice of lighters for the candle game
 
 | # | Question | Choice | Alternatives considered | Source |
