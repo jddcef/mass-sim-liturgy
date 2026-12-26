@@ -115,6 +115,7 @@ const PracticeRoom=(()=>{
     if(id==='MG23')return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#26304f"/><path d="M58 8 H162 a10 10 0 0 1 10 10 V38 a10 10 0 0 1-10 10 H120 L108 60 L104 48 H58 a10 10 0 0 1-10-10 V18 a10 10 0 0 1 10-10Z" fill="#fffaf0"/><text x="110" y="40" text-anchor="middle" font-size="32" font-weight="bold" fill="#1e569c">?</text><g fill="#fff7e2"><rect x="16" y="42" width="10" height="26"/><rect x="194" y="42" width="10" height="26"/><rect x="34" y="52" width="8" height="16"/><rect x="178" y="52" width="8" height="16"/></g><g fill="#ff9f2e"><path d="M21 26 Q14 35 21 40 Q28 35 21 26Z"/><path d="M199 26 Q192 35 199 40 Q206 35 199 26Z"/><path d="M38 39 Q33 46 38 50 Q43 46 38 39Z"/><path d="M182 39 Q177 46 182 50 Q187 46 182 39Z"/></g><g><circle cx="72" cy="30" r="6" fill="#c8433a"/><circle cx="148" cy="30" r="6" fill="#2f8a50"/></g></svg>';
     if(id==='MG24')return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#234f8f"/><path d="M78 74c0-16 14-22 32-22s32 6 32 22z" fill="#e0a526"/><circle cx="110" cy="38" r="17" fill="#b57a50"/><path d="M102 44q8 7 16 0" fill="none" stroke="#2b1a10" stroke-width="2.5" stroke-linecap="round"/><rect x="74" y="9" width="72" height="26" rx="5" fill="#1c1a22"/><rect x="78" y="12" width="64" height="20" rx="2" fill="#fff6dd"/><text x="110" y="27" text-anchor="middle" font-size="13" font-weight="bold" fill="#2b2116">Noah</text><g fill="#fff6dd"><path d="M12 16h44v20H34l-8 9v-9H12z"/><path d="M164 22h44v20h-14v9l-8-9h-22z"/></g><g fill="none" stroke="#234f8f" stroke-width="2.6" stroke-linecap="round"><path d="M20 26q5-7 10 0t10 0 8 0"/><path d="M172 32h28"/></g></svg>';
     if(id==='MG25')return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#e9dfca"/><path d="M0 8 H220" stroke="#7a5433" stroke-width="5"/><g fill="#fbf8ee" stroke="#b9a67e" stroke-width="1.5"><path d="M44 27 Q56 22 68 27 L77 52 L70 54 L68 47 L72 72 H40 L44 47 L42 54 L35 52Z"/><path d="M98 27 Q110 22 122 27 L131 52 L124 54 L122 47 L126 72 H94 L98 47 L96 54 L89 52Z"/><path d="M152 27 Q164 22 176 27 L185 52 L178 54 L176 47 L180 72 H148 L152 47 L150 54 L143 52Z"/></g><g fill="none" stroke="#c89a32" stroke-width="2.500" stroke-linecap="round"><path d="M44 47 H68 M62 47 V63 M66 47 V61"/><path d="M98 47 H122 M116 47 V63 M120 47 V61"/><path d="M150 50 Q164 57 178 47 M166 53 L170 68 M166 53 L161 64"/></g><g fill="#3a2618"><path d="M47 16 Q47 7 56 7 Q65 7 65 16Z"/><path d="M99 30 Q99 7 110 7 Q121 7 121 30 L117 28 V14 H103 V28Z"/><path d="M155 16 Q155 7 164 7 Q173 7 173 16Z"/></g><g fill="#c98f63"><circle cx="56" cy="17" r="7"/><circle cx="110" cy="17" r="7"/><circle cx="164" cy="17" r="7"/></g></svg>';
+    if(id==='MG26')return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#6b4228"/><path d="M36 0V74M74 0V74M146 0V74M184 0V74" stroke="#4f2f1b" stroke-width="2"/><rect x="0" y="50" width="220" height="13" fill="#a5713f" stroke="#4f2f1b"/><path d="M24 46V67H34V46M186 46V67H196V46" fill="none" stroke="#2c2a2c" stroke-width="4"/><circle cx="110" cy="16" r="13" fill="none" stroke="#cfd6da" stroke-width="3"/><g fill="none" stroke-width="4.500" stroke-linecap="round"><g stroke="#e2b04a"><circle cx="110" cy="33" r="5"/><path d="M110 38V66M110 58h8M110 65h8"/></g><g stroke="#cfd6da"><circle cx="124" cy="29" r="5"/><path d="M127 33L143 55M138 48l6-4M142 54l6-4"/></g><g stroke="#2f2d30"><circle cx="96" cy="29" r="5"/><path d="M93 33L77 55M82 48l-6-4"/></g></g></svg>';
     return '<svg viewBox="0 0 220 74" aria-hidden="true"><rect width="220" height="74" fill="#1c1816"/><path d="M54 34 H166 L150 64 H70 Z" fill="#c79e43" stroke="#856522" stroke-width="2"/><ellipse cx="110" cy="34" rx="56" ry="10" fill="#3a332d" stroke="#ecc55d" stroke-width="2.5"/><circle cx="82" cy="34" r="10" fill="#ff982b"/><circle cx="110" cy="31" r="11" fill="#e54d1b"/><circle cx="138" cy="34" r="10" fill="#52565e"/><circle cx="110" cy="31" r="17" fill="none" stroke="#4ee08a" stroke-width="2"/></svg>';
   }
 
@@ -192,6 +193,9 @@ const PracticeRoom=(()=>{
     byId('practiceTitle').textContent=titleOf(id);
     byId('practiceMenu').hidden=!!quest;byId('practiceHelp').hidden=false;
     showHints(me);byId('practiceRestart').hidden=false;
+    // `near:true`: the instruction stands right above the buttons, beside what the player holds, not at the top.
+    byId('practiceRoom').classList.toggle('near',!!game.near);
+    if(game.near)byId('practiceChoices').before(byId('practiceTask'));else byId('practiceTop').append(byId('practiceTask'));
     closeSheet();
     me.stage=PracticeStage.create({spots:byId('practiceSpots'),church:me.church?{scene,camera:camera3d,target:controls.target}:null});
     layout();
@@ -398,7 +402,10 @@ const PracticeRoom=(()=>{
     if(renderer.domElement.clientWidth!==w||renderer.domElement.clientHeight!==h)renderer.setSize(w,h);
     const box=surface.getBoundingClientRect(),top=byId('practiceTop').getBoundingClientRect(),choices=byId('practiceChoices');
     const free={l:0,r:0,b:8,...round.dockSpace,t:Math.max(0,top.bottom-box.top)};
-    if(choices.childElementCount){
+    if(round.game.near&&!byId('practiceTask').hidden){
+      const d=byId('practiceTask').getBoundingClientRect();
+      Object.assign(free,choices.getBoundingClientRect().left-box.left>w*.45?{r:box.right-Math.min(d.left,choices.getBoundingClientRect().left)+8,b:8}:{r:0,b:box.bottom-d.top+6});
+    }else if(choices.childElementCount){
       const d=choices.getBoundingClientRect();
       const side=d.left-box.left>w*.45;
       // Kept while the buttons are briefly away, so that the view does not jump.

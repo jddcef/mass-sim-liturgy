@@ -72,6 +72,7 @@ Classic scripts load in this order and share globals:
 | `mass-game-practice-trivia.js` | MG23 Did you know?: the quiz for one to six players, its clock and its candle stand. The questions are in `PRACTICE_TRIVIA` in `mass-game-logic.js`. |
 | `mass-game-practice-party.js`, `mass-game-practice-party.css` | MG24 Parish charades: pages, the big card turned to the long side of the phone, tilt (`deviceorientation`) and wake lock. Cards, tilt rules and score are in `mass-game-logic.js`. |
 | `mass-game-practice-dress.js` | Mini-game MG25 Dress the altar servers: the figures' own alb moved point by point (`warp`), the cincture from `practiceDressCord`, and locks of hair. |
+| `mass-game-practice-keys.js` | Mini-game MG26 Open the church: the bunch of keys (in the hand, on its way to the lock and hanging from it), locks, bolts, bars and doors. Keys, locks, levels and score are in `mass-game-logic.js`. |
 | `mass-game-ui.js` | Hover tips, search and index card, feedback dialog. |
 | `feedback-config.js` | `FEEDBACK_ENDPOINT` (empty means offline fallback). |
 | `mass-game.js` | Game controller: setup form, phases, questions, the Missal view, scene extras (sacristy, cupboard, doors). |
@@ -200,7 +201,7 @@ or rebuilding the celebration. Playback, answer time and pending game delays
 pause and the music stops; closing restores the prior setup visibility, camera,
 playback state and music.
 
-All twenty-five games are played on the whole screen, all but MG24 in 3D. On every screen size:
+All twenty-six games are played on the whole screen, all but MG24 in 3D. On every screen size:
 
 - one instruction line at the top, and the choices as large buttons (54 px high, or
   44 px on a sideways phone) at the bottom or, on a sideways phone, at the right;
@@ -278,6 +279,11 @@ MG25 gives a point for each server looked over well, one for calling the group r
 going past it (level tassels, straight alb, snug cincture, knot at the side, length of the hem)
 and, with hints off, for each step of tying chosen at the first try. The hem waits for the
 cincture, and everything waits for the alb.
+MG26 gives one point at the gate (first try), two each for the sacristy and church keys (one at
+the second try) and one for pulling the big doors only when nothing holds them any more. The toilet
+in time can make up for one missed point and never costs one. Exactly one key on the bunch matches
+what a lock shows. Two stars open the next level, which lasts until the page is closed. A game
+with `near:true` has its instruction right above the buttons instead of at the top.
 MG09-MG12, MG14, MG16, MG17 and MG20 have Easy (default), Full speed and No timing modes;
 the pace does not cap stars. Games add no animation loops of their own and pause while a card is open.
 Finishing always counts as completion; performance

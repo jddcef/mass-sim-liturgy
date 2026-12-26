@@ -269,6 +269,14 @@ const GameAudio=(()=>{
   const PROGRESSIONS=[[0,5,7,0],[0,9,5,7],[0,7,9,5],[0,4,5,7],[0,5,9,7]];
   // Cloth that is pulled straight: a soft rustle, in the range the small speaker of a phone carries.
   function cloth(){if(enabled&&ensure()){const now=ctx.currentTime+.01;for(const [at,long,gain] of [[0,.16,.3],[.1,.22,.42],[.27,.14,.22]])noiseBurst(now+at,long,1500+at*2600,gain,.6);}}
+  // A bunch of keys that swings, a key or a bolt that goes home, the motor of a gate, and hinges that want oil.
+  function keys(loud=1){if(enabled&&ensure()){const now=ctx.currentTime+.01;for(let i=0;i<4;i++)clink(now+i*.045+Math.random()*.02,2500+Math.random()*2200,.05*loud,.09);}}
+  function bolt(loud=1){if(enabled&&ensure()){const now=ctx.currentTime+.01;clink(now,900,.11*loud,.1);soft(190,now,.12,.24*loud,.7,900,'triangle');noiseBurst(now,.05,1500,.8*loud,1);}}
+  function gateMotor(seconds=3){if(enabled&&ensure()){const now=ctx.currentTime+.01;for(const [f,gain] of [[118,.03],[236,.03],[708,.012]]){
+    const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.setValueAtTime(f*.8,now);o.frequency.linearRampToValueAtTime(f,now+.4);
+    g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(gain,now+.25);g.gain.setValueAtTime(gain,now+seconds-.3);g.gain.linearRampToValueAtTime(0,now+seconds);
+    o.connect(g).connect(master);o.start(now);o.stop(now+seconds+.05);}bolt(.6);}}
+  function creak(){if(enabled&&ensure()){const now=ctx.currentTime+.01;for(let i=0;i<9;i++)soft(300+i*22+Math.random()*30,now+i*.085,.08,.035,1.12,2600,'sawtooth');}}
   function startTrack(name='hymn'){
     stopTrack(.2);
     if(!enabled||!ensure())return;
@@ -308,7 +316,7 @@ const GameAudio=(()=>{
       setTimeout(()=>state.bus.disconnect(),(fade+3)*1000);
     }
   }
-  return {ensure,towerBell,chime,prepareBells,organ,thud,gust,squeal,lightSwitch,pages,leaf,micHum,hop,step,splash,hoot,cloth,altarBell,sacristyBell,thurible,silence,unlock,correct,wrong,tick,startTrack,stopTrack,
+  return {ensure,towerBell,chime,prepareBells,organ,thud,gust,squeal,lightSwitch,pages,leaf,micHum,hop,step,splash,hoot,cloth,keys,bolt,gateMotor,creak,altarBell,sacristyBell,thurible,silence,unlock,correct,wrong,tick,startTrack,stopTrack,
     get trackPlaying(){return track?.name||null;},
     setEnabled(v){enabled=!!v;if(!enabled){stopTrack(.2);micHum(false);}},get enabled(){return enabled;}};
 })();

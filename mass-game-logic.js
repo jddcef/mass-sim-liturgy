@@ -1695,7 +1695,7 @@ const PRACTICE_GAMES=[
   ['MG18','Build the nativity scene'],['MG19','Decorate the Christmas tree'],
   ['MG20','Watch the Priest'],['MG21','Fold a palm cross'],
   ['MG22','Late for Mass!'],['MG23','Did you know?'],['MG24','Parish charades'],
-  ['MG25','Dress the altar servers']
+  ['MG25','Dress the altar servers'],['MG26','Open the church']
 ];
 const PRACTICE_GAME_META={
   MG01:{id:'MG01',category:'orientation',categoryLabel:'Church & Order',icon:'church',modeLabel:'Explore',tagline:'Fly around the church and find what you are asked for.'},
@@ -1722,7 +1722,8 @@ const PRACTICE_GAME_META={
   MG22:{id:'MG22',category:'orientation',categoryLabel:'Church & Order',icon:'timer',modeLabel:'Run and jump',tagline:'You overslept! Dodge, jump and get to church on time.'},
   MG23:{id:'MG23',category:'together',categoryLabel:'With Friends',icon:'choices',modeLabel:'Quiz',tagline:'Play alone, or pass one phone round. Every answer teaches you something.'},
   MG24:{id:'MG24',category:'together',categoryLabel:'With Friends',icon:'person',modeLabel:'Party game',tagline:'Hold up the phone and guess the word that your friends explain or act.'},
-  MG25:{id:'MG25',category:'preparation',categoryLabel:'Preparation & Care',icon:'vestment',modeLabel:'Dress up',tagline:'Tie the cincture, straighten the albs and check the whole group.'}
+  MG25:{id:'MG25',category:'preparation',categoryLabel:'Preparation & Care',icon:'vestment',modeLabel:'Dress up',tagline:'Tie the cincture, straighten the albs and check the whole group.'},
+  MG26:{id:'MG26',category:'handson',categoryLabel:'Virtual Coordination',icon:'key',modeLabel:'Find the key',tagline:'One bunch, far too many keys. Open the gate, the sacristy and the big church doors.'}
 };
 function practiceHandsOn(id,mode,seed){
   if(!['MG10','MG11','MG12'].includes(id)||!['standard','slow','assisted'].includes(mode))
@@ -3623,6 +3624,82 @@ function dressEven(line,length,count){
   }
   return out;
 }
+// ---------- MG26: Open the church ----------
+// A bunch of keys, and the doors it opens. A lock shows what its key looks like. An old key is known by the shape of its
+// head, its metal and the number of its teeth; a small modern key by the colour of its cap and the sign on it.
+const PRACTICE_KEY_HEADS={round:'round',clover:'clover',diamond:'diamond',heart:'heart',square:'square'};
+const PRACTICE_KEY_METALS={brass:'brass',steel:'steel',iron:'black iron'};
+const PRACTICE_KEY_COLOURS={red:'red',blue:'blue',green:'green',yellow:'yellow'};
+const PRACTICE_KEY_SIGNS={circle:'circle',triangle:'triangle',square:'square',star:'star'};
+const PRACTICE_KEY_PLACES=['the hall kitchen','the organ loft','the piano','the bell tower','the old boiler room','the candle cupboard','the garden shed','the broom cupboard','the noticeboard','the lost property box','the choir cupboard','the parish office','the tea trolley'];
+const PRACTICE_KEY_MYSTERY='Nobody knows what this key opens, and nobody dares to throw it away.';
+// Level by level the bunch grows and more keys look alike. On every third level the electricity is off.
+function practiceKeysLevel(level){
+  const n=Math.max(1,Math.floor(level)||1);
+  return {level:n,keys:Math.min(18,8+2*n),alike:Math.min(4,1+Math.ceil(n/2)),small:Math.min(6,2+Math.ceil(n/2)),powerCut:n%3===0,
+    bars:n>1?2:1,bolts:n>1?['top','middle','foot']:['top','foot'],seconds:Math.max(18,44-4*n)};
+}
+function practiceKeysRound(level,seed){
+  const rules=practiceKeysLevel(level),random=seededRandom(seed+'|keys|'+rules.level),pick=list=>list[Math.floor(random()*list.length)];
+  const FEATURES={old:{head:Object.keys(PRACTICE_KEY_HEADS),metal:Object.keys(PRACTICE_KEY_METALS),teeth:[2,3,4]},
+    small:{colour:Object.keys(PRACTICE_KEY_COLOURS),sign:Object.keys(PRACTICE_KEY_SIGNS)}};
+  const taken=new Set(),keys=[],mark=k=>Object.keys(FEATURES[k.kind]).map(f=>k[f]).join();
+  const add=k=>{if(taken.has(mark(k)))return null;taken.add(mark(k));keys.push(k);return k;};
+  const make=kind=>{const k={kind};for(const [f,list] of Object.entries(FEATURES[kind]))k[f]=pick(list);return k;};
+  const fresh=(kind,opens)=>{for(;;){const k=add({...make(kind),opens});if(k)return k;}};
+  // A key that differs from another in one thing only.
+  const alike=(k,feature)=>{for(const value of shuffled(FEATURES[k.kind][feature].filter(v=>v!==k[feature]),random))if(add({...k,[feature]:value,opens:''}))return;};
+  const right={sacristy:fresh('old','sacristy'),church:fresh('old','church'),toilet:fresh('small','toilet')};
+  if(rules.powerCut)right.gate=fresh('small','gate');
+  for(const id of ['church','sacristy'])for(let i=0;i<rules.alike-(id==='sacristy'?1:0);i++)alike(right[id],['teeth','metal','head'][i%3]);
+  alike(right.toilet,'sign');alike(right.toilet,'colour');
+  while(keys.filter(k=>k.kind==='small').length<rules.small)fresh('small','');
+  while(keys.length<rules.keys)fresh('old','');
+  const places=shuffled(PRACTICE_KEY_PLACES,random);
+  const bunch=shuffled(keys,random).map((k,i)=>({...k,id:i,of:k.opens?'':i%4===3?'':places[i%places.length]}));
+  const lock=id=>{const k=bunch.find(b=>b.opens===id);return {id,key:k.id,kind:k.kind,turns:id==='church'?2:id==='sacristy'?1:.5,
+    // Most locks open clockwise. From the second level on, some do not.
+    way:rules.level>1&&random()<.4?-1:1,...Object.fromEntries(Object.keys(FEATURES[k.kind]).map(f=>[f,k[f]]))};};
+  const colours=shuffled(FEATURES.small.colour,random),signs=shuffled(FEATURES.small.sign,random),does=shuffled(['gate','lamp','garage','nothing'],random);
+  return {...rules,bunch,locks:Object.fromEntries(Object.keys(right).map(id=>[id,lock(id)])),
+    remote:does.map((what,i)=>({colour:colours[i],sign:signs[i],does:what}))};
+}
+function practiceKeysTell(k){
+  return k.kind==='old'?PRACTICE_KEY_METALS[k.metal]+', '+PRACTICE_KEY_HEADS[k.head]+' head, '+k.teeth+' teeth':PRACTICE_KEY_COLOURS[k.colour]+' cap with a '+PRACTICE_KEY_SIGNS[k.sign];
+}
+// in: the key goes into the lock; opens: it also turns.
+function practiceKeysTry(key,lock){
+  if(key.kind!==lock.kind)return {in:false,opens:false,said:key.kind==='old'?'Far too big for this small lock.':'Far too small. It would fall right through.'};
+  if(key.kind==='old'){
+    if(key.metal!==lock.metal)return {in:false,opens:false,said:'It does not go in. Look at the metal of the lock.'};
+    if(key.head!==lock.head)return {in:false,opens:false,said:'It does not go in. Look at the sign above the keyhole.'};
+    if(key.teeth!==lock.teeth)return {in:true,opens:false,said:'It goes in, but it does not turn. Count the studs under the keyhole, and the teeth.'};
+  }else{
+    if(key.colour!==lock.colour)return {in:false,opens:false,said:'It does not go in. Look at the colour round the lock.'};
+    if(key.sign!==lock.sign)return {in:true,opens:false,said:'It goes in, but it does not turn. Look at the sign above the lock.'};
+  }
+  return {in:true,opens:true,said:''};
+}
+// A heavy bar lies in two brackets. Lifted near its middle, both ends rise; lifted near one end, the other stays down.
+// ends: the height of the left and the right end. at: where it is held, from -1 to 1. lift: how far, in metres.
+const PRACTICE_BAR_CLEAR=.16;
+function practiceBarLift(rest,at,lift){
+  const up=Math.max(0,lift),far=Math.max(0,Math.min(1,1-(Math.abs(at)-.3)/.5));
+  return [Math.max(rest[0],up*(at<0?1:far)),Math.max(rest[1],up*(at>0?1:far))];
+}
+// Let go: an end that is above its bracket stays lying on it, the other sinks back.
+function practiceBarRest(ends){return ends.map(h=>h>=PRACTICE_BAR_CLEAR?PRACTICE_BAR_CLEAR:0);}
+const practiceBarFree=ends=>ends.every(h=>h>=PRACTICE_BAR_CLEAR);
+// The toilet is a bonus: it can make up for a miss, but never costs a star.
+function practiceKeysResult(play){
+  const tries=n=>n<=1?2:n===2?1:0,details=[
+    {correct:play.gate<=1,text:'At the gate, look for the sign that shows which button or key belongs to it.'},
+    {correct:play.sacristy<=1,text:'The sacristy lock shows the metal, the head and the teeth of its key.'},
+    {correct:play.church<=1,text:'Compare every part of the key with the lock before you try it.'},
+    {correct:play.rattles<1,text:'Look for every bar and bolt before you pull a big door.'}];
+  const got=(play.gate<=1?1:0)+tries(play.sacristy)+tries(play.church)+(play.rattles<1?1:0);
+  return {correct:Math.min(6,got+(play.inTime?1:0)),total:6,details};
+}
 function practiceStars(correct,total){
   const percent=total>0?correct/total*100:0;
   return percent>=THREE_STAR_PERCENT?3:percent>=TWO_STAR_PERCENT?2:1;
@@ -4636,6 +4713,7 @@ if(typeof module!=='undefined')Object.assign(module.exports,{PRACTICE_STORAGE_KE
   PRACTICE_CRIB_PLACES,PRACTICE_CRIB_FIGURES,PRACTICE_CRIB_GIFTS,PRACTICE_CRIB_VISITORS,practiceCribRound,practiceCribAnswer,practiceCribGifts,
   PRACTICE_TREE,PRACTICE_TREE_SIGNS,PRACTICE_TREE_GIFTS,PRACTICE_TREE_GIFT,practiceTreeRound,practiceTreeParts,practiceTreeHang,practiceTreeFree,practiceTreeResult,
   PRACTICE_DRESS_FAULTS,PRACTICE_DRESS_PLACES,PRACTICE_DRESS_TIE,PRACTICE_DRESS_MEASURE,practiceDressRound,practiceDressJudge,practiceDressAt,practiceDressChoices,practiceDressResult,practiceDressCord,
+  PRACTICE_KEY_HEADS,PRACTICE_KEY_METALS,PRACTICE_KEY_COLOURS,PRACTICE_KEY_SIGNS,PRACTICE_KEY_PLACES,PRACTICE_KEY_MYSTERY,practiceKeysLevel,practiceKeysRound,practiceKeysTell,practiceKeysTry,PRACTICE_BAR_CLEAR,practiceBarLift,practiceBarRest,practiceBarFree,practiceKeysResult,
   PRACTICE_TRIVIA,PRACTICE_TRIVIA_TOPICS,PRACTICE_TRIVIA_PLAYERS,PRACTICE_TRIVIA_SECONDS,practiceTriviaTurns,practiceTriviaRound,practiceTriviaSeen,practiceTriviaResult,
   practiceStars,normalisePracticeRecords,recordPractice,
   SIDE_QUESTS_BEFORE,SIDE_QUEST_ASKS,sideQuestsFit,sideQuestChoices,pickSideQuest,SIDE_WATCH_SLOTS,sideWatchPlan,sideWatchFits});

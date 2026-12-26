@@ -44,6 +44,7 @@ make a standalone mini-game Done.
 | MG23 | Did you know? | In progress | A quiz of 58 sourced questions, each with a short fact. One player, or up to six who pass one phone round; every right answer lights a candle. | [PR #53](https://github.com/jddcef/mass-sim-liturgy/pull/53); R400-R405 |
 | MG24 | Parish charades | In progress | Party game for one phone on the forehead: the others explain or act a word, the holder guesses. Auto (easy words first, then slowly harder) or eight packs (about 230 cards, each with a hint for whoever explains), one to four teams, 60 or 90 seconds, tilt or buttons. Words seen today come last. More packs and languages remain future work. | [PR #52](https://github.com/jddcef/mass-sim-liturgy/pull/52); R410-R416 |
 | MG25 | Dress the altar servers | In progress | Four seeded servers in the sacristy: put on and straighten the alb, collar, sleeve, hem and long hair, and tie the cincture with a girth hitch in six steps. Check the group until everyone is ready. No timer. | R410-R415 |
+| MG26 | Open the church | In progress | One walk from the gate to the big doors: remote, sacristy key, bars, bolts and the church key, and a timed bonus at the toilet door. The lock shows the metal, head and teeth of its key. Levels without end: 10 to 18 keys, more look-alikes, a padlock and a torch when the electricity is off. | R460-R466 |
 
 ## Proposed practice-room design
 

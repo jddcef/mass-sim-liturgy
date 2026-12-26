@@ -807,10 +807,38 @@ const G=name=>run(name);
   for(const line of last)for(const p of line)if(Math.abs(p[1]-1.02)<.02)assert.ok(Math.hypot(p[0],p[2])>waist);
 }
 
+// MG26: the keys of the church
+{
+  const round=G('practiceKeysRound'),attempt=G('practiceKeysTry'),tell=G('practiceKeysTell'),rules=G('practiceKeysLevel');
+  for(let level=1;level<=12;level++)for(let seed=0;seed<25;seed++){
+    const r=round(level,seed);same(r,round(level,seed));
+    assert.equal(r.bunch.length,r.keys);assert.equal(new Set(r.bunch.map(tell)).size,r.keys,'no two keys are the same');
+    same(r.bunch.map(k=>k.id),r.bunch.map((k,i)=>i));
+    assert.equal(!!r.locks.gate,level%3===0,'without electricity the gate has a padlock');
+    assert.equal(r.remote.filter(b=>b.does==='gate').length,1);assert.equal(new Set(r.remote.map(b=>b.colour)).size,4);assert.equal(new Set(r.remote.map(b=>b.sign)).size,4);
+    for(const lock of Object.values(r.locks)){
+      // Exactly one key opens a lock, and the lock shows which: this is never a matter of guessing.
+      same(r.bunch.filter(k=>attempt(k,lock).opens).map(k=>k.id),[lock.key]);assert.equal(tell(r.bunch[lock.key]),tell(lock));
+      for(const k of r.bunch)if(k.id!==lock.key)assert.ok(attempt(k,lock).said);
+      assert.ok(level>1||lock.way===1,'the first level only turns clockwise');
+    }
+    assert.ok(r.bunch.some(k=>attempt(k,r.locks.church).in&&!attempt(k,r.locks.church).opens),'a key with other teeth goes in but does not turn');
+    for(const k of r.bunch)assert.ok(!(k.opens&&k.of),'a key of the game is not said to open something else');
+  }
+  assert.ok(rules(1).keys<rules(2).keys&&rules(2).keys<rules(3).keys);assert.equal(rules(50).keys,18);assert.ok(rules(50).seconds>=18);assert.equal(rules(0).level,1);
+  // The bar: near the middle both ends rise, near an end only that one, and a cleared end stays on its bracket.
+  const lift=G('practiceBarLift'),rest=G('practiceBarRest'),free=G('practiceBarFree'),clear=G('PRACTICE_BAR_CLEAR');
+  assert.ok(free(lift([0,0],0,clear)));same(lift([0,0],.9,.2),[0,.2]);same(rest(lift([0,0],.9,.2)),[0,clear]);
+  assert.ok(free(lift(rest(lift([0,0],.9,.2)),-.9,.2)));same(rest(lift([0,0],0,.1)),[0,0]);same(lift([0,0],0,-1),[0,0]);
+  const result=G('practiceKeysResult'),best={gate:1,sacristy:1,church:1,rattles:0,inTime:true};
+  same([result(best).correct,result(best).total],[6,6]);same(result({...best,inTime:false}).correct,6);
+  same(result({gate:4,sacristy:5,church:2,rattles:2,inTime:false}).correct,1);same(result({gate:4,sacristy:5,church:2,rattles:2,inTime:true}).correct,2);
+}
+
 // MG04, MG05, MG08, MG13 and expanded practice metadata
 {
   const games=G('PRACTICE_GAMES'),meta=G('PRACTICE_GAME_META'),icons=G('GameIcons').PATHS;
-  same(games.map(g=>g[0]),['MG01','MG02','MG03','MG04','MG05','MG06','MG07','MG08','MG09','MG10','MG11','MG12','MG13','MG14','MG15','MG16','MG17','MG18','MG19','MG20','MG21','MG22','MG23','MG24','MG25']);
+  same(games.map(g=>g[0]),['MG01','MG02','MG03','MG04','MG05','MG06','MG07','MG08','MG09','MG10','MG11','MG12','MG13','MG14','MG15','MG16','MG17','MG18','MG19','MG20','MG21','MG22','MG23','MG24','MG25','MG26']);
   for(const [id] of games){
     assert.ok(meta[id]&&meta[id].tagline&&meta[id].modeLabel&&!meta[id].duration&&icons[meta[id].icon],id+' metadata and icon exist');
   }

@@ -226,3 +226,28 @@
 @keyframes practiceRise { from { opacity:0; margin-bottom:-8px; } }
 @keyframes practiceFade { from { opacity:0; } }
 @keyframes practiceGlow { to { box-shadow:0 0 16px 5px #ffd23f; } }
+
+/* `near`: the instruction stands right above the buttons, beside what the player holds. It keeps its height, so that
+   the picture does not move when the words change. */
+#practiceRoom.near #practiceTask { display:flex; flex-direction:column; justify-content:center; width:min(560px,100%); min-height:92px; padding:7px 14px; border-left:6px solid #1e569c; transition:background-color .25s,border-color .25s; }
+#practiceRoom.near #practiceTask[data-tone=ok] { background:#e3f6e7; border-color:#2f8a50; }
+#practiceRoom.near #practiceTask[data-tone=bad] { background:#ffebe5; border-color:#b9422c; }
+#practiceRoom.near #practiceTask[data-tone=hint] { background:#fff3cd; border-color:#c58a12; }
+#practiceRoom.near #practiceDetail { font-size:.95rem; }
+#practiceRoom.near #practiceChoices:empty { display:grid; min-height:54px; }
+#practiceRoom.near #practiceFeedback:empty { display:none; }
+@media (orientation:landscape) and (max-height:520px) {
+  #practiceRoom.near #practiceTask { transform:none; width:100%; max-width:100%; min-height:80px; }
+  #practiceRoom.near #practiceDetail { font-size:.8rem; }
+  #practiceRoom.near #practiceChoices[data-columns="3"] { grid-template-columns:1fr 2fr 1fr; }
+  #practiceRoom.near #practiceChoices[data-columns="4"] { grid-template-columns:1fr 1fr; }
+}
+
+/* The countdown of Open the church, large and beside the lock. */
+.keysClock { position:absolute; z-index:2; right:max(12px,env(safe-area-inset-right)); top:calc(max(8px,env(safe-area-inset-top)) + 74px); width:98px; height:98px; display:flex; flex-direction:column; align-items:center; justify-content:center; border-radius:50%; pointer-events:none; color:#241c13; box-shadow:0 3px 14px #0006;
+  background:radial-gradient(circle,#fffaf0 0 38px,#0000 39px),conic-gradient(#2f8a50 var(--left,100%),#d9cbae 0); transition:transform .3s; }
+.keysClock b { font-size:2.35rem; line-height:1; font-variant-numeric:tabular-nums; }
+.keysClock span { font-size:.72rem; font-weight:700; line-height:1.2; }
+.keysClock.ending { transform:scale(1.12); color:#a8231a; background:radial-gradient(circle,#ffe9e2 0 38px,#0000 39px),conic-gradient(#d2321f var(--left,100%),#e9c4b8 0); }
+.keysClock.over { opacity:.65; }
+@media (orientation:landscape) and (max-height:520px) { .keysClock { right:auto; left:calc(50% - 98px); top:36px; width:92px; height:92px; } }
