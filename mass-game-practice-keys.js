@@ -220,6 +220,12 @@ Object.assign(PracticeGames,(()=>{
 
       // ---------- the bunch in the hand ----------
       const keys=R.bunch.map(k=>({k,g:keyModel(S,k),tried:{},spin:Math.sin(k.id*2.4)*.35})),n=keys.length;
+      // A small red x on every key that was tried in this lock.
+      for(const o of keys){
+        const g=o.cross=S.group(o.g,0,o.k.kind==='old'?-.057:-.055,.0095);S.tube(g,.0125,.0125,.0015,S.mat('#ffffff'),0,0,0,Math.PI/2);
+        for(const a of [-1,1])S.box(g,.0195,.0045,.0015,S.mat('#c62a1c'),0,0,.0014,0,0,a*Math.PI/4);
+        g.traverse(m=>{m.castShadow=false;});g.visible=false;o.mark=0;
+      }
       const ring=S.ring(S.scene,RING,.0021,metal(S,'steel'),0,0,0);ring.castShadow=false;
       const fob=S.group();S.tube(fob,.013,.013,.004,S.mat('#d9b04a','gold'),0,-.018,0,Math.PI/2);S.box(fob,.0025,.013,.005,S.mat('#7d5a18'),0,-.018,0);S.box(fob,.009,.0025,.005,S.mat('#7d5a18'),0,-.016,0);
       const K={pos:0,goal:0,held:false,off:[0,0],e:0,want:0,depth:0,turn:0,sway:0,speed:0,show:0,showTo:0,lock:null,key:0,state:'rest'};
@@ -251,10 +257,11 @@ Object.assign(PracticeGames,(()=>{
         const swing=mix(Math.PI/2,-Math.PI/2+K.sway,e),mid=V().copy(bow).addScaledVector(right,Math.cos(swing)*RING*size*(1-e*.0)).addScaledVector(up,Math.sin(swing)*RING*size);
         ring.position.copy(mid);ring.quaternion.copy(cam);ring.scale.setScalar(size);
         for(const [i,o] of [...keys.entries(),[-1,{g:fob,spin:.5}]]){
-          if(o===chosen&&K.key===i){o.g.position.copy(bow);o.g.quaternion.copy(spin);o.g.scale.setScalar(size);continue;}
+          if(o===chosen&&K.key===i){o.g.position.copy(bow);o.g.quaternion.copy(spin);o.cross.rotation.z=0;o.g.scale.setScalar(size);continue;}
           const d=i<0?n/2:away(i),a0=K.sway*.6*(1-e)+angle(d),a1=(d/n)*1.7+K.sway*.4,a=mix(a0,a1,e),r=RING*size,tilt=mix(a0,a1*.45+K.sway,e);
           const near=mix(1.12,1,Math.min(1,Math.abs(d)));
           o.g.position.copy(mid).addScaledVector(right,Math.sin(a)*r).addScaledVector(up,-Math.cos(a)*r).addScaledVector(ahead,Math.min(6,Math.abs(d))*.007*size-.004*size*(i%2));
+          if(o.cross)o.cross.rotation.z=-tilt; // an x at every angle, never a plus
           turnZ.setFromAxisAngle(Z,tilt);o.g.quaternion.copy(cam).multiply(turnZ);
           qb.setFromAxisAngle(spare.set(0,1,0),o.spin*mix(Math.min(1,Math.abs(d)/2),2.2,e));o.g.quaternion.multiply(qb);
           o.g.scale.setScalar(size*mix(near/1.12,1,e));
@@ -270,13 +277,14 @@ Object.assign(PracticeGames,(()=>{
         K.show+=(K.showTo-K.show)*(1-Math.exp(-dt*5));
         // The key in front is the one that is held, unless one is on its way to the lock.
         if(K.state==='browse'&&K.e<.02&&!(press&&press.pull)){const i=((Math.round(K.pos)%n)+n)%n;if(i!==K.key){K.key=i;sound('keys',.35);describe();}}
+        for(const o of keys){const to=K.lock&&o.tried[K.lock.l.id]?1:0;if(o.mark===to)continue;o.mark+=(to-o.mark)*(1-Math.exp(-dt*9));if(Math.abs(to-o.mark)<.004)o.mark=to;o.cross.visible=o.mark>0;o.cross.scale.setScalar(Math.max(.001,o.mark));}
         if(K.lock)K.lock.barrel.rotation.z=-K.turn*TAU;
       }
       const tag=S.spot(V(),'',null,{kind:'tag',alone:true});tag.mark('off');
       function describe(){
         const k=keys[K.key];keyName=practiceKeysTell(k.k);
-        const tried=K.lock&&k.tried[K.lock.l.id];tag.say((tried?'Tried: ':'')+keyName);
-        const b=[...document.querySelectorAll('#practiceChoices button')].find(b=>b.dataset.id==='try');if(b)b.setAttribute('aria-label','Try this key: '+keyName);
+        const tried=K.lock&&k.tried[K.lock.l.id];tag.say(keyName);
+        const b=[...document.querySelectorAll('#practiceChoices button')].find(b=>b.dataset.id==='try');if(b)b.setAttribute('aria-label','Try this key: '+keyName+(tried?', tried already':''));
       }
       let keyName='';
       const step=d=>{if(K.state!=='browse'||busy)return;started();K.goal=Math.round(K.goal)+d;quiet=0;};
@@ -496,12 +504,20 @@ Object.assign(PracticeGames,(()=>{
       }
 
       // ---------- bonus: somebody cannot wait ----------
-      const clockBar=document.createElement('div');clockBar.className='practiceClock';clockBar.setAttribute('aria-hidden','true');clockBar.append(document.createElement('i'));
+      // A large clock beside the lock: the seconds, and a ring that empties.
+      const clockFace=document.createElement('div'),clockLeft=document.createElement('b'),clockWord=document.createElement('span');
+      clockFace.className='keysClock';clockFace.setAttribute('role','timer');clockFace.append(clockLeft,clockWord);
+      function showClock(){
+        const now=left||limit,n=Math.ceil(now-.002);
+        clockFace.style.setProperty('--left',(play.over?0:now/limit*100).toFixed(1)+'%');clockFace.classList.toggle('ending',!play.over&&now<=10);clockFace.classList.toggle('over',!!play.over);
+        if(clockLeft.textContent!==String(n)){clockLeft.textContent=n;if(left&&now<=10&&n>0)sound('tick');}
+        clockWord.textContent=n===1?'second':'seconds';
+      }
       function bonus(){
         W.house.visible=false;sunAt(HUT+3);ask('Bonus: somebody needs the toilet!','Quick, it is locked.');look(()=>({at:[-.2,1.25,HUT],dir:[0,.05,1],w:2.5,h:2.9}),3000);
         c.later(3300,()=>{W.nave.visible=false;look(lockLook(W.locks.toilet),1000);c.later(750,()=>{
-          limit=R.seconds;left=0;box.append(clockBar);clockBar.firstChild.style.transform='';atLock(W.locks.toilet,'Open the toilet, quickly!',()=>{
-            play.inTime=!play.over;play.seconds=Math.ceil(limit-left);limit=0;clockBar.remove();
+          limit=R.seconds;left=0;showClock();document.getElementById('practiceRoom').append(clockFace);atLock(W.locks.toilet,'Open the toilet before the time is up!',()=>{
+            play.inTime=!play.over;play.seconds=Math.ceil(limit-left);limit=0;clockFace.remove();
             look(()=>({at:[-.2,1.15,HUT],dir:[0,.05,1],w:2.4,h:2.8}),900);sound('creak');
             c.later(500,()=>turnTo(W.toilet,1.5,700,()=>{waiting.hop=false;waiting.root.position.y=0;ask('\u201CThank you, thank you!\u201D');box.dataset.tone='ok';
               waiting.go([[-.25,0,HUT+.35],[0,0,HUT-1.15]],()=>{turnTo(W.toilet,0,600,()=>{sound('bolt',.7);W.free.color.copy(S.tint('#d0352b'));done(4);c.later(1500,finish);});},2);}));
@@ -509,8 +525,9 @@ Object.assign(PracticeGames,(()=>{
       }
       function bonusClock(dt){
         if(!limit||!left||busy&&stage!=='key'||play.over||!(stage==='key'||stage==='turn'))return;
-        left=Math.max(.001,left-dt);clockBar.firstChild.style.transform='scaleX('+(left/limit).toFixed(3)+')';clockBar.classList.toggle('ending',left<limit*.3);
-        if(left<=.001){play.over=true;tell('Time is up, but they are still hopping. Carry on!','hint');}
+        left=Math.max(.001,left-dt);
+        if(left<=.001)play.over=true;
+        showClock();if(play.over){tell('Time is up, but they are still hopping. Carry on!','hint');}
       }
       function finish(){
         const r=practiceKeysResult(play),stars=practiceStars(r.correct,r.total),was=level,on=stars>1;if(on)level++;
@@ -601,7 +618,7 @@ Object.assign(PracticeGames,(()=>{
           if(stage==='key')tell('');else if(stage==='doors')doors();else if(stage==='remote'){task[1]=on?'Look for the same colour and sign on the motor of the gate.':'Which button is it?';tell('');}
           else if(!on){task[1]='';tell('');}
         },
-        stop(){ended=true;clockBar.remove();delete box.dataset.tone;},
+        stop(){ended=true;clockFace.remove();delete box.dataset.tone;},
         update(dt){
           clock+=dt;run(dt);if(ended)return;
           // Turned on its side, the phone shows the lock beside the bunch instead of above it.
