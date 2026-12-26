@@ -463,6 +463,8 @@ body.setupHud #decision, body.setupHud #dirArrow, body.setupHud #gameToast, body
 body.game #transport { position:relative; flex-wrap:nowrap; gap:8px; padding:4px 10px; }
 body.game #transport > button { min-height:36px; padding:4px 11px; font-size:13px; white-space:nowrap; }
 body.game #time { white-space:nowrap; }
+/* On a narrow phone the bar must not be wider than the screen: the page, and every mini-game, would grow with it. */
+@media (max-width:420px) { body.game #timeline { min-width:0; width:0; } body.game #transport { gap:5px; } }
 #paceToggle output { font-weight:700; }
 #paceToggle[aria-expanded="true"] { background:#e7d3a6; }
 #paceControls { position:absolute; right:8px; bottom:calc(100% + 6px); z-index:12; display:grid; gap:10px; width:min(290px,calc(100vw - 16px)); padding:14px; border:1px solid #c8baa2; border-radius:12px; background:#fffaf1; box-shadow:0 8px 24px #0005; }

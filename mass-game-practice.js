@@ -134,7 +134,8 @@ const PracticeRoom=(()=>{
   // ---------- levels ----------
   // PRACTICE_LEVELS has the settings of every level of a game, and PRACTICE_TURNS the Masses, books or tunes that a
   // game goes through as its levels go up. Every level is open from the start, and the best stars are kept per game.
-  const levelsOf=id=>PRACTICE_LEVELS[id]||[];
+  // `plain`: the choice in a game that has no levels, such as only decorating.
+  const levelsOf=id=>PracticeGames[id].plain&&chosenOptions[id]?.option===PracticeGames[id].plain?[]:PRACTICE_LEVELS[id]||[];
   const rulesOf=id=>levelsOf(id)[(levels[id]||1)-1]||{};
   function setLevel(id,level){
     if(level===(levels[id]||1))return;
@@ -151,8 +152,8 @@ const PracticeRoom=(()=>{
     return turns[((at+steps)%n+n)%n];
   }
   function levelNote(me,level,steps=level-me.level){
-    const rules=levelsOf(me.id)[level-1],option=turnOf(me,steps),values=questionsOf(me.game).find(q=>q.key==='option')?.values;
-    const parts=[option&&values?.find(([value])=>value===option)?.[1],rules.note,me.chosen.pace!=='assisted'&&rules.timed].filter(Boolean);
+    const rules=levelsOf(me.id)[level-1],option=turnOf(me,steps),pace=me.chosen[questionsOf(me.game).find(q=>q.pace)?.key],values=questionsOf(me.game).find(q=>q.key==='option')?.values;
+    const parts=[option&&values?.find(([value])=>value===option)?.[1],rules.note,pace!=='assisted'&&rules.timed].filter(Boolean);
     // One sentence, however many parts it has.
     return parts.map((part,i)=>i&&parts.length>1?part.charAt(0).toLowerCase()+part.slice(1):part).join(', ');
   }
@@ -345,7 +346,7 @@ const PracticeRoom=(()=>{
 
   // ---------- how to play, and the result ----------
   function carryOn(me,again=true){
-    closeSheet();byId('practiceRestart').hidden=false;me.paused=!!me.waiting;
+    closeSheet();byId('practiceRestart').hidden=false;showLevel(me);me.paused=!!me.waiting;
     if(again&&!me.waiting)me.play.back?.();
     (byId('practiceReady')?.firstChild||byId('practiceTask')).focus({preventScroll:true});
   }

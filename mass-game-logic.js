@@ -1743,11 +1743,11 @@ const PRACTICE_LEVELS={
   MG13:[{},{note:'From memory: nobody tells you what comes next',memory:true},{note:'From memory, and nothing has its name on it',memory:true,blind:true}],
   MG14:[{},{timed:'a little quicker',quick:1.04},{timed:'a little quicker',quick:1.08},{timed:'quicker',quick:1.12},{timed:'quicker',quick:1.16},{timed:'the quickest',quick:1.2}],
   MG15:[{},{note:'Ten days, with feasts you have not seen yet',count:10,more:true},{note:'Twelve days',count:12,more:true}],
-  MG16:[{},{note:'Only his words and movements to go by',quiet:true},{note:'Only his words and movements to go by',quiet:true,quick:1.2,timed:'he moves on sooner'}],
+  MG16:[{},{note:'Only his words and movements to go by',quiet:true,quick:1.1,timed:'he moves on a little sooner'},{note:'Only his words and movements to go by',quiet:true,quick:1.2,timed:'he moves on sooner'}],
   MG17:[{},{note:'More draughts',draughts:4,pace:1.1,zone:.88,timed:'a quicker walk'},{note:'Five draughts',draughts:5,pace:1.2,zone:.78,timed:'the quickest walk'}],
   MG18:[{},{note:'From memory: the places have no names',hints:false,blind:true},{note:'From memory, and the places do not even show',hints:false,blind:true,hidden:true}],
   MG19:[{},{note:'Eight signs, new ones first',count:8},{note:'Ten signs, with four to choose from',count:10,choices:4}],
-  MG20:[{},{note:'More signs from the Priest',signs:1,window:.8,timed:'and they are shorter'},{note:'Even more signs',signs:2,window:.65,timed:'and they are very short'}],
+  MG20:[{},{note:'More signs from the Priest',signs:1,window:.8,timed:'and they are shorter'},{note:'A sign at almost every moment',signs:2,window:.65,timed:'and they are very short'}],
   MG21:[{},{note:'From memory: no finger shows the way',hints:false},{note:'From memory, and every fold has to be exact',hints:false,strict:.6}],
   MG22:[{},{note:'Quicker, with new things on the road'},...Array.from({length:6},()=>({note:'Quicker again'}))],
   MG23:[{},{note:'New questions',seconds:20,timed:'20 seconds each'},{note:'New questions',seconds:12,timed:'12 seconds each'}],
@@ -2767,8 +2767,6 @@ function practiceRunResult(state){
   return {correct:state.next+(home?R.arrive:0),total:state.rows.length+R.arrive,
     details:kind?[{correct:false,text:kind==='low'?'Green means jump: swipe up a moment before you reach it':'Red means go round: swipe left or right in good time'}]:[]};
 }
-// Whoever reaches the church starts the next round quicker.
-const practiceRunLevel=state=>state.done&&!state.crash?Math.min(PRACTICE_RUN.levels,state.level+1):state.level;
 
 // ---------- MG07: Route rehearsal ----------
 // The training church on the simulator's floor plan: [left, top, right, bottom].
@@ -4707,7 +4705,7 @@ if(typeof module!=='undefined')Object.assign(module.exports,{PRACTICE_STORAGE_KE
   PRACTICE_BELL_TUNES,PRACTICE_BELL_DAYS,practiceBells,practiceBellsTick,practiceBellsPull,practiceBellsRelease,practiceBellsResult,practiceBellDays,
   PRACTICE_VEST_COLOURS,PRACTICE_VESTING,PRACTICE_COLOUR_DAYS,PRACTICE_COLOUR_MORE,practiceColourRound,practiceColourAnswer,
   PRACTICE_BELL_PRAYERS,practiceAltarBell,practiceAltarBellTick,practiceAltarBellAct,practiceAltarBellResult,
-  PRACTICE_RUN,practiceRun,practiceRunX,practiceRunAct,practiceRunHeight,practiceRunTick,practiceRunStage,practiceRunPace,practiceRunResult,practiceRunLevel,
+  PRACTICE_RUN,practiceRun,practiceRunX,practiceRunAct,practiceRunHeight,practiceRunTick,practiceRunStage,practiceRunPace,practiceRunResult,
   practiceCandleWalk,practiceCandleTick,practiceCandleTurn,practiceCandleResult,
   PRACTICE_FLOOR,PRACTICE_FLOOR_EXTRAS,PRACTICE_ERRANDS,practiceRouteRound,practiceRouteCheck,practiceRouteBest,practiceRouteResult,
   withoutSources,PRACTICE_DESK_CHANNELS,PRACTICE_DESK_MOMENTS,practiceDeskRound,practiceDeskAnswer,

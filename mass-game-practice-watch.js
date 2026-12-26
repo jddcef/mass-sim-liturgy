@@ -136,7 +136,7 @@ Object.assign(PracticeGames,(()=>{
     option:paceOption(),
     start(c){
       const S=c.S,V=S.V,still=c.option==='assisted';
-      let state=practiceWatch(c.option,c.seed,last),shown=-1,shownPart='',over=false,busy=false,since=9,gesture='',signAt=-1,signId='',strong=false,told='',humming=false,buzz=null,turning=false,near=true,bird=0,sayFor=0,call=null;
+      let state=practiceWatch(c.option,c.seed,last,c.rules),shown=-1,shownPart='',over=false,busy=false,since=9,gesture='',signAt=-1,signId='',strong=false,told='',humming=false,buzz=null,turning=false,near=true,bird=0,sayFor=0,call=null;
       // He looks along the church, to the right. The player's place is in front of the screen.
       const SPOTS={chair:-1.75,altar:-.22};
       PracticeStage.church(S,{wall:-3.3,crucifix:false});
@@ -215,7 +215,7 @@ Object.assign(PracticeGames,(()=>{
           shownPart=b.id;
         }
         c.progress(still?state.turn:state.index,still?state.turns.length:state.beats.length);
-        c.task(b.words,b.part+(still?'. Is he making a sign to you?':''));
+        c.task(b.words,b.part+'. '+(still?'Is he making a sign to you?':'Does he need you?'));
       }
       const hush=()=>{sayFor=0;c.say('');};
       const tell=(text,kind,time)=>{c.say(text,kind);sayFor=time;};
@@ -267,7 +267,7 @@ Object.assign(PracticeGames,(()=>{
           hush();state=practiceWatchAct(state,'resume');signId='';you.mark('off');
           if(state.done){end();return;}
           // The next moment begins once the view is back on him.
-          c.dock([]);const from=b.place;if(!near)close(1300);if(still)moment();else c.task(b.words,b.part);
+          c.dock([]);const from=b.place;if(!near)close(1300);if(still)moment();else c.task(b.words,b.part+'. Does he need you?');
           // On the way to the altar he arrives first.
           c.later(place()===from?1350:2700,()=>{busy=false;if(!turn&&!near)close(1);homeward();if(still)play();watchDock();});
         };
@@ -322,7 +322,7 @@ Object.assign(PracticeGames,(()=>{
         c.dock([{text:'Look back at the Priest',kind:'primary',icon:'eye',act:()=>{if(!busy&&state.away>0){state=practiceWatchAct(state,'back');lookBack();}}}],{columns:1});
       }
       function lookBack(){
-        const b=state.beats[state.index];hush();c.dock([]);close(700);c.task(b.words,b.part);turning=true;
+        const b=state.beats[state.index];hush();c.dock([]);close(700);c.task(b.words,b.part+'. Does he need you?');turning=true;
         // The button returns when he is in view again.
         c.later(750,()=>{turning=false;if(!over&&!busy&&state.phase==='watch'&&!state.away)watchDock();});
       }

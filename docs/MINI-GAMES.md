@@ -45,6 +45,14 @@ make a standalone mini-game Done.
 | MG24 | Parish charades | In progress | Party game for one phone on the forehead: the others explain or act a word, the holder guesses. Auto (easy words first, then slowly harder) or eight packs (about 230 cards, each with a hint for whoever explains), one to four teams, 60 or 90 seconds, tilt or buttons. Words seen today come last. More packs and languages remain future work. | [PR #52](https://github.com/jddcef/mass-sim-liturgy/pull/52); R410-R416 |
 | MG25 | Dress the altar servers | In progress | Four seeded servers in the sacristy: put on and straighten the alb, collar, sleeve, hem and long hair, and tie the cincture with a girth hitch in six steps. Check the group until everyone is ready. No timer. | R410-R415 |
 
+## Levels
+
+Every game except MG11 and MG24 has further levels (R439-R453). They are listed
+in `PRACTICE_LEVELS` in `mass-game-logic.js`. A new game should have some too:
+keep the first entry empty, say what is new in `note` (and in `timed`, if it is
+a quicker pace), and read the rest in the scene as `c.rules`. The question or
+instruction belongs in `c.task`, which stands right above the choices.
+
 ## Proposed practice-room design
 
 These are starting suggestions, not a committed implementation order:
