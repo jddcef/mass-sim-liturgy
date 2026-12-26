@@ -73,6 +73,7 @@ Classic scripts load in this order and share globals:
 | `mass-game-practice-trivia.js` | MG23 Did you know?: the quiz for one to six players, its clock and its candle stand. The questions are in `PRACTICE_TRIVIA` in `mass-game-logic.js`. |
 | `mass-game-practice-party.js`, `mass-game-practice-party.css` | MG24 Parish charades: pages, the big card turned to the long side of the phone, tilt (`deviceorientation`) and wake lock. Cards, tilt rules and score are in `mass-game-logic.js`. |
 | `mass-game-practice-clean.js` | Mini-game MG27 Candles and brass: the tools, the shavings, the groove of the saw, and brass whose shine is drawn from a mask of tarnish and polish. It uses `waxSkin` of `mass-game-practice-candles.js`; the wax and brass grids (`practiceTrim...`, `practiceBrass...`) are in `mass-game-logic.js`. |
+| `mass-game-practice-linen.js` | Mini-game MG28 Care for the altar linens: the washing corner, the places to pour out the first water, the iron, and a cloth that is laid out again from `practiceLinenPoint` whenever a fold moves. The linens, their folds, the iron and the stains (`PRACTICE_LINENS`, `practiceLinen...`, `practiceIron...`, `practiceStain...`) are in `mass-game-logic.js`. |
 | `mass-game-practice-dress.js` | Mini-game MG25 Dress the altar servers: the figures' own alb moved point by point (`warp`), the cincture from `practiceDressCord`, and locks of hair. |
 | `mass-game-ui.js` | Hover tips, search and index card, feedback dialog. |
 | `feedback-config.js` | `FEEDBACK_ENDPOINT` (empty means offline fallback). |
@@ -202,7 +203,7 @@ or rebuilding the celebration. Playback, answer time and pending game delays
 pause and the music stops; closing restores the prior setup visibility, camera,
 playback state and music.
 
-All twenty-six games are played on the whole screen, all but MG24 in 3D. On every screen size:
+All twenty-seven games are played on the whole screen, all but MG24 in 3D. On every screen size:
 
 - one instruction line at the top, and the choices as large buttons (54 px high, or
   44 px on a sideways phone) at the bottom or, on a sideways phone, at the right;
@@ -283,6 +284,9 @@ cincture, and everything waits for the alb.
 MG27 gives four points for each candle and each candlestick. A piece broken out of cold wax, a dent
 in wax that is too soft, a new drip from burning too long and a smear from a black cloth each
 cost one; the first is free. There is no timer, but warm wax slowly cools again.
+MG28 gives a point for each linen that is sorted right at the first try, two for the place of the
+first water, one for each linen without a scorch mark, and up to three for each folded linen: the
+side that is up, the order of the edges, and the size of the parts (one miss is free). No timer.
 MG09-MG12, MG14, MG16, MG17 and MG20 have Easy (default), Full speed and No timing modes;
 the pace does not cap stars. Games add no animation loops of their own and pause while a card is open.
 Finishing always counts as completion; performance

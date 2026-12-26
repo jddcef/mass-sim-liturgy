@@ -283,6 +283,11 @@ const GameAudio=(()=>{
   function shave(soft=1){if(enabled&&ensure())scuff(ctx.currentTime,.19,soft?800:1150,soft?.5:.4);}
   function sawing(){if(enabled&&ensure()){const now=ctx.currentTime;for(let i=0;i<4;i++)scuff(now+i*.036,.06,1250,.7);}}
   function rub(clean=0){if(enabled&&ensure())scuff(ctx.currentTime,.2,850+clean*350,.33);}
+  // The altar linens: a fold laid over, the iron on damp linen, hands in water and water poured out. All low and soft.
+  function linen(){if(enabled&&ensure()){const now=ctx.currentTime;scuff(now,.26,620,.42);scuff(now+.16,.18,460,.4);}}
+  function ironing(){if(enabled&&ensure())scuff(ctx.currentTime,.3,520,.34);}
+  function swish(){if(enabled&&ensure()){const now=ctx.currentTime;scuff(now,.34,760,.4);scuff(now+.14,.3,560,.34);}}
+  function pour(){if(enabled&&ensure()){const now=ctx.currentTime;for(let i=0;i<9;i++)scuff(now+i*.15,.3,620+90*(i%3),.36);}}
   // What sounds for as long as it burns: the roar of the blow torch, or the buzz of the electric arc.
   let burning=null;const burnerSound={};
   function burner(name){
@@ -344,7 +349,7 @@ const GameAudio=(()=>{
       setTimeout(()=>state.bus.disconnect(),(fade+3)*1000);
     }
   }
-  return {ensure,shave,sawing,rub,flick,scrape,match,snap,burner,towerBell,chime,prepareBells,organ,thud,gust,squeal,lightSwitch,pages,leaf,micHum,hop,step,splash,hoot,cloth,altarBell,sacristyBell,thurible,silence,unlock,correct,wrong,tick,startTrack,stopTrack,
+  return {ensure,linen,ironing,swish,pour,shave,sawing,rub,flick,scrape,match,snap,burner,towerBell,chime,prepareBells,organ,thud,gust,squeal,lightSwitch,pages,leaf,micHum,hop,step,splash,hoot,cloth,altarBell,sacristyBell,thurible,silence,unlock,correct,wrong,tick,startTrack,stopTrack,
     get trackPlaying(){return track?.name||null;},
     setEnabled(v){enabled=!!v;if(!enabled){stopTrack(.2);micHum(false);burner(null);}},get enabled(){return enabled;}};
 })();

@@ -1695,7 +1695,7 @@ const PRACTICE_GAMES=[
   ['MG18','Build the nativity scene'],['MG19','Decorate the Christmas tree'],
   ['MG20','Watch the Priest'],['MG21','Fold a palm cross'],
   ['MG22','Late for Mass!'],['MG23','Did you know?'],['MG24','Parish charades'],
-  ['MG25','Dress the altar servers'],['MG27','Candles and brass']
+  ['MG25','Dress the altar servers'],['MG27','Candles and brass'],['MG28','Care for the altar linens']
 ];
 const PRACTICE_GAME_META={
   MG01:{id:'MG01',category:'orientation',categoryLabel:'Church & Order',icon:'church',modeLabel:'Explore',tagline:'Fly around the church and find what you are asked for.'},
@@ -1723,7 +1723,8 @@ const PRACTICE_GAME_META={
   MG23:{id:'MG23',category:'together',categoryLabel:'With Friends',icon:'choices',modeLabel:'Quiz',tagline:'Play alone, or pass one phone round. Every answer teaches you something.'},
   MG24:{id:'MG24',category:'together',categoryLabel:'With Friends',icon:'person',modeLabel:'Party game',tagline:'Hold up the phone and guess the word that your friends explain or act.'},
   MG25:{id:'MG25',category:'preparation',categoryLabel:'Preparation & Care',icon:'vestment',modeLabel:'Dress up',tagline:'Tie the cincture, straighten the albs and check the whole group.'},
-  MG27:{id:'MG27',category:'preparation',categoryLabel:'Preparation & Care',icon:'candle',modeLabel:'Trim & polish',tagline:'Trim the old wax, then rub the candlestick until you see the window in it.'}
+  MG27:{id:'MG27',category:'preparation',categoryLabel:'Preparation & Care',icon:'candle',modeLabel:'Trim & polish',tagline:'Trim the old wax, then rub the candlestick until you see the window in it.'},
+  MG28:{id:'MG28',category:'preparation',categoryLabel:'Preparation & Care',icon:'vestment',modeLabel:'Wash, iron & fold',tagline:'Rinse, wash, iron and fold the corporal, the purificator and the finger towel.'}
 };
 // ---------- levels ----------
 // One settings object for each level of a game; the first is the game as it opens. `note` says what is new, `timed`
@@ -1756,7 +1757,11 @@ const PRACTICE_LEVELS={
   MG23:[{},{note:'New questions',seconds:20,timed:'20 seconds each'},{note:'New questions',seconds:12,timed:'12 seconds each'}],
   MG25:[{},{note:'No hints, and nobody is ready yet',hints:false,busy:true},{note:'No hints, and five servers to dress',hints:false,busy:true,servers:5}],
   MG27:[{},{note:'The little saw, for a thick rim of wax',candle:'altar',stick:'knop',saw:true,drips:7},{note:'A pair of candlesticks, and more old wax',candle:'altar',stick:'tall',saw:true,drips:9,units:2,soil:1.3},
-    {note:'The Easter Candle and its tall stand, without hints',candle:'easter',stick:'easter',saw:true,drips:11,soil:1.6,hints:false}]
+    {note:'The Easter Candle and its tall stand, without hints',candle:'easter',stick:'easter',saw:true,drips:11,soil:1.6,hints:false}],
+  // `linens` in the order of the work; `pour`: where the first water could go; `spilled`: the Precious Blood on the altar cloth.
+  MG28:[{},{note:'A church without a sacrarium, and the pall',linens:['corporal','purificator','towel','pall'],pour:['garden','sink','drain']},
+    {note:'The altar cloth, with a stain',linens:['altar','corporal','purificator'],spilled:true},
+    {note:'From memory: every fold without hints',linens:['purificator','corporal','towel','altar'],hints:false,strict:true}]
 };
 // What a game asks about first (which Mass, whose book, which tune) changes by itself from level to level.
 const PRACTICE_TURNS={
@@ -4055,6 +4060,123 @@ function practiceCareResult(candles,sticks){
   const lost=Math.max(0,Object.values(slips).reduce((a,b)=>a+b,0)-1);
   return {correct:Math.max(0,total-lost),total,details:[],slips};
 }
+// MG28: washing, ironing and folding the altar linens.
+// What the Church says and what is only custom are kept apart: `ref` names the document, and `custom` marks what a parish
+// may do in another way. Sizes are those of real linens, two units to the metre.
+//   rinse  whether it is rinsed by hand first; `up` the side that is up when the folding begins (null: either)
+//   folds  the edges that may be folded next, step by step; each edge goes over once
+//   half   the last fold meets the other end instead of going two thirds of the way
+const LINEN_CARE='USCCB, The Care and Cleansing of Altar Linens',LINEN_WASH='Redemptionis Sacramentum 120';
+const PRACTICE_LINENS={
+  corporal:{name:'corporal',w:.9,h:.9,cross:'front',rinse:true,up:true,folds:[['bottom'],['top'],['left','right'],['left','right']],
+    use:'It lay under the Host and the chalice.',sort:'The corporal lay under the Body and Blood of Christ. If you see a crumb of a host on it, tell the Priest first.',
+    iron:'Flat and smooth, so that no crumb can hide in it.',side:'The cross side must be up. It lay under the Host, so it is folded to the inside.',
+    order:'First the edge near you, then the far edge, then the two sides. Then it opens on the altar like a book.',
+    folded:'Nine squares, with the cross side inside. So the folds hold any small crumbs of the Host.',ref:LINEN_CARE},
+  purificator:{name:'purificator',w:.86,h:.6,cross:'middle',rinse:true,up:false,folds:[['bottom','top'],['bottom','top'],['left','right'],['left','right']],turn:true,
+    use:'It wiped the chalice.',sort:'The purificator wiped the chalice, so it is wet with the Precious Blood.',
+    iron:'No starch here: it has to soak up well.',side:'The cross side must be down, so that the cross is on the outside at the end.',
+    order:'First the two long edges, so that you have a long strip. Then the two ends.',
+    folded:'In three, and in three again, with the cross on top.',ref:LINEN_CARE},
+  towel:{name:'finger towel',w:.7,h:.5,cross:'',rinse:false,up:null,folds:[['bottom','top'],['bottom','top'],['left','right']],half:true,
+    use:'The Priest dried his hands on it.',sort:'The finger towel only dried the Priest\u2019s hands. It goes straight to the wash.',
+    iron:'It has no cross. So you can tell it from the purificator.',side:'',
+    order:'First the two long edges, so that you have a long strip. Then one end over to the other.',
+    folded:'In three, and then in half. So it does not look like a purificator.',ref:''},
+  pall:{name:'cover of the pall',w:.42,h:.42,cross:'large',rinse:true,up:null,folds:[],
+    use:'It covered the chalice.',sort:'The pall covered the chalice. Take the linen cover off its stiff board first.',
+    iron:'Only the linen cover, without the board.',
+    store:{ask:'The cover is smooth. What now?',right:'board',options:[['board','Slip it back on its board'],['fold','Fold it in three']],why:'The cover of the pall stays flat. It goes back on its stiff board.'},ref:LINEN_CARE},
+  altar:{name:'altar cloth',w:1.7,h:.62,cross:'five',rinse:false,up:null,folds:[],
+    use:'It lay on the altar, and nothing was spilled on it.',sort:'An altar cloth goes straight to the wash, unless the Precious Blood was spilled on it.',
+    spilled:'The Precious Blood was spilled on this altar cloth, so it is rinsed by hand first.',
+    iron:'Only a part of it fits on the table.',
+    store:{ask:'How do you keep it without creases?',right:'roll',options:[['roll','Roll it on a tube'],['fold','Fold it up small']],why:'On a tube it gets no creases. Many sacristies do this; others hang it up.'},ref:LINEN_CARE}
+};
+const PRACTICE_LINEN_POUR={
+  sacrarium:{name:'Sacrarium',right:true,why:'Yes. The sacrarium drains straight into the earth.'},
+  garden:{name:'Earth in the garden',right:true,why:'Yes. Without a sacrarium, pour it on the earth where nobody walks.'},
+  sink:{name:'Ordinary sink',why:'Not there. That water goes into the sewer.'},
+  drain:{name:'Drain in the yard',why:'Not there. That drain goes into the sewer.'}
+};
+const linenRinse=(kind,spilled)=>kind==='altar'?!!spilled:PRACTICE_LINENS[kind].rinse;
+
+// ---------- the cloth and its folds ----------
+// The cloth lies round the middle of the table: x to the right, y away from the player. Every fold takes all that lies
+// beyond a line and rolls it over the rest, first in a wide loop and in the end flat. `off` is how far the edge has gone.
+const LINEN_GAP=.0024,LINEN_FLAT=LINEN_GAP*Math.PI/2;
+function practiceLinen(kind){
+  const l=PRACTICE_LINENS[kind];if(!l)throw new RangeError('Unsupported linen');
+  return {kind,w:l.w,h:l.h,up:false,folds:[],used:[],box:{left:-l.w/2,right:l.w/2,bottom:-l.h/2,top:l.h/2},high:0};
+}
+const practiceLinenNext=s=>(PRACTICE_LINENS[s.kind].folds[s.used.length]||[]).filter(side=>!s.used.includes(side));
+const practiceLinenSideOk=s=>PRACTICE_LINENS[s.kind].up===null||PRACTICE_LINENS[s.kind].up===s.up;
+// How far an edge has to go: two thirds of the cloth, or the whole way for a fold in half.
+function practiceLinenWay(s,side){
+  const l=PRACTICE_LINENS[s.kind],flat=side==='left'||side==='right';
+  return l.half&&flat?s.box.right-s.box.left:(flat?s.w:s.h)*2/3;
+}
+function practiceLinenFold(s,side,off,loft=0){
+  const flat=side==='left'||side==='right',sign=side==='right'||side==='top'?1:-1;
+  const bend=Math.max(LINEN_FLAT,Math.min(loft,off*.8)),beyond=(Math.max(0,off)+bend)/2;
+  return {side,axis:flat?0:1,sign,at:s.box[side]-sign*beyond,bend,high:s.high};
+}
+function practiceLinenAdd(s,side){
+  const f=practiceLinenFold(s,side,practiceLinenWay(s,side));
+  s.folds.push(f);s.used.push(side);s.box[side]=f.at;s.high=s.high*2+LINEN_GAP;return f;
+}
+// 'ok', 'short' or 'far', for an edge that is let go; `strict` makes the target smaller.
+function practiceLinenPlace(s,side,off,strict=false){
+  const way=practiceLinenWay(s,side),room=(side==='left'||side==='right'?s.w:s.h)*(strict?.07:.13);
+  return Math.abs(off-way)<=room?'ok':off<way?'short':'far';
+}
+// Where a point of the flat cloth is after the folds: [x, y, height].
+function practiceLinenPoint(folds,x,y,z=0){
+  const p=[x,y];
+  for(const f of folds){
+    const d=f.sign*(p[f.axis]-f.at);if(d<=0)continue;
+    const a=Math.min(d,f.bend)/f.bend*Math.PI,r=f.bend/Math.PI,rel=z-f.high,sin=d>=f.bend?0:Math.sin(a),cos=d>=f.bend?-1:Math.cos(a);
+    p[f.axis]=f.at+f.sign*(r*sin-Math.max(0,d-f.bend)-rel*sin);z=f.high+r*(1-cos)+rel*cos;
+  }
+  return [p[0],p[1],z];
+}
+// The altar cloth on its tube: `k` from 0 to 1 is how much of it is rolled up, from the right.
+const LINEN_TUBE=.075;
+function practiceLinenRoll(s,k,x,y){
+  const from=s.w/2-k*s.w,d=x-from;if(d<=0)return [x,y,0];
+  const r=LINEN_TUBE+(s.w-d)*.006,a=d/LINEN_TUBE;return [from+r*Math.sin(a),y,LINEN_TUBE-r*Math.cos(a)+s.w*.006];
+}
+
+// ---------- the iron and the soap ----------
+function practiceIron(kind,seed){
+  const l=PRACTICE_LINENS[kind],random=seededRandom(seed+'|iron|'+kind),columns=24,rows=Math.max(10,Math.round(24*l.h/l.w));
+  return {w:l.w,h:l.h,columns,rows,r:Float32Array.from({length:columns*rows},()=>.75+random()*.25),still:0,warned:false,scorch:[],done:false};
+}
+// One small movement of the hot iron, or none. Resting on one spot first warns and then leaves a brown mark.
+function practiceIronStroke(s,{x,y,move,seconds}){
+  const out={taken:0,event:''};if(s.done)return out;
+  const on=Math.abs(x)<s.w/2+.02&&Math.abs(y)<s.h/2+.02;
+  if(!on||move>seconds*.05){s.still=0;s.warned=false;}else s.still+=seconds;
+  if(s.still>1&&!s.warned){s.warned=true;out.event='warn';}
+  if(s.still>2.4){s.still=0;s.warned=false;s.scorch.push([x,y]);out.event='scorch';}
+  if(!(move>0))return out;
+  for(let i=0;i<s.rows;i++)for(let j=0;j<s.columns;j++){
+    const dx=((j+.5)/s.columns-.5)*s.w-x,dy=((i+.5)/s.rows-.5)*s.h-y,near=1-(dx/.1)**2-(dy/.125)**2;
+    if(near<=0)continue;
+    const k=i*s.columns+j,take=Math.min(s.r[k],move*13*Math.min(1,near*2));s.r[k]-=take;out.taken+=take;
+  }
+  return out;
+}
+function practiceIronLeft(s){let sum=0,spots=0;for(const v of s.r){sum+=v;if(v>.3)spots++;}const n=s.r.length;return {smooth:1-Math.min(1,sum/n/.875),clean:sum/n<.06&&spots<n*.03};}
+function practiceStains(kind,seed){
+  const l=PRACTICE_LINENS[kind],random=seededRandom(seed+'|stain|'+kind),n=kind==='altar'?3:4;
+  return Array.from({length:n},(_,i)=>({x:((i+.5)/n-.5)*l.w*.72+(random()-.5)*.05,y:(random()-.5)*l.h*.55,r:.045+random()*.03,left:1,lipstick:kind==='purificator'&&i===n-1}));
+}
+function practiceStainRub(stains,x,y,move){
+  let taken=0;
+  for(const s of stains){const near=1-Math.hypot(s.x-x,s.y-y)/(s.r+.09);if(near<=0)continue;const take=Math.min(s.left,move*2.6*Math.min(1,near*2));s.left-=take;taken+=take;}
+  return taken;
+}
 function practiceStars(correct,total){
   const percent=total>0?correct/total*100:0;
   return percent>=THREE_STAR_PERCENT?3:percent>=TWO_STAR_PERCENT?2:1;
@@ -5062,7 +5184,7 @@ if(typeof module!=='undefined')Object.assign(module.exports,{PRACTICE_STORAGE_KE
   PRACTICE_VEST_COLOURS,PRACTICE_VESTING,PRACTICE_COLOUR_DAYS,PRACTICE_COLOUR_MORE,practiceColourRound,practiceColourAnswer,
   PRACTICE_BELL_PRAYERS,practiceAltarBell,practiceAltarBellTick,practiceAltarBellAct,practiceAltarBellResult,
   PRACTICE_RUN,practiceRun,practiceRunX,practiceRunAct,practiceRunHeight,practiceRunTick,practiceRunStage,practiceRunPace,practiceRunResult,
-  LIGHTERS,LAMP_FLAME,CANDLE_SETS,practiceLighting,practiceTakeLighter,practiceStrike,practiceTrimWick,practiceWick,practiceLightingTick,practiceLightingResult,practiceWax,practiceWaxHeat,practiceWaxFlow,TRIM_CANDLES,BRASS_STICKS,practiceTrim,practiceTrimTick,practiceTrimLight,practiceTrimCut,practiceTrimLeft,practiceTrimFinish,practiceBrass,practiceBrassRub,practiceBrassTurnCloth,practiceBrassLeft,practiceBrassFinish,practiceCareResult,waxLine,waxLeft,waxBuried,
+  LIGHTERS,LAMP_FLAME,CANDLE_SETS,practiceLighting,practiceTakeLighter,practiceStrike,practiceTrimWick,practiceWick,practiceLightingTick,practiceLightingResult,practiceWax,practiceWaxHeat,practiceWaxFlow,TRIM_CANDLES,BRASS_STICKS,practiceTrim,practiceTrimTick,practiceTrimLight,practiceTrimCut,practiceTrimLeft,practiceTrimFinish,practiceBrass,practiceBrassRub,practiceBrassTurnCloth,practiceBrassLeft,practiceBrassFinish,practiceCareResult,PRACTICE_LINENS,PRACTICE_LINEN_POUR,LINEN_WASH,LINEN_CARE,linenRinse,practiceLinen,practiceLinenNext,practiceLinenSideOk,practiceLinenWay,practiceLinenFold,practiceLinenAdd,practiceLinenPlace,practiceLinenPoint,practiceLinenRoll,practiceIron,practiceIronStroke,practiceIronLeft,practiceStains,practiceStainRub,waxLine,waxLeft,waxBuried,
   practiceCandleWalk,practiceCandleTick,practiceCandleTurn,practiceCandleResult,
   PRACTICE_FLOOR,PRACTICE_FLOOR_EXTRAS,PRACTICE_ERRANDS,practiceRouteRound,practiceRouteCheck,practiceRouteBest,practiceRouteResult,
   withoutSources,PRACTICE_DESK_CHANNELS,PRACTICE_DESK_MOMENTS,practiceDeskRound,practiceDeskAnswer,

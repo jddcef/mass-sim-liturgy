@@ -83,7 +83,7 @@ universal requirements.
 ### Practice room
 
 Choose **Mini-games** at the top of setup (in every menu layout), or directly
-in the simulator header, for twenty-six optional games, nearly all in 3D. Each one fills the whole
+in the simulator header, for twenty-seven optional games, nearly all in 3D. Each one fills the whole
 screen: one line at the top says what to do, and large buttons sit under your
 thumbs at the bottom (or on the right when a phone is held sideways). A game
 that has nothing to ask opens at once; the others first ask for their choices. A game
@@ -166,6 +166,11 @@ the light bulb switches **Hints** on and off in the games that have them.
   little saw. Cold wax breaks when you hurry; light the candle for a while and the wax gets
   soft, but too long and it drips again. Then rub the candlestick with polish and with a cloth
   until you see the window in it, and turn the cloth over when it is black. Four levels.
+- **Care for the altar linens** (MG28): a training in washing, ironing and folding. Sort the
+  linens, rinse by hand what touched the Sacred Species and pour that water into the
+  sacrarium or on the earth, wash out the stains, iron every cloth without scorching it, and
+  fold the corporal, the purificator and the finger towel by pulling their edges over. Later
+  levels add a church without a sacrarium, the pall, the altar cloth, and folding from memory.
 
 **Side quests:** one of these games may also be offered in the main game, just before Mass and just
 after it, to suit your role. The altar server can also watch for the Priest's signs during the

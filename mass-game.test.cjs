@@ -953,6 +953,69 @@ const G=name=>run(name);
   for(const line of last)for(const p of line)if(Math.abs(p[1]-1.02)<.02)assert.ok(Math.hypot(p[0],p[2])>waist);
 }
 
+// MG28: the altar linens
+{
+  const linens=G('PRACTICE_LINENS'),make=G('practiceLinen'),next=G('practiceLinenNext'),sideOk=G('practiceLinenSideOk'),way=G('practiceLinenWay'),fold=G('practiceLinenFold'),add=G('practiceLinenAdd'),place=G('practiceLinenPlace'),at=G('practiceLinenPoint'),roll=G('practiceLinenRoll'),rinse=G('linenRinse'),pour=G('PRACTICE_LINEN_POUR');
+  const iron=G('practiceIron'),stroke=G('practiceIronStroke'),smooth=G('practiceIronLeft'),stains=G('practiceStains'),rub=G('practiceStainRub'),levels=G('PRACTICE_LEVELS').MG28,dt=1/60;
+  assert.throws(()=>make('wrong'),/Unsupported/);
+  // What touched the Sacred Species is rinsed first; the finger towel is not, and the altar cloth only after a spill.
+  same(Object.keys(linens).filter(k=>rinse(k,false)),['corporal','purificator','pall']);assert.ok(rinse('altar',true));
+  same(Object.keys(pour).filter(k=>pour[k].right),['sacrarium','garden']);
+  for(const l of levels){
+    for(const k of l.linens||[])assert.ok(linens[k]);
+    const to=l.pour||['sacrarium','sink'];assert.equal(to.filter(k=>pour[k].right).length,1);
+    // Every level has a stain to wash out and something to rinse.
+    assert.ok((l.linens||['purificator']).some(k=>k==='purificator'||k==='altar'&&l.spilled));
+  }
+  const all=(kind,choose)=>{const s=make(kind);s.up=linens[kind].up===true;while(next(s).length){const list=next(s);add(s,choose(list));}return s;};
+  for(const choose of [l=>l[0],l=>l[l.length-1]]){
+    for(const kind of ['corporal','purificator','towel']){
+      const s=all(kind,choose),l=linens[kind],b=s.box,wide=l.half?2:3;
+      assert.ok(Math.abs(b.right-b.left-l.w/wide)<.012&&Math.abs(b.top-b.bottom-l.h/3)<.012,kind+' has the right size');
+      // Every point lies inside the folded cloth and above the table, and no two layers are in one place.
+      const layers=new Set();
+      for(let i=0;i<=30;i++)for(let j=0;j<=30;j++){
+        const p=at(s.folds,(j/30-.5)*l.w,(i/30-.5)*l.h);
+        assert.ok(p.every(Number.isFinite)&&p[0]>b.left-.02&&p[0]<b.right+.02&&p[1]>b.bottom-.02&&p[1]<b.top+.02&&p[2]>-1e-6&&p[2]<.06,kind+' '+p);
+      }
+      for(let i=0;i<3;i++)for(let j=0;j<wide;j++)layers.add(at(s.folds,((j+.5)/wide-.5)*l.w,((i+.5)/3-.5)*l.h)[2].toFixed(4));
+      assert.equal(layers.size,3*wide,kind+' has '+3*wide+' layers');
+    }
+    // The corporal keeps its cross inside: its cross side is up, and the cross is covered. The hem and the corners of all are inside.
+    const c=all('corporal',choose),cross=at(c.folds,0,-.36*.9)[2],tops=[];for(let i=0;i<3;i++)for(let j=0;j<3;j++)tops.push(at(c.folds,(j-1)*.3,(i-1)*.3)[2]);
+    assert.ok(cross<Math.max(...tops)-1e-6);
+    // The purificator lies with its cross side down, so the cross is at the very bottom, and on top once it is turned over.
+    const p=all('purificator',choose);assert.equal(at(p.folds,0,0)[2],0);
+  }
+  // A corporal is folded near edge, far edge, sides; the others start with their long edges.
+  const c=make('corporal');assert.ok(!sideOk(c),'it is ironed face down, so it has to be turned over');c.up=true;assert.ok(sideOk(c));
+  same(next(c),['bottom']);add(c,'bottom');same(next(c),['top']);add(c,'top');same(next(c),['left','right']);add(c,'right');same(next(c),['left']);
+  const t=make('towel');assert.ok(sideOk(t));same(next(t),['bottom','top']);assert.ok(sideOk(make('purificator')));
+  // An edge that is pulled follows the finger without a jump, and has to be let go near the right place.
+  for(const side of ['bottom','top','left','right']){
+    const s=make('purificator'),flat=side==='left'||side==='right',sign=side==='right'||side==='top'?1:-1,edge=sign*(flat?s.w:s.h)/2;let was=null;
+    for(let off=0;off<=way(s,side)+.05;off+=.002){
+      const q=at([fold(s,side,off,.15)],flat?edge:0,flat?0:edge);if(was)assert.ok(Math.hypot(q[0]-was[0],q[1]-was[1],q[2]-was[2])<.012,side+' '+off);was=q;
+      assert.ok(Math.abs(q[flat?0:1]-(edge-sign*off))<.06);
+    }
+    const go=way(s,side);assert.equal(place(s,side,go),'ok');assert.equal(place(s,side,go*.7),'short');assert.equal(place(s,side,go*1.3),'far');
+    assert.equal(place(s,side,go*.86),'ok');assert.equal(place(s,side,go*.86,true),'short');
+  }
+  const a=make('altar');for(let k=0;k<=1;k+=.1)for(let x=-.85;x<=.85;x+=.05){const q=roll(a,k*.93,x,.1);assert.ok(q.every(Number.isFinite)&&q[2]>=-.02&&q[2]<.2);}
+  // The iron: a calm player gets every linen smooth without a mark; an iron that rests warns first and then burns.
+  for(const kind of Object.keys(linens)){
+    const s=iron(kind,7),l=linens[kind],rows=Math.ceil(l.h/.16);let time=0;
+    for(let pass=0;pass<4&&!smooth(s).clean;pass++)for(let r=0;r<rows;r++)for(let x=-l.w/2;x<=l.w/2;x+=.9*dt){assert.equal(stroke(s,{x,y:((r+.5)/rows-.5)*l.h,move:.9*dt,seconds:dt}).event,'');time+=dt;}
+    assert.ok(smooth(s).clean&&time<16&&!s.scorch.length,kind+' '+time);
+  }
+  const hot=iron('towel',1),events=[];for(let i=0;i<215;i++){const e=stroke(hot,{x:0,y:0,move:0,seconds:dt}).event;if(e)events.push(e);}same(events,['warn','scorch','warn']);
+  const off=iron('towel',1);for(let i=0;i<400;i++)assert.equal(stroke(off,{x:2,y:0,move:0,seconds:dt}).event,'','beside the linen it may rest');
+  for(const kind of ['purificator','altar']){
+    const list=stains(kind,3),l=linens[kind];assert.ok(list.every(q=>Math.abs(q.x)<l.w/2&&Math.abs(q.y)<l.h/2));
+    for(let n=0;n<400&&list.some(q=>q.left>.06);n++){const q=list.find(q=>q.left>.06);rub(list,q.x,q.y,.02);}assert.ok(list.every(q=>q.left<=.06));
+  }
+}
+
 // MG27: trimming candles and polishing brass
 {
   const make=G('practiceTrim'),tick=G('practiceTrimTick'),light=G('practiceTrimLight'),cut=G('practiceTrimCut'),left=G('practiceTrimLeft'),finish=G('practiceTrimFinish');
@@ -1020,7 +1083,7 @@ const G=name=>run(name);
 // MG04, MG05, MG08, MG13 and expanded practice metadata
 {
   const games=G('PRACTICE_GAMES'),meta=G('PRACTICE_GAME_META'),icons=G('GameIcons').PATHS;
-  same(games.map(g=>g[0]),['MG01','MG02','MG03','MG04','MG05','MG06','MG07','MG08','MG09','MG10','MG11','MG12','MG13','MG14','MG15','MG16','MG17','MG18','MG19','MG20','MG21','MG22','MG23','MG24','MG25','MG27']);
+  same(games.map(g=>g[0]),['MG01','MG02','MG03','MG04','MG05','MG06','MG07','MG08','MG09','MG10','MG11','MG12','MG13','MG14','MG15','MG16','MG17','MG18','MG19','MG20','MG21','MG22','MG23','MG24','MG25','MG27','MG28']);
   for(const [id] of games){
     assert.ok(meta[id]&&meta[id].tagline&&meta[id].modeLabel&&!meta[id].duration&&icons[meta[id].icon],id+' metadata and icon exist');
   }
