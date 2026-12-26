@@ -212,6 +212,10 @@ All twenty-seven games are played on the whole screen, all but MG24 in 3D. On ev
 - no instructions before play: a card opens first only to ask what shapes the round,
   a game with a clock waits for the first tap, and how to play (at most three steps)
   is behind **?**, which pauses the game;
+- every game in `PRACTICE_GAMES` has a link, `mass-game.html#mg21-fold-a-palm-cross`, that opens
+  it on a first visit too. Only the number is read, so a link survives a new name; an unknown
+  number opens the list of games. The share buttons and the address bar (while a game is
+  open, except in a side quest) give this link; closing leads to the ordinary start menu;
 - each scene has named, focusable labels, so touch, mouse, keyboard and screen
   readers all use the same places. A button that is held can also be held with
   Space or Enter, and a screen reader's click switches it on and off. Opening the

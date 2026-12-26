@@ -1164,6 +1164,18 @@ by itself.
 | R497 | Must every last crumb go? | No. When nearly all is clean, the rest goes by itself. Hints say which side still needs work. | Looking for the last speck | Developer |
 | R498 | Does the game say what may be polished? | The card behind "?" says that lacquered brass is washed with warm water and soap instead, and to ask the sacristan first. | Nothing; rules for sacred vessels, for which there is no source yet | [Church Supplies](https://churchsupplies.com/blogs/how-to/cleaning-and-caring-for-candle-shells) |
 
+## Round 110: A link for every mini-game
+
+The user wants to share links to a specific mini-game.
+
+| # | Question | Choice | Alternatives considered | Source |
+|---|---|---|---|---|
+| R510 | What does a link look like? | The address of the game with `#`, the number and the name: `mass-game.html#mg21-fold-a-palm-cross`. Only the number is read. | The number alone, which says nothing to whoever receives it; the name alone, which breaks when a game is renamed; a page for each game, which has to be made for every new one | Developer |
+| R511 | Where is a game shared from? | A share button on its card in the list, on the ? card and on the result card. | One more button in the bar during play, where a phone has no room left | Developer |
+| R512 | What does the button do? | A device used by touch opens its own list of apps. A computer copies the link and says so. If neither is allowed, the link is shown to copy by hand. | Always copy; buttons for single messaging services | Developer |
+| R513 | What does the receiver see? | The game itself, on a first visit too. "Games" leads to all mini-games and the cross to the start menu. A number that this version does not know opens the list of games. | A welcome page first | User (no cover screens) |
+| R514 | Which address is shared? | Always the published game, also from a copy opened as a file. While a game is open its link stands in the address bar as well, except in a side quest, which belongs to the Mass. | The address of the page as it is, which is useless for a local file | Developer |
+
 ## Round 120: Care for the altar linens
 
 | # | Question | Choice | Alternatives considered | Source |

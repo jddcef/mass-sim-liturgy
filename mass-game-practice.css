@@ -180,6 +180,16 @@
 .practiceHubDesc { font-size:.82rem; line-height:1.32; color:#55452f; flex:1; }
 .practiceHubFoot { display:flex; justify-content:space-between; align-items:center; font-size:.78rem; color:#6d5a3b; }
 .practiceNew { font-weight:800; color:#1e569c; }
+/* Sharing a link to one game: a round button on its card in the list, a line on the other cards. */
+.practiceHubItem { position:relative; display:grid; }
+#practiceRoom .practiceShare { display:flex; align-items:center; justify-content:center; gap:8px; min-width:44px; min-height:44px; border-radius:22px; border:1px solid #a1824e; background:#fffaf0; color:#1e569c; font-weight:700; }
+#practiceRoom .practiceHubItem .practiceShare { position:absolute; top:7px; right:7px; min-width:36px; min-height:36px; padding:0; background:#fffaf0e6; box-shadow:0 1px 5px #0004; }
+.practiceHubItem .practiceShare::after { content:''; position:absolute; inset:-6px; }
+#practiceSheet.card .practiceShare { margin:12px auto 0; padding:0 18px; }
+.practiceShare svg { flex:none; fill:none; stroke:currentColor; stroke-width:2; }
+#practiceShared { position:absolute; left:50%; bottom:max(20px,env(safe-area-inset-bottom)); z-index:9; transform:translateX(-50%); display:grid; gap:8px; justify-items:center; width:max-content; max-width:calc(100% - 24px); box-sizing:border-box; padding:12px 18px; border-radius:14px; background:#1d2a3d; color:#fff; font-weight:700; text-align:center; box-shadow:0 4px 18px #0007; }
+#practiceShared input { width:min(420px,calc(100vw - 70px)); box-sizing:border-box; padding:10px; border:0; border-radius:8px; font:inherit; font-size:16px; user-select:text; -webkit-user-select:text; }
+#practiceShared button { min-height:44px; padding:0 20px; border:1px solid #fff; border-radius:12px; background:none; }
 .practiceStars { color:#d49117; letter-spacing:1px; font-size:1rem; line-height:1; }
 .practiceStars .empty { color:#cfc0a2; }
 .practiceStars.large { display:block; text-align:center; font-size:3rem; letter-spacing:6px; }

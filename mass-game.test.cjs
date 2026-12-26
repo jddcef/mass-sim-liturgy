@@ -3686,3 +3686,20 @@ console.log('mass-game tests passed');
   assert.equal(seenNeeds.size,3);assert.equal(seenParts.size,6);
   assert.equal(G('sideWatchFits')('S',base,'guided'),true);assert.equal(G('sideWatchFits')('T',base,'guided'),false);
 }
+
+// Links that open one mini-game
+{
+  const games=G('PRACTICE_GAMES'),link=G('practiceLink'),opens=G('practiceLinkGame'),names=new Set();
+  for(const [id] of games){
+    const url=link(id),name=url.split('#')[1];names.add(name);
+    assert.match(url,/^https:\/\/jddcef\.github\.io\/mass-sim-liturgy\/mass-game\.html#mg\d+(-[a-z0-9]+)+$/,'letters, digits and hyphens survive every messaging app');
+    assert.equal(opens('#'+name),id);
+  }
+  assert.equal(names.size,games.length);
+  assert.equal(link('MG21').split('#')[1],'mg21-fold-a-palm-cross');
+  assert.equal(opens('#mg21-an-earlier-name'),'MG21','a link outlives the name of its game');
+  assert.equal(opens('#MG21'),'MG21');
+  assert.equal(opens('#mg999-gone'),'','an unknown game leads to the list');
+  for(const other of ['','#','#mg','#mg21x','#altar','#x-mg21',undefined])assert.equal(opens(other),null,String(other));
+  assert.throws(()=>link('MG999'),/Unknown/);
+}

@@ -57,11 +57,52 @@ const PracticeRoom=(()=>{
     layoutDirty=true;
   }
 
+  // ---------- links to one game ----------
+  const SHARE_ICON='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8.6 10.700l6.800-3.900 M8.600 13.300l6.800 3.900"/><circle cx="6" cy="12" r="2.900"/><circle cx="18" cy="5.500" r="2.900"/><circle cx="18" cy="18.500" r="2.900"/></svg>';
+  function shareButton(id,text=''){
+    const b=button('',()=>share(id),'practiceShare');b.innerHTML=SHARE_ICON;
+    if(text)b.append(node('span',text));else b.setAttribute('aria-label','Share '+titleOf(id));
+    return b;
+  }
+  // A phone opens its own list of apps. On a computer the link is copied, ready to paste. Where neither is
+  // allowed, the link itself is shown.
+  async function share(id){
+    const url=practiceLink(id),text=titleOf(id)+' \u2013 a mini-game from the Holy Mass simulator. '+PRACTICE_GAME_META[id].tagline;
+    if(navigator.share&&window.matchMedia?.('(pointer: coarse)').matches){
+      try{await navigator.share({title:titleOf(id),text,url});return;}
+      catch(error){if(error.name==='AbortError')return;}
+    }
+    try{await navigator.clipboard.writeText(url);shared('Link copied. Paste it into a message.');}
+    catch{shared('Copy this link and send it:',url);}
+  }
+  let sharedTimer=0;
+  function shared(text,url=''){
+    const n=byId('practiceShared');clearTimeout(sharedTimer);
+    n.replaceChildren(node('span',text));n.hidden=false;
+    if(url){
+      const field=node('input');field.type='text';field.readOnly=true;field.value=url;field.setAttribute('aria-label','Link to this mini-game');
+      n.append(field,button('Close',hideShared));field.focus({preventScroll:true});field.select();
+    }else sharedTimer=setTimeout(hideShared,3500);
+  }
+  function hideShared(){clearTimeout(sharedTimer);byId('practiceShared').hidden=true;}
+  // While a game is open its link stands in the address bar as well. A side quest belongs to the Mass, not to a link.
+  function showAddress(id){
+    if(quest||!id&&practiceLinkGame(location.hash)===null)return;
+    try{history.replaceState(history.state,'',id?'#'+practiceLinkName(id):location.pathname+location.search);}catch{}
+  }
+  // Opens the game that the address names. A game that is not here, or no longer, leads to the list of all games.
+  function followLink(){
+    const id=practiceLinkGame(location.hash);
+    if(id===null||quest)return;
+    if(!opened)open();
+    if(id&&round?.id!==id)start(id,true);else if(!id)menu();
+  }
+
   // ---------- hub ----------
   function menu(){
     if(quest){close();return;}
     const last=round?.id;
-    stop();
+    stop();showAddress('');
     byId('practiceTitle').textContent='Mini-games';
     byId('practiceMenu').hidden=byId('practiceLevel').hidden=byId('practiceHelp').hidden=byId('practiceHints').hidden=byId('practiceRestart').hidden=true;byId('practiceProgress').hidden=true;
     const done=Object.keys(records.games).length,total=Object.values(records.games).reduce((sum,g)=>sum+g.stars,0);
@@ -85,7 +126,7 @@ const PracticeRoom=(()=>{
         const foot=node('span','','practiceHubFoot');
         foot.append(record?stars(record.stars):node('span','New','practiceNew'),node('span',meta.modeLabel,'practiceKind'));
         card.append(banner,node('strong',title),node('span',meta.tagline,'practiceHubDesc'),foot);
-        grid.append(card);
+        const item=node('div','','practiceHubItem');item.append(card,shareButton(id));grid.append(item);
       }
     }
     paint();
@@ -262,6 +303,7 @@ const PracticeRoom=(()=>{
     closeSheet();
     me.stage=PracticeStage.create({spots:byId('practiceSpots'),church:me.church?{scene,camera:camera3d,target:controls.target}:null});
     layout();
+    showAddress(id);
     const live=action=>(...args)=>{if(round===me&&!me.ended&&!me.paused)action(...args);};
     me.play=game.start({
       S:me.stage,option:chosen.option||'',pace:chosen.pace||'',seed:me.seed,level:me.level,rules:me.rules,met:met[id]||(met[id]=[]),goesOn:on,get mouse(){return me.mouse;},get hints(){return !!chosen.hints;},setHints(on){chosen.hints=on;showHints(me);},task,say,cue:playCue,leave:menu,
@@ -373,6 +415,7 @@ const PracticeRoom=(()=>{
     const go=button(first?'Play':'Carry on',()=>carryOn(me,!first),'primary big');
     const row=node('div','','practiceSheetButtons');row.append(go);
     if(!first&&asks(me.game))row.append(button('Choose again',()=>start(me.id,true)));
+    if(!first&&!quest)parts.push(shareButton(me.id,'Share this game'));
     // On a phone this card covers the closing cross.
     if(quest)row.append(button(quest.back,close));
     parts.push(row);
@@ -407,6 +450,7 @@ const PracticeRoom=(()=>{
       for(const d of missed)list.append(node('li',d.text.replace(/\.$/,'')+PracticeGames.cite(d.ref)));
       parts.push(node('h4','Worth another look'),list);
     }
+    if(!quest)parts.push(shareButton(me.id,'Share this game'));
     if(storageError)parts.push(node('p',storageError,'practiceWarning'));
     // The next level first; `stay` is for a round that has to be tried again. A game without levels has only its replay.
     const steps=levelsOf(me.id).length,up=steps>1&&!result.stay,last=up&&me.level>=steps,turning=!!PRACTICE_TURNS[me.id];
@@ -455,7 +499,7 @@ const PracticeRoom=(()=>{
   }
   function close(){
     if(!opened)return;
-    stop();closeSheet();
+    stop();closeSheet();hideShared();showAddress('');
     opened=false;byId('practiceRoom').hidden=true;
     for(const [n,inert] of saved.inert)n.inert=inert;
     saved.parent.insertBefore(renderer.domElement,saved.next);
@@ -541,6 +585,9 @@ const PracticeRoom=(()=>{
       const watch=new ResizeObserver(()=>{layoutDirty=true;});
       for(const id of ['practiceTop','practiceTask','practiceChoices'])watch.observe(byId(id));
     }
+    const notice=node('div');notice.id='practiceShared';notice.setAttribute('role','status');notice.hidden=true;byId('practiceRoom').append(notice);
+    // On the window, so that it comes after the trailer behind the menu has started: closing the game brings it back.
+    window.addEventListener('DOMContentLoaded',followLink);window.addEventListener('hashchange',followLink);
     const surface=byId('practiceScene');
     let press=null,heldKey=null;
     const touches=new Map();
