@@ -1,4 +1,4 @@
-/* The Practice room: a full-screen 3D stage with one instruction at the top and thumb buttons at the bottom. */
+/* The Practice room: a full-screen 3D stage, with the instruction right above the thumb buttons at the bottom. */
 #practiceRoom[hidden], #practiceRoom [hidden] { display:none !important; }
 #practiceRoom { position:fixed; inset:0; z-index:500; overflow:hidden; color:#241c13; background:#cfdde2; font-family:inherit;
   --edge:max(10px,env(safe-area-inset-left),env(safe-area-inset-right)); user-select:none; -webkit-user-select:none; }
@@ -10,13 +10,16 @@
 #practiceRoom button:focus-visible { outline:4px solid #165ab8; outline-offset:2px; }
 #practiceTask:focus { outline:none; }
 
-/* top bar and instruction */
+/* top bar */
 #practiceTop { position:absolute; top:0; left:0; right:0; z-index:3; padding:max(8px,env(safe-area-inset-top)) var(--edge) 0; display:flex; flex-direction:column; align-items:center; gap:6px; pointer-events:none; }
 #practiceBar { display:flex; align-items:center; gap:8px; width:100%; }
 #practiceBar button { pointer-events:auto; min-width:44px; min-height:44px; border-radius:22px; border:1px solid #a1824e; background:#fffaf0; color:#2b2116; font-weight:700; padding:0 14px; box-shadow:0 1px 5px #0003; }
 #practiceHelp, #practiceClose { padding:0 !important; }
 /* The light bulb: lit, with a green dot, while the hints are on. */
 #practiceBar #practiceHints { position:relative; display:flex; flex:none; flex-direction:column; align-items:center; justify-content:center; width:48px; height:48px; padding:0; border-radius:50%; }
+#practiceBar #practiceLevel { flex:none; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; width:48px; height:48px; padding:0; border-radius:50%; }
+#practiceLevel b { font-size:1.15rem; line-height:1; font-weight:800; }
+#practiceLevel span { font-size:.62rem; line-height:1; }
 #practiceRestart { padding:0 !important; }
 #practiceRestart svg { display:block; margin:auto; }
 #practiceHints svg, #practiceRestart svg { display:block; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
@@ -33,6 +36,10 @@
 #practiceProgress i.done { background:#2f8a50; }
 #practiceProgress i.now { background:#e0a526; }
 #practiceTask { max-width:min(560px,100%); padding:8px 16px 9px; border-radius:14px; background:#fffaf0f2; box-shadow:0 2px 10px #0003; text-align:center; }
+/* The question and its answers read as one block. */
+#practiceDock #practiceTask { width:min(560px,100%); box-sizing:border-box; background:#fff6dc; border:2px solid #c89a32; }
+#practiceDock #practiceInstruction { font-size:1.16rem; }
+#practiceDock #practiceDetail { font-size:.92rem; }
 #practiceInstruction { display:block; font-size:1.12rem; line-height:1.25; }
 #practiceDetail { display:block; margin-top:2px; font-size:.86rem; line-height:1.3; color:#55452f; }
 
@@ -69,6 +76,7 @@
 .practiceSpot.pop.best { background:#c58a12; }
 .practiceSpot.pop.poor { background:#6b6f7c; }
 .practiceSpot.off { visibility:hidden; }
+#practiceRoom .practiceSpot.unseen:not(:focus-visible) { opacity:0; }
 /* A figure that can be moved: its name shows only while it has the focus or is picked up. */
 #practiceRoom .practiceSpot.grip { pointer-events:none; opacity:0; min-height:32px; padding:4px 11px; border-radius:16px; border:1px solid #123a6c; background:#fffaf0; font-size:.85rem; font-weight:700; }
 #practiceRoom .practiceSpot.grip:focus-visible, #practiceRoom .practiceSpot.grip.picked { opacity:1; }
@@ -97,8 +105,8 @@
 #practiceFeedback.ok { background:#e3f6e7; border-color:#2f8a50; }
 #practiceFeedback.bad { background:#ffebe5; border-color:#b9422c; }
 #practiceFeedback.hint { background:#fff3cd; border-color:#c58a12; }
-#practiceChoices { display:grid; gap:8px; width:min(560px,100%); pointer-events:auto; }
-#practiceChoices:empty { display:none; }
+#practiceChoices { display:grid; align-content:start; gap:8px; width:min(560px,100%); pointer-events:auto; }
+#practiceChoices:empty:not([style*=min-height]) { display:none; }
 #practiceChoices[data-columns="2"] { grid-template-columns:repeat(2,minmax(0,1fr)); }
 #practiceChoices[data-columns="3"] { grid-template-columns:repeat(3,minmax(0,1fr)); }
 #practiceChoices[data-columns="4"] { grid-template-columns:repeat(4,minmax(0,1fr)); }
@@ -179,14 +187,29 @@
 .practiceSheetButtons { display:flex; gap:8px; position:sticky; bottom:-18px; margin:10px -18px -18px; padding:8px 18px 18px; background:linear-gradient(#fffaf000,#fffaf0 9px); }
 #practiceRoom .practiceSheetButtons button { flex:1; min-height:52px; border-radius:14px; border:1px solid #a1824e; background:#f4ead2; font-weight:700; }
 #practiceRoom .practiceSheetButtons button.primary { flex:1.6; background:#1e569c; border-color:#123a6c; color:#fff; font-size:1.1rem; }
+/* The next level has the width of the card, with a line on what is new in it. */
+.practiceSheetButtons.levels { flex-wrap:wrap; }
+#practiceRoom .practiceSheetButtons.levels button.primary { flex:1 1 100%; }
+#practiceRoom .practiceUp { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; padding:7px 10px; line-height:1.2; }
+#practiceRoom .practiceUp span { font-size:.84rem; font-weight:600; line-height:1.25; }
+.practiceLevels { display:grid; gap:7px; margin-top:10px; }
+#practiceRoom .practiceLevels button { align-items:flex-start; min-height:50px; border-radius:12px; border:1px solid #a1824e; background:#fff; text-align:left; }
+#practiceRoom .practiceLevels button.now { background:#e2ecfa; border:2px solid #1e569c; }
+.practiceLevelLine { text-align:center; font-weight:700; color:#6d4a0c; }
 .practiceScore { text-align:center; margin-top:4px !important; color:#55452f; }
 .practiceReview { margin:6px 0 0; padding:0; list-style:none; display:grid; gap:6px; max-height:32vh; overflow:auto; }
 .practiceReview li { padding:7px 10px; border-left:4px solid #c58a12; border-radius:6px; background:#f7efdd; font-size:.86rem; line-height:1.35; }
 .practiceWarning { color:#9a2c18; font-weight:700; margin-top:8px !important; font-size:.88rem; }
 
-@media (max-width:359px) {
+/* Room for the level beside the other round buttons. */
+@media (max-width:420px) {
   #practiceBar { gap:4px; }
   #practiceBar #practiceMenu { padding:0 8px; }
+  #practiceRoom:not([data-sheet=hub]) #practiceTitle { padding:0; }
+}
+@media (max-width:359px) {
+  #practiceBar #practiceMenu { font-size:0; }
+  #practiceMenu span { font-size:1.5rem; }
 }
 @media (min-width:760px) {
   #practiceSheet.card { bottom:auto; top:50%; transform:translate(-50%,-50%); }
@@ -200,12 +223,12 @@
   #practiceBar { position:absolute; left:0; right:0; top:max(8px,env(safe-area-inset-top)); padding:0 var(--edge); width:auto; }
   #practiceRoom:not([data-sheet=hub]) #practiceTitle { visibility:hidden; background:none; }
   /* Clear of the round buttons on the right, which take more room than the one on the left. */
-  #practiceProgress, #practiceTask { transform:translateX(-48px); }
-  #practiceProgress { width:calc(100% - 340px); max-width:340px; margin-top:2px; }
-  #practiceTask { max-width:calc(100% - 336px); padding:5px 14px 6px; }
-  #practiceInstruction { font-size:1rem; }
-  #practiceDetail { font-size:.78rem; }
-  #practiceTask:has(+ #practiceClock), #practiceClock { max-width:calc(100% - 430px); }
+  #practiceProgress, #practiceTop #practiceTask { transform:translateX(-48px); }
+  #practiceProgress { width:calc(100% - 440px); max-width:340px; margin-top:2px; }
+  #practiceTask { padding:5px 12px 6px; }
+  #practiceTop #practiceTask { max-width:calc(100% - 440px); }
+  #practiceInstruction, #practiceDock #practiceInstruction { font-size:1rem; line-height:1.2; }
+  #practiceDetail, #practiceDock #practiceDetail { font-size:.8rem; line-height:1.25; }
   #practiceDock { left:auto; width:min(270px,36%); top:62px; justify-content:flex-end; }
   #practiceChoices, #practiceChoices[data-columns] { grid-template-columns:1fr; gap:6px; }
   #practiceChoices[data-columns]:has(> :nth-child(6)) { grid-template-columns:1fr 1fr; }

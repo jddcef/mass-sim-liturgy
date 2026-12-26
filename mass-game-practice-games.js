@@ -27,7 +27,7 @@ const PracticeGames=(()=>{
     const put=(g,x,z,turn=0)=>{g.position.set(x,0,z);g.rotation.y=turn;return g;};
     const altar=put(F.altar(S),.3,.05),ambo=put(F.ambo(S),-1.55,.2,.12),chair=put(F.chair(S),-1.5,-1.75),
       missalStand=put(F.table(S,.5),-.8,-1.7),stand=put(F.crossStand(S),.2,-1.65),credence=put(F.table(S,1.15),1.4,-1.7);
-    for(const x of [-.72,1.32]){const k=P.candle(S,.24);k.position.set(x,.99,-.1);S.scene.add(k);}
+    altar.userData.candles=[-.72,1.32].map(x=>{const k=P.candle(S,.24);k.position.set(x,.99,-.1);S.scene.add(k);return k;});
     const V=S.V,stack={};
     const next=(id,list)=>{const i=stack[id]=(stack[id]??-1)+1;return list[i%list.length];};
     const tableSlots=[[-.42,.05],[-.12,.14],[.1,.14],[.38,.05],[-.12,-.16],[.1,-.16]];
@@ -58,7 +58,7 @@ const PracticeGames=(()=>{
       const S=c.S,altar=world([500,170]);
       // Only what stands in or near the sanctuary; the entrance is too far away to share one view.
       const entries=buildSearchIndex([]).filter(e=>{const t=searchTarget(e);return t&&t.position.distanceTo(altar)<10.5;});
-      const targets=practiceChurchRound(entries,c.seed),spots=[];
+      const targets=practiceChurchRound(entries,c.seed,c.rules.count,c.met),spots=[];
       if(!targets.length){c.task('Nothing to find in this view of the church.');c.dock([{text:'Other games',kind:'primary',act:c.leave}]);return {};}
       const candidates=entries.filter(e=>targets.some(t=>t.id===e.id));
       const at=e=>searchTarget(e).position.clone();
@@ -94,7 +94,7 @@ const PracticeGames=(()=>{
           misses++;missed=true;c.cue('bad');c.say('Not this one. This is the '+inline(entry.name)+'.','bad');
           overview();return;
         }
-        asking=false;c.cue('ok');c.say('Yes! '+t.name+'. '+t.clue+cite(t.ref),'ok');
+        c.met.push(t.key);asking=false;c.cue('ok');c.say('Yes! '+t.name+'. '+t.clue+cite(t.ref),'ok');
         S.burst(at(entry).add(S.V(0,.5,0)));
         details.push({correct:!missed,text:t.name+': '+t.clue,ref:t.ref});
         const s=spots.find(x=>x.entry===entry);if(s)s.mark('done');
@@ -121,13 +121,14 @@ const PracticeGames=(()=>{
       const placements={},spots={};
       let index=0,item=null,show=null,busy=false;
       for(const [id,p] of Object.entries(places)){
-        spots[id]=S.spot(p.label,p.name,()=>choose(id),{kind:'place'});
+        // At a higher level the names come only with the answer.
+        spots[id]=S.spot(p.label,c.rules.blind?'?':p.name,()=>choose(id),{kind:'place',...(c.rules.blind?{aria:p.name}:{})});
         S.tap(p.model,()=>choose(id));if(p.extra)S.tap(p.extra,()=>choose(id));
       }
       function deal(){
         const card=items[index];busy=false;
         c.progress(index,items.length);
-        for(const s of Object.values(spots))s.mark('right',false).mark('wrong',false);
+        for(const s of Object.values(spots)){s.mark('right',false).mark('wrong',false);if(c.rules.blind)s.say('?');}
         item=PracticeStage.item(S,P[card.id==='gospelsAltar'?'gospels':card.id==='altarCross'?'procCross':card.id==='procCandles'?'procCandles':card.id](S));
         const tall=/Cross/.test(card.id),room=S.size.h-S.free.t-S.free.b;
         show=PracticeStage.present(S,item,.5,tall?.78:.8,Math.min(tall?170:108,room*(tall?.36:.23)));
@@ -150,6 +151,7 @@ const PracticeGames=(()=>{
         const ok=practiceSacristyResult([card],placements).correct===1,goal=card.needed?ok?id:card.places[0]:'cupboard';
         const where=goal==='cupboard'?'in the cupboard':'at the '+placeName(goal);
         c.cue(ok?'ok':'bad');
+        if(c.rules.blind)for(const place of [id,goal])spots[place]?.say(places[place].name);
         if(spots[id])spots[id].mark(ok?'right':'wrong');
         if(goal==='cupboard'){
           const {at}=S.inFront(.5,1.3,50);
@@ -177,7 +179,7 @@ const PracticeGames=(()=>{
   const procession={
     how:['Tap the person who goes next, starting at the front.','Then choose what they carry.','When everyone is in line, the procession sets off.'],
     note:'You keep trying until it is right. Your first try is the one that scores.',
-    option:scenarioOption(['weekday','sunday','incense','lector'],'incense'),
+    option:scenarioOption(['weekday','sunday','incense','lector'],'sunday'),
     start(c){
       const S=c.S,round=practiceProcessionRound(c.option,c.seed),n=round.ranks.length,GAP=1.08;
       PracticeStage.church(S,{wall:-9.2});
@@ -213,7 +215,7 @@ const PracticeGames=(()=>{
         c.progress(index,n);
         c.task(index===0?'Who leads the procession?':index===n-1?'Who comes last?':'Who goes next?','Tap the person. Place '+(index+1)+' of '+n+'.');
         for(const g of groups)if(!g.done)g.spot.mark('off',false);
-        c.dock([{text:'Hint',act:()=>{first=false;hint();}}]);
+        c.dock(c.rules.bare?[]:[{text:'Hint',act:()=>{first=false;hint();}}]);
       }
       function hint(){const g=groups.find(h=>h.rank.id===round.ranks[index].id);g.spot.mark('glow');c.say('Look for the '+g.label.toLowerCase()+'.','hint');}
       function pick(g){
@@ -275,7 +277,7 @@ const PracticeGames=(()=>{
     how:['Watch the moment of the Mass acted out in front of you.','Tap what happens next.','Some rounds ask you to tap four moments in order.'],
     option:{label:'Which Mass?',value:'sunday',values:PRACTICE_SEQUENCE_SCENARIOS},
     start(c){
-      const S=c.S,questions=practiceSequenceRound(c.option,c.seed),options=practiceOptions(c.option);
+      const S=c.S,questions=practiceSequenceRound(c.option,c.seed,c.rules),options=practiceOptions(c.option);
       PracticeStage.church(S,{wall:-2.7});
       const spot=([x,y])=>{const d=x-500,a=Math.abs(d);return [Math.sign(d)*(.0125*Math.min(a,150)+.0068*Math.max(0,a-150)),Math.max(-2.05,Math.min(3.3,(y-170)*.0135))];};
       F.altar(S);
@@ -370,7 +372,7 @@ const PracticeGames=(()=>{
     how:['Turn the pages and tap the text you are asked for. A ribbon marks it.','Remember which colour marks what!','Then, when a text is called for, tap the ribbon that opens the book there.'],
     option:{label:'Whose book?',value:'P',values:[['P','Priest, Sunday'],['P_WEEKDAY','Priest, weekday'],['D','Deacon'],['PEW','People']]},
     start(c){
-      const S=c.S,round=practiceBookRound(c.option,c.seed),leaves=[];
+      const S=c.S,round=practiceBookRound(c.option,c.seed,c.rules.ribbons),COUNT=round.targets.length,leaves=[];
       round.pages.forEach(p=>{for(let i=0;i<p.sections.length;i+=ROWS)leaves.push({part:p.part,sections:p.sections.slice(i,i+ROWS)});});
       const pageOf=key=>leaves.findIndex(l=>l.sections.some(s=>s.key===key));
       const table=S.box(S.scene,9,.1,6,S.mat('#7a5232','wood'),0,-.14,0),book=S.group();
@@ -416,7 +418,7 @@ const PracticeGames=(()=>{
       for(const [i,t] of round.targets.entries()){
         const g=S.group(book),m=S.mat(t.ribbon.hex,'cloth');
         S.box(g,.07,.006,.09,m,0,0,-.02);S.box(g,.07,.006,.17,m,0,-.04,.1,.45);
-        g.visible=false;g.position.set(.2+i*.2,.045,PAGE_H/2-.02);ribbons[t.id]=g;
+        g.visible=false;g.position.set(.2+i*Math.min(.2,.7/(COUNT-1)),.045,PAGE_H/2-.02);ribbons[t.id]=g;
       }
       let at=0,phase='place',index=0,miss=false,misses=0,turning=false,ghosts=[];
       const order=round.targets.slice(),finds=round.targets.slice().sort((a,b)=>(a.key*7919)%31-(b.key*7919)%31),placed={},results=[];
@@ -446,7 +448,7 @@ const PracticeGames=(()=>{
         c.dock([{text:'\u25C0 Back',act:()=>show(at-1),disabled:at===0},{text:'Next page \u25B6',kind:'primary',act:()=>show(at+1),disabled:at===leaves.length-1}],{columns:2});
       }
       function ask(){
-        miss=false;misses=0;c.progress(index,8);
+        miss=false;misses=0;c.progress(index,COUNT*2);
         const t=order[index];
         c.task('Find '+quote(t.title)+' and tap it.','It is in the '+t.part+'. Your '+t.ribbon.name.toLowerCase()+' will mark it.');
         pageTex.redraw(at);labels();dock();
@@ -463,13 +465,13 @@ const PracticeGames=(()=>{
         const r=ribbons[t.id],goal=r.position.clone();r.visible=true;r.position.y=.8;r.position.z+=.5;
         S.tween(480,k=>{r.position.lerp(goal,Math.max(.04,k));},()=>{r.position.copy(goal);S.burst(goal,t.ribbon.hex,12);});
         pageTex.redraw(at,t.key);c.say(t.ribbon.name+' placed. Remember it!','ok');
-        index++;c.progress(index,8);
+        index++;c.progress(index,COUNT*2);
         c.later(1300,()=>{c.say('');if(index<order.length)ask();else{phase='find';recall();}});
       }
       function recall(){
-        const t=finds[index-4];labels();
-        c.progress(index,8);
-        c.task('Open the book at '+quote(t.title)+'.','Which ribbon marks it?');
+        const t=finds[index-COUNT];labels();
+        c.progress(index,COUNT*2);
+        c.task('Which ribbon marks '+quote(t.title)+'?','Tap it to open the book there.');
         let open=true;
         c.dock(round.targets.map(r=>({text:r.ribbon.name.replace(' ribbon',''),colour:r.ribbon.hex,act:()=>{
           if(!open||turning)return;
@@ -479,11 +481,11 @@ const PracticeGames=(()=>{
           show(pageOf(r.key),r.key,()=>{
             c.cue(ok?'ok':'bad');
             c.say(ok?'Yes, there it is.':'That ribbon marks '+quote(r.title)+'. It was the '+t.ribbon.name.toLowerCase()+'.',ok?'ok':'bad');
-            index++;c.progress(index,8);
-            const go=()=>{c.say('');if(index<8)recall();else c.finish({correct:results.filter(x=>x.correct).length,total:results.length,details:results});};
+            index++;c.progress(index,COUNT*2);
+            const go=()=>{c.say('');if(index<COUNT*2)recall();else c.finish({correct:results.filter(x=>x.correct).length,total:results.length,details:results});};
             if(ok)c.later(1300,go);else c.next(go);
           });
-        }})),{columns:2});
+        }})),{columns:COUNT>4?3:2});
       }
       S.tap(page,()=>{});
       ask();flat();
@@ -500,14 +502,15 @@ const PracticeGames=(()=>{
     how:['Look around the sanctuary. Mass is about to begin.','Tap whatever is wrong: out of place, or missing.','Nothing wrong? Tap \u201CAll correct\u201D.'],
     note:'Drag to look from the side. Some scenes are perfectly fine.',
     start(c){
-      const S=c.S,scenes=practiceInspectionRound(c.seed),places=sanctuary(S,false),answers=[];
+      const S=c.S,more=!!c.rules.more,scenes=practiceInspectionRound(c.seed,c.rules),places=sanctuary(S,false),answers=[];
       const wide={at:[-.05,.55,-.65],dir:[0,.72,1],w:4.35,h:3.9,d:.6};
       S.view(wide,1);
-      delete places.crossStand;
+      if(more)places.crossStand.label.set(.2,2.02,-1.65);else delete places.crossStand;
       const cross=P.procCross(S,1.8);cross.position.set(.2,.1,-1.65);S.scene.add(cross);
       const cruets=P.cruets(S);cruets.position.set(1.72,.875,-1.7);S.scene.add(cruets);
       const books={};for(const id of ['lectionary','missal','chalice','gospels']){books[id]=PracticeStage.item(S,P[id](S));books[id].visible=false;}
       const homes={chalice:'credence',lectionary:'ambo',missal:'chair'};
+      if(more)S.tap(cross,()=>choose('crossStand'));
       const slot=(id,place)=>{
         if(place==='credence')return {at:S.V(1.25,.86,-1.68),tilt:0};
         if(place==='altar')return {at:S.V(id==='gospels'?0:.55,1,.12),tilt:0};
@@ -521,7 +524,9 @@ const PracticeGames=(()=>{
       for(const id of ['lectionary','missal','chalice'])S.tap(books[id],()=>choose(books[id].userData.place));
       S.tap(books.gospels,()=>choose('altar'));
       // The empty place counts as well as the misplaced object: both show that you saw it.
-      const right={chalice:['altar','credence'],lectionary:['chair','ambo'],missal:['ambo','chair'],missingBook:['ambo'],cloth:['altar'],ready:['nothing']};
+      const right={chalice:['altar','credence'],lectionary:['chair','ambo'],missal:['ambo','chair'],missingBook:['ambo'],cloth:['altar'],cross:['crossStand'],candles:['altar'],cruets:['credence'],ready:['nothing']};
+      // What can be missing altogether, and how high it comes in from.
+      const absent={cross:[cross],candles:places.altar.model.userData.candles,cruets:[cruets]},rest=new Map(Object.values(absent).flat().map(o=>[o,o.position.y]));
       let index=0,open=false;
       function lay(id,place){
         const b=books[id],s=slot(id,place);b.userData.place=place;b.visible=true;b.scale.setScalar(1);b.position.copy(s.at);b.rotation.set(0,s.turn||0,0);b.userData.tilt.rotation.x=s.tilt||0;
@@ -532,24 +537,26 @@ const PracticeGames=(()=>{
         for(const id of ['lectionary','missal','chalice'])if(q.props[id])lay(id,q.props[id]);else books[id].visible=false;
         if(q.gospels)lay('gospels','altar');else books.gospels.visible=false;
         cloth.visible=q.cloth;cloth.position.y=0;cloth.scale.setScalar(1);
+        for(const [id,list] of Object.entries(absent))for(const o of list){o.visible=q[id];o.position.y=rest.get(o);}
         S.view(wide,700);
-        c.task('Is everything ready for Mass?','Tap what is wrong, or \u201CAll correct\u201D.');
-        c.dock([{text:'Hint',act:()=>{c.cue('tick');c.say(q.hint,'hint');}},{text:'All correct',kind:'primary',icon:'check',act:()=>choose('nothing')}],{columns:2});
+        c.task('Is everything ready for Mass?',(more?'Today nothing is carried in, and nobody brings up the gifts. ':'')+'Tap what is wrong, or \u201CAll correct\u201D.');
+        c.dock([...(c.rules.bare?[]:[{text:'Hint',act:()=>{c.cue('tick');c.say(q.hint,'hint');}}]),{text:'All correct',kind:'primary',icon:'check',act:()=>choose('nothing')}]);
       }
       function choose(place){
         if(!open)return;
         open=false;
         const q=scenes[index],ok=right[q.fault].includes(place),r=practiceInspectionAnswer(q,ok?practiceInspectionAnswer(q,'').target:'');
         answers.push({correct:ok,text:r.text,ref:r.ref});c.cue(ok?'ok':'bad');
-        c.say((ok?'Yes. ':q.fault==='ready'?'Nothing was wrong. ':'Look: ')+(q.fault==='ready'?'Books, chalice and altar cloth were all in place.':r.text)+cite(r.ref),ok?'ok':'bad');
+        c.say((ok?'Yes. ':q.fault==='ready'?'Nothing was wrong. ':'Look: ')+(q.fault==='ready'?'Books, chalice'+(more?', cross, candles, cruets':'')+' and altar cloth were all in place.':r.text)+cite(r.ref),ok?'ok':'bad');
         c.task(ok?'Well spotted!':'Here it is.','');
         for(const s of Object.values(spots))s.mark('off');
         if(q.fault!=='ready'){
-          const home=q.fault==='cloth'?'altar':q.fault==='missingBook'?'ambo':homes[q.fault],from=right[q.fault][0];
+          const home=q.fault==='missingBook'?'ambo':homes[q.fault],from=right[q.fault][0];
           const p=places[from].model.position;
           S.view({at:[p.x*.75,.95,p.z*.6],dir:[p.x*.12,.6,1],w:2.8,h:2.4,d:.6},900);
           c.later(950,()=>{
-            if(q.fault==='cloth'){cloth.visible=true;S.tween(650,k=>{cloth.position.y=(1-k)*.8;});}
+            if(absent[q.fault])for(const o of absent[q.fault]){o.visible=true;S.tween(650,k=>{o.position.y=rest.get(o)+(1-k)*.8;});}
+            else if(q.fault==='cloth'){cloth.visible=true;S.tween(650,k=>{cloth.position.y=(1-k)*.8;});}
             else{
               const id=q.fault==='missingBook'?'lectionary':q.fault,b=books[id];
               if(q.fault==='missingBook'){lay(id,'ambo');b.position.set(-1.55,2.2,.9);b.scale.setScalar(.3);}
@@ -571,7 +578,7 @@ const PracticeGames=(()=>{
     how:['Mass is over. One job at a time comes up.','Do it, leave it because it was not used today, or never do it at all.','Some jobs would be wrong at any Mass. Watch for them!'],
     option:scenarioOption(['weekday','sunday','incense'],'sunday'),
     start(c){
-      const S=c.S,items=practicePackAwayRound(c.option,c.seed),choices={},brief=practiceScenarioBrief(c.option);
+      const S=c.S,items=practicePackAwayRound(c.option,c.seed,c.rules.jobs),choices={},brief=practiceScenarioBrief(c.option);
       PracticeStage.church(S,{wall:-1.5,step:false,windows:false});
       const table=F.vesting(S);table.position.set(0,0,0);table.scale.x=1.25;
       const cupboard=F.cupboard(S);cupboard.position.set(-1.35,0,-.95);cupboard.rotation.y=.3;
@@ -622,11 +629,11 @@ const PracticeGames=(()=>{
 
   // ---------- MG10: Swing the thurible ----------
   const thurible={
-    how:['A ring closes on the left, in the centre or on the right.','When it turns green, swing that way: tap the ring, swipe, or use the buttons.','Eight swings. A steady rhythm scores best.'],
+    how:['A ring closes on the left, in the centre or on the right.','When it turns green, swing that way: tap the ring, swipe, or use the buttons.','A steady rhythm scores best.'],
     caution:CALM_NOTE,note:CALM_NOTE+' It is not a guide to how incense is used at Mass.',option:paceOption(),
     start(c){
       const S=c.S,dirs=['left','centre','right'],hard=c.option==='standard',still=c.option==='assisted';
-      let hand=practiceHandsOn('MG10',c.option,c.seed);
+      let hand=practiceHandsOn('MG10',c.option,c.seed,c.rules);
       PracticeStage.church(S,{wall:-2.7});S.dusk();
       const altar=F.altar(S);altar.position.z=-1.5;
       for(const x of [-.75,.75]){const k=P.candle(S,.3,true,true);k.position.set(x,.99,-1.55);S.scene.add(k);flames(k);}
@@ -646,7 +653,7 @@ const PracticeGames=(()=>{
       let rest=0,swingAt=null,puffAt=0,over=false;
       const limit=hard?.2:.28;
       const task=()=>{
-        c.progress(hand.index,8);
+        c.progress(hand.index,hand.goals);
         c.task(still?'Swing towards the ring.':'Swing when the ring turns green.','');
       };
       function swing(dir){
@@ -657,7 +664,7 @@ const PracticeGames=(()=>{
         swingAt={dir,at:0,ok:s.timing&&s.direction};rest=still?.7:.55;
         if(swingAt.ok)S.burst(spots[before.pattern[before.index]],s.quality==='perfect'?'#7dffb4':undefined,s.quality==='perfect'?22:12);
         else goal.visible=false;
-        c.progress(hand.index,8);
+        c.progress(hand.index,hand.goals);
         if(hand.done){over=true;c.dock([]);c.later(1100,()=>c.finish(practiceHandsOnResult(hand)));}
       }
       c.dock([{text:'\u25C0 Left',act:()=>swing('left')},{text:'\u25B2 Centre',act:()=>swing('centre')},{text:'Right \u25B6',act:()=>swing('right')}],{columns:3});
@@ -667,7 +674,7 @@ const PracticeGames=(()=>{
           for(const f of lamps)f.userData.flicker(S.clock);
           if(rest>0){rest-=dt;if(rest<=0&&!hand.done){hand={...hand,elapsed:0,phase:0};goal.visible=true;}}
           else if(!over)hand=practiceHandsOnTick(hand,dt);
-          const dir=hand.pattern[Math.min(7,hand.index)];
+          const dir=hand.pattern[Math.min(hand.goals-1,hand.index)];
           if(rest<=0){
             const gap=still?0:Math.abs(hand.phase-.5),green=gap<=limit;
             goal.position.copy(spots[dir]);closing.scale.setScalar(1+gap*2.6);
@@ -801,20 +808,21 @@ const PracticeGames=(()=>{
 
   // ---------- MG12: Light the charcoal ----------
   const charcoal={
-    how:['Press and hold: the coal glows brighter and the marker climbs.','Let go when the marker is in the green.','Light all three coals.'],
+    how:['Press and hold: the coal glows brighter and the marker climbs.','Let go when the marker is in the green.','Light all the coals.'],
     caution:CALM_NOTE,note:CALM_NOTE,option:paceOption(),
     start(c){
       const S=c.S,still=c.option==='assisted';
-      let hand=practiceHandsOn('MG12',c.option,c.seed),over=false;
+      let hand=practiceHandsOn('MG12',c.option,c.seed,c.rules),over=false;
       PracticeStage.church(S,{wall:-3.2,step:false});S.dusk();
       const altar=F.table(S,2.6);altar.position.set(0,0,0);
       const bowl=S.group(S.scene,0,.87,.02),gold=S.mat(GOLD,'gold');
       S.lathe(bowl,[[0,0],[.17,0],[.15,.03],[.06,.07],[.07,.1],[.3,.2],[.36,.34],[.38,.36],[.34,.35],[.27,.22],[0,.17]],gold);
       S.part(bowl,new THREE.CircleGeometry(.29,32),S.mat('#cdb994'),0,.235,0,-Math.PI/2);
       S.ring(bowl,.365,.016,gold,0,.355,0,Math.PI/2);
-      const coals=[-.17,0,.17].map((x,i)=>{
+      const many={3:[[-.17,-.05],[0,.09],[.17,-.05]],4:[[-.12,-.08],[.12,-.08],[-.12,.12],[.12,.12]],5:[[-.17,-.09],[0,-.13],[.17,-.09],[-.11,.11],[.11,.11]]}[hand.goals];
+      const coals=many.map(([x,z],i)=>{
         const m=S.ownMat({color:'#34302d',roughness:.95},false);m.emissive=S.tint('#ff5a1a');m.emissiveIntensity=0;
-        const g=S.group(bowl,x,.29,i===1?.09:-.05);
+        const g=S.group(bowl,x,.29,z);
         S.part(g,new THREE.CylinderGeometry(.092,.098,.07,24),m);S.ring(g,.058,.012,m,0,.036,0,Math.PI/2);
         const glow=S.part(g,new THREE.SphereGeometry(.15,16,12),S.ownMat({color:'#ff7a2a',transparent:true,opacity:0,depthWrite:false,toneMapped:false}),0,.02,0);
         glow.castShadow=false;return {m,g,glow};
@@ -840,11 +848,11 @@ const PracticeGames=(()=>{
         if(ok){const p=coals[prev.index].g.getWorldPosition(S.V());S.burst(p,'#ff9a3c',24);for(let i=0;i<6;i++)S.puff(p,S.V(0,.6,0));ask();}
       }
       function ask(){
-        c.progress(hand.index,3);
+        c.progress(hand.index,hand.goals);
         if(green){gauge.remove(green);green=null;}
-        if(hand.done){over=true;c.task('All three coals are glowing.','');c.dock([]);c.later(1500,()=>c.finish(practiceHandsOnResult(hand)));return;}
+        if(hand.done){over=true;c.task('All '+{3:'three',4:'four',5:'five'}[hand.goals]+' coals are glowing.','');c.dock([]);c.later(1500,()=>c.finish(practiceHandsOnResult(hand)));return;}
         const g=hand.glows[hand.index];green=arc(g-hand.band,g+hand.band,.045,GO);
-        c.task(still?'Bring the marker into the green, then tap \u201CLight it\u201D.':'Hold to glow. Let go in the green.','Coal '+(hand.index+1)+' of 3');
+        c.task(still?'Bring the marker into the green, then tap \u201CLight it\u201D.':'Hold to glow. Let go in the green.','Coal '+(hand.index+1)+' of '+hand.goals);
         if(still)c.dock([{text:'Dimmer',act:()=>{hand=practiceHandsOnAction(hand,'less');}},
           {text:'Light it',kind:'primary',act:()=>{const prev=hand;hand=practiceHandsOnAction(hand,'release');if(hand.pulseSeq===prev.pulseSeq)c.say('Make it brighter first.','hint');judge(prev);}},
           {text:'Brighter',act:()=>{hand=practiceHandsOnAction(hand,'more');}}],{columns:3});
@@ -910,10 +918,12 @@ const PracticeGames=(()=>{
       };
       const names={corporal:'Corporal',missal:'Missal',purificator:'Purificator',vessels:'Paten and chalice'};
       const homes={corporal:V(0,1.006,.1),missal:V(-.52,1.0,.06),purificator:V(.45,1.0,.12),vessels:V(0,1.013,.08)};
-      const wait={corporal:-.58,missal:-.2,purificator:.14,vessels:.52},things={},labels={};
+      const {memory,blind}=c.rules,misses={at:-1,count:0},wait={corporal:-.58,missal:-.2,purificator:.14,vessels:.52},things={},labels={};
+      // At the highest level the things on the side table stand in another order each time.
+      if(blind){const places=shuffled(Object.values(wait),seededRandom(c.seed));Object.keys(wait).forEach((id,i)=>{wait[id]=places[i];});}
       for(const id of Object.keys(make)){
         const g=things[id]=make[id]();g.position.set(wait[id],.9,.72);S.tap(g,()=>act('select:'+id));
-        labels[id]=S.spot(g,names[id],()=>act('select:'+id),{dy:id==='vessels'?.33:.12,kind:'place'});
+        labels[id]=S.spot(g,blind?'?':names[id],()=>act('select:'+id),{dy:id==='vessels'?.33:.12,kind:'place',...(blind?{aria:names[id]}:{})});
       }
       const zones={};
       for(const [id,x,z,r,label] of [['left',-.52,.06,.2,'Left'],['centre',0,.1,.24,'Centre'],['right',.45,.12,.15,'Right']]){
@@ -953,13 +963,17 @@ const PracticeGames=(()=>{
         const prep=!state.done&&step.phase==='prep',fraction=state.done?state.steps[state.steps.length-1].phase==='fraction':!prep;
         for(const z of Object.values(zones)){z.g.visible=prep&&!!state.selectedItem;z.spot.mark('off',!z.g.visible);}
         for(const [id,l] of Object.entries(labels))l.mark('off',!prep||!!state.selectedItem).mark('chosen',state.selectedItem===id);
-        cupZone.visible=!state.done&&step.id==='commingle';
+        cupZone.visible=!state.done&&!memory&&step.id==='commingle';
         if(fraction&&!host.visible&&!state.hostBroken){host.visible=true;S.view(breakView,1100);reach(host.position,.19);}
         if(state.done)return;
         if(prep){
-          c.task(state.selectedItem?(step.object==='vessels'?'Where do the ':'Where does the ')+inline(names[step.object])+' go?':({corporal:'Spread the corporal.',missal:'Bring the Roman Missal.',purificator:'Lay the purificator.',vessels:'Bring the paten and chalice.'})[step.id],
+          if(memory)c.task(state.selectedItem?'Where does it go?':'What does the altar need '+(state.index?'next':'first')+'?',state.selectedItem?'Tap a place on the altar.':'Tap it.');
+          else c.task(state.selectedItem?(step.object==='vessels'?'Where do the ':'Where does the ')+inline(names[step.object])+' go?':({corporal:'Spread the corporal.',missal:'Bring the Roman Missal.',purificator:'Lay the purificator.',vessels:'Bring the paten and chalice.'})[step.id],
             state.selectedItem?'Tap a place on the altar.':'Tap what you need.');
-          c.dock([{text:'Hint',act:hint}]);
+          c.dock(blind?[]:[{text:'Hint',act:hint}]);
+        }else if(memory){
+          c.task('Lamb of God\u2026','What does the Priest do '+(step.id==='breakHost'?'now':'next')+'?');
+          c.dock([{text:'Break off a particle',act:()=>act('action:breakParticle')},{text:'Put it into the chalice',act:()=>act('zone:chalice')},{text:'Break the Host',act:()=>act('action:breakHost')}],{columns:1});
         }else{
           c.task({breakHost:'Lamb of God\u2026 Break the Host.',breakParticle:'Break off a small particle.',commingle:'Put the particle into the chalice.'}[step.id],
             {breakHost:'Tap or swipe the Host.',breakParticle:'Tap the left half of the Host.',commingle:'Tap the chalice.'}[step.id]);
@@ -967,7 +981,7 @@ const PracticeGames=(()=>{
         }
       }
       function hint(){state=practiceAltarAction(state,'hint');c.cue('tick');c.say(state.message.replace(/^Hint: /,''),'hint');}
-      const gesture=()=>{const id=state.steps[state.index]?.id;if(id==='breakHost'||id==='breakParticle')act('action:'+id);};
+      const gesture=()=>{if(memory)return;const id=state.steps[state.index]?.id;if(id==='breakHost'||id==='breakParticle')act('action:'+id);};
       function act(action){
         if(busy||state.done)return;
         const step=state.steps[state.index],prev=state;
@@ -977,7 +991,11 @@ const PracticeGames=(()=>{
         if(state.lastFeedback==='selected'){
           c.cue('tick');c.say('');const g=things[step.object];S.tween(260,k=>{g.position.y=.9+k*.1;});reach(g.position.clone().add(V(0,.1,0)),.12);paint();return;
         }
-        if(state.index===prev.index){c.cue('bad');c.say(state.message,'bad');return;}
+        if(state.index===prev.index){
+          // From memory, the answer comes only after a second mistake at the same step.
+          if(misses.at!==state.index)Object.assign(misses,{at:state.index,count:0});
+          misses.count++;c.cue('bad');c.say(memory&&misses.count<2?'Not that one now. Think what comes first.':state.message,'bad');return;
+        }
         busy=true;c.cue('ok');c.say(step.phase==='prep'?'Yes.'+cite(step.cite):step.prayer+cite(step.cite),'ok');
         for(const z of Object.values(zones)){z.g.visible=false;z.spot.mark('off');}
         if(step.phase==='prep')settle(step.object);

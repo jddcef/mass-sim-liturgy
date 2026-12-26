@@ -7,6 +7,8 @@ const PracticeRoom=(()=>{
   let quest=null;
   let opened=false,saved=null,round=null,serial=0,records,storageError='',category='all',layoutDirty=true,byKey=false;
   const chosenOptions={};
+  // For this visit only: the level each game is at, and what a game has already shown (`c.met`).
+  const levels={},met={};
   const byId=id=>document.getElementById(id);
   const node=(tag,text,className)=>{const n=document.createElement(tag);if(text!==undefined&&text!==null)n.textContent=text;if(className)n.className=className;return n;};
   function button(text,action,className){
@@ -61,7 +63,7 @@ const PracticeRoom=(()=>{
     const last=round?.id;
     stop();
     byId('practiceTitle').textContent='Mini-games';
-    byId('practiceMenu').hidden=byId('practiceHelp').hidden=byId('practiceHints').hidden=byId('practiceRestart').hidden=true;byId('practiceProgress').hidden=true;
+    byId('practiceMenu').hidden=byId('practiceLevel').hidden=byId('practiceHelp').hidden=byId('practiceHints').hidden=byId('practiceRestart').hidden=true;byId('practiceProgress').hidden=true;
     const done=Object.keys(records.games).length,total=Object.values(records.games).reduce((sum,g)=>sum+g.stars,0);
     const head=node('div','','practiceHubHead');
     head.append(node('p','Short games that get you ready to serve at Mass.'),
@@ -125,8 +127,68 @@ const PracticeRoom=(()=>{
     byId('practiceReady')?.remove();
     old.ended=true;old.play?.stop?.();old.stage.dispose();
     byId('practiceSpots').replaceChildren();byId('practiceChoices').replaceChildren();
+    byId('practiceChoices').style.minHeight='';
     say('');task('','');
     if(old.church&&saved)camera3d.clearViewOffset();
+  }
+  // ---------- levels ----------
+  // PRACTICE_LEVELS has the settings of every level of a game, and PRACTICE_TURNS the Masses, books or tunes that a
+  // game goes through as its levels go up. Every level is open from the start, and the best stars are kept per game.
+  // `plain`: the choice in a game that has no levels, such as only decorating.
+  const levelsOf=id=>PracticeGames[id].plain&&chosenOptions[id]?.option===PracticeGames[id].plain?[]:PRACTICE_LEVELS[id]||[];
+  const rulesOf=id=>levelsOf(id)[(levels[id]||1)-1]||{};
+  function setLevel(id,level){
+    if(level===(levels[id]||1))return;
+    const had=rulesOf(id).hints===false;
+    levels[id]=level;
+    const none=rulesOf(id).hints===false;
+    // Restarting a level keeps the player's own choice of hints; another level sets them as that level needs them.
+    if(chosenOptions[id]&&(none||had))chosenOptions[id].hints=none?false:PracticeGames[id].hints;
+  }
+  // What the game asks about when the level changes by so many steps.
+  function turnOf(me,steps){
+    const turns=PRACTICE_TURNS[me.id];if(!turns)return null;
+    const n=turns.length,at=Math.max(0,turns.indexOf(me.chosen.option));
+    return turns[((at+steps)%n+n)%n];
+  }
+  function levelNote(me,level,steps=level-me.level){
+    const rules=levelsOf(me.id)[level-1],option=turnOf(me,steps),pace=me.chosen[questionsOf(me.game).find(q=>q.pace)?.key],values=questionsOf(me.game).find(q=>q.key==='option')?.values;
+    const parts=[option&&values?.find(([value])=>value===option)?.[1],rules.note,pace!=='assisted'&&rules.timed].filter(Boolean);
+    // One sentence, however many parts it has.
+    return parts.map((part,i)=>i&&parts.length>1?part.charAt(0).toLowerCase()+part.slice(1):part).join(', ');
+  }
+  function goTo(level,steps=level-round.level){
+    const me=round,option=turnOf(me,steps);
+    setLevel(me.id,level);
+    start(me.id,false,option?{option}:{},true);
+    if(me.game.quick)startNow();
+  }
+  function levelButton(text,note,action,className=''){
+    const b=button('',action,'practiceUp '+className);
+    b.append(node('strong',text));if(note)b.append(node('span',note));
+    return b;
+  }
+  function addLevelButton(){
+    const b=button('',()=>{if(round&&!round.ended&&byId('practiceSheet').hidden)chooseLevel();});
+    b.id='practiceLevel';b.hidden=true;b.append(node('b'),node('span','Level'));
+    byId('practiceHelp').before(b);
+  }
+  function showLevel(me){
+    const b=byId('practiceLevel');b.hidden=levelsOf(me.id).length<2;
+    b.firstChild.textContent=me.level;b.setAttribute('aria-label','Level '+me.level+' of '+levelsOf(me.id).length+'. Choose a level');
+  }
+  function chooseLevel(){
+    const me=round;
+    me.play.leave?.();me.paused=true;
+    const list=node('div','','practiceLevels');
+    levelsOf(me.id).forEach((rules,i)=>{
+      const b=levelButton('Level '+(i+1),levelNote(me,i+1),()=>goTo(i+1),i+1===me.level?'now':'');
+      if(i+1===me.level)b.setAttribute('aria-current','true');
+      list.append(b);
+    });
+    const go=button('Carry on',()=>carryOn(me),'primary big'),row=node('div','','practiceSheetButtons');
+    row.append(go);if(quest)row.append(button(quest.back,close));
+    sheet('card','Choose a level',node('h3','Choose a level'),list,row);go.focus({preventScroll:true});
   }
   // Hints can be switched at any time. A game that has them declares `hints:true` (on at first) or `hints:false`
   // (off at first), reads `c.hints`, which is always up to date, and returns `hints(on)` to hear of a change.
@@ -185,32 +247,35 @@ const PracticeRoom=(()=>{
   // it opens on its scene. How to play waits behind the ? button.
   const questionsOf=game=>game.options||(game.option?[{key:'option',...game.option}]:[]);
   const asks=game=>questionsOf(game).some(q=>!q.pace);
-  function start(id,intro=false,change={}){
+  // `on`: the player goes straight on from a round of this game that has just ended.
+  function start(id,intro=false,change={},on=false){
     const game=PracticeGames[id],chosen=chosenOptions[id]={hints:game.hints,...Object.fromEntries(questionsOf(game).map(q=>[q.key,q.value])),...chosenOptions[id],...change};
     stop();
-    const me=round={id,game,church:!!game.usesChurch,chosen,seed:Date.now()+':'+(++serial),timers:[],paused:false,ended:false};
+    const me=round={id,game,church:!!game.usesChurch,chosen,seed:Date.now()+':'+(++serial),timers:[],paused:false,ended:false,
+      level:levels[id]||1,rules:rulesOf(id)};
     byId('practiceTitle').textContent=titleOf(id);
     byId('practiceMenu').hidden=!!quest;byId('practiceHelp').hidden=false;
-    showHints(me);byId('practiceRestart').hidden=false;
+    showHints(me);showLevel(me);byId('practiceRestart').hidden=false;
+    placeTask(!!game.top);
     closeSheet();
     me.stage=PracticeStage.create({spots:byId('practiceSpots'),church:me.church?{scene,camera:camera3d,target:controls.target}:null});
     layout();
     const live=action=>(...args)=>{if(round===me&&!me.ended&&!me.paused)action(...args);};
     me.play=game.start({
-      S:me.stage,option:chosen.option||'',pace:chosen.pace||'',seed:me.seed,get hints(){return !!chosen.hints;},setHints(on){chosen.hints=on;showHints(me);},task,say,cue:playCue,leave:menu,
+      S:me.stage,option:chosen.option||'',pace:chosen.pace||'',seed:me.seed,level:me.level,rules:me.rules,met:met[id]||(met[id]=[]),goesOn:on,get hints(){return !!chosen.hints;},setHints(on){chosen.hints=on;showHints(me);},task,say,cue:playCue,leave:menu,
       progress,
       dock:(list,opts)=>dock(list.map(b=>({...b,act:b.act&&live(b.act),hold:b.hold&&live(b.hold)})),opts),
       pressed(on,which){
         const b=byId('practiceChoices').querySelector(which?'.hold[data-id="'+which+'"]':'.hold');if(!b)return;
         b.classList.toggle('pressed',on);if(b.hasAttribute('aria-pressed'))b.setAttribute('aria-pressed',String(on));
       },
-      // The buttons are gone for good: the scene may use their place.
-      wide(){dock([]);me.dockSpace=null;},
+      // The buttons are gone for good: the scene may use their place, and the instruction moves out of the way to the top.
+      wide({top=true}={}){dock([]);byId('practiceChoices').style.minHeight='';me.dockSpace=null;placeTask(top||!!game.top);layoutDirty=true;},
       later:(ms,action)=>me.timers.push({left:ms/1000,action}),
       // The button works once, and is gone unless the action put up others.
       next(action,label='Next'){
         let used=false;
-        const [b]=dock([{text:label,kind:'primary',act:live(()=>{if(used)return;used=true;action();if(b.isConnected)dock([]);})}],{columns:1,focus:true});
+        const [b]=dock([{text:label,kind:'primary',act:live(()=>{if(used)return;used=true;action();if(b.isConnected)dock([]);})}],{columns:1,focus:true,passing:true});
       },
       finish:result=>finish(result)
     })||{};
@@ -218,6 +283,15 @@ const PracticeRoom=(()=>{
     if(intro&&asks(game))howTo(true);
     else if(game.clock||questionsOf(game).some(q=>q.pace))getReady(me);
     else byId('practiceTask').focus({preventScroll:true});
+  }
+  // The instruction stands right above the buttons that answer it. Only where there are no buttons does it go to the top.
+  function placeTask(top){
+    const t=byId('practiceTask'),home=byId(top?'practiceTop':'practiceDock');
+    if(t.parentNode===home)return;
+    const had=document.activeElement===t;
+    if(top)home.append(t);else byId('practiceChoices').before(t);
+    if(had)t.focus({preventScroll:true});
+    layoutDirty=true;
   }
   function task(text,detail=''){
     byId('practiceInstruction').textContent=text;
@@ -232,8 +306,13 @@ const PracticeRoom=(()=>{
     bar.setAttribute('aria-label',Math.min(at,total)+' of '+total+' done');
     bar.replaceChildren(...Array.from({length:total},(_,i)=>node('i','',i<at?'done':i===at?'now':'')));
   }
-  function dock(list,{columns=list.length>2?2:Math.max(1,list.length),focus=false}={}){
+  function dock(list,{columns=list.length>2?2:Math.max(1,list.length),focus=false,passing=!list.length}={}){
     const box=byId('practiceChoices'),had=box.contains(document.activeElement);
+    // Between two questions, or with only "Next", the buttons keep the room they had, so that the instruction above
+    // them stays where it is.
+    box.style.minHeight='';
+    if(passing)box.style.minHeight=(round.held=Math.max(round.held||0,box.offsetHeight))+'px';
+    else{round.held=0;placeTask(!!round.game.top);}
     box.dataset.columns=columns;
     box.replaceChildren(...list.map(item=>{
       const b=button('',()=>item.act&&item.act(b),item.kind||'');
@@ -266,6 +345,11 @@ const PracticeRoom=(()=>{
   }
 
   // ---------- how to play, and the result ----------
+  function carryOn(me,again=true){
+    closeSheet();byId('practiceRestart').hidden=false;showLevel(me);me.paused=!!me.waiting;
+    if(again&&!me.waiting)me.play.back?.();
+    (byId('practiceReady')?.firstChild||byId('practiceTask')).focus({preventScroll:true});
+  }
   function howTo(first){
     const me=round;if(!me)return;
     // Whatever is held is let go: its release would not be seen behind the card.
@@ -273,7 +357,7 @@ const PracticeRoom=(()=>{
     me.paused=true;
     const art=node('div','','practiceArt');art.innerHTML=gameBannerSvg(me.id);
     const parts=[art,node('h3',first?titleOf(me.id):'How to play')];
-    byId('practiceRestart').hidden=first;
+    byId('practiceRestart').hidden=first;if(first)byId('practiceLevel').hidden=true;
     // The first card only asks; the ? button explains.
     if(!first){const steps=node('ol','','practiceSteps');for(const step of me.game.how)steps.append(node('li',step));parts.push(steps);}
     if(first)for(const o of questionsOf(me.game)){
@@ -284,7 +368,7 @@ const PracticeRoom=(()=>{
       }));parts.push(row);
     }
     if(!first&&me.game.note)parts.push(node('p',me.game.note,'practiceNote'));
-    const go=button(first?'Play':'Carry on',()=>{closeSheet();byId('practiceRestart').hidden=false;me.paused=!!me.waiting;if(!first&&!me.waiting)me.play.back?.();(byId('practiceReady')?.firstChild||byId('practiceTask')).focus({preventScroll:true});},'primary big');
+    const go=button(first?'Play':'Carry on',()=>carryOn(me,!first),'primary big');
     const row=node('div','','practiceSheetButtons');row.append(go);
     if(!first&&asks(me.game))row.append(button('Choose again',()=>start(me.id,true)));
     // On a phone this card covers the closing cross.
@@ -322,13 +406,21 @@ const PracticeRoom=(()=>{
       parts.push(node('h4','Worth another look'),list);
     }
     if(storageError)parts.push(node('p',storageError,'practiceWarning'));
-    const row=node('div','','practiceSheetButtons'),again=button(result.again||'Play again',()=>{
+    // The next level first; `stay` is for a round that has to be tried again. A game without levels has only its replay.
+    const steps=levelsOf(me.id).length,up=steps>1&&!result.stay,last=up&&me.level>=steps,turning=!!PRACTICE_TURNS[me.id];
+    if(steps>1)parts.splice(board?0:1,0,node('p','Level '+me.level,'practiceLevelLine'));
+    const row=node('div','','practiceSheetButtons'),main=quest?'':'primary big',again=button(result.again||'Play again',()=>{
       // In a quick game the tap on this button is the first tap as well.
-      start(me.id);if(me.game.quick)startNow();
-    },quest?'':'primary big');
+      start(me.id,false,{},true);if(me.game.quick)startNow();
+    },up?'':main);
+    const next=up&&(last?levelButton('Another round',turning?levelNote(me,me.level,1):'',()=>goTo(me.level,1),main)
+      :levelButton('Next level',levelNote(me,me.level+1),()=>goTo(me.level+1),main));
     const on=button(quest?quest.back:'Other games',menu,quest?'primary big':'');
-    row.append(...(quest?[on,again]:[again,on]));parts.push(row);
-    sheet('card result',board?'Result: '+result.title:'Result: '+count+' of 3 stars',...parts);(quest?on:again).focus({preventScroll:true});
+    // After the last level "Another round" is the replay, unless it goes on to another Mass, book or tune.
+    const more=[...(next?[next]:[]),...(last&&!turning?[]:[again])];
+    row.classList.toggle('levels',!!next);
+    row.append(...(quest?[on,...more]:[...more,on]));parts.push(row);
+    sheet('card result',board?'Result: '+result.title:'Result: '+count+' of 3 stars',...parts);(quest?on:next||again).focus({preventScroll:true});
   }
 
   // ---------- opening and closing ----------
@@ -357,7 +449,7 @@ const PracticeRoom=(()=>{
     for(const [n] of saved.inert)n.inert=true;
     byId('practiceScene').append(renderer.domElement);
     controls.enabled=false;controls.enableDamping=false;
-    if(quest)start(quest.id,!quest.option,quest.option?{option:quest.option}:{});else menu();
+    if(quest)setLevel(quest.id,1),start(quest.id,!quest.option,quest.option?{option:quest.option}:{});else menu();
   }
   function close(){
     if(!opened)return;
@@ -396,13 +488,14 @@ const PracticeRoom=(()=>{
     const surface=byId('practiceScene'),w=surface.clientWidth,h=surface.clientHeight;
     if(!w||!h)return;
     if(renderer.domElement.clientWidth!==w||renderer.domElement.clientHeight!==h)renderer.setSize(w,h);
-    const box=surface.getBoundingClientRect(),top=byId('practiceTop').getBoundingClientRect(),choices=byId('practiceChoices');
+    const box=surface.getBoundingClientRect(),top=byId('practiceTop').getBoundingClientRect(),choices=byId('practiceChoices'),task=byId('practiceTask');
     const free={l:0,r:0,b:8,...round.dockSpace,t:Math.max(0,top.bottom-box.top)};
-    if(choices.childElementCount){
-      const d=choices.getBoundingClientRect();
-      const side=d.left-box.left>w*.45;
-      // Kept while the buttons are briefly away, so that the view does not jump.
-      Object.assign(free,round.dockSpace=side?{r:box.right-d.left+8,b:8}:{r:0,b:box.bottom-d.top+6});
+    const below=[task.parentNode.id==='practiceDock'&&!task.hidden&&task,(choices.childElementCount||choices.style.minHeight)&&choices].filter(Boolean);
+    if(below.length){
+      const d=byId('practiceDock').getBoundingClientRect(),was=round.dockSpace;
+      const side=d.left-box.left>w*.45,b=side?8:box.bottom-Math.min(...below.map(n=>n.getBoundingClientRect().top))+6;
+      // A line more or less in the instruction does not move the view: only a clearly larger or smaller dock does.
+      Object.assign(free,round.dockSpace=side?{r:box.right-d.left+2,b}:{r:0,b:was&&!was.r&&was.b>b&&was.b-b<60?was.b:b});
     }
     round.stage.resize(w,h,free);
   }
@@ -440,11 +533,11 @@ const PracticeRoom=(()=>{
   // ---------- input ----------
   function initialise(){
     byId('openPractice').onclick=byId('openMiniGames').onclick=()=>open();byId('practiceClose').onclick=close;
-    byId('practiceMenu').onclick=menu;addHintsButton();addRestartButton();
+    byId('practiceMenu').onclick=menu;addLevelButton();addHintsButton();addRestartButton();
     byId('practiceHelp').onclick=()=>{if(round&&!round.ended&&byId('practiceSheet').hidden)howTo(false);};
     if(typeof ResizeObserver!=='undefined'){
       const watch=new ResizeObserver(()=>{layoutDirty=true;});
-      for(const id of ['practiceTop','practiceChoices'])watch.observe(byId(id));
+      for(const id of ['practiceTop','practiceTask','practiceChoices'])watch.observe(byId(id));
     }
     const surface=byId('practiceScene');
     let press=null,heldKey=null;
