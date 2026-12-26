@@ -1102,3 +1102,16 @@ pull request #35 found four faults.
 | # | Question | Choice | Alternatives considered | Source |
 |---|---|---|---|---|
 | R438 | How is the player's own setup changed on the Quick start page? | In the sentence "Now set to": role, celebration and involvement have dots underneath and each opens the device's own list with every choice. A Start button beside it begins with those choices; "Choose for yourself" still opens the full page. | Only the separate page; a pop-up of our own | User request |
+
+## Round 95: A choice of lighters for the candle game
+
+| # | Question | Choice | Alternatives considered | Source |
+|---|---|---|---|---|
+| R470 | Which lighters are there in MG11? | A gas lighter, matches, a taper, an electric arc lighter and a blow torch, standing on a bench in front of the table. They are picked up and changed on the game screen itself, at any time. | A question before the game | User request |
+| R471 | How do they differ? | In handling, not only in looks. Gas: always burning, bent by the breeze. Match: struck first, burns down. Taper: takes its flame from a lamp or a burning candle, goes out when rushed. Arc: no breeze, exact aim, a short charge that comes back. Torch: lights at once, kicks, melts wax. | One way of steering for all | User request, details by the developer |
+| R472 | When does a match break? | When the stroke along the box is too fast, or slants too far. A slow or short stroke only scrapes and costs nothing. An empty box is replaced, for a point, so that nobody is stuck. | Breaking at random | User request |
+| R473 | How does the wax melt? | The wax is a grid of radii. Heat takes wax away, it runs down in channels, sets again as drips and a pool, and where the candle gets thin it bends towards the torch. A candle that falls over is replaced by a new one. | A ready-made animation | User request |
+| R474 | How are the arc and the torch switched on? | Aim first with a finger anywhere, then hold a button. Moving with the flame on would melt every candle on the way. | Burning while the finger is down | Developer |
+| R475 | Which levels are there? | Three candles; five candles; only a box of ten matches; four candles, each with a different lighter; five candles close together with only the blow torch. | The same round again | User request |
+| R476 | In which order are the candles lit? | In any order. The order from easy to hard is gone, and the note still says that a parish has its own practice. | A fixed order | Developer |
+| R477 | What costs stars? | The first small slip is free. After that a snapped or burnt match, a lost flame or an empty charge costs one point, much melted wax one or two, and a candle that melted away four, out of four points for each candle. | Counting attempts | Developer |

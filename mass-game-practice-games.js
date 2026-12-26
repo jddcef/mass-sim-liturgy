@@ -1,5 +1,5 @@
 'use strict';
-// The first eleven mini-games. Each one builds its own small 3D scene on a PracticeStage and talks to the player
+// Ten of the first mini-games (MG11 has a file of its own). Each one builds its own small 3D scene on a PracticeStage and talks to the player
 // through the context `c` that mass-game-practice.js supplies: c.task (the one line saying what to do), c.say
 // (what just happened), c.dock (the thumb buttons), c.progress and c.finish. The rules and answers themselves
 // live in mass-game-logic.js.
@@ -704,101 +704,6 @@ const PracticeGames=(()=>{
     g.userData.flame=PracticeStage.flame(S,g,h,1.1,true);return g;
   }
 
-  // ---------- MG11: Light the candles ----------
-  const candles={
-    how:['Drag anywhere to move the flame.','Keep the flame on the wick until the ring is full.','The breeze pushes the flame, so steer against it. If wax hides the wick, trim it first.'],
-    caution:CALM_NOTE,note:CALM_NOTE+' The order here runs from easy to hard. It is not a rule for lighting the candles at church.',option:paceOption(),
-    start(c){
-      const S=c.S,still=c.option==='assisted';
-      let hand=practiceHandsOn('MG11',c.option,c.seed),aim={x:hand.x,y:hand.y},drag=null,windAt=0,over=false;
-      const X=x=>(x-50)*.034,Y=y=>2.62-y*.03;
-      PracticeStage.church(S,{wall:-1.9,step:false});S.dusk();
-      const models=hand.candles.map((t,i)=>{
-        const g=S.group(S.scene,X(t.x),0,0),top=Y(t.y),r=[.055,.05,.085][i],stand=[.62,.62,.7][i];
-        S.lathe(g,[[0,0],[.17,0],[.15,.04],[.035,.1],[.03,stand-.05],[.1,stand-.01],[.1,stand],[0,stand]],S.mat(GOLD,'gold'));
-        if(i<2)S.tube(g,r,r,top-.05-stand,S.mat('#fff7e2'),0,(top-.05+stand)/2,0);
-        else{
-          const tex=S.picture(256,512,(x,w,h)=>{x.fillStyle='#fbf2d8';x.fillRect(0,0,w,h);x.fillStyle='#c99a32';x.fillRect(0,24,w,14);x.fillRect(0,470,w,14);x.fillStyle='#a82b24';x.fillRect(118,150,20,210);x.fillRect(66,215,124,20);x.font='bold 46px Georgia, serif';x.textAlign='center';x.fillText('\u0391',128,130);x.fillText('\u03A9',128,420);});
-          S.part(g,new THREE.CylinderGeometry(r,r,top-.05-stand,28),S.ownMat({map:tex,roughness:.8},false),0,(top-.05+stand)/2,0).rotation.y=-Math.PI/2;
-        }
-        S.tube(g,.006,.006,.09,S.mat('#3a2c20'),0,top-.01,0);
-        const well=S.part(g,new THREE.CylinderGeometry(r+.004,r,.075,24,1,true),S.ownMat({color:'#f3e3b8',roughness:.7,side:THREE.DoubleSide},false),0,top-.012,0);
-        well.visible=t.wellDepth>0;
-        const fire=PracticeStage.flame(S,g,top+.02,1,true);fire.visible=false;
-        const label=S.spot(S.V(X(t.x),.34,.25),t.name,null,{kind:'tag'});
-        return {g,well,fire,label};
-      });
-      const goal=S.group(),zone=S.ownMat({color:WAIT,transparent:true,opacity:.7,side:THREE.DoubleSide,depthWrite:false}),full=S.ownMat({color:GO,transparent:true,opacity:.95,side:THREE.DoubleSide});
-      const outer=S.part(goal,new THREE.RingGeometry(.9,1,48,1),zone),fill=S.part(goal,new THREE.RingGeometry(.86,1.02,60,1),full,0,0,.01);
-      fill.rotation.z=Math.PI/2;fill.scale.x=-1;
-      const taper=S.group(),pole=S.group(taper);taper.position.z=.12;
-      const fire=PracticeStage.flame(S,taper,-.03,.9,true);
-      const stick=S.tube(pole,.009,.016,1.7,S.mat('#a8743f','wood'),0,-.88,0),wick=S.tube(pole,.006,.006,.06,S.mat('#f7efd8'),0,-.02,0);
-      pole.rotation.set(-.5,0,-.32);stick.castShadow=wick.castShadow=false;
-      S.view({at:[.02,1.36,0],dir:[0,.1,1],w:2.75,h:2.35,d:.4},1);S.orbit.on=false;
-      let armed=false;
-      function dock(){
-        const t=hand.candles[hand.index],list=[];
-        if(t&&t.wellDepth>0&&!t.trimmed)list.push({text:'Trim the wax',kind:'primary',icon:'candle',act:trim});
-        if(still)for(const [text,dx,dy] of [['\u25C0',-5,0],['\u25B2',0,-5],['\u25BC',0,5],['\u25B6',5,0]])
-          list.push({text,aria:{'\u25C0':'Left','\u25B2':'Up','\u25BC':'Down','\u25B6':'Right'}[text],act:()=>nudge(dx,dy)});
-        c.dock(list,{columns:still?4:1});
-      }
-      function ask(){
-        const t=hand.candles[hand.index];c.progress(hand.index,3);
-        c.task(t.wellDepth>0&&!t.trimmed?t.name+': the wick is deep in wax.':'Light the '+t.name.toLowerCase()+'.',
-          t.wellDepth>0&&!t.trimmed?'Trim it first, or try with a very steady flame.':'Drag to move the flame. Hold it on the wick.');
-        dock();
-      }
-      function trim(){hand=practiceHandsOnAction(hand,'trim');c.cue('tick');c.say(hand.message,'ok');const w=models[hand.index].well;S.tween(350,k=>{w.scale.y=1-k*.9;w.position.y-=.002;});ask();}
-      function nudge(dx,dy){aim={x:Math.max(6,Math.min(94,aim.x+dx)),y:Math.max(6,Math.min(94,aim.y+dy))};}
-      ask();
-      return {
-        down(x,y){drag={x,y,ax:aim.x,ay:aim.y};armed=true;return true;},
-        move(x,y){
-          if(!drag)return;
-          // A little finger movement moves the flame a little more, so the finger never covers it.
-          const k=128/Math.max(260,S.size.h-S.free.t-S.free.b);
-          aim={x:Math.max(6,Math.min(94,drag.ax+(x-drag.x)*k)),y:Math.max(6,Math.min(94,drag.ay+(y-drag.y)*k))};
-        },
-        up(){drag=null;},
-        key(k){const d={ArrowLeft:[-4,0],ArrowRight:[4,0],ArrowUp:[0,-4],ArrowDown:[0,4]}[k];if(d){armed=true;nudge(...d);return true;}if(k==='x'){trim();return true;}return false;},
-        update(dt){
-          for(const m of models)if(m.fire.visible)m.fire.userData.flicker(S.clock);
-          fire.userData.flicker(S.clock);
-          if(!over){
-            const prev=hand;
-            // Nothing blows until the player has taken hold of the flame.
-            if(armed||still)hand=practiceHandsOnTick(hand,dt);
-            hand=practiceHandsOnAim(hand,aim.x,aim.y,dt);
-            const t=hand.candles[hand.index];
-            if(still&&t&&hand.index===prev.index&&Math.hypot(hand.x-t.x,hand.y-t.y)<=t.reach*.6&&Math.abs(hand.tilt)<=t.steady)hand=practiceHandsOnAction(hand,'light');
-            if(hand.index>prev.index){
-              const m=models[prev.index];m.fire.visible=true;m.label.mark('right');c.cue('ok');c.say(hand.message,'ok');
-              S.burst(m.fire.getWorldPosition(S.V()),'#ffcf6b',20);
-              aim={x:24,y:78};drag=null;
-              if(hand.done){over=true;c.progress(3,3);c.dock([]);c.task('All three are lit.','');taper.visible=goal.visible=false;c.later(1500,()=>c.finish(practiceHandsOnResult(hand)));}
-              else ask();
-            }else if(hand.attempts>prev.attempts){c.cue('bad');c.say(hand.message,'bad');aim={x:24,y:78};drag=null;}
-          }
-          taper.position.set(X(hand.x),Y(hand.y),.12);
-          fire.rotation.z=-(hand.wind||0)*.45;pole.rotation.z=-.32-hand.tilt*.006;
-          const t=hand.candles[hand.index];
-          if(t){
-            goal.position.set(X(t.x),Y(t.y)+.04,.1);
-            const on=Math.hypot(hand.x-t.x,hand.y-t.y)<=t.reach;
-            outer.scale.setScalar(t.reach*.032);zone.color.copy(S.tint(on?GO:WAIT));zone.opacity=on?.95:.7+Math.sin(S.clock*4)*.2;
-            fill.scale.set(-t.reach*.032,t.reach*.032,1);fill.geometry.setDrawRange(0,Math.round(60*Math.min(1,hand.ignite))*6);
-          }
-          if(armed&&!still&&!over&&S.clock-windAt>.09&&Math.abs(hand.wind)>.25){
-            windAt=S.clock;const side=Math.sign(hand.wind);
-            S.bit(S.V(-side*1.3+Math.random()*.5,.8+Math.random()*1.3,.2),S.V(side*(1.4+Math.abs(hand.wind)*2),0,0),{colour:'#cfe4ff',life:.8,size:.012,fall:0,opacity:.6});
-          }
-        }
-      };
-    }
-  };
-
   // ---------- MG12: Light the charcoal ----------
   const charcoal={
     how:['Press and hold: the coal glows brighter and the marker climbs.','Let go when the marker is in the green.','Light all three coals.'],
@@ -1013,5 +918,5 @@ const PracticeGames=(()=>{
   };
 
   // `tools` is shared with the games in mass-game-practice-bells.js, mass-game-practice-walks.js, mass-game-practice-christmas.js and mass-game-practice-trivia.js.
-  return {cite,tools:{F,P,GOLD,GREEN,GO,WAIT,BAD,CALM_NOTE,paceOption,cap,inline,vestFor,held},MG01:church,MG02:setup,MG03:procession,MG04:sequence,MG05:marking,MG06:inspect,MG08:packAway,MG10:thurible,MG11:candles,MG12:charcoal,MG13:altarGame};
+  return {cite,tools:{F,P,GOLD,GREEN,GO,WAIT,BAD,CALM_NOTE,paceOption,cap,inline,vestFor,held},MG01:church,MG02:setup,MG03:procession,MG04:sequence,MG05:marking,MG06:inspect,MG08:packAway,MG10:thurible,MG12:charcoal,MG13:altarGame};
 })();

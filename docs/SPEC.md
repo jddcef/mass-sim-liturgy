@@ -61,7 +61,8 @@ Classic scripts load in this order and share globals:
 | `mass-game-path.js` | The Path map, list and detail panel (`PathView`), progress storage. |
 | `mass-game-practice.js`, `mass-game-practice.css` | Practice room shell (`PracticeRoom`): full-screen layout, hub, how-to-play and result cards, records, input and pausing. |
 | `mass-game-practice-3d.js` | `PracticeStage`: the isolated 3D stage for the mini-games (camera fitted to the free part of the screen, tappable labels, tweens, figures, furniture and vessel models, disposal). |
-| `mass-game-practice-games.js` | `PracticeGames`: the first eleven mini-game scenes and helpers shared by the rest. Pure rounds, scoring and records remain in `mass-game-logic.js`. |
+| `mass-game-practice-games.js` | `PracticeGames`: ten of the first mini-game scenes and helpers shared by the rest. Pure rounds, scoring and records remain in `mass-game-logic.js`. |
+| `mass-game-practice-candles.js` | Mini-game MG11 Light the candles: the five lighters, the match box and the skin drawn over the wax. The handling of each lighter and the wax grid (`practiceWax...`) are in `mass-game-logic.js`. |
 | `mass-game-practice-bells.js` | Mini-games with sound: MG14 tower bells, MG16 altar bell, MG09 sound desk. |
 | `mass-game-practice-walks.js` | Mini-games about moving and dressing: MG07 route, MG15 colour of the day, MG17 candle. |
 | `mass-game-practice-christmas.js` | Mini-games for Christmas: MG18 nativity scene and MG19 Christmas tree, with their own small figures, joined into few meshes (`bake`). |
@@ -223,9 +224,9 @@ Missal/chair, chalice/credence and white altar cloth. Correct Book of the Gospel
 placement on the altar is permitted. Tapping the misplaced object, where it stands
 or the place left empty all count as finding the fault. Explanations cite GIRM
 117-118 and 306. This is a fixed training scene, not a saved parish inspection.
-MG10 is rhythm and direction, not a universal incensation pattern. MG11 moves a
-virtual flame to three candles ending at the Easter Candle, not a ritual lighting
-order. MG12 is a hold-and-release game with no real units, ignition procedure or
+MG10 is rhythm and direction, not a universal incensation pattern. MG11 lights
+candles with one of five lighters, in any order, which is not a ritual lighting
+order; the melting candle is a joke of the game, and nobody is hurt. MG12 is a hold-and-release game with no real units, ignition procedure or
 heat advice. MG17 keeps a virtual candle level with the processional cross and
 shields it from draughts; a flame that goes out is lit again. No activity instructs
 real fire handling or depicts injury.

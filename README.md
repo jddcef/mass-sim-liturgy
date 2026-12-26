@@ -114,8 +114,10 @@ the light bulb switches **Hints** on and off in the games that have them.
   are needed and choose the slide. Turn a squealing microphone down quickly.
 - **Swing the thurible** (MG10): a ring closes on the left, centre or right. Swing
   that way when it turns green: tap the ring, swipe, or use the buttons.
-- **Light the candle** (MG11): drag anywhere to carry the flame to the wick and
-  hold it there against the breeze. Trim the wax when it hides the wick.
+- **Light the candles** (MG11): pick up a gas lighter, matches, a taper, an electric
+  arc lighter or a blow torch. Each one handles in its own way: a match snaps when it
+  is struck too hard, a taper goes out when it is rushed, and the torch melts the
+  candle. Trim the wax when it hides the wick. Five levels.
 - **Light the charcoal for the thurible** (MG12): press and hold to make the coal
   glow; let go when the marker is in the green.
 - **At the altar** (MG13): through the Priest's eyes, bring the corporal, Missal,
