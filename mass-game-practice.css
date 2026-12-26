@@ -76,6 +76,7 @@
 .practiceSpot.pop.best { background:#c58a12; }
 .practiceSpot.pop.poor { background:#6b6f7c; }
 .practiceSpot.off { visibility:hidden; }
+#practiceRoom .practiceSpot.unseen:not(:focus-visible) { opacity:0; }
 /* A figure that can be moved: its name shows only while it has the focus or is picked up. */
 #practiceRoom .practiceSpot.grip { pointer-events:none; opacity:0; min-height:32px; padding:4px 11px; border-radius:16px; border:1px solid #123a6c; background:#fffaf0; font-size:.85rem; font-weight:700; }
 #practiceRoom .practiceSpot.grip:focus-visible, #practiceRoom .practiceSpot.grip.picked { opacity:1; }
