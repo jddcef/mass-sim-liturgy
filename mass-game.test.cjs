@@ -1183,7 +1183,7 @@ const G=name=>run(name);
   const altarRound=G('practiceAltarRound'),altarAct=G('practiceAltarAction'),altarRes=G('practiceAltarResult'),altarSteps=G('PRACTICE_ALTAR_STEPS');
   same(Object.keys(G('PRACTICE_ALTAR_MODES')),['prep','consecration','fraction','full']);
   assert.throws(()=>altarRound('bogus'),/Unsupported/);
-  same(altarRound('prep').steps.map(x=>x.id),['corporal','missal','purificator','chalice','paten','ciborium','offerBread','hosts','wine','water','offerWine','wash','prayer']);
+  same(altarRound('prep').steps.map(x=>x.id),['corporal','missal','purificator','chalice','paten','ciborium','offerBread','wine','water','offerWine','wash','prayer']);
   same(altarRound('consecration').steps.map(x=>x.id),['epiclesis','body','showHost','blood','showChalice','doxology']);
   same(altarRound('fraction').steps.map(x=>x.id),['breakHost','particle','commingle','behold']);
   assert.equal(altarRound('full').steps.length,altarSteps.length);
@@ -1196,7 +1196,7 @@ const G=name=>run(name);
   let altar=altarRound('full');const untouched=JSON.stringify(altar);
   for(const x of altar.steps)for(const move of altarRight(x))altar=altarAct(altar,move);
   assert.equal(JSON.stringify(altarRound('full')),untouched);assert.ok(altar.done);
-  same([altarRes(altar).correct,altarRes(altar).total],[23,23]);assert.equal(altarAct(altar,'do'),altar);
+  same([altarRes(altar).correct,altarRes(altar).total],[22,22]);assert.equal(altarAct(altar,'do'),altar);
   // The chalice and the paten do not go onto the corporal at once; either side will do for the paten.
   let prep0=altarRound('prep');for(const id of ['corporal','missal','purificator'])for(const move of altarRight(prep0.steps.find(x=>x.id===id)))prep0=altarAct(prep0,move);
   prep0=altarAct(prep0,'select:chalice');
@@ -1205,13 +1205,15 @@ const G=name=>run(name);
   assert.match(altarAct(altarAct(prep0,'select:paten'),'zone:centre').message,/First he lifts it up/);
   for(const side of ['left','right'])assert.equal(altarAct(altarAct(prep0,'select:paten'),'zone:'+side).index,5);
   // Bread before wine, wine before water, and only a little water
-  prep0=altarAct(altarAct(prep0,'select:paten'),'zone:left');prep0=altarAct(altarAct(prep0,'select:ciborium'),'zone:left');
+  prep0=altarAct(altarAct(prep0,'select:paten'),'zone:left');prep0=altarAct(prep0,'select:ciborium');
+  assert.equal(altarAct(prep0,'zone:left').ok,false,'the ciborium goes onto the corporal at once');prep0=altarAct(prep0,'zone:centre');
   assert.equal(altarAct(prep0,'do'),prep0,'nothing is offered before it is chosen');
-  assert.match(altarAct(prep0,'select:chalice').message,/bread comes first/);
-  prep0=altarAct(altarAct(prep0,'select:paten'),'do');prep0=altarAct(altarAct(prep0,'select:ciborium'),'zone:centre');
+  assert.match(altarAct(prep0,'select:chalice').message,/paten with the large host/);
+  assert.equal(altarAct(prep0,'select:ciborium').ok,false,'only the paten is lifted, once for all the bread');
+  prep0=altarAct(altarAct(prep0,'select:paten'),'do');
   assert.match(altarAct(prep0,'select:water').message,/First the wine/);
   prep0=altarAct(altarAct(prep0,'select:wine'),'do');
-  const much=altarAct(altarAct(prep0,'select:water'),'slip:Only a little water.');assert.equal(much.ok,false);assert.equal(much.selected,'water');assert.equal(altarAct(much,'do').index,10);
+  const much=altarAct(altarAct(prep0,'select:water'),'slip:Only a little water.');assert.equal(much.ok,false);assert.equal(much.selected,'water');assert.equal(altarAct(much,'do').index,9);
   // A step counts as missed once, however often it goes wrong.
   let gesture=altarRound('consecration');gesture=altarAct(altarAct(gesture,'gesture:open'),'gesture:open');same(gesture.missed,['epiclesis']);
   gesture=altarAct(gesture,'gesture:over');assert.equal(gesture.index,1);assert.equal(altarRes({...gesture}).correct,5);
