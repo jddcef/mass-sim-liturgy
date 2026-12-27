@@ -1031,21 +1031,20 @@ const PracticeGames=(()=>{
       let hand=practiceHandsOn('MG12',c.option,c.seed,c.rules),over=false;
       PracticeStage.church(S,{wall:-3.2,step:false,crucifix:false});S.dusk();
       F.table(S,2.9).position.set(0,0,0);
-      const gold=S.mat(GOLD,'gold'),FIRE=V(-.52,1.6,.16),REST=V(.12,1.36,.2),BOWL=V(.62,.857,-.02);
+      const gold=S.mat(GOLD,'gold'),FIRE=V(-.52,1.665,.18),TILT=1.05,REST=V(.12,1.36,.2),BOWL=V(.62,.857,-.02);
       // A thick candle on a dish.
-      const wax=S.group(S.scene,FIRE.x,.857,FIRE.z);
+      const wax=S.group(S.scene,FIRE.x,.857,.16);
       S.lathe(wax,[[0,0],[.17,0],[.2,.03],[.18,.03],[.14,.012],[0,.012]],gold);const glow=S.ownMat({color:'#fff7e2',roughness:.8},false);glow.emissive=S.tint('#8a6a3a');glow.emissiveIntensity=.55;S.tube(wax,.075,.082,.56,glow,0,.29,0);S.tube(wax,.006,.006,.05,S.mat('#3a2c20','matt'),0,.59,0);
       const fire=PracticeStage.flame(S,wax,.58,1.35,true);
       const bowl=S.group(S.scene,BOWL.x,BOWL.y,BOWL.z);bowl.scale.setScalar(.92);
       S.lathe(bowl,[[0,0],[.17,0],[.15,.03],[.06,.07],[.07,.1],[.3,.2],[.36,.34],[.38,.36],[.34,.35],[.27,.22],[0,.17]],gold);
       S.part(bowl,new THREE.CircleGeometry(.29,32),S.mat('#cdb994'),0,.235,0,-Math.PI/2);S.ring(bowl,.365,.016,gold,0,.355,0,Math.PI/2);
-      const coalMat=()=>{const m=S.ownMat({color:'#34302d',roughness:.95},false);m.emissive=S.tint('#ff5a1a');m.emissiveIntensity=0;return m;};
-      const lit=({3:[[-.15,.04],[.15,.05],[0,-.13]],4:[[-.13,-.09],[.13,-.09],[-.13,.12],[.13,.12]],5:[[-.17,-.07],[0,-.14],[.17,-.07],[-.1,.13],[.1,.13]]})[hand.goals].map(([x,z])=>{const m=coalMat(),g=P.coal(S,m);g.position.set(x,.28,z);g.scale.setScalar(hand.goals>3?1.05:1.25);g.visible=false;bowl.add(g);return {g,m};});
+      const lit=({3:[[-.15,.04],[.15,.05],[0,-.13]],4:[[-.13,-.09],[.13,-.09],[-.13,.12],[.13,.12]],5:[[-.17,-.07],[0,-.14],[.17,-.07],[-.1,.13],[.1,.13]]})[hand.goals].map(([x,z])=>{const g=P.ember(S);g.position.set(x,.28,z);g.scale.setScalar(hand.goals>3?1.05:1.25);g.visible=false;bowl.add(g);return {g};});
       // The coals still to come, on a tray.
       const tray=S.group(S.scene,.1,.857,.24);S.box(tray,.52,.02,.24,S.mat('#8d989e','silver'),0,.012,0);
       const waiting=Array.from({length:hand.goals-1},(_,i)=>(i-(hand.goals-2)/2)*(hand.goals>3?.125:.26)).map(x=>{const g=P.coal(S,S.mat('#34302d','coal'));g.position.set(x,.05,0);if(hand.goals>4)g.scale.setScalar(.85);tray.add(g);return g;});
       const light=new THREE.PointLight(S.tint('#ff7a2a'),0,2.4,1.6);light.position.set(BOWL.x,1.5,.3);S.scene.add(light);
-      const tool=S.group(S.scene),way=V(.46,-.2,.42),held=coalMat(),coal=P.coal(S,held);tool.add(coal,P.tongs(S,way));
+      const tool=S.group(S.scene),way=V(.46,-.2,.42),coal=P.ember(S);tool.add(coal,P.tongs(S,way));
       const fingers=PracticeStage.hand(S,1,'');tool.add(fingers);fingers.position.copy(way.clone().multiplyScalar(1.12));fingers.quaternion.setFromUnitVectors(V(0,0,-1),way.clone().negate().normalize());
       tool.position.copy(REST);
       // The ring round the flame is the gauge: it fills clockwise from the top.
@@ -1054,9 +1053,13 @@ const PracticeGames=(()=>{
       };
       flat(.27,.026,'#5a4d3f',0,100);let green=null;
       const heat=S.ownMat({color:'#ff9a3c',transparent:true,side:THREE.DoubleSide,depthTest:false}),fill=S.part(gauge,new THREE.RingGeometry(.258,.282,100,1),heat);
-      fill.rotation.z=Math.PI/2;fill.scale.x=-1;fill.renderOrder=7;
+      // Mirrored, so that it runs clockwise from the top, as the green part is measured.
+      fill.rotation.z=-Math.PI/2;fill.scale.x=-1;fill.renderOrder=7;
       const now=S.spot(gauge,'Take it out!',null,{kind:'pop',dy:.42});now.loose=true;
-      S.view({at:[.06,1.4,0],dir:[0,.2,1],w:1.95,h:1.45,d:.35},1);S.orbit.on=false;
+      // From near by, one sees how the glow creeps over the coal.
+      const FAR={at:[.06,1.4,0],dir:[0,.2,1],w:1.95,h:1.45,d:.35},NEAR={at:[FIRE.x,FIRE.y-.02,FIRE.z],dir:[0,.2,1],w:.5,h:.47,d:.08};
+      let close=false,closing=0;
+      S.view(FAR,1);S.orbit.on=false;
       let want=REST.clone(),inFire=false,busy=false,drag=null,pressed=false,crackAt=0,carry=null;
       function enter(){inFire=true;if(!still)hand=practiceHandsOnAction(hand,'hold');c.say('');}
       function out(){
@@ -1074,7 +1077,7 @@ const PracticeGames=(()=>{
         const {ok,why}=hand.lastPulse;c.say(hand.message,ok?'ok':'bad');
         if(ok){
           // The tongs carry it to the thurible and let go.
-          busy=true;free();carry={level:.9};want=V(BOWL.x+lit[prev.index].g.position.x,BOWL.y+.5,BOWL.z+.06);c.cue('ok');
+          busy=true;free();carry={heat:prev.glow/(prev.glows[prev.index]-prev.band)};want=V(BOWL.x+lit[prev.index].g.position.x,BOWL.y+.5,BOWL.z+.06);c.cue('ok');
           c.later(620,()=>{
             const x=lit[prev.index];x.g.visible=true;coal.visible=false;c.cue('hiss');const p=x.g.getWorldPosition(V());S.burst(p,'#ff9a3c',20);for(let i=0;i<5;i++)S.puff(p,V(0,.6,0));
             c.later(280,()=>{want=REST.clone();next();});
@@ -1085,7 +1088,7 @@ const PracticeGames=(()=>{
           c.later(700,()=>{fresh();busy=false;dock();});
         }else{c.cue('bad');for(let i=0;i<4;i++)S.puff(tool.position,V(0,.4,0));if(still){want=REST.clone();dock();}}
       }
-      function fresh(){carry=null;coal.visible=true;coal.scale.setScalar(.01);S.tween(260,k=>coal.scale.setScalar(.01+k*.99));}
+      function fresh(){carry=null;coal.rotation.x=0;coal.visible=true;coal.scale.setScalar(.01);S.tween(260,k=>coal.scale.setScalar(.01+k*.99));}
       function next(){
         c.progress(hand.index,hand.goals);
         if(hand.done){over=true;coal.visible=false;gauge.visible=false;c.task('All '+{3:'three',4:'four',5:'five'}[hand.goals]+' coals are glowing.','');c.dock([]);c.later(1500,()=>c.finish(practiceHandsOnResult(hand)));return;}
@@ -1103,16 +1106,18 @@ const PracticeGames=(()=>{
           {text:'Take it out',kind:'primary',act:()=>{if(busy)return;if(hand.glow<8){c.say('Heat it first.','hint');return;}inFire=true;out();}}]
           :[{text:'Put it in the flame',kind:'primary',act:()=>{if(busy)return;want=FIRE.clone();c.say('');dock();}}],{columns:inside?2:1});
       }
+      const perPixel=()=>{const v=tool.position.clone().project(S.cam),w=tool.position.clone().add(V(.1,0,0)).project(S.cam);return .1/Math.max(1,Math.abs(w.x-v.x)/2*S.size.w);};
       let docked=false;function byId(){const was=docked;docked=true;return was;}
       next();
       return {
-        down(x,y){if(over||still||busy)return !still;drag={x,y,at:tool.position.clone()};if(pressed){pressed=false;c.pressed(false);}want=tool.position.clone();return true;},
+        down(x,y){if(over||still||busy)return !still;drag={x,y,at:tool.position.clone(),now:[x,y]};if(pressed){pressed=false;c.pressed(false);}want=tool.position.clone();return true;},
         move(x,y){
           if(!drag||busy)return;
-          const k=2.9/Math.max(300,Math.min(S.size.w,S.size.h*1.35));
+          // The coal keeps to the finger from far and from near.
+          drag.now=[x,y];const k=perPixel();
           want.set(Math.max(-.9,Math.min(.95,drag.at.x+(x-drag.x)*k)),Math.max(1.05,Math.min(2.05,drag.at.y-(y-drag.y)*k)),REST.z);
           // Near the flame the hand is steadied.
-          if(Math.hypot(want.x-FIRE.x,want.y-FIRE.y)<.13)want.copy(FIRE);
+          if(Math.hypot(want.x-FIRE.x,want.y-FIRE.y)<(inFire?.055:.13))want.copy(FIRE);
         },
         up(){if(!drag)return;drag=null;if(busy)return;want=REST.clone();out();},
         key(k,down){if(k!==' '&&k!=='Enter'||still)return false;press(down);return true;},keyUp:true,
@@ -1122,14 +1127,21 @@ const PracticeGames=(()=>{
           fire.userData.flicker(S.clock);
           tool.position.lerp(want,1-Math.exp(-dt*(busy?7:13)));
           const d=Math.hypot(tool.position.x-FIRE.x,tool.position.y-FIRE.y);
-          if(!busy&&!still&&!over){if(!inFire&&d<.13&&(drag||pressed))enter();else if(inFire&&d>.2)out();}
+          if(!busy&&!still&&!over){if(!inFire&&d<.13&&(drag||pressed)&&want.distanceTo(FIRE)<.01)enter();else if(inFire&&want.distanceTo(FIRE)>.01)out();}
           const prev=hand;if(!over)hand=practiceHandsOnTick(hand,dt);
           if(hand.pulseSeq!==prev.pulseSeq)judge(prev);
           const goal=hand.glows[hand.index],ready=goal!==undefined&&!busy&&Math.abs(hand.glow-goal)<=hand.band,past=goal!==undefined&&hand.glow>goal+hand.band;
           fill.geometry.setDrawRange(0,Math.round(hand.glow)*6);heat.color.copy(S.tint(ready?'#ffffff':past?BAD:'#ff9a3c'));
           gauge.quaternion.copy(S.cam.quaternion);now.mark('show',ready&&c.option!=='standard');
-          const level=carry?carry.level:hand.glow/100;held.emissiveIntensity=level*1.7;
-          lit.forEach((x,i)=>{x.m.emissiveIntensity=1.25+Math.sin(S.clock*3+i)*.2;});light.intensity=hand.lit.length*2.7/hand.goals;
+          // The coal has caught all over just when the ring reaches the green.
+          coal.userData.heat(carry?carry.heat:goal===undefined?0:hand.glow/(goal-hand.band),S.clock);
+          lit.forEach((x,i)=>x.g.userData.heat(1.02,S.clock+i));
+          const wanted=!busy&&!over&&(inFire||want.distanceTo(FIRE)<.01);
+          if(wanted!==close){close=wanted;S.view(close?NEAR:FAR,close?420:560);}
+          closing+=((close?1:0)-closing)*(1-Math.exp(-dt*7));gauge.scale.setScalar(1-closing*.34);now.dy=.42-closing*.19;
+          coal.rotation.x+=((close?TILT:0)-coal.rotation.x)*(1-Math.exp(-dt*8));
+          // While the view moves, the finger stays where the coal is.
+          if(drag&&Math.abs((close?1:0)-closing)>.02&&!busy){drag.x=drag.now[0];drag.y=drag.now[1];drag.at.copy(want);}light.intensity=hand.lit.length*2.7/hand.goals;
           if(inFire&&S.clock-crackAt>.34-hand.glow*.0025){
             // Small sparks run over the coal as it catches.
             crackAt=S.clock-Math.random()*.08;c.cue('crackle');
@@ -1191,7 +1203,7 @@ const PracticeGames=(()=>{
       const {chalice,paten,ciborium,bowl}=things,wine=chalice.userData.wine;
       const fill=level=>{wine.visible=level>0;wine.position.y=.235+.06*level;const w=.72+.28*level;wine.scale.set(w,1,w);};
       const HOME={corporal:V(0,1.006,.1),missal:V(-.6,TOP,.1),purificator:V(.42,TOP,.27),chalice:V(.12,CLOTH,-.04),paten:V(0,CLOTH,.21),ciborium:V(-.16,CLOTH,-.04),wine:V(.68,TOP,.24),water:V(.84,TOP,.14),bowl:V(.7,TOP,.14)};
-      const ASIDE={chalice:{right:V(.52,TOP,.02)},paten:{left:V(-.5,TOP,-.24),right:V(.7,TOP,.2)},ciborium:{left:V(-.74,TOP,-.2),right:V(.74,TOP,-.1)}};
+      const ASIDE={chalice:{right:V(.52,TOP,.02)},paten:{left:V(-.5,TOP,-.24),right:V(.7,TOP,.2)}};
       // ---------- the Host: two halves that part cleanly; the small piece is a corner of the left one ----------
       const R=.085,bread=S.mat('#fff4d9'),host=S.group(),CUT=.5;
       const solid=draw=>{const shape=new THREE.Shape();draw(shape);shape.closePath();return new THREE.ExtrudeGeometry(shape,{depth:.008,bevelEnabled:false,curveSegments:20});};
@@ -1252,7 +1264,7 @@ const PracticeGames=(()=>{
       }
       function skip(){const w=words;if(!w)return;words=null;c.voice.stop();c.dock([]);w.then();}
       // ---------- one step after the other ----------
-      const CHOICES={offerBread:['paten','chalice','ciborium'],hosts:['ciborium','chalice'],wine:['wine','water'],water:['wine','water'],offerWine:['paten','chalice','ciborium'],wash:['bowl','missal','chalice'],
+      const CHOICES={offerBread:['paten','chalice','ciborium'],wine:['wine','water'],water:['wine','water'],offerWine:['paten','chalice','ciborium'],wash:['bowl','missal','chalice'],
         body:['paten','chalice','ciborium'],blood:['paten','chalice','ciborium'],doxology:['paten','chalice','ciborium'],commingle:['paten','chalice','ciborium']};
       const FIRST=['corporal','missal','purificator','chalice'],GIFTS=['paten','ciborium'],onTray=id=>FIRST.includes(id)?FIRST:GIFTS;
       const WAITS={corporal:-.58,missal:-.2,purificator:.15,chalice:.54,paten:-.26,ciborium:.26};
@@ -1307,7 +1319,7 @@ const PracticeGames=(()=>{
         if(x.kind==='place'){
           for(const [k,l] of Object.entries(labels))l.mark('off',k!==id);
           const y=g.position.y;S.tween(260,k=>{g.position.y=y+k*.1;});around(g.position.clone().add(V(0,.1,0)),.13);
-          showZones(true,GIFTS.includes(id));if(id==='ciborium'&&laid.ciborium)look('altar');
+          showZones(true,GIFTS.includes(id));
           c.task('Where does the '+inline(PRACTICE_ALTAR_THINGS[id]).replace(' with the bread','')+' go?','Tap a place on the altar.');
         }else if(x.kind==='lift')raise();
         else if(x.kind==='do'){busy=false;act('do');}

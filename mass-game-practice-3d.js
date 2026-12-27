@@ -609,6 +609,31 @@ const PracticeStage=(()=>{
     },
     // A round coal with a dish in the top, and tongs. The coal is held at the origin; the handle comes to the player.
     coal(S,m){const g=S.group(null);S.part(g,new THREE.CylinderGeometry(.085,.09,.055,26),m);S.ring(g,.055,.011,m,0,.028,0,Math.PI/2);return g;},
+    // A coal that catches from one edge: the glow starts at the edge that is in the flame (its near edge, +z) and creeps
+    // over it. `heat(h)`: 0 is black, 1 has caught all over, and beyond that it turns to ash.
+    ember(S){
+      const g=S.group(null),m=S.ownMat({color:'#34302d',roughness:.95},false),now={heat:{value:0},time:{value:0}};
+      m.onBeforeCompile=shader=>{
+        shader.uniforms.uHeat=now.heat;shader.uniforms.uTime=now.time;
+        shader.vertexShader='varying vec3 vCoal;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvCoal=position;');
+        shader.fragmentShader=`varying vec3 vCoal;uniform float uHeat;uniform float uTime;
+          float coalHash(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+          float coalNoise(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+            return mix(mix(mix(coalHash(i),coalHash(i+vec3(1,0,0)),f.x),mix(coalHash(i+vec3(0,1,0)),coalHash(i+vec3(1,1,0)),f.x),f.y),
+              mix(mix(coalHash(i+vec3(0,0,1)),coalHash(i+vec3(1,0,1)),f.x),mix(coalHash(i+vec3(0,1,1)),coalHash(i+vec3(1,1,1)),f.x),f.y),f.z);}
+          `+shader.fragmentShader
+          .replace('#include <color_fragment>',`#include <color_fragment>
+            float grain=coalNoise(vCoal*70.)*.6+coalNoise(vCoal*190.)*.4,far=length(vCoal-vec3(0.,0.,.088))/.18;
+            float hot=clamp((uHeat*1.4-far-grain*.22)/.34,0.,1.),ash=clamp((uHeat*1.05-far*.45-.62-grain*.25)*2.2,0.,1.);
+            diffuseColor.rgb*=.7+grain*.7;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.46,.42,.38),ash*.75);`)
+          .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+            float breath=.88+.12*sin(uTime*3.+grain*9.);
+            vec3 ember=mix(vec3(.3,.012,.0),vec3(1.,.17,.012),smoothstep(.1,.6,hot));ember=mix(ember,vec3(1.,.3,.035),smoothstep(.6,1.,hot)*(1.-ash*.6));
+            totalEmissiveRadiance+=ember*smoothstep(0.,.25,hot)*(.4+hot*.5)*(1.-.72*smoothstep(.4,.7,grain))*(1.-ash*.45)*breath;`);
+      };
+      S.part(g,new THREE.CylinderGeometry(.085,.09,.055,36,3),m);S.part(g,new THREE.TorusGeometry(.055,.011,10,36).rotateX(Math.PI/2).translate(0,.028,0),m);
+      g.userData.heat=(h,t)=>{now.heat.value=h;now.time.value=t;};return g;
+    },
     tongs(S,way){
       const g=S.group(null),steel=S.mat('#b9bec4','silver'),along=way.clone().normalize(),side=new THREE.Vector3(0,1,0).cross(along).normalize();
       for(const s of [-1,1]){
@@ -622,8 +647,9 @@ const PracticeStage=(()=>{
       const g=S.group(null),c=Props.candle(S);c.position.x=-.1;g.add(c);
       S.tube(g,.01,.01,.5,S.mat(WOOD,'wood'),.13,.42,0,0,0,.35);S.lathe(g,[[.05,0],[.02,.07],[0,.08]],S.mat(GOLD,'gold'),.04,.64,0);return g;
     },
+    // After Mass: the candles are out.
     procSet(S){
-      const g=S.group(null),c=Props.procCross(S,1);g.add(c);for(const x of [-.24,.24]){const k=Props.candle(S,.24);k.position.x=x;g.add(k);}return g;
+      const g=S.group(null),c=Props.procCross(S,1);g.add(c);for(const x of [-.24,.24]){const k=Props.candle(S,.24,false);k.position.x=x;g.add(k);}return g;
     },
     // Four small bells on one handle, standing on their rims.
     handBell(S){

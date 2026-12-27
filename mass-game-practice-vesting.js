@@ -23,7 +23,7 @@ const Vestments=(()=>{
   };
   const ROMAN=profile([[.45,.35,.272],[.8,.305,.226],[1,.282,.208],[1.2,.27,.2],[1.35,.27,.198],[1.42,.274,.176],[1.47,.27,.15],[1.51,.244,.122],[1.538,.172,.098],[1.553,.108,.088],[1.563,.086,.082]]);
   // Half the width of the Roman chasuble's front and back.
-  const romanWidth=(y,back)=>back?lerp(.235,.195,smooth(.5,1.2,y)):y>1.2?lerp(.142,.2,smooth(1.2,1.45,y)):lerp(.225,.142,smooth(.6,1.2,y));
+  const romanWidth=(y,back)=>back?lerp(.27,.25,smooth(.5,1.2,y)):y>1.2?lerp(.228,.245,smooth(1.2,1.42,y)):lerp(.262,.228,smooth(.6,1.15,y));
   const ROMAN_HEM={front:.62,back:.5};
   // The point on an oval (slightly squared) at the angle phi: 0 is the front, a quarter turn is the side to the right as seen.
   function oval(rx,rz,phi,n=2.3){
@@ -298,7 +298,7 @@ Object.assign(PracticeGames,(()=>{
   // The sacristy: a wardrobe with two rails, and the Priest, who can put on and take off everything.
   function sacristy(c,choose){
     const S=c.S,V=S.V,M=Vestments.maker(S),wood=S.mat('#7a5433','wood'),tall=S.size.h-S.free.t>(S.size.w-S.free.l-S.free.r)*1.05;
-    const GAP=tall?.7:.82,K=tall?.76:.84,X0=tall?0:.98,RAILS=tall?[4.28,2.9]:[3.2,1.76],BACK=-1.62,at=V(tall?0:-1.72,0,tall?.75:-.35);
+    const GAP=tall?.7:.82,K=tall?.76:.84,X0=tall?0:.98,RAILS=tall?[2.76,1.38]:[3.2,1.76],BACK=-1.62,DAIS=3.06,at=V(tall?0:-1.72,tall?DAIS:0,tall?-1.36:-.35);
     PracticeStage.church(S,{wall:-1.95,step:false,windows:false,crucifix:false});S.scene.background=S.tint('#ddd6c7');
     const W=GAP*4+.2,top=RAILS[0]+.24,low=RAILS[1]-1.2,H=top-low;
     S.box(S.scene,W,H,.06,S.mat('#5b3d25','wood'),X0,low+H/2,BACK-.1);for(const s of [-1,1])S.box(S.scene,.09,H,.6,wood,X0+s*(W/2+.02),low+H/2,BACK+.16);
@@ -306,10 +306,12 @@ Object.assign(PracticeGames,(()=>{
     for(const y of RAILS)S.tube(S.scene,.018,.018,W,S.mat('#b9bec4','silver'),X0,y,BACK+.2,0,0,Math.PI/2);
     if(low>.3){S.box(S.scene,W+.12,low,.58,wood,X0,low/2,BACK+.14);for(let i=0;i<3;i++){const x=X0+(i-1)*W/3;S.box(S.scene,W/3-.08,low-.22,.02,S.mat('#9c6a40','wood'),x,low/2,BACK+.44);S.ball(S.scene,.028,S.mat(GOLD,'gold'),x+W/6-.12,low/2,BACK+.46);}}
     if(!tall){S.box(S.scene,.07,.8,.05,S.mat('#6a4226','wood'),at.x,2.55,-1.9);S.box(S.scene,.46,.07,.05,S.mat('#6a4226','wood'),at.x,2.68,-1.9);}
-    const rug=S.part(S.scene,new THREE.CircleGeometry(.72,40),S.mat('#a5423a','cloth'),at.x,.008,at.z,-Math.PI/2);rug.scale.y=.8;
+    // On an upright screen he stands above the wardrobe, which is built into the front of a step: the choices are below.
+    if(tall){S.box(S.scene,W+4,.09,.95,S.mat('#8a5a34','wood'),X0,DAIS-.045,BACK+.03);S.box(S.scene,W+4,DAIS-.09,.5,S.mat('#d3c6ab','stone'),X0,(DAIS-.09)/2,BACK-.35);}
+    const rug=S.part(S.scene,new THREE.CircleGeometry(.72,40),S.mat('#a5423a','cloth'),at.x,at.y+.008,at.z,-Math.PI/2);if(tall)rug.scale.set(.8,.52,1);else rug.scale.y=.8;
     // He holds his arms a little away from his sides, as one does while being dressed.
     const man=S.person({role:'P',seed:'vest'+c.seed,x:at.x,z:at.z,look:{sex:'male',build:{name:'average',w:1,d:1,shoulder:1,belly:0},outfit:{kind:'cassock',main:'#1f1f25',second:'#2a2a2e',shoes:'#1a1614'}}});
-    man.plan={hands:{},at:{}};for(const m of [1,-1])man.plan.hands[m]=[[.33,.95,.05],[.25,-1,.1],[-1,0,.1],.3];man.dirty=true;
+    man.root.position.y=at.y;man.plan={hands:{},at:{}};for(const m of [1,-1])man.plan.hands[m]=[[.33,.95,.05],[.25,-1,.1],[-1,0,.1],.3];man.dirty=true;
     S.box(man.root,.05,.03,.012,S.mat('#ffffff'),0,1.522,.078,-.25);
 
     // ---------- what he wears ----------
@@ -334,28 +336,30 @@ Object.assign(PracticeGames,(()=>{
     // ---------- what hangs on the rails ----------
     const names=PracticeStage.picker(S,x=>choose(x)),spare={},hanging=[];
     function hang(list){
-      for(const x of hanging.splice(0)){x.object.visible=false;x.object.item.free();(spare[x.v.kind]=spare[x.v.kind]||[]).push(x);}
+      for(const x of hanging.splice(0)){x.object.visible=x.place.visible=false;x.object.item.free();(spare[x.v.kind]=spare[x.v.kind]||[]).push(x);}
       const rows=list.length>4?2:1;
       list.forEach((v,i)=>{
         let x=(spare[v.kind]||[]).pop();
         if(!x){
-          const g=M.hung(v,K),hit=S.part(g,new THREE.BoxGeometry(.82,1.55,.34),S.ownMat({transparent:true,opacity:0,depthWrite:false}),0,-.72,0);hit.castShadow=false;
-          S.scene.add(g);x=names.add(g,v.name,S.group(g,0,-.62,.3),v.id);
+          const g=M.hung(v,K),// Fingers and the mouse find its place on the rail, which stays where it is while the thing itself comes forward.
+          place=S.group(),hit=S.part(place,new THREE.BoxGeometry(.82,1.55,.34),S.ownMat({transparent:true,opacity:0,depthWrite:false}),0,-.72,0);hit.castShadow=false;
+          S.scene.add(g);x=names.add(place,v.name,S.group(g,0,-1.5,.3),v.id);x.place=place;x.object=g;
         }
         const row=rows===1?1:i<Math.ceil(list.length/2)?0:1,n=rows===1?list.length:row?list.length-Math.ceil(list.length/2):Math.ceil(list.length/2),j=row&&rows>1?i-Math.ceil(list.length/2):i;
         Object.assign(x,{v,id:v.id,name:v.name,home:V(X0+(j-(n-1)/2)*GAP,RAILS[row]-.03,BACK+.2),out:0,state:'rail',i});
-        x.object.item.set(v);if(v.kind==='chasuble')x.object.item.hang(0);x.object.visible=x.object.hook.visible=true;x.object.position.copy(x.home);x.object.scale.setScalar(K);x.object.rotation.set(0,0,0);
+        x.object.item.set(v);if(v.kind==='chasuble')x.object.item.hang(0);x.object.visible=x.object.hook.visible=true;x.object.position.copy(x.home);x.object.scale.setScalar(K);x.object.rotation.set(0,0,0);x.place.visible=true;x.place.position.copy(x.home);x.place.scale.setScalar(K);
         x.spot.mark('quiet').mark('chosen',false).mark('right',false).mark('wrong',false).mark('glow',false).say(v.name);x.spot.el.setAttribute('aria-label',v.name);
         hanging.push(x);
       });
     }
-    const home=x=>{x.state='fly';S.fly(x.object,{at:x.home.clone(),scale:K,lift:.05},380,()=>{x.state='rail';x.object.hook.visible=true;});};
-    const all=()=>S.view({at:[tall?0:.18,tall?2:1.42,-.5],dir:[0,tall?.09:.07,1],w:tall?3.02:5.5,h:tall?5.1:3.65,d:.9},1100);
-    const close=()=>S.view({at:[at.x,tall?.76:.88,at.z],dir:[0,.07,1],w:1.35,h:tall?2.42:2.12,d:.35},900);
+    const home=x=>{x.state='fly';S.fly(x.object,{at:x.home.clone(),scale:K,lift:.05},380,()=>{x.state='rail';x.out=0;x.object.hook.visible=true;});};
+    const all=()=>S.view({at:[tall?0:.18,tall?2.44:1.42,tall?-1:-.5],dir:[0,tall?.05:.07,1],w:tall?3.02:5.5,h:tall?5.1:3.65,d:tall?.5:.9},1100);
+    const close=()=>S.view({at:[at.x,at.y+(tall?.8:.88),at.z],dir:[0,.07,1],w:1.35,h:tall?2.42:2.12,d:.35},900);
     all();S.orbit.maxYaw=.3;S.orbit.maxPitch=.1;
     return {S,V,M,man,at,worn,layer,putOn,takeOff,turnRound,names,hanging,hang,home,all,close,K,tall,
-      // Things sway a little on the rail, and the one that is looked at comes forward.
-      sway(dt){for(const x of hanging){if(x.state!=='rail')continue;x.out+=((names.on===x?1:0)-x.out)*Math.min(1,dt*10);const g=x.object;g.position.z=x.home.z+x.out*.3;g.scale.setScalar(K*(1+x.out*.08));g.rotation.z=Math.sin(S.clock*1.1+x.i*1.7)*.012;}}};
+      // Things sway a little on the rail, and the one that is looked at comes forward and is half as large again.
+      sway(dt){for(const x of hanging){if(x.state!=='rail')continue;x.out+=((names.on===x?1:0)-x.out)*Math.min(1,dt*10);const g=x.object,size=K*(1+x.out*.55);
+        g.scale.setScalar(size);g.position.set(x.home.x-(x.home.x-X0)*.2*x.out,Math.max(x.home.y+(tall?.7:.1)*(size-K),x.out*(1.5*size+.12)),x.home.z+x.out*.75);g.rotation.z=Math.sin(S.clock*1.1+x.i*1.7)*.012;}}};
   }
 
   // ---------- dressing him: what comes next, pulled straight, for the day ----------
@@ -363,7 +367,7 @@ Object.assign(PracticeGames,(()=>{
     const round=practiceVestingRound(c.rules.mode||'easy',c.seed,{days:c.rules.days,more:c.rules.more,met:c.met}),{steps,days}=round,tries=steps.map(()=>({pick:0,fix:0}));
     const room=sacristy(c,attempt),{S,V,man,at,worn,names}=room;
     let index=0,phase='pick',press=null,near=false,value=0,guide=null,told=0;
-    const target=S.spot(V(at.x,2.06,at.z),'Put it on',null,{kind:'place off'});target.loose=true;
+    const target=S.spot(V(at.x,at.y+2.06,at.z),'Put it on',null,{kind:'place off'});target.loose=true;
     // A message goes away by itself, because it lies over the scene on a phone.
     function tell(text,kind,ms=0){const n=++told;c.say(text,kind);if(ms)c.later(ms,()=>{if(n===told)c.say('');});}
     function ask(){
@@ -384,10 +388,10 @@ Object.assign(PracticeGames,(()=>{
       }
       phase='wear';x.state='gone';x.object.hook.visible=false;c.cue('ok');tell(r.say+cite(r.ref),'ok',step.way?0:3400+r.say.length*35);
       if(step.way)c.later(450,room.close);
-      S.fly(x.object,{at:V(at.x,1.535+(x.v.kind==='cincture'?-.5:.72),at.z+(x.v.kind==='cincture'?.35:0)),scale:1,lift:.1},620,()=>{
+      S.fly(x.object,{at:V(at.x,at.y+1.535+(x.v.kind==='cincture'?-.5:.72),at.z+(x.v.kind==='cincture'?.35:0)),scale:1,lift:.1},620,()=>{
         x.object.visible=false;
         room.putOn(x.v,{way:step.way,skew:step.skew||0},()=>{
-          S.burst(V(at.x,1.3,at.z+.4),undefined,10);c.progress(index+1,steps.length);
+          S.burst(V(at.x,at.y+1.3,at.z+.4),undefined,10);c.progress(index+1,steps.length);
           if(step.way)c.later(700,fix);else c.later(index+1<steps.length?120:1500,next);
         });
       });
@@ -409,11 +413,11 @@ Object.assign(PracticeGames,(()=>{
         const side=value>0?'right':'left',other=value>0?'left':'right';c.cue('bad');
         tell({turn:'Not yet. Turn it a little to the '+other+'.',level:'Not yet. The '+side+' side hangs too low.',ends:'Not yet. The '+side+' end is too long.'}[x.way],'bad',3600);
         // A thread to measure by.
-        if(!guide){const y={alb:.2,cincture:.565,stole:.42,chasuble:.62}[x.kind];guide=x.way==='turn'?S.box(S.scene,.007,1.35,.004,S.ownMat({color:'#1e569c',transparent:true,opacity:.75}),at.x,.95,at.z+.42):S.box(S.scene,1.1,.007,.004,S.ownMat({color:'#1e569c',transparent:true,opacity:.75}),at.x,y,at.z+.42);}
+        if(!guide){const y={alb:.2,cincture:.565,stole:.42,chasuble:.62}[x.kind];guide=x.way==='turn'?S.box(S.scene,.007,1.35,.004,S.ownMat({color:'#1e569c',transparent:true,opacity:.75}),at.x,at.y+.95,at.z+.42):S.box(S.scene,1.1,.007,.004,S.ownMat({color:'#1e569c',transparent:true,opacity:.75}),at.x,at.y+y,at.z+.42);}
         return;
       }
       phase='wear';c.cue('ok');tell(t.fix===1&&x.skew===0?'Yes, it was straight already.':'Straight and neat.','ok',2600);c.dock([]);
-      const from=value;S.tween(260,k=>w.hang(from*(1-k)));S.burst(V(at.x,1.2,at.z+.45),undefined,12);
+      const from=value;S.tween(260,k=>w.hang(from*(1-k)));S.burst(V(at.x,at.y+1.2,at.z+.45),undefined,12);
       if(guide){guide.visible=false;guide=null;}
       c.later(500,()=>{if(index+1<steps.length)room.all();next();});
     }
@@ -431,7 +435,7 @@ Object.assign(PracticeGames,(()=>{
     c.met.push(...days.map(d=>d.id));
     room.hang(round.rails[0]);ask();
     const screen=v=>{v=v.clone().project(S.cam);return [(v.x+1)/2*S.size.w,(1-v.y)/2*S.size.h];};
-    const perMetre=()=>{const a=screen(V(at.x,.5,at.z)),b=screen(V(at.x,1.5,at.z));return Math.abs(a[1]-b[1]);};
+    const perMetre=()=>{const a=screen(V(at.x,at.y+.5,at.z)),b=screen(V(at.x,at.y+1.5,at.z));return Math.abs(a[1]-b[1]);};
     return {
       hover(x,y){if(phase==='fix')return 'grab';const hit=phase==='pick'&&S.hitAt(x,y);if(phase==='pick')names.hover(hit);return hit?'grab':'';},
       down(x,y,id,type){
@@ -439,7 +443,7 @@ Object.assign(PracticeGames,(()=>{
         if(phase!=='pick')return false;
         const item=S.hitAt(x,y)?.object.userData.choice;
         if(!item||item.state!=='rail'){names.show(null);return false;}
-        press={x,y,item,type,moved:false};return true;
+        press={x,y,item,type,moved:false,again:names.on===item};if(type!=='mouse'){if(!press.again)c.cue('tick');names.show(item,true);}return true;
       },
       move(x,y){
         if(!press)return;
@@ -452,13 +456,13 @@ Object.assign(PracticeGames,(()=>{
         if(!p.moved){if(Math.hypot(x-p.x,y-p.y)<9)return;p.moved=true;names.show(null);p.item.state='held';p.item.object.hook.visible=false;target.mark('off',false);c.say('');told++;
           p.plane=new THREE.Plane().setFromNormalAndCoplanarPoint(S.cam.getWorldDirection(V()),V(at.x,1,at.z+.75));}
         const g=p.item.object,spot=S.onPlane(x,y,p.plane);if(!spot)return;
-        const [mx,my]=screen(V(at.x,1.05,at.z)),was=near;near=Math.abs(x-mx)<m*.55&&Math.abs(y-my)<m*1.15;
-        g.position.set(spot.x,spot.y+.42,spot.z);g.scale.setScalar(near?.95:room.K);if(near!==was){target.mark('glow',near);if(near)c.cue('tick');}
+        const [mx,my]=screen(V(at.x,at.y+1.05,at.z)),was=near;near=Math.abs(x-mx)<m*.55&&Math.abs(y-my)<m*1.15;
+        g.position.set(spot.x,spot.y+.42,spot.z);g.scale.setScalar(near?1:room.K*1.3);if(near!==was){target.mark('glow',near);if(near)c.cue('tick');}
       },
       up(id,cancelled){
         const p=press;press=null;if(!p||!p.item)return;
         target.mark('off').mark('glow',false);const drop=near;near=false;
-        if(!p.moved){if(!cancelled){const was=names.on;names.tap({object:p.item.object},p.type);if(names.on&&names.on!==was)c.cue('tick');}return;}
+        if(!p.moved){if(!cancelled&&(p.type==='mouse'||p.again)){names.show(null);attempt(p.item);}return;}
         if(drop&&!cancelled&&phase==='pick'){p.item.state='rail';attempt(p.item);}else room.home(p.item);
       },
       key(k){if(phase!=='fix'||k!=='ArrowLeft'&&k!=='ArrowRight')return false;nudge(k==='ArrowLeft'?-1:1);return true;},
@@ -471,7 +475,7 @@ Object.assign(PracticeGames,(()=>{
   // ---------- design your own ----------
   function design(c){
     const room=sacristy(c,wear),{S,V,at,names}=room,d={...PRACTICE_DESIGN_START},steps=PRACTICE_DESIGN_STEPS;
-    let index=0,over=false,press=null;
+    let index=0,over=false,shown=0;
     const chasuble=()=>({kind:'chasuble',colour:d.colour,cut:d.cut,bands:d.bands,symbol:d.symbol}),stole=()=>({kind:'stole',colour:d.colour,style:d.stole});
     // The thing that a choice changes, as it would look.
     const thing=(id,value)=>{const was=d[id];d[id]=value;const v=id==='alb'?{kind:'alb',style:value}:id==='cincture'?{kind:'cincture',style:value}:id==='colour'||id==='stole'?stole():chasuble();d[id]=was;return v;};
@@ -501,12 +505,12 @@ Object.assign(PracticeGames,(()=>{
     function done(){
       over=true;c.say('');c.dock([]);for(const x of room.hanging)x.object.visible=false;c.progress(steps.length,steps.length);c.task('Ready for Mass!','');room.close();
       const u=PRACTICE_CLOTHS[d.colour];
-      c.later(900,()=>room.turnRound(3600,()=>{S.burst(V(at.x,1.4,at.z+.4),undefined,16);c.later(500,()=>c.finish({free:true,title:'Ready for Mass!',text:u.use+cite(u.ref),again:'Design another',picture:'The Priest in the vestments you chose',file:'vestments.jpg'}));}));
+      c.later(900,()=>room.turnRound(3600,()=>{S.burst(V(at.x,at.y+1.4,at.z+.4),undefined,16);c.later(500,()=>c.finish({free:true,title:'Ready for Mass!',text:u.use+cite(u.ref),again:'Design another',picture:'The Priest in the vestments you chose',file:'vestments.jpg'}));}));
     }
     show(true);
     return {
       hover(x,y){if(over)return '';const hit=S.hitAt(x,y);names.hover(hit);mark();return hit?'pointer':'';},
-      tap(hit){if(over)return true;const x=hit?.object.userData.choice;if(x){wear(x);return true;}return false;},
+      tap(hit,type){if(over)return true;const x=hit?.object.userData.choice;if(!x)return false;wear(x);if(type!=='mouse'){names.show(x,true);x.spot.say(x.name);const n=++shown;c.later(1300,()=>{if(n===shown&&!over){names.show(null);mark();}});}return true;},
       update(dt){room.sway(dt);},
       stop(){room.M.dispose();}
     };

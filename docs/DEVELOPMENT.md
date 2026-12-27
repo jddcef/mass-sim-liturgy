@@ -106,12 +106,13 @@ The repository is `jddcef/mass-sim-liturgy`, renamed from
 and pull requests; do not commit directly to `main`. Consult the Magisterium MCP
 server for liturgical or Catholic questions and clarifications.
 
-**Next decision number: R553.** (R314 is free. R325-R329 were used by each of #44, #45 and #46, and R410-R415 by both #52
+**Next decision number: R560.** (R314 is free. R325-R329 were used by each of #44, #45 and #46, and R410-R415 by both #52
 and #54, because these were built side by side: name the round as well.)
 
 | Round | PR | Content |
 |---|---|---|
-| 122 | (this PR) | The good parts of #56 (R532-R552): MG15 is Dress the Priest in its own file `mass-game-practice-vesting.js` (`practiceVestingRound`, `practiceVestingPick`), MG08 is drag and drop (`practicePackAwayDrop`), MG10 swings out and back (`PRACTICE_SWING`), MG12 holds the coal in a flame, MG13 has the whole altar (`PRACTICE_ALTAR_STEPS`), MG05 is a real book, MG02 and MG06 name things under the finger. The shell gives a game `c.voice`, `c.timer`, `c.chosen`, `wheel` and a result without stars (`finish({free:true})`); seven more recordings |
+| 123 | (this PR) | After trying #67 (R553-R559): candles out in MG08, wider Roman chasuble, larger preview and the Priest above the wardrobe in MG15, one offering of the bread in MG13, ring and close view of the coal (`Props.ember`) in MG12 |
+| 122 | [#67](https://github.com/jddcef/mass-sim-liturgy/pull/67) | The good parts of #56 (R532-R552): MG15 is Dress the Priest in its own file `mass-game-practice-vesting.js` (`practiceVestingRound`, `practiceVestingPick`), MG08 is drag and drop (`practicePackAwayDrop`), MG10 swings out and back (`PRACTICE_SWING`), MG12 holds the coal in a flame, MG13 has the whole altar (`PRACTICE_ALTAR_STEPS`), MG05 is a real book, MG02 and MG06 name things under the finger. The shell gives a game `c.voice`, `c.timer`, `c.chosen`, `wheel` and a result without stars (`finish({free:true})`); seven more recordings |
 | 121 | (this PR) | #59 to #65 joined: MG26 uses the shared levels and instruction card; a game opened from the list or by a link starts at level 1 (R441); cards and five buttons fit on a sideways phone |
 | 120 | [#65](https://github.com/jddcef/mass-sim-liturgy/pull/65) | Mini-game MG28 Care for the altar linens (R520-R531): linens, folds, iron and stains with tests in `mass-game-logic.js`/`mass-game.test.cjs`, scene in the new `mass-game-practice-linen.js`, sounds `linen`, `ironing`, `swish` and `pour`. Contains #63, #62 and #61. R499-R519 are left to #64 and other open changes |
 | 110 | [#64](https://github.com/jddcef/mass-sim-liturgy/pull/64) | A link for every mini-game (R510-R514): `practiceLink` and `practiceLinkGame` with tests in `mass-game-logic.js`/`mass-game.test.cjs`, share buttons and `followLink` in `mass-game-practice.js`. A new game in `PRACTICE_GAMES` gets its link by itself |
