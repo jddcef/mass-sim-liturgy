@@ -75,6 +75,7 @@ Classic scripts load in this order and share globals:
 | `mass-game-practice-party.js`, `mass-game-practice-party.css` | MG24 Parish charades: pages, the big card turned to the long side of the phone, tilt (`deviceorientation`) and wake lock. Cards, tilt rules and score are in `mass-game-logic.js`. |
 | `mass-game-practice-clean.js` | Mini-game MG27 Candles and brass: the tools, the shavings, the groove of the saw, and brass whose shine is drawn from a mask of tarnish and polish. It uses `waxSkin` of `mass-game-practice-candles.js`; the wax and brass grids (`practiceTrim...`, `practiceBrass...`) are in `mass-game-logic.js`. |
 | `mass-game-practice-linen.js` | Mini-game MG28 Care for the altar linens: the washing corner, the places to pour out the first water, the iron, and a cloth that is laid out again from `practiceLinenPoint` whenever a fold moves. The linens, their folds, the iron and the stains (`PRACTICE_LINENS`, `practiceLinen...`, `practiceIron...`, `practiceStain...`) are in `mass-game-logic.js`. |
+| `mass-game-practice-class.js` | Mini-game MG29 Catechism class: benches, blackboard, children and what they say. A touch goes to the child nearest to it on the screen. Lessons, order and score (`PRACTICE_CLASS_LESSONS`, `practiceClass...`) are in `mass-game-logic.js`. |
 | `mass-game-practice-dress.js` | Mini-game MG25 Dress the altar servers: the figures' own alb moved point by point (`warp`), the cincture from `practiceDressCord`, and locks of hair. |
 | `mass-game-practice-keys.js` | Mini-game MG26 Open the church: the bunch of keys (in the hand, on its way to the lock and hanging from it), locks, bolts, bars and doors. Keys, locks, levels and score are in `mass-game-logic.js`. |
 | `mass-game-ui.js` | Hover tips, search and index card, feedback dialog. |
@@ -324,6 +325,9 @@ cost one; the first is free. There is no timer, but warm wax slowly cools again.
 MG28 gives a point for each linen that is sorted right at the first try, two for the place of the
 first water, one for each linen without a scorch mark, and up to three for each folded linen: the
 side that is up, the order of the edges, and the size of the parts (one miss is free). No timer.
+MG29 gives two points for each round; every mistake and every "Show me again" in it costs one. After a
+second one the right name lights up. A finished lesson makes way for the next of its level. No timer,
+but the class waits for the first tap.
 MG09-MG12, MG14, MG16, MG17 and MG20 have Easy (default), Full speed and No timing modes;
 the pace does not cap stars. Games add no animation loops of their own and pause while a card is open.
 Finishing always counts as completion; performance

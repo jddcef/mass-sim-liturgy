@@ -191,6 +191,10 @@ computer copies the link.
   sacrarium or on the earth, wash out the stains, iron every cloth without scorching it, and
   fold the corporal, the purificator and the finger towel by pulling their edges over. Later
   levels add a church without a sacrarium, the pall, the altar cloth, and folding from memory.
+- **Catechism class** (MG29): the children stand up one after the other, each with a part of the
+  lesson, such as the seven sacraments, the Ten Commandments or the Hail Mary. Tap them in the
+  same order; in every round more of them stand up. With hints on you see the words that come
+  next. Six levels, from four children to ten; in the last one they stand up in any order.
 
 **Side quests:** one of these games may also be offered in the main game, just before Mass and just
 after it, to suit your role. The altar server can also watch for the Priest's signs during the

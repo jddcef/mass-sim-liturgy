@@ -88,6 +88,9 @@
 .practiceSpot.pop.show { opacity:1; }
 .practiceSpot.pop.best { background:#c58a12; }
 .practiceSpot.pop.poor { background:#6b6f7c; }
+/* What a child says (Catechism class). The child stands under the tip. */
+.practiceSpot.bubble { width:max-content; max-width:min(250px,64vw); box-sizing:border-box; padding:8px 13px; border-radius:15px; border:1px solid #8b6f3f; background:#fff; color:#241c13; font-size:1.02rem; font-weight:700; line-height:1.22; white-space:normal; text-align:center; text-wrap:balance; box-shadow:0 2px 8px #0004; z-index:2; }
+.practiceSpot.bubble.no { background:#ffebe5; border-color:#b9422c; }
 .practiceSpot.off { visibility:hidden; }
 /* How soft the wax is, or how much of the brass shines (Candles and brass). */
 .practiceSpot.careMeter { width:132px; padding:5px 10px 8px; text-align:center; background:#141826cc; }

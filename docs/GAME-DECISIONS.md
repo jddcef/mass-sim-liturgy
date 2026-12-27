@@ -1247,3 +1247,15 @@ question cards came. Its numbers clashed with later ones, so its decisions are n
 | R557 | How often is bread offered in MG13? | Once. The ciborium is placed on the corporal and stays there; then only the paten with the large host is lifted, for all the bread. This replaces the separate step for the ciborium in R544, and its waiting place in R545. | Offering the ciborium on its own (before) | User request; GIRM 141 |
 | R558 | When may the coal be taken out in MG12? | When the end of the ring is in the green part. The ring began half a turn away from the green part, so the picture and the rule did not agree. Now both are measured from the top. | Changing the times | User report |
 | R559 | How is the coal seen while it is in the flame? | From near by. The glow begins at the edge that the flame touches and creeps over the coal; it has caught all over just as the ring reaches the green, and turns to ash if it stays too long. Out of the flame the picture draws back again. | The whole coal glowing at once (before) | User request |
+
+## Round 124: Catechism class (MG29)
+
+| ID | Question | Decision | Not chosen | Source |
+|---|---|---|---|---|
+| R560 | What does the player do in MG29? | Children sit in catechism class and stand up one after the other. The player taps them in the same order, and in every round more of them stand up. | A quiz | User request |
+| R561 | What do the children say? | Each has one part of something that has an order of its own: a prayer, the sacraments, the gifts of the Holy Spirit, the commandments, the Mysteries of the Rosary. Playing it is learning it by heart. Where they sit is mixed every time. | An order without meaning, except in the last level | User request ("teaching kids catechism"); judgement call |
+| R562 | Which words are used? | Those of the Catechism and its Compendium, with South African spelling. Two long names of Mysteries are shortened: "The Proclamation of the Kingdom" and "The Coronation of Mary". | Simplified commandments | CCC 811, 1113, 1805, 1831, 2051; Compendium, Part Four and Appendix |
+| R563 | What happens after a mistake? | The child says "Not me yet!" and the class shows the round once more. After a second one the right name lights up. The game never ends early. | Game over at the first mistake | Judgement call |
+| R564 | What do hints show? | The words that come next, not the child. | The child who is next | Judgement call |
+| R565 | When does the class begin? | At the first tap, although there is no clock: otherwise the first child has stood up before the player looks. The next level begins at once. | Beginning as soon as the game opens | User (first tap); judgement call |
+| R566 | Which levels are there? | Four children, five, seven, a whole prayer, ten and quicker, and last in any order without hints. | One endless round | User (levels in every game); judgement call |

@@ -262,7 +262,8 @@ const PracticeStage=(()=>{
     function resize(w,h,insets){if(w!==size.w||h!==size.h)free=insets;size={w,h};freeTo=insets;for(const s of spotList)s.w=0;}
     function update(dt){
       clock+=dt;
-      const settle=Math.min(1,dt*8);
+      // Before anything has moved, such as behind "Tap to start", the scene takes its place at once.
+      const settle=clock?Math.min(1,dt*8):1;
       free=Object.fromEntries(Object.keys(freeTo).map(k=>[k,free[k]+(freeTo[k]-free[k])*settle]));
       if(glide<1)glide=Math.min(1,glide+dt*1000/glideMs);
       aim();

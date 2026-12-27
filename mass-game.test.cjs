@@ -1043,6 +1043,33 @@ const G=name=>run(name);
   same(result({gate:4,sacristy:5,church:2,rattles:2,inTime:false}).correct,1);same(result({gate:4,sacristy:5,church:2,rattles:2,inTime:true}).correct,2);
 }
 
+// MG29: the catechism class
+{
+  const make=G('practiceClass'),tap=G('practiceClassTap'),again=G('practiceClassAgain'),asked=G('practiceClassAsked'),result=G('practiceClassResult'),text=G('practiceClassText'),lessons=G('PRACTICE_CLASS_LESSONS'),stars=G('practiceStars');
+  const levels=[...G('PRACTICE_LEVELS').MG29],used=new Set(['cross','marks','virtues']);
+  for(const [i,rules] of levels.entries())for(let seed=0;seed<40;seed++){
+    let s=make(seed,rules);same(s,make(seed,rules));for(const id of rules.lessons||[])used.add(id);
+    const n=lessons[s.id].parts.length;
+    assert.equal(s.children.length,n);assert.equal(new Set(s.children.map(c=>c.name)).size,n,'every child has a name of its own');
+    same(s.children.map(c=>c.part).sort((a,b)=>a-b),[...Array(n).keys()]);
+    if(!rules.mixed)same(s.order.map(seat=>s.children[seat].part),[...Array(n).keys()],'the lesson keeps its own order');
+    s.order.forEach((seat,k)=>assert.ok(!k||seat!==s.order[k-1],'nobody stands up twice running'));
+    assert.equal(s.steps[s.steps.length-1],s.order.length,'the last round has the whole lesson '+i);
+    while(!s.done){const before=s.round;for(const seat of asked(s))s=tap(s,seat);assert.equal(s.round,before+1);}
+    assert.equal(stars(result(s).correct,result(s).total),3);assert.equal(tap(s,0),s);
+  }
+  same([...used].sort(),Object.keys(lessons).sort(),'every lesson is used');
+  // A slip or another look costs a point of that round only, and the round begins again.
+  let s=make(1);const [a,b]=asked(s);s=tap(s,b);same([s.event,s.at,s.slips],['wrong',0,1]);s=tap(tap(s,a),b);same([s.event,s.points,s.slips],['round',1,0]);
+  s=again(again(again(s)));for(const seat of asked(s))s=tap(s,seat);assert.equal(s.points,1);
+  // A finished lesson makes way for the next.
+  same([make(3).id,make(3,{},['cross']).id,make(3,{},['cross','marks']).id],['cross','marks','virtues']);assert.ok(lessons[make(3,{},['cross','marks','virtues']).id]);
+  assert.equal(text('cross'),'In the name of the Father, and of the Son, and of the Holy Spirit. Amen.');
+  assert.equal(text('sacraments'),'Baptism, Confirmation, the Eucharist, Penance, the Anointing of the Sick, Holy Orders, Matrimony.');
+  assert.match(text('commandments'),/^1\. I am the Lord your God: .* 10\. You shall not covet your neighbour\u2019s goods\.$/);
+  assert.throws(()=>make(1,{lessons:['none']}),/Unsupported/);
+}
+
 // MG28: the altar linens
 {
   const linens=G('PRACTICE_LINENS'),make=G('practiceLinen'),next=G('practiceLinenNext'),sideOk=G('practiceLinenSideOk'),way=G('practiceLinenWay'),fold=G('practiceLinenFold'),add=G('practiceLinenAdd'),place=G('practiceLinenPlace'),at=G('practiceLinenPoint'),roll=G('practiceLinenRoll'),rinse=G('linenRinse'),pour=G('PRACTICE_LINEN_POUR');
@@ -1173,7 +1200,7 @@ const G=name=>run(name);
 // MG04, MG05, MG08, MG13 and expanded practice metadata
 {
   const games=G('PRACTICE_GAMES'),meta=G('PRACTICE_GAME_META'),icons=G('GameIcons').PATHS;
-  same(games.map(g=>g[0]),['MG01','MG02','MG03','MG04','MG05','MG06','MG07','MG08','MG09','MG10','MG11','MG12','MG13','MG14','MG15','MG16','MG17','MG18','MG19','MG20','MG21','MG22','MG23','MG24','MG25','MG26','MG27','MG28']);
+  same(games.map(g=>g[0]),['MG01','MG02','MG03','MG04','MG05','MG06','MG07','MG08','MG09','MG10','MG11','MG12','MG13','MG14','MG15','MG16','MG17','MG18','MG19','MG20','MG21','MG22','MG23','MG24','MG25','MG26','MG27','MG28','MG29']);
   for(const [id] of games){
     assert.ok(meta[id]&&meta[id].tagline&&meta[id].modeLabel&&!meta[id].duration&&icons[meta[id].icon],id+' metadata and icon exist');
   }
