@@ -44,6 +44,12 @@ const jobs=vm.runInContext(`
     buildScenario(options);
     collect('otherSteps');
   }
+  // Last, the lines of the mini-game Ring the altar bell that no celebration says in the same words.
+  for(const [role,text] of practiceBellLines()){
+    const key=JSON.stringify(['en',role,text]);if(unique.has(key))continue;
+    const step=/betrayed/.test(text)?27:/supper/.test(text)?28:26;
+    unique.set(key,{language:'en',role,text,english:text,steps:[step],otherSteps:[],titles:{[step]:'Mini-game: Ring the altar bell'}});
+  }
   [...unique.values()];
 `,context);
 const byStep=(a,b)=>typeof a===typeof b?(typeof a==='number'?a-b:a.localeCompare(b)):typeof a==='number'?-1:1;

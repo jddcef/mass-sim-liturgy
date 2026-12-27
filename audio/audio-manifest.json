@@ -21,7 +21,7 @@
     "la"
   ],
   "latinExperimental": true,
-  "plannedClips": 234,
+  "plannedClips": 241,
   "clips": {
     "[\"en\",\"D\",\"Let us go forth in peace.\"]": "audio/en/0.5-deacon-let-us-go-forth-in-peace-de00c49a.mp3",
     "[\"en\",\"D\",\"Let us go forth in peace to meet the Lord.\"]": "audio/en/0.5-deacon-let-us-go-forth-in-peace-to-meet-the-lor-287b6714.mp3",
@@ -174,7 +174,14 @@
     "[\"en\",\"ppl\",\"Holy, Holy, Holy Lord God of hosts Hosanna in the highest.\"]": "audio/en/25-people-holy-holy-holy-lord-god-of-hosts-hosanna-828a8578.mp3",
     "[\"la\",\"ppl\",\"Sanctus, Sanctus, Sanctus Dominus Deus Sabaoth. Hosanna in excelsis.\"]": "audio/la/25-people-sanctus-sanctus-sanctus-dominus-deus-sab-9f7eb272.mp3",
     "[\"en\",\"P\",\"Be pleased, O God, we pray, to bless, acknowledge, and approve this offering so that it may become for us the Body and Blood of your most beloved Son, our Lord Jesus Christ.\"]": "audio/en/26-priest-be-pleased-o-god-we-pray-to-bless-acknow-5bd03090.mp3",
+    "[\"en\",\"P\",\"by the same Spirit graciously make holy these gifts\"]": "audio/en/26-priest-by-the-same-spirit-graciously-make-holy-0c4014e9.mp3",
+    "[\"en\",\"P\",\"Make holy, therefore, these gifts, we pray\"]": "audio/en/26-priest-make-holy-therefore-these-gifts-we-pray-4d5513a6.mp3",
+    "[\"en\",\"P\",\"You are indeed Holy, O Lord.\"]": "audio/en/26-priest-you-are-indeed-holy-o-lord-1ac33285.mp3",
+    "[\"en\",\"P\",\"You are indeed Holy, O Lord, the fount of all holiness.\"]": "audio/en/26-priest-you-are-indeed-holy-o-lord-the-fount-of-865cc119.mp3",
+    "[\"en\",\"P\",\"At the time he was betrayed, he took bread\"]": "audio/en/27-priest-at-the-time-he-was-betrayed-he-took-brea-fcf9e6b1.mp3",
+    "[\"en\",\"P\",\"For on the night he was betrayed he himself took bread\"]": "audio/en/27-priest-for-on-the-night-he-was-betrayed-he-hims-099b55d8.mp3",
     "[\"en\",\"P\",\"TAKE THIS, ALL OF YOU, AND EAT OF IT, FOR THIS IS MY BODY, WHICH WILL BE GIVEN UP FOR YOU.\"]": "audio/en/27-priest-take-this-all-of-you-and-eat-of-it-for-t-c3e8ac31.mp3",
+    "[\"en\",\"P\",\"In a similar way, when supper was ended, he took the chalice\"]": "audio/en/28-priest-in-a-similar-way-when-supper-was-ended-h-d207b60f.mp3",
     "[\"en\",\"P\",\"TAKE THIS, ALL OF YOU, AND DRINK FROM IT, FOR THIS IS THE CHALICE OF MY BLOOD DO THIS IN MEMORY OF ME.\"]": "audio/en/28-priest-take-this-all-of-you-and-drink-from-it-f-40e053b6.mp3",
     "[\"en\",\"ppl\",\"We proclaim your Death, O Lord, and profess your Resurrection until you come again.\"]": "audio/en/29-people-we-proclaim-your-death-o-lord-and-profes-5bb957ae.mp3",
     "[\"en\",\"P\",\"The mystery of faith.\"]": "audio/en/29-priest-the-mystery-of-faith-c0a004f1.mp3",

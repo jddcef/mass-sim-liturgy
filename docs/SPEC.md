@@ -64,7 +64,8 @@ Classic scripts load in this order and share globals:
 | `mass-game-practice-games.js` | `PracticeGames`: ten of the first mini-game scenes and helpers shared by the rest. Pure rounds, scoring and records remain in `mass-game-logic.js`. |
 | `mass-game-practice-candles.js` | Mini-game MG11 Light the candles: the five lighters, the match box and the skin drawn over the wax. The handling of each lighter and the wax grid (`practiceWax...`) are in `mass-game-logic.js`. |
 | `mass-game-practice-bells.js` | Mini-games with sound: MG14 tower bells, MG16 altar bell, MG09 sound desk. |
-| `mass-game-practice-walks.js` | Mini-games about moving and dressing: MG07 route, MG15 colour of the day, MG17 candle. |
+| `mass-game-practice-walks.js` | Mini-games about moving: MG07 route, MG17 candle. |
+| `mass-game-practice-vesting.js` | MG15 Dress the Priest: the vestments as cloth (`Vestments`), the levels and Design your own. |
 | `mass-game-practice-christmas.js` | Mini-games for Christmas: MG18 nativity scene and MG19 Christmas tree, with their own small figures, joined into few meshes (`bake`). |
 | `mass-game-quests.js` | Side quests (`SideQuests`): the card before and after Mass, and watching the Priest during it. |
 | `mass-game-practice-watch.js` | Mini-game MG20 Watch the Priest, with figures whose joints swing towards goals (`actor`) and eyes that move. |
@@ -225,25 +226,50 @@ All twenty-eight games are played on the whole screen, all but MG24 in 3D. On ev
 
 MG01 uses the simulator's own church and camera; the others use an isolated
 scene, during which the simulator's frame is skipped (`PracticeRoom.takeover`).
+In MG02 the cupboard, for what is not needed today, is a place with a label like all the
+others, never a button of its own. An object is dragged to a place, or the place is tapped,
+and a swipe aside puts it into the cupboard.
 MG02 and MG03 support only four labelled ordinary Mass arrangements, not special
 rites or a Bishop; cross and candles are one shared rank. MG06 inspects six
 before-Mass scenes, two of them correct. Its supported set is Lectionary/ambo,
 Missal/chair, chalice/credence and white altar cloth. Correct Book of the Gospels
-placement on the altar is permitted. Tapping the misplaced object, where it stands
+placement on the altar is permitted. Every object shows its name on hover, or at the
+first tap of a finger. Choosing the misplaced object, where it stands
 or the place left empty all count as finding the fault. Explanations cite GIRM
 117-118 and 306. This is a fixed training scene, not a saved parish inspection.
-MG10 is rhythm and direction, not a universal incensation pattern. MG11 lights
+MG08 is drag and drop in one training sacristy. Leftover holy water and the water of the
+first washing of altar linens go to the garden or the sacrarium (custom; CIC 1171, GIRM
+334, Redemptionis Sacramentum 120), never to the sink. A chalice with some of the Precious
+Blood left goes only to the Priest (Redemptionis Sacramentum 107).
+MG10 is timing: the first tap swings the thurible out, the second pulls it back. Three
+swings each for the Gospels, the altar cross and the Easter candle follow GIRM 277; their
+order is only for the game. MG11 lights
 candles with one of five lighters, in any order, which is not a ritual lighting
-order; the melting candle is a joke of the game, and nobody is hurt. MG12 is a hold-and-release game with no real units, ignition procedure or
-heat advice. MG17 keeps a virtual candle level with the processional cross and
-shields it from draughts; a flame that goes out is lit again. No activity instructs
-real fire handling or depicts injury.
+order; the melting candle is a joke of the game, and nobody is hurt. MG12 holds a coal in a candle flame until a ring is in the green; it gives no real
+times, temperatures or heat advice. MG17 keeps a virtual candle level with the processional cross and
+shields it from draughts; a flame that goes out is lit again. No activity is a guide to
+real fire handling. In MG10 a late pull says "Hot!" and the hand jumps back; no injury
+is shown.
 MG14 is a rhythm game on four bell ropes with six tunes; the 3-3-3-9 Angelus is
 presented as a custom. MG16 rings at the epiclesis and at the showing of the Host
 and the chalice, and says that the Missal leaves this to local custom (GIRM 150).
-MG15 follows GIRM 336-337 and 346: rose is optional on its two Sundays, and violet
-is the answer for the Dead with other permitted colours mentioned. MG07 uses one
-training church, not the chosen parish. MG09 is a simplified desk of three faders.
+MG16 speaks the words with the recorded voice while the sound is on, and waits for them to end.
+MG15 follows GIRM 336-338, 340, 344 and 346. Vestments are dragged onto the Priest, or
+chosen: a mouse shows a name on hover and a click chooses; a finger shows the name with
+the first tap and chooses with the second. Level 2 adds making each one straight, and
+levels 3 to 5 the colour of four, six and nine days. Every style of alb and chasuble is accepted, because the
+GIRM names none. Design your own is not scored and records no stars. Rose is optional on
+its two Sundays, and violet is the answer for the Dead with other permitted colours
+mentioned. MG07 uses one
+training church, not the chosen parish. MG09 is a simplified desk of three faders;
+its time shows as a clock beside the question, never on the desk. When a needed fader
+stays down, those who wait for it look round and later wave; this costs no points.
+MG05 is a book that turns by swipe, drag, wheel, keys or buttons, with a cover at each end
+and a cross page only where a part begins.
+MG13 follows GIRM 73, 79, 83, 139-142, 145-146, 150-151, 155, 157 and 274 in three parts:
+preparing the gifts, the consecration, and breaking the Host up to "Behold the Lamb of
+God". Nothing is ever scattered near the Host or the chalice. The halves held together, and
+the side on which things wait, are named as custom.
 MG18 follows *Admirabile signum* 2-9: the Child Jesus is kept back until Christmas and
 the Wise Men until the Epiphany, and the card says that the timing is a custom. The
 visitors and the free arrangement at the end are not scored. MG19 asks six of fourteen

@@ -60,6 +60,15 @@ PeopleModels.pose(figure,'sit','',1,false,false,{pew:true});
 PeopleModels.pose(figure,'kneel','',2);
 PeopleModels.pose(figure,'stand','genuflects',3);
 PeopleModels.pose(figure,'stand','',4,false,true,{handCandle:true,peace:1});
+// Someone who looks round and waves: half of the way, and then all of it.
+{
+  const hand=()=>{figure.root.updateMatrixWorld(true);return figure.bones.map(b=>b.matrixWorld.elements.slice(12,15).map(v=>Math.round(v*1000)/1000));};
+  const wave=k=>{PeopleModels.pose(figure,'stand','',0,false,false,{look:[.5*k,.4*k,.3*k],hands:{'-1':[[.24,1.86,.12],[.05,1,.1],[0,0,1],.05,k]}});return Math.max(...hand().map(p=>p[1]));};
+  PeopleModels.pose(figure,'stand','',0);const still=hand();
+  assert.deepStrictEqual((wave(0),hand()),still,'no share of the wave changes nothing');
+  assert.ok(wave(.5)<wave(1),'the hand goes up as the share grows');
+  assert.deepStrictEqual((PeopleModels.pose(figure,'stand','',0),hand()),still,'and comes down again');
+}
 for(const [posture,action,phase,target] of [
   ['stand','blesses the people',0,[-.14,.25,.38]],
   ['stand','signs the cross',0,[-.03,.34,.21]],

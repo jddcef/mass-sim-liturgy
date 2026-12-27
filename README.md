@@ -100,41 +100,50 @@ computer copies the link.
 - **Know your church** (MG01): tap a numbered marker in the simulator's church to
   fly in, then say whether this is what you were asked to find. With hints you
   get its name; without, only a description.
-- **Sacristy scramble** (MG02): one object at a time is in your hand. Tap the place
-  in the church where it belongs, or leave it in the cupboard. A line about
-  today's Mass tells you what is needed.
+- **Sacristy scramble** (MG02): one object at a time is in your hand. Drag it to the
+  place in the church where it belongs, or tap the place. Swipe it aside into the
+  cupboard if it is not needed. A line about today's Mass tells you what is needed.
 - **Line up the procession** (MG03): tap who goes next, choose what they carry, and
   watch them walk into line. The procession then sets off.
 - **What comes next?** (MG04): ministers act out a moment of the Mass. Say what
   follows, or tap four moments in order.
-- **Book-marker challenge** (MG05): turn the pages of a 3D book, mark four texts
-  with ribbons, then remember which ribbon opens the book at which text.
-- **M.C. spot-check** (MG06): look around the sanctuary and tap what is wrong, or
-  say that all is correct. The camera shows it being put right.
+- **Book-marker challenge** (MG05): turn the pages of a 3D book by swiping, scrolling or
+  with the arrow keys, mark four texts with ribbons, then remember which ribbon opens the book at which text.
+- **M.C. spot-check** (MG06): look around the sanctuary and choose what is wrong, or
+  say that all is correct. Point at a thing, or tap it once, to see its name. The camera shows it being put right.
 - **Route rehearsal** (MG07): draw the way through the church with your finger, or
   steer with arrows, without cutting through benches or people. The server then
   walks it.
-- **Pack away properly** (MG08): after Mass, **Do it**, **Not used today** or
-  **Never do this**.
+- **Pack away properly** (MG08): drag each thing on the table to its place in the
+  sacristy, or tap the thing and then the place. Leftover holy water goes into the
+  garden or the sacrarium (a basin whose drain runs into the earth), never the sink.
 - **Sound desk** (MG09): before each part of the Mass, slide up only the faders that
-  are needed and choose the slide. Turn a squealing microphone down quickly.
-- **Swing the thurible** (MG10): a ring closes on the left, centre or right. Swing
-  that way when it turns green: tap the ring, swipe, or use the buttons.
+  are needed and choose the slide. Turn a squealing microphone down quickly. The clock
+  beside the instruction shows the time left, and people look round and wave when they
+  cannot hear.
+- **Swing the thurible** (MG10): tap to swing it out, and tap again to pull it back
+  when the ring is green. Too soon and the chains rattle; too late and the hot bowl is
+  back at your hand.
 - **Light the candles** (MG11): pick up a gas lighter, matches, a taper, an electric
   arc lighter or a blow torch. Each one handles in its own way: a match snaps when it
   is struck too hard, a taper goes out when it is rushed, and the torch melts the
   candle. Trim the wax when it hides the wick. Five levels.
-- **Light the charcoal for the thurible** (MG12): press and hold to make the coal
-  glow; let go when the marker is in the green.
-- **At the altar** (MG13): through the Priest's eyes, bring the corporal, Missal,
-  purificator and vessels to their places, then break the Host at the *Agnus Dei*.
+- **Light the charcoal for the thurible** (MG12): drag the coal into the candle flame,
+  or hold the button, and take it out when the ring is in the green.
+- **At the altar** (MG13): through the Priest's eyes, prepare the altar, offer the bread,
+  pour the wine and a little water and offer the chalice; then show the Host and the
+  chalice at the consecration; then break the Host at the *Agnus Dei* and hold it up at
+  "Behold the Lamb of God". The levels go through the parts and then ask for all three from memory.
 - **Ring the tower bells** (MG14): lights slide down four bell ropes. Pull each rope
   as its light reaches the ring, and hold for a long peal. Ring the Angelus, a call
   to Mass or one of four hymns, and learn when the bells stay silent.
-- **Colour of the day** (MG15): help the Priest to vest, then pick the vestment for
-  each day.
-- **Ring the altar bell** (MG16): watch the Priest during the Eucharistic Prayer and
-  ring at the right moments.
+- **Dress the Priest** (MG15): drag the vestments from the wardrobe onto the Priest in
+  the right order, or tap one twice. Then try the harder levels: make each one hang
+  straight, and choose the right colour for the day. In **Design your own**, choose
+  between plain and decorated albs, three kinds of chasuble, colours, bands and
+  symbols, and save a picture of the result.
+- **Ring the altar bell** (MG16): watch the Priest during the Eucharistic Prayer, hear
+  the words, and ring at the right moments. The words can be switched off.
 - **Carry the candle** (MG17): hold **Walk** to stay level with the processional
   cross, and hold **Shield** when a draught blows.
 - **Build the nativity scene** (MG18): drag each figure to its place in the crib, and
@@ -190,9 +199,9 @@ readings and homily. Choose **Not now** to carry on, or turn **Side quests** off
 The games with timing (MG09-MG12, MG14, MG16, MG17 and MG20) open at an **Easy** pace, and
 also offer **Full speed** and **No timing**. Every game works with touch, mouse or
 keyboard: Tab and Enter reach every place and button, `1`-`9` press the buttons at the
-bottom (in the tower, `1`-`4` pull the ropes), arrow keys swing, steer, move the flame
-and turn pages, and the space bar holds the coal, rings the altar bell and walks with
-the candle, which `S` shields. Drag to look from the side in the games that place or
+bottom (in the tower, `1`-`4` pull the ropes), arrow keys steer, move the flame
+and turn pages, and the space bar swings the thurible, holds the coal, rings the altar
+bell and walks with the candle, which `S` shields. Drag to look from the side in the games that place or
 find things. **Escape** goes back to the list of games, and closes the Practice room
 from there.
 
@@ -563,7 +572,7 @@ not a recording of a real congregation and do not simulate singing.
 Use **Test congregation** to preview a response.
 
 The static pack covers the abbreviated English script of every celebration in the
-game, whoever leads it, and a partial Latin pack. Captions that only name a chant,
+game, whoever leads it, the words spoken in the altar bell mini-game and a partial Latin pack. Captions that only name a chant,
 such as "Entrance Antiphon" or "a hymn may be sung", are not spoken. Latin
 chants are never made with a speech voice. *Ecce lignum Crucis* with *Venite,
 adoremus* is a real, public-domain recording of the chant (`audio/sung/`, credited in
