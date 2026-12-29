@@ -213,6 +213,7 @@ function inspectGlbGeometry(glbBuffer, polygon) {
   const supportTris = [];
   const crossPrims = [];
   const wallTris = [];
+  const roofTris = [];
   const detailCentres = [];
 
   for (const node of json.nodes || []) {
@@ -270,6 +271,7 @@ function inspectGlbGeometry(glbBuffer, polygon) {
             pos[i2], pos[i2 + 1], pos[i2 + 2]
           ]);
           if (isWallMat) wallTris.push(supportTris[supportTris.length - 1]);
+          if (matName === 'Mat_Roof') roofTris.push(supportTris[supportTris.length - 1]);
         }
       }
     }
@@ -312,6 +314,9 @@ function inspectGlbGeometry(glbBuffer, polygon) {
     }
   }
 
+  // Glass higher than every wall belongs to a lantern standing on the roof.
+  const wallTop = wallTris.reduce((top, t) => Math.max(top, t[1], t[4], t[7]), -Infinity);
+
   return {
     roofMaxY: roundN(roofMaxY, 2),
     wallMaxY: roundN(wallMaxY, 2),
@@ -320,7 +325,7 @@ function inspectGlbGeometry(glbBuffer, polygon) {
     crossCount: crossPrims.length,
     crossesOutsidePolygon,
     floatingCrosses,
-    detachedDetails: detailCentres.filter(c => !wallTris.some(t => pointTriangleDistance(c, t) <= MAX_DETAIL_GAP_M)).length
+    detachedDetails: detailCentres.filter(c => !(c[1] > wallTop ? roofTris : wallTris).some(t => pointTriangleDistance(c, t) <= MAX_DETAIL_GAP_M)).length
   };
 }
 
@@ -710,8 +715,8 @@ function buildMarkdownReport(auditDoc, overridesDoc) {
   lines.push(`## ${nextSec}. Visual Thumbnail Spot-Check Notes`);
   lines.push('');
   lines.push('Still open:');
-  lines.push('- **Delft (`delft_jubilee_church_of_st_lawrence`)**: probably the wrong building. The outline is an unnamed U-shaped building 120 m from the parish pin; the parish photo shows one long gabled building beside a paved car park.');
-  lines.push('- **Stellenbosch (`stellenbosch_st_nicholas`)**: the outline is an unnamed U-shaped building beside the pin. The grounds have several long white buildings; confirm which one is the church.');
+  lines.push('- **Delft (`delft_jubilee_church_of_st_lawrence`)**: probably the wrong building. The outline is an unnamed U-shaped building 120 m from the parish pin; a parish film shows one long, low pink building with a gable roof. Its colours and roof are now used, but the right outline is still needed.');
+  lines.push('- **Stellenbosch (`stellenbosch_st_nicholas`)**: the outline is an unnamed U-shaped building beside the pin. Visitors\' photos show one long white Cape Dutch building with a dark thatched roof; its colours are now used, but which outline it is must still be confirmed.');
   lines.push('- **Constantia (`constantia_our_lady_of_the_visitation`)**: aligned to its walls, but the real roof is mostly flat with one raised, glazed hall.');
   lines.push('- **Camps Bay (`camps_bay_st_theresa`)**: one roof covers both the small gabled chapel and the modern hall beside it.');
   lines.push('- **Sea Point (`sea_point_our_lady_of_good_hope`)**: 1319.0 m2 multi-wing complex (`fillRatio` 0.47); check whether adjoining wings are parish hall / school buildings.');

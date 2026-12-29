@@ -1259,3 +1259,14 @@ question cards came. Its numbers clashed with later ones, so its decisions are n
 | R564 | What do hints show? | The words that come next, not the child. | The child who is next | Judgement call |
 | R565 | When does the class begin? | At the first tap, although there is no clock: otherwise the first child has stood up before the player looks. The next level begins at once. | Beginning as soon as the game opens | User (first tap); judgement call |
 | R566 | Which levels are there? | Four children, five, seven, a whole prayer, ten and quicker, and last in any order without hints. | One endless round | User (levels in every game); judgement call |
+
+## Round 125: The churches as they are inside
+
+R560-R566 are used by round 124, which was built side by side.
+
+| ID | Question | Decision | Not chosen | Source |
+|---|---|---|---|---|
+| R567 | What does a church look like inside? | Its own wall, sanctuary wall, floor and bench colours, aisle carpet, sanctuary windows and flat panel or curtain behind the altar, where public pictures show them. Where nothing is known, the plain look stays. | The outside wall material on the inside of every church; the wall that stood between the nave and the sanctuary in every model, which no church has | User request (accurate churches) |
+| R568 | Which parts of the inside are left out of the 3D files? | Altar, ambo, tabernacle, cross and benches, because the game places its own, which can be moved; rails, columns, statues and arches, because people walk and sit there; beams, because they hide the view from above. A material without a rule stops the export. | Dropping unknown materials without a word, which would have lost the new inside walls | Agent |
+| R569 | What do left and right mean for a tower? | As seen from the street, facing the front of the church. | As seen from the altar | Church archive |
+| R570 | May glass stand away from the walls? | Only above the walls and touching the roof: that is a lantern. All other windows and doors must be on a wall. | Leaving a church out of the check | Agent |
