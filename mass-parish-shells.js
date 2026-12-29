@@ -236,13 +236,14 @@ const RealParishShells=(()=>{
 
     if(s.towerShape==='bellcote'){
       const base=eaveH+1.2;
+      const bz=s.towerPos==='ridge_center'?tz:s.towerPos.startsWith('rear_')?b.zmin+0.35:b.zmax-0.35;
       const body=new THREE.Mesh(new THREE.BoxGeometry(2.4,2.6,0.65),makeMat(s.wall,0.8));
-      body.position.set(tx,base+1.3,b.zmax-0.35);
+      body.position.set(tx,base+1.3,bz);
       parent.add(body);
       const crossV=new THREE.Mesh(new THREE.BoxGeometry(0.14,1.3,0.14),makeMat('#d4af37',0.35,0.8));
-      crossV.position.set(tx,base+3.2,b.zmax-0.35);
+      crossV.position.set(tx,base+3.2,bz);
       const crossH=new THREE.Mesh(new THREE.BoxGeometry(0.85,0.14,0.14),makeMat('#d4af37',0.35,0.8));
-      crossH.position.set(tx,base+3.45,b.zmax-0.35);
+      crossH.position.set(tx,base+3.45,bz);
       parent.add(crossV,crossH);
       return;
     }
