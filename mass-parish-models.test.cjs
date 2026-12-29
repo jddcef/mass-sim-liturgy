@@ -121,7 +121,18 @@ const sampleSlugs=[
   'constantia_our_lady_of_the_visitation',
   'sea_point_our_lady_of_good_hope'
 ];
-const forbiddenCutawayMats=new Set(['Mat_Wood','Mat_Marble','Mat_Altar','Mat_Gold','Mat_Cross']);
+const forbiddenCutawayMats=new Set([
+  'Mat_Wood','Mat_Marble','Mat_Altar','Mat_AltarTop','Mat_Cloth','Mat_Ambo','Mat_Tabernacle','Mat_TabernacleStand',
+  'Mat_Gold','Mat_Cross','Mat_InsideCross','Mat_Corpus','Mat_Statue','Mat_SanctuaryFloor','Mat_Rail','Mat_Column','Mat_Arch','Mat_Beams'
+]);
+
+// Every church: walls to look at on the inside, and nothing baked in where the movable furniture and the people go.
+for(const {slug} of ADCT_PARISHES){
+  const {json}=parseGlbBuffer(fs.readFileSync(path.join(__dirname,'assets/parishes/glb',slug+'.glb')));
+  const inside=new Set(json.nodes.filter(n=>n.name.startsWith('Cutaway_')).flatMap(n=>json.meshes[n.mesh].primitives.map(p=>json.materials[p.material]?.name)));
+  for(const mat of ['Mat_Inside','Mat_SanctuaryWall'])assert.ok(inside.has(mat),`${mat} missing inside ${slug}`);
+  for(const mat of inside)assert.ok(!forbiddenCutawayMats.has(mat),`${mat} must be stripped inside ${slug}`);
+}
 
 for(const slug of sampleSlugs){
   const buf=fs.readFileSync(path.join(__dirname,'assets/parishes/glb',slug+'.glb'));

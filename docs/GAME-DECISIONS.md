@@ -1247,3 +1247,14 @@ question cards came. Its numbers clashed with later ones, so its decisions are n
 | R557 | How often is bread offered in MG13? | Once. The ciborium is placed on the corporal and stays there; then only the paten with the large host is lifted, for all the bread. This replaces the separate step for the ciborium in R544, and its waiting place in R545. | Offering the ciborium on its own (before) | User request; GIRM 141 |
 | R558 | When may the coal be taken out in MG12? | When the end of the ring is in the green part. The ring began half a turn away from the green part, so the picture and the rule did not agree. Now both are measured from the top. | Changing the times | User report |
 | R559 | How is the coal seen while it is in the flame? | From near by. The glow begins at the edge that the flame touches and creeps over the coal; it has caught all over just as the ring reaches the green, and turns to ash if it stays too long. Out of the flame the picture draws back again. | The whole coal glowing at once (before) | User request |
+
+## Round 125: The churches as they are inside
+
+R560-R566 are used by round 124, which was built side by side.
+
+| ID | Question | Decision | Not chosen | Source |
+|---|---|---|---|---|
+| R567 | What does a church look like inside? | Its own wall, sanctuary wall, floor and bench colours, aisle carpet, sanctuary windows and flat panel or curtain behind the altar, where public pictures show them. Where nothing is known, the plain look stays. | The outside wall material on the inside of every church; the wall that stood between the nave and the sanctuary in every model, which no church has | User request (accurate churches) |
+| R568 | Which parts of the inside are left out of the 3D files? | Altar, ambo, tabernacle, cross and benches, because the game places its own, which can be moved; rails, columns, statues and arches, because people walk and sit there; beams, because they hide the view from above. A material without a rule stops the export. | Dropping unknown materials without a word, which would have lost the new inside walls | Agent |
+| R569 | What do left and right mean for a tower? | As seen from the street, facing the front of the church. | As seen from the altar | Church archive |
+| R570 | May glass stand away from the walls? | Only above the walls and touching the roof: that is a lantern. All other windows and doors must be on a wall. | Leaving a church out of the check | Agent |

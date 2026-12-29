@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-25T17:43:43.869Z",
+  "generatedAt": "2026-12-29T14:34:32.443Z",
   "summary": {
     "totalChurches": 124,
     "byPriority": {
       "high": 15,
-      "medium": 56,
-      "low": 53
+      "medium": 52,
+      "low": 57
     },
     "bySource": {
       "osm_building": 100,
@@ -14,12 +14,12 @@
       "satellite_segmentation": 23
     },
     "byFlag": {
-      "roof-height-delta": 27,
+      "roof-height-delta": 21,
       "lidar-area-mismatch": 31,
-      "missing-interior-colors": 51,
+      "missing-interior-colors": 45,
       "simple-rect-footprint": 42,
       "area-outlier": 8,
-      "lidar-height-delta": 11,
+      "lidar-height-delta": 10,
       "default-fallback-rect": 13,
       "satellite-footprint": 23,
       "pin-off-building": 16,
@@ -135,7 +135,7 @@
         "ridgeH": 10,
         "tower": true,
         "towerShape": "square_pyramidal",
-        "towerPos": "side_right",
+        "towerPos": "front_left",
         "towerH": 15,
         "parapet": false,
         "winStyle": "arched_trimmed",
@@ -144,7 +144,7 @@
         "roof": "#a65a2e",
         "trim": "#4a3728"
       },
-      "glbBytes": 220172,
+      "glbBytes": 226244,
       "glbMetrics": {
         "roofMaxY": 17.88,
         "wallMaxY": 13.43,
@@ -234,7 +234,7 @@
         "ridgeH": 8,
         "tower": true,
         "towerShape": "bellcote",
-        "towerPos": "front_left",
+        "towerPos": "front_center",
         "towerH": 8,
         "parapet": false,
         "winStyle": "clerestory_ribbon",
@@ -243,7 +243,7 @@
         "roof": "#b22222",
         "trim": "#333333"
       },
-      "glbBytes": 49604,
+      "glbBytes": 52916,
       "glbMetrics": {
         "roofMaxY": 6.98,
         "wallMaxY": 9.35,
@@ -341,7 +341,7 @@
         "roof": "#a9a9a9",
         "trim": "#ffffff"
       },
-      "glbBytes": 284852,
+      "glbBytes": 235224,
       "glbMetrics": {
         "roofMaxY": 8.98,
         "wallMaxY": 9.1,
@@ -440,7 +440,7 @@
         "roof": "#7a6a55",
         "trim": "#ffffff"
       },
-      "glbBytes": 235504,
+      "glbBytes": 238708,
       "glbMetrics": {
         "roofMaxY": 8.98,
         "wallMaxY": 9.1,
@@ -534,13 +534,13 @@
         "towerPos": "none",
         "towerH": 0,
         "parapet": false,
-        "winStyle": "arched_trimmed",
+        "winStyle": "pointed_lancet",
         "porch": false,
-        "wall": "#f2efe8",
+        "wall": "#e6cf98",
         "roof": "#3a3a3a",
         "trim": "#d2b48c"
       },
-      "glbBytes": 235992,
+      "glbBytes": 238584,
       "glbMetrics": {
         "roofMaxY": 7.28,
         "wallMaxY": 7.28,
@@ -636,7 +636,7 @@
         "roof": "#8a7d6e",
         "trim": "#c9b18a"
       },
-      "glbBytes": 211016,
+      "glbBytes": 214280,
       "glbMetrics": {
         "roofMaxY": 7.68,
         "wallMaxY": 7.68,
@@ -723,21 +723,21 @@
         "ridgeH": 11,
         "tower": true,
         "towerShape": "square_pyramidal",
-        "towerPos": "front_center",
-        "towerH": 18,
+        "towerPos": "front_right",
+        "towerH": 15,
         "parapet": false,
-        "winStyle": "pointed_lancet",
+        "winStyle": "arched_trimmed",
         "porch": true,
         "wall": "#f5f0e0",
         "roof": "#b24a2e",
         "trim": "#8b7d6b"
       },
-      "glbBytes": 312588,
+      "glbBytes": 348468,
       "glbMetrics": {
-        "roofMaxY": 21.05,
-        "wallMaxY": 16.43,
-        "towerMaxY": 17.53,
-        "totalMaxY": 23.05,
+        "roofMaxY": 16.03,
+        "wallMaxY": 13.43,
+        "towerMaxY": 14.53,
+        "totalMaxY": 18.03,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
         "floatingCrosses": [],
@@ -831,7 +831,7 @@
         "roof": "#3a4a5a",
         "trim": "#ffffff"
       },
-      "glbBytes": 171152,
+      "glbBytes": 172640,
       "glbMetrics": {
         "roofMaxY": 7.78,
         "wallMaxY": 7.9,
@@ -927,7 +927,7 @@
         "roof": "#b71c1c",
         "trim": "#ffffff"
       },
-      "glbBytes": 309140,
+      "glbBytes": 312696,
       "glbMetrics": {
         "roofMaxY": 9.48,
         "wallMaxY": 9.6,
@@ -1025,7 +1025,7 @@
         "roof": "#b05a46",
         "trim": "#ffffff"
       },
-      "glbBytes": 274280,
+      "glbBytes": 276832,
       "glbMetrics": {
         "roofMaxY": 9.48,
         "wallMaxY": 16.18,
@@ -1115,13 +1115,13 @@
         "towerPos": "none",
         "towerH": 0,
         "parapet": false,
-        "winStyle": "pointed_lancet",
+        "winStyle": "gable_triangular",
         "porch": false,
         "wall": "#8b4513",
         "roof": "#5d4037",
         "trim": "#ffffff"
       },
-      "glbBytes": 209032,
+      "glbBytes": 100048,
       "glbMetrics": {
         "roofMaxY": 9.78,
         "wallMaxY": 9.9,
@@ -1219,7 +1219,7 @@
         "roof": "#8b6b4a",
         "trim": "#2f4f4f"
       },
-      "glbBytes": 189948,
+      "glbBytes": 193080,
       "glbMetrics": {
         "roofMaxY": 7.48,
         "wallMaxY": 7.6,
@@ -1322,7 +1322,7 @@
         "roof": "#7a8a99",
         "trim": "#8b4513"
       },
-      "glbBytes": 263448,
+      "glbBytes": 266704,
       "glbMetrics": {
         "roofMaxY": 10.98,
         "wallMaxY": 11.1,
@@ -1420,7 +1420,7 @@
         "roof": "#ffffff",
         "trim": "#8b7d6b"
       },
-      "glbBytes": 260752,
+      "glbBytes": 264108,
       "glbMetrics": {
         "roofMaxY": 7.98,
         "wallMaxY": 7.98,
@@ -1521,7 +1521,7 @@
         "roof": "#a8b0b8",
         "trim": "#c8c0b0"
       },
-      "glbBytes": 249172,
+      "glbBytes": 264540,
       "glbMetrics": {
         "roofMaxY": 20.33,
         "wallMaxY": 19.33,
@@ -1623,7 +1623,7 @@
         "roof": "#c9b89e",
         "trim": "#8b7355"
       },
-      "glbBytes": 212344,
+      "glbBytes": 213932,
       "glbMetrics": {
         "roofMaxY": 7.48,
         "wallMaxY": 7.6,
@@ -1677,9 +1677,7 @@
         "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:20:24.019Z"
       },
-      "flags": [
-        "missing-interior-colors"
-      ],
+      "flags": [],
       "priority": "low",
       "links": {
         "googleEarth3d": "https://earth.google.com/web/@-33.950096,18.380117,40a,110d,35y,24h,55t,0r",
@@ -1721,7 +1719,7 @@
         "roof": "#909090",
         "trim": "#b87333"
       },
-      "glbBytes": 594912,
+      "glbBytes": 599308,
       "glbMetrics": {
         "roofMaxY": 21.33,
         "wallMaxY": 20.33,
@@ -1819,7 +1817,7 @@
         "roof": "#a8a08c",
         "trim": "#8b4a4a"
       },
-      "glbBytes": 96296,
+      "glbBytes": 99420,
       "glbMetrics": {
         "roofMaxY": 6.68,
         "wallMaxY": 6.68,
@@ -1913,21 +1911,21 @@
         "ridgeH": 10.5,
         "tower": true,
         "towerShape": "square_pyramidal",
-        "towerPos": "front_center",
-        "towerH": 14,
+        "towerPos": "front_right",
+        "towerH": 13,
         "parapet": false,
-        "winStyle": "pointed_lancet",
-        "porch": false,
+        "winStyle": "arched_trimmed",
+        "porch": true,
         "wall": "#f2f2f2",
         "roof": "#b24a2e",
         "trim": "#8b4513"
       },
-      "glbBytes": 262908,
+      "glbBytes": 254452,
       "glbMetrics": {
-        "roofMaxY": 15.98,
-        "wallMaxY": 12.43,
-        "towerMaxY": 13.53,
-        "totalMaxY": 17.98,
+        "roofMaxY": 13.53,
+        "wallMaxY": 11.43,
+        "towerMaxY": 12.53,
+        "totalMaxY": 15.53,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
         "floatingCrosses": [],
@@ -2021,7 +2019,7 @@
         "roof": "#c7c7c7",
         "trim": "#8b4513"
       },
-      "glbBytes": 153728,
+      "glbBytes": 157008,
       "glbMetrics": {
         "roofMaxY": 7.18,
         "wallMaxY": 8.84,
@@ -2122,7 +2120,7 @@
         "roof": "#3a3a3a",
         "trim": "#000000"
       },
-      "glbBytes": 430468,
+      "glbBytes": 433104,
       "glbMetrics": {
         "roofMaxY": 7.98,
         "wallMaxY": 7.98,
@@ -2222,7 +2220,7 @@
         "roof": "#5a5a5a",
         "trim": "#8b4513"
       },
-      "glbBytes": 109876,
+      "glbBytes": 113160,
       "glbMetrics": {
         "roofMaxY": 6.98,
         "wallMaxY": 7.1,
@@ -2320,7 +2318,7 @@
         "roof": "#a52a2a",
         "trim": "#ffffff"
       },
-      "glbBytes": 83912,
+      "glbBytes": 87652,
       "glbMetrics": {
         "roofMaxY": 6.78,
         "wallMaxY": 6.9,
@@ -2422,7 +2420,7 @@
         "roof": "#a84a2e",
         "trim": "#4a3a2e"
       },
-      "glbBytes": 123124,
+      "glbBytes": 127020,
       "glbMetrics": {
         "roofMaxY": 6.78,
         "wallMaxY": 6.9,
@@ -2507,10 +2505,10 @@
       "skewDeg": 0,
       "skewCoherence": 1,
       "specs": {
-        "roofType": "stepped_monopitch",
+        "roofType": "gable",
         "pitch": 14,
-        "eaveH": 5.2,
-        "ridgeH": 8.4,
+        "eaveH": 3.6,
+        "ridgeH": 6.2,
         "tower": false,
         "towerShape": "none",
         "towerPos": "none",
@@ -2518,16 +2516,16 @@
         "parapet": false,
         "winStyle": "arched_trimmed",
         "porch": false,
-        "wall": "#e8a090",
-        "roof": "#9aa0a6",
+        "wall": "#c98a86",
+        "roof": "#a9a79c",
         "trim": "#c8c8c8"
       },
-      "glbBytes": 317344,
+      "glbBytes": 314372,
       "glbMetrics": {
-        "roofMaxY": 7.68,
-        "wallMaxY": 7.68,
+        "roofMaxY": 6.18,
+        "wallMaxY": 6.3,
         "towerMaxY": null,
-        "totalMaxY": 9.32,
+        "totalMaxY": 6.93,
         "crossCount": 1,
         "crossesOutsidePolygon": 1,
         "floatingCrosses": [],
@@ -2536,8 +2534,8 @@
       "gis": {
         "cctObjectId": 749167,
         "cctLidarHeightM": 4.5,
-        "cctDeltaMidM": -2.3,
-        "cctDeltaRidgeM": -3.9,
+        "cctDeltaMidM": -0.4,
+        "cctDeltaRidgeM": -1.7,
         "cctLidarAreaM2": 607,
         "cctContainsPoint": true,
         "cctDistanceM": 5.9,
@@ -2599,7 +2597,7 @@
       "w": 14.65,
       "l": 29.79,
       "area": 293.5,
-      "bearing": 13.6,
+      "bearing": 193.6,
       "vertexCount": 10,
       "fillRatio": 0.67,
       "bboxCenterInside": true,
@@ -2612,16 +2610,16 @@
         "ridgeH": 10.5,
         "tower": true,
         "towerShape": "bellcote",
-        "towerPos": "front_left",
+        "towerPos": "rear_left",
         "towerH": 12,
         "parapet": false,
         "winStyle": "pointed_lancet",
-        "porch": false,
+        "porch": true,
         "wall": "#e8d5b8",
         "roof": "#5a6570",
         "trim": "#ffffff"
       },
-      "glbBytes": 299636,
+      "glbBytes": 309924,
       "glbMetrics": {
         "roofMaxY": 10.48,
         "wallMaxY": 11.53,
@@ -2678,7 +2676,7 @@
       "flags": [],
       "priority": "low",
       "links": {
-        "googleEarth3d": "https://earth.google.com/web/@-33.932876,18.439674,40a,110d,35y,13.6h,55t,0r",
+        "googleEarth3d": "https://earth.google.com/web/@-33.932876,18.439674,40a,110d,35y,193.6h,55t,0r",
         "googleMaps3d": "https://www.google.com/maps/@-33.932876,18.439674,95m/data=!3m1!1e3",
         "googleStreetView": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-33.932876,18.439674",
         "openStreetMap": "https://www.openstreetmap.org/?mlat=-33.932876&mlon=18.439674#map=19/-33.932876/18.439674"
@@ -2707,9 +2705,9 @@
         "eaveH": 4.5,
         "ridgeH": 7.5,
         "tower": true,
-        "towerShape": "spire_fleche",
-        "towerPos": "front_left",
-        "towerH": 18,
+        "towerShape": "square_pyramidal",
+        "towerPos": "rear_right",
+        "towerH": 15.5,
         "parapet": false,
         "winStyle": "arched_trimmed",
         "porch": false,
@@ -2717,14 +2715,14 @@
         "roof": "#8a9ba0",
         "trim": "#5d4037"
       },
-      "glbBytes": 233644,
+      "glbBytes": 238304,
       "glbMetrics": {
-        "roofMaxY": 6.98,
-        "wallMaxY": 18.13,
-        "towerMaxY": null,
-        "totalMaxY": 19.63,
+        "roofMaxY": 16.03,
+        "wallMaxY": 13.93,
+        "towerMaxY": 15.03,
+        "totalMaxY": 18.03,
         "crossCount": 1,
-        "crossesOutsidePolygon": 1,
+        "crossesOutsidePolygon": 0,
         "floatingCrosses": [],
         "detachedDetails": 0
       },
@@ -2772,6 +2770,7 @@
         "fetchedAt": "2026-12-06T08:21:21.867Z"
       },
       "flags": [
+        "roof-height-delta",
         "lidar-area-mismatch"
       ],
       "priority": "medium",
@@ -2811,11 +2810,11 @@
         "parapet": false,
         "winStyle": "arched_trimmed",
         "porch": false,
-        "wall": "#d2c9b4",
-        "roof": "#a83226",
+        "wall": "#cdb98e",
+        "roof": "#36424c",
         "trim": "#ffffff"
       },
-      "glbBytes": 240300,
+      "glbBytes": 261960,
       "glbMetrics": {
         "roofMaxY": 7.68,
         "wallMaxY": 7.68,
@@ -2914,7 +2913,7 @@
         "roof": "#c04040",
         "trim": "#ffffff"
       },
-      "glbBytes": 205296,
+      "glbBytes": 208572,
       "glbMetrics": {
         "roofMaxY": 9.98,
         "wallMaxY": 10.1,
@@ -2991,7 +2990,7 @@
       "w": 15.41,
       "l": 36.3,
       "area": 558.5,
-      "bearing": 20.7,
+      "bearing": 200.7,
       "vertexCount": 4,
       "fillRatio": 1,
       "bboxCenterInside": true,
@@ -3004,7 +3003,7 @@
         "ridgeH": 10.5,
         "tower": true,
         "towerShape": "square_gable",
-        "towerPos": "front_left",
+        "towerPos": "front_center",
         "towerH": 22,
         "parapet": false,
         "winStyle": "pointed_lancet",
@@ -3013,7 +3012,7 @@
         "roof": "#c0392b",
         "trim": "#ffffff"
       },
-      "glbBytes": 316592,
+      "glbBytes": 328156,
       "glbMetrics": {
         "roofMaxY": 24.33,
         "wallMaxY": 23.33,
@@ -3073,7 +3072,7 @@
       ],
       "priority": "medium",
       "links": {
-        "googleEarth3d": "https://earth.google.com/web/@-34.138976,18.425665,40a,110d,35y,20.7h,55t,0r",
+        "googleEarth3d": "https://earth.google.com/web/@-34.138976,18.425665,40a,110d,35y,200.7h,55t,0r",
         "googleMaps3d": "https://www.google.com/maps/@-34.138976,18.425665,95m/data=!3m1!1e3",
         "googleStreetView": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-34.138976,18.425665",
         "openStreetMap": "https://www.openstreetmap.org/?mlat=-34.138976&mlon=18.425665#map=19/-34.138976/18.425665"
@@ -3115,7 +3114,7 @@
         "roof": "#6b8e5a",
         "trim": "#8b7d6b"
       },
-      "glbBytes": 74604,
+      "glbBytes": 78524,
       "glbMetrics": {
         "roofMaxY": 6.98,
         "wallMaxY": 7.45,
@@ -3211,7 +3210,7 @@
         "roof": "#8a8a7a",
         "trim": "#2e5e2e"
       },
-      "glbBytes": 66316,
+      "glbBytes": 70292,
       "glbMetrics": {
         "roofMaxY": 6.78,
         "wallMaxY": 6.9,
@@ -3305,12 +3304,12 @@
         "towerH": 0,
         "parapet": false,
         "winStyle": "pointed_lancet",
-        "porch": false,
+        "porch": true,
         "wall": "#f5efe4",
         "roof": "#4a5568",
         "trim": "#c9a679"
       },
-      "glbBytes": 317248,
+      "glbBytes": 343484,
       "glbMetrics": {
         "roofMaxY": 11.48,
         "wallMaxY": 11.6,
@@ -3396,25 +3395,25 @@
       "specs": {
         "roofType": "gable",
         "pitch": 22,
-        "eaveH": 4.8,
-        "ridgeH": 8.2,
-        "tower": true,
-        "towerShape": "spire_fleche",
-        "towerPos": "front_center",
-        "towerH": 14,
+        "eaveH": 3,
+        "ridgeH": 4.6,
+        "tower": false,
+        "towerShape": "none",
+        "towerPos": "none",
+        "towerH": 0,
         "parapet": false,
-        "winStyle": "arched_trimmed",
+        "winStyle": "rectangular",
         "porch": false,
         "wall": "#ffffff",
-        "roof": "#b0b8b8",
-        "trim": "#8b7d6b"
+        "roof": "#d8dcdf",
+        "trim": "#2a5fa8"
       },
-      "glbBytes": 141380,
+      "glbBytes": 85860,
       "glbMetrics": {
-        "roofMaxY": 8.18,
-        "wallMaxY": 14.88,
+        "roofMaxY": 4.58,
+        "wallMaxY": 4.7,
         "towerMaxY": null,
-        "totalMaxY": 16.38,
+        "totalMaxY": 6.28,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
         "floatingCrosses": [],
@@ -3511,7 +3510,7 @@
         "roof": "#5a554f",
         "trim": "#8b7d6b"
       },
-      "glbBytes": 123280,
+      "glbBytes": 126416,
       "glbMetrics": {
         "roofMaxY": 7.98,
         "wallMaxY": 8.1,
@@ -3588,7 +3587,7 @@
       "w": 13.39,
       "l": 36.06,
       "area": 431.6,
-      "bearing": 52.6,
+      "bearing": 232.6,
       "vertexCount": 10,
       "fillRatio": 0.89,
       "bboxCenterInside": true,
@@ -3600,24 +3599,24 @@
         "eaveH": 4.8,
         "ridgeH": 7.6,
         "tower": true,
-        "towerShape": "bellcote",
-        "towerPos": "front_left",
-        "towerH": 18,
+        "towerShape": "square_pyramidal",
+        "towerPos": "front_right",
+        "towerH": 16.5,
         "parapet": false,
-        "winStyle": "arched_trimmed",
+        "winStyle": "gable_triangular",
         "porch": false,
-        "wall": "#d2b48c",
+        "wall": "#9a6f55",
         "roof": "#7a6a5a",
         "trim": "#8b4513"
       },
-      "glbBytes": 224356,
+      "glbBytes": 126292,
       "glbMetrics": {
-        "roofMaxY": 7.58,
-        "wallMaxY": 17.53,
-        "towerMaxY": null,
+        "roofMaxY": 17.03,
+        "wallMaxY": 14.93,
+        "towerMaxY": 16.03,
         "totalMaxY": 19.03,
-        "crossCount": 2,
-        "crossesOutsidePolygon": 0,
+        "crossCount": 1,
+        "crossesOutsidePolygon": 1,
         "floatingCrosses": [],
         "detachedDetails": 0
       },
@@ -3664,10 +3663,12 @@
         "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:22:29.782Z"
       },
-      "flags": [],
-      "priority": "low",
+      "flags": [
+        "roof-height-delta"
+      ],
+      "priority": "medium",
       "links": {
-        "googleEarth3d": "https://earth.google.com/web/@-34.044484,18.500976,40a,110d,35y,52.6h,55t,0r",
+        "googleEarth3d": "https://earth.google.com/web/@-34.044484,18.500976,40a,110d,35y,232.6h,55t,0r",
         "googleMaps3d": "https://www.google.com/maps/@-34.044484,18.500976,95m/data=!3m1!1e3",
         "googleStreetView": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-34.044484,18.500976",
         "openStreetMap": "https://www.openstreetmap.org/?mlat=-34.044484&mlon=18.500976#map=19/-34.044484/18.500976"
@@ -3706,7 +3707,7 @@
         "roof": "#a64d2e",
         "trim": "#8b7355"
       },
-      "glbBytes": 633736,
+      "glbBytes": 649232,
       "glbMetrics": {
         "roofMaxY": 11.98,
         "wallMaxY": 20.43,
@@ -3782,7 +3783,7 @@
       "w": 19.69,
       "l": 37.75,
       "area": 618.6,
-      "bearing": 85.1,
+      "bearing": 265.1,
       "vertexCount": 23,
       "fillRatio": 0.83,
       "bboxCenterInside": true,
@@ -3794,9 +3795,9 @@
         "eaveH": 7.5,
         "ridgeH": 12,
         "tower": true,
-        "towerShape": "square_gable",
+        "towerShape": "square_pyramidal",
         "towerPos": "front_left",
-        "towerH": 18,
+        "towerH": 15.5,
         "parapet": false,
         "winStyle": "arched_trimmed",
         "porch": false,
@@ -3804,14 +3805,14 @@
         "roof": "#a65a2e",
         "trim": "#ffffff"
       },
-      "glbBytes": 249088,
+      "glbBytes": 236432,
       "glbMetrics": {
-        "roofMaxY": 20.33,
-        "wallMaxY": 19.33,
-        "towerMaxY": 20.22,
-        "totalMaxY": 22.53,
+        "roofMaxY": 19.33,
+        "wallMaxY": 13.93,
+        "towerMaxY": 15.03,
+        "totalMaxY": 21.33,
         "crossCount": 1,
-        "crossesOutsidePolygon": 1,
+        "crossesOutsidePolygon": 0,
         "floatingCrosses": [],
         "detachedDetails": 0
       },
@@ -3863,7 +3864,7 @@
       ],
       "priority": "medium",
       "links": {
-        "googleEarth3d": "https://earth.google.com/web/@-33.909793,18.406293,40a,110d,35y,85.1h,55t,0r",
+        "googleEarth3d": "https://earth.google.com/web/@-33.909793,18.406293,40a,110d,35y,265.1h,55t,0r",
         "googleMaps3d": "https://www.google.com/maps/@-33.909793,18.406293,95m/data=!3m1!1e3",
         "googleStreetView": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-33.909793,18.406293",
         "openStreetMap": "https://www.openstreetmap.org/?mlat=-33.909793&mlon=18.406293#map=19/-33.909793/18.406293"
@@ -3902,7 +3903,7 @@
         "roof": "#5a5a5a",
         "trim": "#8a8a8a"
       },
-      "glbBytes": 138968,
+      "glbBytes": 142736,
       "glbMetrics": {
         "roofMaxY": 6.48,
         "wallMaxY": 6.6,
@@ -4005,7 +4006,7 @@
         "roof": "#4a7c3a",
         "trim": "#ffffff"
       },
-      "glbBytes": 269560,
+      "glbBytes": 272896,
       "glbMetrics": {
         "roofMaxY": 6.98,
         "wallMaxY": 6.98,
@@ -4096,12 +4097,12 @@
         "towerH": 0,
         "parapet": false,
         "winStyle": "arched_trimmed",
-        "porch": false,
-        "wall": "#f2f2f2",
+        "porch": true,
+        "wall": "#ecd9a8",
         "roof": "#c0392b",
         "trim": "#ffffff"
       },
-      "glbBytes": 221764,
+      "glbBytes": 233280,
       "glbMetrics": {
         "roofMaxY": 9.78,
         "wallMaxY": 9.9,
@@ -4197,7 +4198,7 @@
         "roof": "#ffffff",
         "trim": "#ffffff"
       },
-      "glbBytes": 62584,
+      "glbBytes": 65756,
       "glbMetrics": {
         "roofMaxY": 5.98,
         "wallMaxY": 5.98,
@@ -4292,12 +4293,12 @@
         "towerH": 0,
         "parapet": false,
         "winStyle": "pointed_lancet",
-        "porch": false,
+        "porch": true,
         "wall": "#f2efe0",
         "roof": "#4a3f33",
         "trim": "#8b7d6b"
       },
-      "glbBytes": 201776,
+      "glbBytes": 208696,
       "glbMetrics": {
         "roofMaxY": 9.18,
         "wallMaxY": 9.3,
@@ -4395,7 +4396,7 @@
         "roof": "#6b8e23",
         "trim": "#4682b4"
       },
-      "glbBytes": 116236,
+      "glbBytes": 118220,
       "glbMetrics": {
         "roofMaxY": 7.18,
         "wallMaxY": 8.94,
@@ -4493,7 +4494,7 @@
         "roof": "#a8b0b4",
         "trim": "#ffffff"
       },
-      "glbBytes": 210148,
+      "glbBytes": 213068,
       "glbMetrics": {
         "roofMaxY": 8.98,
         "wallMaxY": 9.1,
@@ -4547,9 +4548,7 @@
         "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:22:37.851Z"
       },
-      "flags": [
-        "missing-interior-colors"
-      ],
+      "flags": [],
       "priority": "low",
       "links": {
         "googleEarth3d": "https://earth.google.com/web/@-34.040005,18.359841,40a,110d,35y,83.2h,55t,0r",
@@ -4591,7 +4590,7 @@
         "roof": "#b22222",
         "trim": "#8b4513"
       },
-      "glbBytes": 155240,
+      "glbBytes": 165108,
       "glbMetrics": {
         "roofMaxY": 8.98,
         "wallMaxY": 11.53,
@@ -4689,7 +4688,7 @@
         "roof": "#b8b8b8",
         "trim": "#8b4513"
       },
-      "glbBytes": 110704,
+      "glbBytes": 114020,
       "glbMetrics": {
         "roofMaxY": 6.04,
         "wallMaxY": 7.25,
@@ -4787,7 +4786,7 @@
         "roof": "#a52a2a",
         "trim": "#d2b48c"
       },
-      "glbBytes": 67412,
+      "glbBytes": 70760,
       "glbMetrics": {
         "roofMaxY": 7.18,
         "wallMaxY": 7.3,
@@ -4886,7 +4885,7 @@
         "roof": "#b85a3c",
         "trim": "#2a4d6f"
       },
-      "glbBytes": 200800,
+      "glbBytes": 204148,
       "glbMetrics": {
         "roofMaxY": 9.18,
         "wallMaxY": 10.24,
@@ -4984,7 +4983,7 @@
         "roof": "#c04020",
         "trim": "#ffffff"
       },
-      "glbBytes": 223696,
+      "glbBytes": 225744,
       "glbMetrics": {
         "roofMaxY": 8.58,
         "wallMaxY": 9.99,
@@ -5082,7 +5081,7 @@
         "roof": "#7a7a7a",
         "trim": "#ffffff"
       },
-      "glbBytes": 370976,
+      "glbBytes": 386480,
       "glbMetrics": {
         "roofMaxY": 10.98,
         "wallMaxY": 11.1,
@@ -5168,25 +5167,25 @@
       "specs": {
         "roofType": "gable",
         "pitch": 42,
-        "eaveH": 5.2,
-        "ridgeH": 10.5,
+        "eaveH": 2.8,
+        "ridgeH": 10,
         "tower": true,
-        "towerShape": "square_gable",
+        "towerShape": "square_pyramidal",
         "towerPos": "front_center",
-        "towerH": 14,
+        "towerH": 13,
         "parapet": false,
-        "winStyle": "pointed_lancet",
+        "winStyle": "arched_trimmed",
         "porch": false,
         "wall": "#ffffff",
-        "roof": "#8b4513",
+        "roof": "#a08a6a",
         "trim": "#000000"
       },
-      "glbBytes": 243304,
+      "glbBytes": 144852,
       "glbMetrics": {
-        "roofMaxY": 16.33,
-        "wallMaxY": 15.33,
-        "towerMaxY": 16.22,
-        "totalMaxY": 18.53,
+        "roofMaxY": 13.43,
+        "wallMaxY": 11.43,
+        "towerMaxY": 12.53,
+        "totalMaxY": 15.43,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
         "floatingCrosses": [],
@@ -5271,25 +5270,25 @@
       "specs": {
         "roofType": "gable",
         "pitch": 30,
-        "eaveH": 5.5,
-        "ridgeH": 8.5,
+        "eaveH": 6.5,
+        "ridgeH": 9.6,
         "tower": true,
-        "towerShape": "square_gable",
-        "towerPos": "front_center",
-        "towerH": 18,
+        "towerShape": "square_pyramidal",
+        "towerPos": "front_right",
+        "towerH": 13.4,
         "parapet": false,
-        "winStyle": "pointed_lancet",
-        "porch": true,
+        "winStyle": "arched_trimmed",
+        "porch": false,
         "wall": "#ffffff",
         "roof": "#a52a2a",
         "trim": "#ffffff"
       },
-      "glbBytes": 117424,
+      "glbBytes": 114288,
       "glbMetrics": {
-        "roofMaxY": 20.33,
-        "wallMaxY": 19.33,
-        "towerMaxY": 20.22,
-        "totalMaxY": 22.53,
+        "roofMaxY": 15.33,
+        "wallMaxY": 11.83,
+        "towerMaxY": 12.93,
+        "totalMaxY": 17.33,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
         "floatingCrosses": [],
@@ -5298,8 +5297,8 @@
       "gis": {
         "cctObjectId": 333169,
         "cctLidarHeightM": 5.8,
-        "cctDeltaMidM": -1.2,
-        "cctDeltaRidgeM": -2.7,
+        "cctDeltaMidM": -2.25,
+        "cctDeltaRidgeM": -3.8,
         "cctLidarAreaM2": 140.9,
         "cctContainsPoint": true,
         "cctDistanceM": 1.2,
@@ -5375,7 +5374,7 @@
         "ridgeH": 9.2,
         "tower": true,
         "towerShape": "square_pyramidal",
-        "towerPos": "front_left",
+        "towerPos": "front_right",
         "towerH": 18,
         "parapet": false,
         "winStyle": "arched_trimmed",
@@ -5384,7 +5383,7 @@
         "roof": "#a64a2e",
         "trim": "#ffffff"
       },
-      "glbBytes": 268064,
+      "glbBytes": 271324,
       "glbMetrics": {
         "roofMaxY": 20.81,
         "wallMaxY": 16.43,
@@ -5485,7 +5484,7 @@
         "roof": "#c0392b",
         "trim": "#ffffff"
       },
-      "glbBytes": 188440,
+      "glbBytes": 191628,
       "glbMetrics": {
         "roofMaxY": 7.18,
         "wallMaxY": 8.84,
@@ -5583,7 +5582,7 @@
         "roof": "#b74a2e",
         "trim": "#8b4513"
       },
-      "glbBytes": 222428,
+      "glbBytes": 225632,
       "glbMetrics": {
         "roofMaxY": 9.78,
         "wallMaxY": 10.77,
@@ -5681,7 +5680,7 @@
         "roof": "#c46a4d",
         "trim": "#8b4513"
       },
-      "glbBytes": 226680,
+      "glbBytes": 229948,
       "glbMetrics": {
         "roofMaxY": 6.98,
         "wallMaxY": 7.1,
@@ -5782,7 +5781,7 @@
         "roof": "#c04020",
         "trim": "#8b4513"
       },
-      "glbBytes": 138964,
+      "glbBytes": 143636,
       "glbMetrics": {
         "roofMaxY": 6.98,
         "wallMaxY": 7.1,
@@ -5884,7 +5883,7 @@
         "roof": "#4a6fa5",
         "trim": "#003366"
       },
-      "glbBytes": 176772,
+      "glbBytes": 180692,
       "glbMetrics": {
         "roofMaxY": 7.78,
         "wallMaxY": 7.9,
@@ -5958,7 +5957,7 @@
       "w": 17.37,
       "l": 37.88,
       "area": 540.5,
-      "bearing": 3.2,
+      "bearing": 183.2,
       "vertexCount": 19,
       "fillRatio": 0.82,
       "bboxCenterInside": true,
@@ -5970,8 +5969,8 @@
         "eaveH": 6.8,
         "ridgeH": 10.2,
         "tower": true,
-        "towerShape": "square_gable",
-        "towerPos": "front_left",
+        "towerShape": "square_pyramidal",
+        "towerPos": "front_center",
         "towerH": 18,
         "parapet": false,
         "winStyle": "arched_trimmed",
@@ -5980,14 +5979,14 @@
         "roof": "#5a6b5c",
         "trim": "#ffffff"
       },
-      "glbBytes": 274020,
+      "glbBytes": 262760,
       "glbMetrics": {
-        "roofMaxY": 20.33,
-        "wallMaxY": 19.33,
-        "towerMaxY": 20.22,
-        "totalMaxY": 22.53,
+        "roofMaxY": 19.13,
+        "wallMaxY": 16.43,
+        "towerMaxY": 17.53,
+        "totalMaxY": 21.13,
         "crossCount": 1,
-        "crossesOutsidePolygon": 1,
+        "crossesOutsidePolygon": 0,
         "floatingCrosses": [],
         "detachedDetails": 0
       },
@@ -6041,7 +6040,7 @@
       ],
       "priority": "medium",
       "links": {
-        "googleEarth3d": "https://earth.google.com/web/@-33.947244,18.519761,40a,110d,35y,3.2h,55t,0r",
+        "googleEarth3d": "https://earth.google.com/web/@-33.947244,18.519761,40a,110d,35y,183.2h,55t,0r",
         "googleMaps3d": "https://www.google.com/maps/@-33.947244,18.519761,95m/data=!3m1!1e3",
         "googleStreetView": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=-33.947244,18.519761",
         "openStreetMap": "https://www.openstreetmap.org/?mlat=-33.947244&mlon=18.519761#map=19/-33.947244/18.519761"
@@ -6080,7 +6079,7 @@
         "roof": "#a9a9a9",
         "trim": "#8b4513"
       },
-      "glbBytes": 158476,
+      "glbBytes": 161752,
       "glbMetrics": {
         "roofMaxY": 6.78,
         "wallMaxY": 6.9,
@@ -6169,22 +6168,22 @@
         "eaveH": 7.5,
         "ridgeH": 14,
         "tower": true,
-        "towerShape": "square_gable",
+        "towerShape": "square_pyramidal",
         "towerPos": "front_center",
         "towerH": 16,
         "parapet": false,
-        "winStyle": "pointed_lancet",
+        "winStyle": "rectangular",
         "porch": true,
         "wall": "#f5f0e8",
         "roof": "#c04020",
-        "trim": "#8b4513"
+        "trim": "#f4f4f0"
       },
-      "glbBytes": 386460,
+      "glbBytes": 205604,
       "glbMetrics": {
-        "roofMaxY": 18.33,
-        "wallMaxY": 17.33,
-        "towerMaxY": 18.22,
-        "totalMaxY": 20.53,
+        "roofMaxY": 16.43,
+        "wallMaxY": 14.43,
+        "towerMaxY": 15.53,
+        "totalMaxY": 18.43,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
         "floatingCrosses": [],
@@ -6233,10 +6232,8 @@
         "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:23:36.017Z"
       },
-      "flags": [
-        "roof-height-delta"
-      ],
-      "priority": "medium",
+      "flags": [],
+      "priority": "low",
       "links": {
         "googleEarth3d": "https://earth.google.com/web/@-33.98531,18.491601,40a,110d,35y,16.9h,55t,0r",
         "googleMaps3d": "https://www.google.com/maps/@-33.98531,18.491601,95m/data=!3m1!1e3",
@@ -6277,12 +6274,12 @@
         "roof": "#b24a2e",
         "trim": "#a0522d"
       },
-      "glbBytes": 173016,
+      "glbBytes": 176052,
       "glbMetrics": {
         "roofMaxY": 7.94,
         "wallMaxY": 5.18,
         "towerMaxY": null,
-        "totalMaxY": 9.58,
+        "totalMaxY": 9.43,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
         "floatingCrosses": [],
@@ -6379,7 +6376,7 @@
         "roof": "#b23a2e",
         "trim": "#ffffff"
       },
-      "glbBytes": 336600,
+      "glbBytes": 339920,
       "glbMetrics": {
         "roofMaxY": 8.38,
         "wallMaxY": 9.86,
@@ -6475,7 +6472,7 @@
         "roof": "#8c96a0",
         "trim": "#5d4037"
       },
-      "glbBytes": 96356,
+      "glbBytes": 99488,
       "glbMetrics": {
         "roofMaxY": 6.68,
         "wallMaxY": 6.68,
@@ -6574,10 +6571,10 @@
         "winStyle": "arched_trimmed",
         "porch": false,
         "wall": "#a52a2a",
-        "roof": "#b22222",
+        "roof": "#b9b0a6",
         "trim": "#ffffff"
       },
-      "glbBytes": 180868,
+      "glbBytes": 192576,
       "glbMetrics": {
         "roofMaxY": 9.78,
         "wallMaxY": 9.9,
@@ -6663,9 +6660,9 @@
         "eaveH": 4.2,
         "ridgeH": 6.8,
         "tower": true,
-        "towerShape": "square_gable",
+        "towerShape": "square_pyramidal",
         "towerPos": "front_left",
-        "towerH": 9,
+        "towerH": 8.2,
         "parapet": false,
         "winStyle": "arched_trimmed",
         "porch": false,
@@ -6673,12 +6670,12 @@
         "roof": "#8b4a3a",
         "trim": "#ffffff"
       },
-      "glbBytes": 196796,
+      "glbBytes": 194576,
       "glbMetrics": {
-        "roofMaxY": 11.33,
-        "wallMaxY": 10.33,
-        "towerMaxY": 11.22,
-        "totalMaxY": 13.53,
+        "roofMaxY": 8.33,
+        "wallMaxY": 6.63,
+        "towerMaxY": 7.73,
+        "totalMaxY": 10.33,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
         "floatingCrosses": [],
@@ -6728,10 +6725,9 @@
         "fetchedAt": "2026-12-06T08:23:55.152Z"
       },
       "flags": [
-        "roof-height-delta",
         "missing-interior-colors"
       ],
-      "priority": "medium",
+      "priority": "low",
       "links": {
         "googleEarth3d": "https://earth.google.com/web/@-34.119838,18.861809,40a,110d,35y,94.4h,55t,0r",
         "googleMaps3d": "https://www.google.com/maps/@-34.119838,18.861809,95m/data=!3m1!1e3",
@@ -6772,12 +6768,12 @@
         "roof": "#808080",
         "trim": "#ffffff"
       },
-      "glbBytes": 202800,
+      "glbBytes": 206108,
       "glbMetrics": {
         "roofMaxY": 7.78,
         "wallMaxY": 5.18,
         "towerMaxY": null,
-        "totalMaxY": 9.42,
+        "totalMaxY": 9.43,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
         "floatingCrosses": [],
@@ -6867,10 +6863,10 @@
         "winStyle": "pointed_lancet",
         "porch": false,
         "wall": "#f2e8d4",
-        "roof": "#ffffff",
+        "roof": "#8a9096",
         "trim": "#d2b48c"
       },
-      "glbBytes": 270556,
+      "glbBytes": 234912,
       "glbMetrics": {
         "roofMaxY": 8.98,
         "wallMaxY": 9.1,
@@ -6968,7 +6964,7 @@
         "roof": "#8b4513",
         "trim": "#5a5a5a"
       },
-      "glbBytes": 171480,
+      "glbBytes": 174744,
       "glbMetrics": {
         "roofMaxY": 7.58,
         "wallMaxY": 7.7,
@@ -7068,7 +7064,7 @@
         "roof": "#8a939e",
         "trim": "#5a6b7c"
       },
-      "glbBytes": 172664,
+      "glbBytes": 175940,
       "glbMetrics": {
         "roofMaxY": 8.98,
         "wallMaxY": 9.1,
@@ -7158,9 +7154,9 @@
         "eaveH": 4.8,
         "ridgeH": 7.2,
         "tower": true,
-        "towerShape": "square_gable",
+        "towerShape": "square_pyramidal",
         "towerPos": "front_left",
-        "towerH": 9,
+        "towerH": 6.8,
         "parapet": false,
         "winStyle": "arched_trimmed",
         "porch": true,
@@ -7168,12 +7164,12 @@
         "roof": "#6a9a6a",
         "trim": "#4a6a4a"
       },
-      "glbBytes": 247912,
+      "glbBytes": 245360,
       "glbMetrics": {
-        "roofMaxY": 11.33,
-        "wallMaxY": 10.33,
-        "towerMaxY": 11.22,
-        "totalMaxY": 13.53,
+        "roofMaxY": 8.68,
+        "wallMaxY": 7.28,
+        "towerMaxY": 8.28,
+        "totalMaxY": 10.68,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
         "floatingCrosses": [],
@@ -7223,10 +7219,9 @@
         "fetchedAt": "2026-12-06T08:24:24.266Z"
       },
       "flags": [
-        "roof-height-delta",
         "missing-interior-colors"
       ],
-      "priority": "medium",
+      "priority": "low",
       "links": {
         "googleEarth3d": "https://earth.google.com/web/@-33.986986,18.551803,40a,110d,35y,177.2h,55t,0r",
         "googleMaps3d": "https://www.google.com/maps/@-33.986986,18.551803,95m/data=!3m1!1e3",
@@ -7256,10 +7251,10 @@
         "pitch": 22,
         "eaveH": 4.8,
         "ridgeH": 7.2,
-        "tower": true,
-        "towerShape": "square_pyramidal",
-        "towerPos": "front_center",
-        "towerH": 9,
+        "tower": false,
+        "towerShape": "none",
+        "towerPos": "none",
+        "towerH": 0,
         "parapet": false,
         "winStyle": "arched_trimmed",
         "porch": false,
@@ -7267,12 +7262,12 @@
         "roof": "#a0522d",
         "trim": "#2e8b57"
       },
-      "glbBytes": 142848,
+      "glbBytes": 142004,
       "glbMetrics": {
-        "roofMaxY": 10.98,
-        "wallMaxY": 7.43,
-        "towerMaxY": 8.53,
-        "totalMaxY": 12.98,
+        "roofMaxY": 7.18,
+        "wallMaxY": 7.3,
+        "towerMaxY": null,
+        "totalMaxY": 8.88,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
         "floatingCrosses": [],
@@ -7324,7 +7319,6 @@
       "flags": [
         "default-fallback-rect",
         "satellite-footprint",
-        "roof-height-delta",
         "lidar-area-mismatch",
         "default-bearing-90",
         "simple-rect-footprint"
@@ -7370,7 +7364,7 @@
         "roof": "#b22222",
         "trim": "#f5f5dc"
       },
-      "glbBytes": 243608,
+      "glbBytes": 246948,
       "glbMetrics": {
         "roofMaxY": 16.33,
         "wallMaxY": 15.33,
@@ -7471,7 +7465,7 @@
         "roof": "#c04020",
         "trim": "#5a3d2b"
       },
-      "glbBytes": 188092,
+      "glbBytes": 192000,
       "glbMetrics": {
         "roofMaxY": 6.98,
         "wallMaxY": 7.1,
@@ -7560,9 +7554,9 @@
         "eaveH": 4.2,
         "ridgeH": 6.8,
         "tower": true,
-        "towerShape": "bellcote",
+        "towerShape": "square_pyramidal",
         "towerPos": "front_left",
-        "towerH": 9,
+        "towerH": 7.4,
         "parapet": false,
         "winStyle": "arched_trimmed",
         "porch": true,
@@ -7570,14 +7564,14 @@
         "roof": "#3a4a5a",
         "trim": "#8b7355"
       },
-      "glbBytes": 218244,
+      "glbBytes": 222164,
       "glbMetrics": {
-        "roofMaxY": 6.68,
-        "wallMaxY": 8.53,
-        "towerMaxY": null,
-        "totalMaxY": 10.03,
-        "crossCount": 2,
-        "crossesOutsidePolygon": 0,
+        "roofMaxY": 8.08,
+        "wallMaxY": 6.68,
+        "towerMaxY": 7.68,
+        "totalMaxY": 10.08,
+        "crossCount": 1,
+        "crossesOutsidePolygon": 1,
         "floatingCrosses": [],
         "detachedDetails": 0
       },
@@ -7668,7 +7662,7 @@
         "roof": "#a8321e",
         "trim": "#ffffff"
       },
-      "glbBytes": 214364,
+      "glbBytes": 217664,
       "glbMetrics": {
         "roofMaxY": 8.18,
         "wallMaxY": 8.3,
@@ -7762,12 +7756,12 @@
         "towerH": 0,
         "parapet": false,
         "winStyle": "arched_trimmed",
-        "porch": true,
+        "porch": false,
         "wall": "#f2efe4",
         "roof": "#8a9399",
         "trim": "#c9a87e"
       },
-      "glbBytes": 272632,
+      "glbBytes": 284912,
       "glbMetrics": {
         "roofMaxY": 8.48,
         "wallMaxY": 8.6,
@@ -7863,7 +7857,7 @@
         "roof": "#8b7d6b",
         "trim": "#c9c3b8"
       },
-      "glbBytes": 306632,
+      "glbBytes": 310376,
       "glbMetrics": {
         "roofMaxY": 13.33,
         "wallMaxY": 12.33,
@@ -7921,8 +7915,7 @@
         "complex-footprint-wings",
         "roof-height-delta",
         "lidar-height-delta",
-        "lidar-area-mismatch",
-        "missing-interior-colors"
+        "lidar-area-mismatch"
       ],
       "priority": "medium",
       "links": {
@@ -7952,25 +7945,25 @@
       "specs": {
         "roofType": "gable",
         "pitch": 38,
-        "eaveH": 6.8,
-        "ridgeH": 11.2,
+        "eaveH": 3,
+        "ridgeH": 7.6,
         "tower": true,
-        "towerShape": "square_pyramidal",
-        "towerPos": "front_center",
-        "towerH": 22,
+        "towerShape": "round_conical",
+        "towerPos": "front_right",
+        "towerH": 9.7,
         "parapet": false,
-        "winStyle": "pointed_lancet",
+        "winStyle": "arched_trimmed",
         "porch": false,
         "wall": "#e8e4d8",
         "roof": "#5a5a5a",
-        "trim": "#8b4513"
+        "trim": "#f4f4f0"
       },
-      "glbBytes": 273540,
+      "glbBytes": 241840,
       "glbMetrics": {
-        "roofMaxY": 23.98,
-        "wallMaxY": 20.43,
-        "towerMaxY": 21.53,
-        "totalMaxY": 25.98,
+        "roofMaxY": 11.03,
+        "wallMaxY": 9.35,
+        "towerMaxY": 9.23,
+        "totalMaxY": 12.03,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
         "floatingCrosses": [],
@@ -7979,8 +7972,8 @@
       "gis": {
         "cctObjectId": 89672,
         "cctLidarHeightM": 5.3,
-        "cctDeltaMidM": -3.7,
-        "cctDeltaRidgeM": -5.9,
+        "cctDeltaMidM": 0,
+        "cctDeltaRidgeM": -2.3,
         "cctLidarAreaM2": 387.1,
         "cctContainsPoint": true,
         "cctDistanceM": 3.9,
@@ -8020,8 +8013,7 @@
         "fetchedAt": "2026-12-06T08:25:04.787Z"
       },
       "flags": [
-        "roof-height-delta",
-        "lidar-height-delta"
+        "roof-height-delta"
       ],
       "priority": "medium",
       "links": {
@@ -8049,27 +8041,27 @@
       "skewDeg": -0.3,
       "skewCoherence": 0.94,
       "specs": {
-        "roofType": "hip",
+        "roofType": "gable",
         "pitch": 30,
         "eaveH": 6,
         "ridgeH": 10,
         "tower": true,
         "towerShape": "square_crenellated",
-        "towerPos": "front_center",
-        "towerH": 18,
-        "parapet": true,
+        "towerPos": "front_right",
+        "towerH": 14.5,
+        "parapet": false,
         "winStyle": "arched_trimmed",
-        "porch": false,
+        "porch": true,
         "wall": "#ffffff",
         "roof": "#8a7d6b",
         "trim": "#d3d3d3"
       },
-      "glbBytes": 470016,
+      "glbBytes": 221592,
       "glbMetrics": {
         "roofMaxY": 9.98,
-        "wallMaxY": 16.43,
-        "towerMaxY": 18.63,
-        "totalMaxY": 19.88,
+        "wallMaxY": 12.93,
+        "towerMaxY": 15.13,
+        "totalMaxY": 16.38,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
         "floatingCrosses": [],
@@ -8160,7 +8152,7 @@
         "roof": "#7a8288",
         "trim": "#ffffff"
       },
-      "glbBytes": 197096,
+      "glbBytes": 199740,
       "glbMetrics": {
         "roofMaxY": 8.18,
         "wallMaxY": 8.3,
@@ -8258,12 +8250,12 @@
         "roof": "#3a3a3a",
         "trim": "#5a5a5a"
       },
-      "glbBytes": 215608,
+      "glbBytes": 216480,
       "glbMetrics": {
         "roofMaxY": 7.58,
         "wallMaxY": 4.78,
         "towerMaxY": null,
-        "totalMaxY": 9.23,
+        "totalMaxY": 9.18,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
         "floatingCrosses": [],
@@ -8345,8 +8337,8 @@
         "ridgeH": 10.5,
         "tower": true,
         "towerShape": "square_pyramidal",
-        "towerPos": "front_left",
-        "towerH": 18,
+        "towerPos": "rear_left",
+        "towerH": 14,
         "parapet": false,
         "winStyle": "arched_trimmed",
         "porch": false,
@@ -8354,14 +8346,14 @@
         "roof": "#c04020",
         "trim": "#8b7d6b"
       },
-      "glbBytes": 221456,
+      "glbBytes": 241040,
       "glbMetrics": {
-        "roofMaxY": 20.6,
-        "wallMaxY": 16.43,
-        "towerMaxY": 17.53,
-        "totalMaxY": 22.6,
+        "roofMaxY": 14.93,
+        "wallMaxY": 12.43,
+        "towerMaxY": 13.53,
+        "totalMaxY": 16.93,
         "crossCount": 1,
-        "crossesOutsidePolygon": 1,
+        "crossesOutsidePolygon": 0,
         "floatingCrosses": [],
         "detachedDetails": 0
       },
@@ -8453,12 +8445,12 @@
         "roof": "#5a5a5a",
         "trim": "#ffffff"
       },
-      "glbBytes": 219264,
+      "glbBytes": 222516,
       "glbMetrics": {
         "roofMaxY": 7.78,
         "wallMaxY": 5.18,
         "towerMaxY": null,
-        "totalMaxY": 9.32,
+        "totalMaxY": 9.38,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
         "floatingCrosses": [],
@@ -8549,7 +8541,7 @@
         "roof": "#5a5a5a",
         "trim": "#ffffff"
       },
-      "glbBytes": 83904,
+      "glbBytes": 87012,
       "glbMetrics": {
         "roofMaxY": 6.98,
         "wallMaxY": 7.1,
@@ -8652,7 +8644,7 @@
         "roof": "#8b4513",
         "trim": "#ffffff"
       },
-      "glbBytes": 174312,
+      "glbBytes": 178204,
       "glbMetrics": {
         "roofMaxY": 6.78,
         "wallMaxY": 6.9,
@@ -8751,7 +8743,7 @@
         "roof": "#c8c0b0",
         "trim": "#5d4037"
       },
-      "glbBytes": 236460,
+      "glbBytes": 238564,
       "glbMetrics": {
         "roofMaxY": 8.58,
         "wallMaxY": 8.7,
@@ -8847,7 +8839,7 @@
         "roof": "#b22222",
         "trim": "#ffffff"
       },
-      "glbBytes": 202388,
+      "glbBytes": 205572,
       "glbMetrics": {
         "roofMaxY": 9.78,
         "wallMaxY": 9.9,
@@ -8947,12 +8939,12 @@
         "roof": "#a94a3c",
         "trim": "#ffffff"
       },
-      "glbBytes": 205564,
+      "glbBytes": 207652,
       "glbMetrics": {
         "roofMaxY": 8.16,
         "wallMaxY": 5.18,
         "towerMaxY": null,
-        "totalMaxY": 9.81,
+        "totalMaxY": 9.72,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
         "floatingCrosses": [],
@@ -9033,9 +9025,9 @@
         "eaveH": 8.5,
         "ridgeH": 14,
         "tower": true,
-        "towerShape": "square_gable",
-        "towerPos": "front_left",
-        "towerH": 22,
+        "towerShape": "octagonal_spire",
+        "towerPos": "front_twin",
+        "towerH": 11.7,
         "parapet": false,
         "winStyle": "pointed_lancet",
         "porch": false,
@@ -9043,14 +9035,14 @@
         "roof": "#c96a3a",
         "trim": "#d8c7a8"
       },
-      "glbBytes": 423868,
+      "glbBytes": 410368,
       "glbMetrics": {
-        "roofMaxY": 24.33,
-        "wallMaxY": 23.33,
-        "towerMaxY": 24.22,
-        "totalMaxY": 26.53,
-        "crossCount": 1,
-        "crossesOutsidePolygon": 0,
+        "roofMaxY": 13.98,
+        "wallMaxY": 14.1,
+        "towerMaxY": 14.83,
+        "totalMaxY": 15.83,
+        "crossCount": 2,
+        "crossesOutsidePolygon": 2,
         "floatingCrosses": [],
         "detachedDetails": 0
       },
@@ -9097,10 +9089,8 @@
         "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:25:44.640Z"
       },
-      "flags": [
-        "roof-height-delta"
-      ],
-      "priority": "medium",
+      "flags": [],
+      "priority": "low",
       "links": {
         "googleEarth3d": "https://earth.google.com/web/@-33.907102,18.575562,40a,110d,35y,169.7h,55t,0r",
         "googleMaps3d": "https://www.google.com/maps/@-33.907102,18.575562,95m/data=!3m1!1e3",
@@ -9141,7 +9131,7 @@
         "roof": "#5a5a5a",
         "trim": "#8b4513"
       },
-      "glbBytes": 103544,
+      "glbBytes": 106868,
       "glbMetrics": {
         "roofMaxY": 7.18,
         "wallMaxY": 7.3,
@@ -9232,22 +9222,22 @@
         "eaveH": 5.5,
         "ridgeH": 9,
         "tower": true,
-        "towerShape": "square_gable",
+        "towerShape": "square_pyramidal",
         "towerPos": "front_center",
-        "towerH": 12,
+        "towerH": 11.5,
         "parapet": false,
-        "winStyle": "pointed_lancet",
+        "winStyle": "arched_trimmed",
         "porch": false,
         "wall": "#f5ecd8",
         "roof": "#b5654d",
         "trim": "#8b4513"
       },
-      "glbBytes": 326044,
+      "glbBytes": 286200,
       "glbMetrics": {
-        "roofMaxY": 14.33,
-        "wallMaxY": 13.33,
-        "towerMaxY": 14.22,
-        "totalMaxY": 16.53,
+        "roofMaxY": 11.43,
+        "wallMaxY": 9.93,
+        "towerMaxY": 11.03,
+        "totalMaxY": 13.43,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
         "floatingCrosses": [],
@@ -9296,11 +9286,8 @@
         "footprintCandidateReason": null,
         "fetchedAt": "2026-12-06T08:25:52.468Z"
       },
-      "flags": [
-        "roof-height-delta",
-        "missing-interior-colors"
-      ],
-      "priority": "medium",
+      "flags": [],
+      "priority": "low",
       "links": {
         "googleEarth3d": "https://earth.google.com/web/@-33.933473,18.503211,40a,110d,35y,42h,55t,0r",
         "googleMaps3d": "https://www.google.com/maps/@-33.933473,18.503211,95m/data=!3m1!1e3",
@@ -9328,7 +9315,7 @@
       "specs": {
         "roofType": "gable",
         "pitch": 38,
-        "eaveH": 5.8,
+        "eaveH": 2.8,
         "ridgeH": 11.2,
         "tower": false,
         "towerShape": "none",
@@ -9336,12 +9323,12 @@
         "towerH": 0,
         "parapet": false,
         "winStyle": "arched_trimmed",
-        "porch": false,
-        "wall": "#ffffff",
+        "porch": true,
+        "wall": "#7a4a3a",
         "roof": "#5a4a3a",
         "trim": "#8b4513"
       },
-      "glbBytes": 233660,
+      "glbBytes": 271848,
       "glbMetrics": {
         "roofMaxY": 11.18,
         "wallMaxY": 11.3,
@@ -9355,7 +9342,7 @@
       "gis": {
         "cctObjectId": 39056,
         "cctLidarHeightM": 5.6,
-        "cctDeltaMidM": -2.9,
+        "cctDeltaMidM": -1.4,
         "cctDeltaRidgeM": -5.6,
         "cctLidarAreaM2": 1031.4,
         "cctContainsPoint": true,
@@ -9439,7 +9426,7 @@
         "roof": "#b74a2e",
         "trim": "#ffffff"
       },
-      "glbBytes": 205524,
+      "glbBytes": 209896,
       "glbMetrics": {
         "roofMaxY": 10.98,
         "wallMaxY": 12.53,
@@ -9537,7 +9524,7 @@
         "roof": "#5a4a3a",
         "trim": "#d47a5a"
       },
-      "glbBytes": 283948,
+      "glbBytes": 288612,
       "glbMetrics": {
         "roofMaxY": 8.18,
         "wallMaxY": 8.3,
@@ -9633,7 +9620,7 @@
         "roof": "#5a5a5a",
         "trim": "#ffffff"
       },
-      "glbBytes": 321484,
+      "glbBytes": 324048,
       "glbMetrics": {
         "roofMaxY": 24.33,
         "wallMaxY": 23.33,
@@ -9732,14 +9719,14 @@
         "roof": "#8b7d6b",
         "trim": "#ffffff"
       },
-      "glbBytes": 156952,
+      "glbBytes": 173964,
       "glbMetrics": {
         "roofMaxY": 8.98,
-        "wallMaxY": 9.1,
+        "wallMaxY": 9.26,
         "towerMaxY": null,
-        "totalMaxY": 10.68,
+        "totalMaxY": 10.3,
         "crossCount": 1,
-        "crossesOutsidePolygon": 0,
+        "crossesOutsidePolygon": 1,
         "floatingCrosses": [],
         "detachedDetails": 0
       },
@@ -9830,7 +9817,7 @@
         "roof": "#5a5a5a",
         "trim": "#8b7d6b"
       },
-      "glbBytes": 284384,
+      "glbBytes": 299872,
       "glbMetrics": {
         "roofMaxY": 7.28,
         "wallMaxY": 8.94,
@@ -9932,12 +9919,12 @@
         "roof": "#b55a2e",
         "trim": "#d9c7a8"
       },
-      "glbBytes": 209340,
+      "glbBytes": 212708,
       "glbMetrics": {
         "roofMaxY": 8.61,
         "wallMaxY": 5.48,
         "towerMaxY": null,
-        "totalMaxY": 9.92,
+        "totalMaxY": 10.25,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
         "floatingCrosses": [],
@@ -10030,7 +10017,7 @@
         "roof": "#ffffff",
         "trim": "#ffffff"
       },
-      "glbBytes": 130236,
+      "glbBytes": 136012,
       "glbMetrics": {
         "roofMaxY": 6.68,
         "wallMaxY": 6.68,
@@ -10120,9 +10107,9 @@
         "eaveH": 6.5,
         "ridgeH": 11.5,
         "tower": true,
-        "towerShape": "square_pyramidal",
-        "towerPos": "front_left",
-        "towerH": 14,
+        "towerShape": "octagonal_spire",
+        "towerPos": "side_right",
+        "towerH": 10.8,
         "parapet": false,
         "winStyle": "arched_trimmed",
         "porch": false,
@@ -10130,14 +10117,14 @@
         "roof": "#c05a3a",
         "trim": "#d4c9b8"
       },
-      "glbBytes": 587512,
+      "glbBytes": 595560,
       "glbMetrics": {
-        "roofMaxY": 17.2,
-        "wallMaxY": 12.43,
-        "towerMaxY": 13.53,
-        "totalMaxY": 19.2,
+        "roofMaxY": 13.03,
+        "wallMaxY": 10.45,
+        "towerMaxY": 10.33,
+        "totalMaxY": 14.03,
         "crossCount": 1,
-        "crossesOutsidePolygon": 1,
+        "crossesOutsidePolygon": 0,
         "floatingCrosses": [],
         "detachedDetails": 0
       },
@@ -10187,7 +10174,6 @@
       "flags": [
         "complex-footprint-wings",
         "area-outlier",
-        "roof-height-delta",
         "lidar-height-delta",
         "lidar-area-mismatch"
       ],
@@ -10228,11 +10214,11 @@
         "parapet": false,
         "winStyle": "pointed_lancet",
         "porch": false,
-        "wall": "#b89a78",
+        "wall": "#8a6b55",
         "roof": "#6b7a8c",
         "trim": "#ffffff"
       },
-      "glbBytes": 165000,
+      "glbBytes": 200988,
       "glbMetrics": {
         "roofMaxY": 8.98,
         "wallMaxY": 9.1,
@@ -10333,7 +10319,7 @@
         "roof": "#b8a98a",
         "trim": "#d2b48c"
       },
-      "glbBytes": 71280,
+      "glbBytes": 75180,
       "glbMetrics": {
         "roofMaxY": 6.48,
         "wallMaxY": 6.6,
@@ -10423,8 +10409,8 @@
         "eaveH": 6.5,
         "ridgeH": 11,
         "tower": true,
-        "towerShape": "bellcote",
-        "towerPos": "front_left",
+        "towerShape": "spire_fleche",
+        "towerPos": "side_right",
         "towerH": 12,
         "parapet": false,
         "winStyle": "arched_trimmed",
@@ -10433,13 +10419,13 @@
         "roof": "#8a7d6b",
         "trim": "#d9d4c8"
       },
-      "glbBytes": 329644,
+      "glbBytes": 333840,
       "glbMetrics": {
         "roofMaxY": 10.86,
-        "wallMaxY": 12.01,
+        "wallMaxY": 14.57,
         "towerMaxY": null,
-        "totalMaxY": 13.51,
-        "crossCount": 2,
+        "totalMaxY": 16.07,
+        "crossCount": 1,
         "crossesOutsidePolygon": 0,
         "floatingCrosses": [],
         "detachedDetails": 0
@@ -10521,22 +10507,22 @@
         "eaveH": 6.8,
         "ridgeH": 11.5,
         "tower": true,
-        "towerShape": "square_gable",
+        "towerShape": "square_crenellated",
         "towerPos": "front_left",
         "towerH": 14,
         "parapet": false,
         "winStyle": "pointed_lancet",
-        "porch": false,
-        "wall": "#b8a98c",
+        "porch": true,
+        "wall": "#c9a877",
         "roof": "#4a4a4a",
         "trim": "#ffffff"
       },
-      "glbBytes": 265408,
+      "glbBytes": 307980,
       "glbMetrics": {
-        "roofMaxY": 16.33,
-        "wallMaxY": 15.33,
-        "towerMaxY": 16.22,
-        "totalMaxY": 18.53,
+        "roofMaxY": 11.48,
+        "wallMaxY": 12.43,
+        "towerMaxY": 14.63,
+        "totalMaxY": 15.88,
         "crossCount": 1,
         "crossesOutsidePolygon": 1,
         "floatingCrosses": [],
@@ -10586,7 +10572,6 @@
         "fetchedAt": "2026-12-06T08:26:37.772Z"
       },
       "flags": [
-        "roof-height-delta",
         "lidar-area-mismatch"
       ],
       "priority": "medium",
@@ -10630,7 +10615,7 @@
         "roof": "#8a8a70",
         "trim": "#ffffff"
       },
-      "glbBytes": 180596,
+      "glbBytes": 183904,
       "glbMetrics": {
         "roofMaxY": 9.98,
         "wallMaxY": 10.1,
@@ -10720,13 +10705,13 @@
         "towerPos": "none",
         "towerH": 0,
         "parapet": false,
-        "winStyle": "arched_trimmed",
+        "winStyle": "rectangular",
         "porch": false,
-        "wall": "#f2f0e8",
-        "roof": "#5a4a3a",
-        "trim": "#8b7d6b"
+        "wall": "#f6f4ee",
+        "roof": "#3a3733",
+        "trim": "#1f4a33"
       },
-      "glbBytes": 207596,
+      "glbBytes": 126140,
       "glbMetrics": {
         "roofMaxY": 8.58,
         "wallMaxY": 8.9,
@@ -10820,12 +10805,12 @@
         "towerH": 0,
         "parapet": false,
         "winStyle": "pointed_lancet",
-        "porch": false,
+        "porch": true,
         "wall": "#c9b8a8",
         "roof": "#a85a3c",
         "trim": "#ffffff"
       },
-      "glbBytes": 328908,
+      "glbBytes": 344452,
       "glbMetrics": {
         "roofMaxY": 9.98,
         "wallMaxY": 10.1,
@@ -10915,13 +10900,13 @@
         "towerPos": "none",
         "towerH": 0,
         "parapet": false,
-        "winStyle": "arched_trimmed",
+        "winStyle": "gable_triangular",
         "porch": false,
-        "wall": "#8b5a3c",
+        "wall": "#b98549",
         "roof": "#6b6b6b",
         "trim": "#ffffff"
       },
-      "glbBytes": 147736,
+      "glbBytes": 100852,
       "glbMetrics": {
         "roofMaxY": 8.38,
         "wallMaxY": 8.5,
@@ -11020,7 +11005,7 @@
         "roof": "#555555",
         "trim": "#8b4513"
       },
-      "glbBytes": 179708,
+      "glbBytes": 183228,
       "glbMetrics": {
         "roofMaxY": 6.78,
         "wallMaxY": 6.9,
@@ -11118,12 +11103,12 @@
         "roof": "#5a6b7a",
         "trim": "#ffffff"
       },
-      "glbBytes": 586980,
+      "glbBytes": 588188,
       "glbMetrics": {
         "roofMaxY": 9.18,
         "wallMaxY": 5.78,
         "towerMaxY": null,
-        "totalMaxY": 10.83,
+        "totalMaxY": 10.78,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
         "floatingCrosses": [],
@@ -11210,18 +11195,18 @@
         "towerPos": "none",
         "towerH": 0,
         "parapet": false,
-        "winStyle": "arched_trimmed",
+        "winStyle": "rectangular",
         "porch": false,
         "wall": "#c9b299",
         "roof": "#3a5a40",
         "trim": "#ffffff"
       },
-      "glbBytes": 315924,
+      "glbBytes": 199324,
       "glbMetrics": {
-        "roofMaxY": 7.18,
-        "wallMaxY": 4.78,
+        "roofMaxY": 8.63,
+        "wallMaxY": 7.93,
         "towerMaxY": null,
-        "totalMaxY": 8.83,
+        "totalMaxY": 10.98,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
         "floatingCrosses": [],
@@ -11297,28 +11282,28 @@
       "skewDeg": 0,
       "skewCoherence": 0.99,
       "specs": {
-        "roofType": "hip",
+        "roofType": "gable",
         "pitch": 22,
-        "eaveH": 4.5,
-        "ridgeH": 7.2,
-        "tower": false,
-        "towerShape": "none",
-        "towerPos": "none",
-        "towerH": 0,
+        "eaveH": 3.4,
+        "ridgeH": 8.6,
+        "tower": true,
+        "towerShape": "bellcote",
+        "towerPos": "front_center",
+        "towerH": 9.6,
         "parapet": false,
         "winStyle": "arched_trimmed",
         "porch": false,
-        "wall": "#f5e8c8",
-        "roof": "#b88a5c",
+        "wall": "#f1f0ec",
+        "roof": "#5b6066",
         "trim": "#8b7355"
       },
-      "glbBytes": 116032,
+      "glbBytes": 116108,
       "glbMetrics": {
-        "roofMaxY": 5.69,
-        "wallMaxY": 4.48,
+        "roofMaxY": 8.58,
+        "wallMaxY": 9.36,
         "towerMaxY": null,
-        "totalMaxY": 7.34,
-        "crossCount": 1,
+        "totalMaxY": 10.86,
+        "crossCount": 2,
         "crossesOutsidePolygon": 0,
         "floatingCrosses": [],
         "detachedDetails": 0
@@ -11326,8 +11311,8 @@
       "gis": {
         "cctObjectId": 77296,
         "cctLidarHeightM": 11.5,
-        "cctDeltaMidM": 5.65,
-        "cctDeltaRidgeM": 4.3,
+        "cctDeltaMidM": 5.5,
+        "cctDeltaRidgeM": 2.9,
         "cctLidarAreaM2": 1297.6,
         "cctContainsPoint": true,
         "cctDistanceM": 21.8,
@@ -11369,8 +11354,7 @@
       "flags": [
         "area-outlier",
         "lidar-height-delta",
-        "lidar-area-mismatch",
-        "missing-interior-colors"
+        "lidar-area-mismatch"
       ],
       "priority": "medium",
       "links": {
@@ -11413,7 +11397,7 @@
         "roof": "#d9d9d9",
         "trim": "#ffffff"
       },
-      "glbBytes": 140864,
+      "glbBytes": 144612,
       "glbMetrics": {
         "roofMaxY": 6.98,
         "wallMaxY": 7.1,
@@ -11514,12 +11498,12 @@
         "roof": "#8b6b50",
         "trim": "#a9a090"
       },
-      "glbBytes": 332664,
+      "glbBytes": 350020,
       "glbMetrics": {
         "roofMaxY": 10.48,
         "wallMaxY": 6.48,
         "towerMaxY": null,
-        "totalMaxY": 12.13,
+        "totalMaxY": 12.08,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
         "floatingCrosses": [],
@@ -11570,8 +11554,7 @@
       },
       "flags": [
         "lidar-height-delta",
-        "lidar-area-mismatch",
-        "missing-interior-colors"
+        "lidar-area-mismatch"
       ],
       "priority": "medium",
       "links": {
@@ -11614,12 +11597,12 @@
         "roof": "#5d4037",
         "trim": "#ffffff"
       },
-      "glbBytes": 321324,
+      "glbBytes": 324652,
       "glbMetrics": {
         "roofMaxY": 7.66,
         "wallMaxY": 5.18,
         "towerMaxY": null,
-        "totalMaxY": 8.51,
+        "totalMaxY": 9.31,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
         "floatingCrosses": [],
@@ -11712,7 +11695,7 @@
         "roof": "#d9c7a8",
         "trim": "#ffffff"
       },
-      "glbBytes": 96328,
+      "glbBytes": 99436,
       "glbMetrics": {
         "roofMaxY": 6.98,
         "wallMaxY": 6.98,
@@ -11810,11 +11793,11 @@
         "parapet": false,
         "winStyle": "arched_trimmed",
         "porch": false,
-        "wall": "#c9a87c",
+        "wall": "#9a7f5c",
         "roof": "#b23a2e",
         "trim": "#8b4513"
       },
-      "glbBytes": 209704,
+      "glbBytes": 213084,
       "glbMetrics": {
         "roofMaxY": 8.58,
         "wallMaxY": 8.7,
@@ -11910,12 +11893,12 @@
         "roof": "#a52a2a",
         "trim": "#d2b48c"
       },
-      "glbBytes": 429892,
+      "glbBytes": 433232,
       "glbMetrics": {
         "roofMaxY": 8.23,
         "wallMaxY": 5.18,
         "towerMaxY": null,
-        "totalMaxY": 8.23,
+        "totalMaxY": 9.87,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
         "floatingCrosses": [],
@@ -12012,7 +11995,7 @@
         "roof": "#3b2f2f",
         "trim": "#d2b48c"
       },
-      "glbBytes": 577464,
+      "glbBytes": 582432,
       "glbMetrics": {
         "roofMaxY": 11.98,
         "wallMaxY": 14.53,
@@ -12108,7 +12091,7 @@
         "roof": "#a65a2e",
         "trim": "#ffffff"
       },
-      "glbBytes": 356556,
+      "glbBytes": 359192,
       "glbMetrics": {
         "roofMaxY": 17.43,
         "wallMaxY": 12.93,
@@ -12207,7 +12190,7 @@
         "roof": "#5a5a5a",
         "trim": "#ffffff"
       },
-      "glbBytes": 254840,
+      "glbBytes": 269472,
       "glbMetrics": {
         "roofMaxY": 8.98,
         "wallMaxY": 9.1,
@@ -12306,12 +12289,12 @@
         "roof": "#8c9296",
         "trim": "#5a3e36"
       },
-      "glbBytes": 198080,
+      "glbBytes": 200684,
       "glbMetrics": {
         "roofMaxY": 7.31,
         "wallMaxY": 4.18,
         "towerMaxY": null,
-        "totalMaxY": 8.96,
+        "totalMaxY": 8.76,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
         "floatingCrosses": [],

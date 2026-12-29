@@ -52,7 +52,13 @@ const RealParishShells=(()=>{
   function materialTextureSpec(matName,parish){
     const wall=parish?.tex?.wall||'wall_stucco';
     const roof=parish?.tex?.roof||'roof_tiles';
+    const seen=parish?.tex?.inside||{};  // finishes known from pictures of the inside; null is a plain colour
+    const finish=(...keys)=>{const key=keys.find(k=>k in seen);return key?seen[key]:undefined;};
+    const own={Mat_Inside:finish('wall'),Mat_SanctuaryWall:finish('sanctuaryWall','wall'),Mat_Floor:finish('floor')}[matName];
+    if(own!==undefined)return own&&{base:own,normalScale:0.75};
     const map={
+      Mat_Inside:{base:wall,normalScale:0.55},
+      Mat_SanctuaryWall:{base:wall,normalScale:0.55},
       Mat_Walls:{base:wall,normalScale:0.8},
       Mat_Tower:{base:wall,normalScale:0.8},
       Mat_Trim:{base:wall,normalScale:0.55},
@@ -175,20 +181,24 @@ const RealParishShells=(()=>{
     return shape;
   }
 
-  function buildSanctuaryDais(space){
+  // Surface of the raised sanctuary floor for each finish known from pictures of the church; anything else is sandstone.
+  const DAIS_SURFACE={wood_grain:'wood',marble_vein:'marble',floor_tile:'stone'};
+
+  function buildSanctuaryDais(space,parish=activeParish){
+    const colour=parish?.colors?.sanctuary,seen=parish?.tex?.inside?.sanctuaryFloor;
     const dais=new THREE.Group();
     dais.name='Real_SanctuaryDais';
     const d=Math.max(2.0,space.zStep-space.zBack);
     const w=Math.max(3.2,space.sancWidth);
     const gTop=new THREE.BoxGeometry(w,0.32,d);
-    const mTop=makeMat('#c2a27a',0.72);
+    const mTop=makeMat(colour||'#c2a27a',0.72);
     const topMesh=new THREE.Mesh(gTop,mTop);
     topMesh.position.set(space.sancCenterX,0.16,space.zBack+d*0.5);
     topMesh.receiveShadow=true;
-    if(typeof finishSurface==='function')finishSurface(topMesh,'sandstone',mTop);
+    if(typeof finishSurface==='function'&&seen!==null)finishSurface(topMesh,DAIS_SURFACE[seen]||'sandstone',mTop);
     dais.add(topMesh);
 
-    const stepMesh=new THREE.Mesh(new THREE.BoxGeometry(w,0.16,0.38),makeMat('#c6b99e',0.76));
+    const stepMesh=new THREE.Mesh(new THREE.BoxGeometry(w,0.16,0.38),makeMat(colour||'#c6b99e',0.76));
     stepMesh.position.set(space.sancCenterX,0.08,space.zStep+0.19);
     stepMesh.receiveShadow=true;
     dais.add(stepMesh);
@@ -218,9 +228,11 @@ const RealParishShells=(()=>{
     const eaveH=Math.max(4.0,s.eaveH||5.0);
     const tH=Math.max(eaveH+3.5,s.towerH||eaveH+6.0);
     let tx=space.naveCenterX,tz=b.zmax-1.8;
-    if(s.towerPos==='front_left')tx=Math.max(b.xmin+2.0,space.naveCenterX-space.sancUsableHalf*0.65);
-    else if(s.towerPos==='side_right')tx=Math.min(b.xmax-2.0,space.naveCenterX+space.sancUsableHalf*0.65);
-    else if(s.towerPos==='ridge_center')tz=(b.zmin+b.zmax)*0.5;
+    // Left and right as seen from the street, facing the front.
+    if(s.towerPos.endsWith('_left'))tx=Math.max(b.xmin+2.0,space.naveCenterX-space.sancUsableHalf*0.65);
+    else if(s.towerPos.endsWith('_right'))tx=Math.min(b.xmax-2.0,space.naveCenterX+space.sancUsableHalf*0.65);
+    if(s.towerPos==='ridge_center')tz=(b.zmin+b.zmax)*0.5;
+    else if(s.towerPos.startsWith('rear_'))tz=b.zmin+2.4;
 
     if(s.towerShape==='bellcote'){
       const base=eaveH+1.2;
@@ -255,8 +267,8 @@ const RealParishShells=(()=>{
     body.castShadow=true;
     parent.add(body);
     if(s.towerShape!=='square_crenellated'){
-      const capH=s.towerShape==='spire_fleche'?4.5:Math.max(2.0,tw*0.65);
-      const cone=new THREE.Mesh(new THREE.ConeGeometry(tw*0.72,capH,4),makeMat(s.roof,0.68));
+      const capH=s.towerShape==='spire_fleche'||s.towerShape==='octagonal_spire'?4.5:Math.max(2.0,tw*0.65);
+      const cone=new THREE.Mesh(new THREE.ConeGeometry(tw*0.72,capH,{octagonal_spire:8,round_conical:16}[s.towerShape]||4),makeMat(s.roof,0.68));
       cone.position.set(tx,tH+capH*0.5,tz);
       cone.rotation.y=Math.PI/4;
       cone.castShadow=true;
