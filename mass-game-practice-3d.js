@@ -206,6 +206,8 @@ const PracticeStage=(()=>{
       const figure=PeopleModels.createFigure({app:app||{...PeopleModels.appearance({seed:'practice-'+seed,role,vest,colour,child}),...look},
         level:level.blocks?PeopleModels.levels.simple:level,castShadow:true});
       const p={figure,root:figure.root,posture:'stand',action:'',orans:false,extra:{},holding:{},plan:null,dirty:true,route:[],speed:1.5,pace:0,striding:false,
+        // How much quicker than usual it moves from one posture to the next.
+        brisk:1,
         hold(items){
           for(const o of Object.values(p.holding))scene.remove(o);
           p.holding=items;for(const o of Object.values(items))scene.add(o);
@@ -238,7 +240,7 @@ const PracticeStage=(()=>{
         }
         if(!p.dirty)continue;
         PeopleModels.pose(p.figure,p.posture,p.action,walking?clock:p.striding?p.pace:p.phase||1,walking||p.striding,p.orans,{...p.extra,hold:p.plan});
-        const settling=PeopleModels.settle(p.figure,dt);
+        const settling=PeopleModels.settle(p.figure,dt*p.brisk);
         for(const [name,o] of Object.entries(p.holding))PeopleModels.placeHeld(p.figure,p.plan,name,o);
         p.dirty=settling;
       }
@@ -262,7 +264,8 @@ const PracticeStage=(()=>{
     function resize(w,h,insets){if(w!==size.w||h!==size.h)free=insets;size={w,h};freeTo=insets;for(const s of spotList)s.w=0;}
     function update(dt){
       clock+=dt;
-      const settle=Math.min(1,dt*8);
+      // Before anything has moved, such as behind "Tap to start", the scene takes its place at once.
+      const settle=clock?Math.min(1,dt*8):1;
       free=Object.fromEntries(Object.keys(freeTo).map(k=>[k,free[k]+(freeTo[k]-free[k])*settle]));
       if(glide<1)glide=Math.min(1,glide+dt*1000/glideMs);
       aim();

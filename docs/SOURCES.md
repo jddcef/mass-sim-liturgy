@@ -481,3 +481,11 @@ over the cincture follows
 [The Clergy Couture](https://theclergycouture.com/blogs/guides/how-to-tie-a-cincture); their words
 and pictures are not used. Tied-back hair, the length of the hem and the side of the knot are
 customs that differ between parishes.
+
+Round 124 (Catechism class, MG29), read on 27 December 2026: the Catechism of the Catholic Church
+[1113](https://www.magisterium.com/docs/0583c069-d4bf-42dd-97de-c19f0b80150f/ref/para-1113) (sacraments),
+[1831](https://www.magisterium.com/docs/0583c069-d4bf-42dd-97de-c19f0b80150f/ref/para-1831) (gifts of the Holy Spirit) and
+[2051](https://www.magisterium.com/docs/0583c069-d4bf-42dd-97de-c19f0b80150f/ref/para-2051) (the commandments in the
+traditional catechetical formula), and the
+[Compendium](https://www.vatican.va/archive/compendium_ccc/documents/archive_2005_compendium-ccc_en.html) for the
+prayers, the Mysteries of the Rosary and the cardinal virtues.

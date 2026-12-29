@@ -1700,7 +1700,8 @@ const PRACTICE_GAMES=[
   ['MG18','Build the nativity scene'],['MG19','Decorate the Christmas tree'],
   ['MG20','Watch the Priest'],['MG21','Fold a palm cross'],
   ['MG22','Late for Mass!'],['MG23','Did you know?'],['MG24','Parish charades'],
-  ['MG25','Dress the altar servers'],['MG26','Open the church'],['MG27','Candles and brass'],['MG28','Care for the altar linens']
+  ['MG25','Dress the altar servers'],['MG26','Open the church'],['MG27','Candles and brass'],['MG28','Care for the altar linens'],
+  ['MG29','Catechism class']
 ];
 const PRACTICE_GAME_META={
   MG01:{id:'MG01',category:'orientation',categoryLabel:'Church & Order',icon:'church',modeLabel:'Explore',tagline:'Fly around the church and find what you are asked for.'},
@@ -1730,7 +1731,8 @@ const PRACTICE_GAME_META={
   MG25:{id:'MG25',category:'preparation',categoryLabel:'Preparation & Care',icon:'vestment',modeLabel:'Dress up',tagline:'Tie the cincture, straighten the albs and check the whole group.'},
   MG26:{id:'MG26',category:'handson',categoryLabel:'Virtual Coordination',icon:'key',modeLabel:'Find the key',tagline:'One bunch, far too many keys. Open the gate, the sacristy and the big church doors.'},
   MG27:{id:'MG27',category:'preparation',categoryLabel:'Preparation & Care',icon:'candle',modeLabel:'Trim & polish',tagline:'Trim the old wax, then rub the candlestick until you see the window in it.'},
-  MG28:{id:'MG28',category:'preparation',categoryLabel:'Preparation & Care',icon:'vestment',modeLabel:'Wash, iron & fold',tagline:'Rinse, wash, iron and fold the corporal, the purificator and the finger towel.'}
+  MG28:{id:'MG28',category:'preparation',categoryLabel:'Preparation & Care',icon:'vestment',modeLabel:'Wash, iron & fold',tagline:'Rinse, wash, iron and fold the corporal, the purificator and the finger towel.'},
+  MG29:{id:'MG29',category:'orientation',categoryLabel:'Church & Order',icon:'people',modeLabel:'Memory',tagline:'The children stand up one by one, each with a part of the lesson. Who stood up when?'}
 };
 // ---------- levels ----------
 // One settings object for each level of a game; the first is the game as it opens. `note` says what is new, `timed`
@@ -1773,7 +1775,12 @@ const PRACTICE_LEVELS={
   // `linens` in the order of the work; `pour`: where the first water could go; `spilled`: the Precious Blood on the altar cloth.
   MG28:[{},{note:'A church without a sacrarium, and the pall',linens:['corporal','purificator','towel','pall'],pour:['garden','sink','drain']},
     {note:'The altar cloth, with a stain',linens:['altar','corporal','purificator'],spilled:true},
-    {note:'From memory: every fold without hints',linens:['purificator','corporal','towel','altar'],hints:false,strict:true}]
+    {note:'From memory: every fold without hints',linens:['purificator','corporal','towel','altar'],hints:false,strict:true}],
+  // `lessons` are taken in turn; `pace` hurries the children; `mixed`: any order, and a child may stand up more than once.
+  MG29:[{},{note:'Five children, and the Mysteries of the Rosary',lessons:['joyful','sorrowful','glorious','luminous']},
+    {note:'Seven children, and lists of seven',lessons:['sacraments','gifts']},{note:'A whole prayer, line by line',lessons:['hailMary','gloryBe','ourFather']},
+    {note:'Ten children, and they are quicker',lessons:['commandments'],pace:1.25},
+    {note:'In any order, without hints, and a child may stand up twice',lessons:['sacraments','gifts'],mixed:true,hints:false}]
 };
 // What a game asks about first (which Mass, whose book, which tune) changes by itself from level to level.
 const PRACTICE_TURNS={
@@ -4234,6 +4241,66 @@ function practiceCareResult(candles,sticks){
   const lost=Math.max(0,Object.values(slips).reduce((a,b)=>a+b,0)-1);
   return {correct:Math.max(0,total-lost),total,details:[],slips};
 }
+// MG29: Catechism class. Each child knows one part of a lesson that has an order of its own. They stand up one after
+// the other and say it; the player taps the same children in the same order, with more of them in every round.
+// `say`: how the parts are joined when the whole lesson is written out.
+const PRACTICE_CLASS_LESSONS={
+  cross:{title:'The Sign of the Cross',parts:['In the name of the Father,','and of the Son,','and of the Holy Spirit.','Amen.'],say:' ',ref:'CCC 2157'},
+  marks:{title:'The four marks of the Church',parts:['One','Holy','Catholic','Apostolic'],ref:'CCC 811'},
+  virtues:{title:'The four cardinal virtues',parts:['Prudence','Justice','Fortitude','Temperance'],ref:'CCC 1805'},
+  joyful:{title:'The Joyful Mysteries',parts:['The Annunciation','The Visitation','The Nativity','The Presentation','The Finding in the Temple'],ref:'Compendium of the Catechism, Appendix A'},
+  sorrowful:{title:'The Sorrowful Mysteries',parts:['The Agony in the Garden','The Scourging at the Pillar','The Crowning with Thorns','The Carrying of the Cross','The Crucifixion'],ref:'Compendium of the Catechism, Appendix A'},
+  glorious:{title:'The Glorious Mysteries',parts:['The Resurrection','The Ascension','The Descent of the Holy Spirit','The Assumption','The Coronation of Mary'],ref:'Compendium of the Catechism, Appendix A'},
+  luminous:{title:'The Luminous Mysteries',parts:['The Baptism of Jesus','The Wedding Feast of Cana','The Proclamation of the Kingdom','The Transfiguration','The Institution of the Eucharist'],ref:'Compendium of the Catechism, Appendix A'},
+  sacraments:{title:'The seven sacraments',parts:['Baptism','Confirmation','The Eucharist','Penance','The Anointing of the Sick','Holy Orders','Matrimony'],ref:'CCC 1113'},
+  gifts:{title:'The seven gifts of the Holy Spirit',parts:['Wisdom','Understanding','Counsel','Fortitude','Knowledge','Piety','Fear of the Lord'],ref:'CCC 1831'},
+  gloryBe:{title:'The Glory Be',parts:['Glory be to the Father,','and to the Son,','and to the Holy Spirit,','as it was in the beginning,','is now, and ever shall be,','world without end. Amen.'],say:' ',ref:'Compendium of the Catechism, Appendix A'},
+  hailMary:{title:'The Hail Mary',parts:['Hail Mary, full of grace,','the Lord is with thee.','Blessed art thou among women,','and blessed is the fruit of thy womb, Jesus.','Holy Mary, Mother of God,','pray for us sinners,','now and at the hour of our death.','Amen.'],say:' ',ref:'Compendium of the Catechism, Appendix A'},
+  ourFather:{title:'The Our Father',parts:['Our Father, who art in heaven,','hallowed be thy name;','thy kingdom come,','thy will be done','on earth as it is in heaven.','Give us this day our daily bread,','and forgive us our trespasses,','as we forgive those who trespass against us;','and lead us not into temptation,','but deliver us from evil.'],say:' ',ref:'Compendium of the Catechism, Part Four'},
+  commandments:{title:'The Ten Commandments',parts:['I am the Lord your God: you shall not have strange gods before me.','You shall not take the name of the Lord your God in vain.','Remember to keep holy the Lord\u2019s Day.','Honour your father and your mother.','You shall not kill.','You shall not commit adultery.','You shall not steal.','You shall not bear false witness against your neighbour.','You shall not covet your neighbour\u2019s wife.','You shall not covet your neighbour\u2019s goods.'],say:'number',ref:'CCC 2051'}
+};
+const PRACTICE_CLASS_NAMES=['Thandi','Luke','Grace','Sipho','Mia','Themba','Anna','Daniel','Zanele','Joseph'];
+// How many children stand up in each round, by the number of parts.
+const PRACTICE_CLASS_STEPS={4:[2,3,4],5:[2,3,4,5],6:[3,4,5,6],7:[3,5,6,7],8:[3,5,7,8],10:[4,6,8,10]};
+// children[seat] is {name, part}; order lists the seats as they stand up. met: lessons that were finished before.
+function practiceClass(seed,rules={},met=[]){
+  const random=seededRandom('class|'+seed),ids=rules.lessons||['cross','marks','virtues'];
+  const id=ids.find(x=>!met.includes(x))||ids[Math.floor(random()*ids.length)],lesson=PRACTICE_CLASS_LESSONS[id];
+  if(!lesson)throw Error('Unsupported lesson: '+id);
+  const n=lesson.parts.length,natural=lesson.parts.map((_,i)=>i),names=shuffled(PRACTICE_CLASS_NAMES,random);
+  // Never from left to right, which would need no memory. The first two parts are always kept apart.
+  let seats;do seats=shuffled(natural,random);while(Math.abs(seats.indexOf(0)-seats.indexOf(1))===1||seats.filter((p,i)=>p===i).length>n/3);
+  let order=natural.map(part=>seats.indexOf(part));
+  if(rules.mixed){
+    order=[];
+    while(order.length<n+1){const seat=Math.floor(random()*n);if(!order.slice(-2).includes(seat))order.push(seat);}
+  }
+  const steps=PRACTICE_CLASS_STEPS[n].map((k,i,all)=>rules.mixed&&i===all.length-1?n+1:k);
+  return {id,children:seats.map((part,i)=>({name:names[i],part})),order,steps,round:0,at:0,slips:0,misses:0,points:0,event:'',done:false};
+}
+const practiceClassAsked=state=>state.order.slice(0,state.steps[state.round]);
+const practiceClassPart=(state,seat)=>PRACTICE_CLASS_LESSONS[state.id].parts[state.children[seat].part];
+// event: 'right', 'round' (the last child of this round), 'end' (of the whole lesson) or 'wrong'.
+function practiceClassTap(state,seat){
+  if(state.done)return state;
+  const asked=practiceClassAsked(state);
+  // The player keeps the place and tries another child. `misses` counts the wrong children for this one place.
+  if(asked[state.at]!==seat)return {...state,slips:state.slips+1,misses:state.misses+1,event:'wrong'};
+  if(state.at+1<asked.length)return {...state,at:state.at+1,misses:0,event:'right'};
+  const next={...state,at:0,slips:0,misses:0,round:state.round+1,points:state.points+Math.max(0,2-state.slips),event:'round'};
+  return next.round<state.steps.length?next:{...next,event:'end',done:true};
+}
+// The class shows it once more, only because the player asks. Like a mistake, it costs a point.
+const practiceClassAgain=state=>({...state,at:0,slips:state.slips+1,misses:0,event:'again'});
+// Every round is a fifth quicker than the one before. `pace` is that of the level.
+const practiceClassSpeed=(state,pace=1)=>pace*Math.pow(1.2,Math.min(state.round,state.steps.length-1));
+// How long one child has: words that are new, or shown again, need time to be read.
+const practiceClassSeconds=(text,speed,fresh)=>Math.max(fresh?.4+text.length*.01:.35,(fresh?.95+text.length*.03:.8+text.length*.012)/speed);
+const practiceClassResult=state=>({correct:state.points,total:state.steps.length*2});
+function practiceClassText(id){
+  const {parts,say}=PRACTICE_CLASS_LESSONS[id];
+  return say==='number'?parts.map((p,i)=>(i+1)+'. '+p).join(' '):say?parts.join(say):parts.map((p,i)=>i?p.replace(/^The /,'the '):p).join(', ')+'.';
+}
 // MG28: washing, ironing and folding the altar linens.
 // What the Church says and what is only custom are kept apart: `ref` names the document, and `custom` marks what a parish
 // may do in another way. Sizes are those of real linens, two units to the metre.
@@ -5388,6 +5455,7 @@ if(typeof module!=='undefined')Object.assign(module.exports,{PRACTICE_STORAGE_KE
   PRACTICE_DRESS_FAULTS,PRACTICE_DRESS_PLACES,PRACTICE_DRESS_TIE,PRACTICE_DRESS_MEASURE,practiceDressRound,practiceDressJudge,practiceDressAt,practiceDressChoices,practiceDressResult,practiceDressCord,
   PRACTICE_KEY_HEADS,PRACTICE_KEY_METALS,PRACTICE_KEY_COLOURS,PRACTICE_KEY_SIGNS,PRACTICE_KEY_PLACES,PRACTICE_KEY_MYSTERY,practiceKeysLevel,practiceKeysRound,practiceKeysTell,practiceKeysTry,PRACTICE_BAR_CLEAR,practiceBarLift,practiceBarRest,practiceBarFree,practiceKeysResult,
   PRACTICE_TRIVIA,PRACTICE_TRIVIA_TOPICS,PRACTICE_TRIVIA_PLAYERS,PRACTICE_TRIVIA_SECONDS,practiceTriviaTurns,practiceTriviaRound,practiceTriviaSeen,practiceTriviaResult,
+  PRACTICE_CLASS_LESSONS,PRACTICE_CLASS_NAMES,PRACTICE_CLASS_STEPS,practiceClass,practiceClassAsked,practiceClassPart,practiceClassTap,practiceClassAgain,practiceClassSpeed,practiceClassSeconds,practiceClassResult,practiceClassText,
   practiceStars,normalisePracticeRecords,recordPractice,
   SIDE_QUESTS_BEFORE,SIDE_QUEST_ASKS,sideQuestsFit,sideQuestChoices,pickSideQuest,SIDE_WATCH_SLOTS,sideWatchPlan,sideWatchFits});
 if(typeof module!=='undefined')Object.assign(module.exports,{SETUP_CELEBRATION_GROUPS,SETUP_CELEBRATION_FLAGS,SETUP_CORPUS_FLAGS,setupCelebrationFlags,
