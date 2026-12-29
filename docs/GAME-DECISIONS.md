@@ -1259,6 +1259,7 @@ question cards came. Its numbers clashed with later ones, so its decisions are n
 | R564 | What do hints show? | The words that come next, not the child. | The child who is next | Judgement call |
 | R565 | When does the class begin? | At the first tap, although there is no clock: otherwise the first child has stood up before the player looks. The next level begins at once. | Beginning as soon as the game opens | User (first tap); judgement call |
 | R566 | Which levels are there? | Four children, five, seven, a whole prayer, ten and quicker, and last in any order without hints. | One endless round | User (levels in every game); judgement call |
+| R571 | How does a level get harder from round to round? | More children, and each round a fifth quicker: they stand up, speak and sit down in less time. New words keep the time to be read. | The same speed in every round of a level (before) | User request |
 
 ## Round 125: The churches as they are inside
 

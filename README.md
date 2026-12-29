@@ -193,7 +193,7 @@ computer copies the link.
   levels add a church without a sacrarium, the pall, the altar cloth, and folding from memory.
 - **Catechism class** (MG29): the children stand up one after the other, each with a part of the
   lesson, such as the seven sacraments, the Ten Commandments or the Hail Mary. Tap them in the
-  same order; in every round more of them stand up. With hints on you see the words that come
+  same order; in every round more of them stand up, and quicker. With hints on you see the words that come
   next. Six levels, from four children to ten; in the last one they stand up in any order.
 
 **Side quests:** one of these games may also be offered in the main game, just before Mass and just

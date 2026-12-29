@@ -4291,6 +4291,10 @@ function practiceClassTap(state,seat){
 }
 // The class shows it once more, after a mistake or because the player asks. Either costs a point.
 const practiceClassAgain=(state,event='again')=>({...state,at:0,slips:state.slips+1,event});
+// Every round is a fifth quicker than the one before. `pace` is that of the level.
+const practiceClassSpeed=(state,pace=1)=>pace*Math.pow(1.2,Math.min(state.round,state.steps.length-1));
+// How long one child has: words that are new, or shown again after a mistake, need time to be read.
+const practiceClassSeconds=(text,speed,fresh)=>Math.max(fresh?.4+text.length*.01:.35,(fresh?.95+text.length*.03:.8+text.length*.012)/speed);
 const practiceClassResult=state=>({correct:state.points,total:state.steps.length*2});
 function practiceClassText(id){
   const {parts,say}=PRACTICE_CLASS_LESSONS[id];
@@ -5450,7 +5454,7 @@ if(typeof module!=='undefined')Object.assign(module.exports,{PRACTICE_STORAGE_KE
   PRACTICE_DRESS_FAULTS,PRACTICE_DRESS_PLACES,PRACTICE_DRESS_TIE,PRACTICE_DRESS_MEASURE,practiceDressRound,practiceDressJudge,practiceDressAt,practiceDressChoices,practiceDressResult,practiceDressCord,
   PRACTICE_KEY_HEADS,PRACTICE_KEY_METALS,PRACTICE_KEY_COLOURS,PRACTICE_KEY_SIGNS,PRACTICE_KEY_PLACES,PRACTICE_KEY_MYSTERY,practiceKeysLevel,practiceKeysRound,practiceKeysTell,practiceKeysTry,PRACTICE_BAR_CLEAR,practiceBarLift,practiceBarRest,practiceBarFree,practiceKeysResult,
   PRACTICE_TRIVIA,PRACTICE_TRIVIA_TOPICS,PRACTICE_TRIVIA_PLAYERS,PRACTICE_TRIVIA_SECONDS,practiceTriviaTurns,practiceTriviaRound,practiceTriviaSeen,practiceTriviaResult,
-  PRACTICE_CLASS_LESSONS,PRACTICE_CLASS_NAMES,PRACTICE_CLASS_STEPS,practiceClass,practiceClassAsked,practiceClassPart,practiceClassTap,practiceClassAgain,practiceClassResult,practiceClassText,
+  PRACTICE_CLASS_LESSONS,PRACTICE_CLASS_NAMES,PRACTICE_CLASS_STEPS,practiceClass,practiceClassAsked,practiceClassPart,practiceClassTap,practiceClassAgain,practiceClassSpeed,practiceClassSeconds,practiceClassResult,practiceClassText,
   practiceStars,normalisePracticeRecords,recordPractice,
   SIDE_QUESTS_BEFORE,SIDE_QUEST_ASKS,sideQuestsFit,sideQuestChoices,pickSideQuest,SIDE_WATCH_SLOTS,sideWatchPlan,sideWatchFits});
 if(typeof module!=='undefined')Object.assign(module.exports,{SETUP_CELEBRATION_GROUPS,SETUP_CELEBRATION_FLAGS,SETUP_CORPUS_FLAGS,setupCelebrationFlags,

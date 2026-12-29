@@ -206,6 +206,8 @@ const PracticeStage=(()=>{
       const figure=PeopleModels.createFigure({app:app||{...PeopleModels.appearance({seed:'practice-'+seed,role,vest,colour,child}),...look},
         level:level.blocks?PeopleModels.levels.simple:level,castShadow:true});
       const p={figure,root:figure.root,posture:'stand',action:'',orans:false,extra:{},holding:{},plan:null,dirty:true,route:[],speed:1.5,pace:0,striding:false,
+        // How much quicker than usual it moves from one posture to the next.
+        brisk:1,
         hold(items){
           for(const o of Object.values(p.holding))scene.remove(o);
           p.holding=items;for(const o of Object.values(items))scene.add(o);
@@ -238,7 +240,7 @@ const PracticeStage=(()=>{
         }
         if(!p.dirty)continue;
         PeopleModels.pose(p.figure,p.posture,p.action,walking?clock:p.striding?p.pace:p.phase||1,walking||p.striding,p.orans,{...p.extra,hold:p.plan});
-        const settling=PeopleModels.settle(p.figure,dt);
+        const settling=PeopleModels.settle(p.figure,dt*p.brisk);
         for(const [name,o] of Object.entries(p.holding))PeopleModels.placeHeld(p.figure,p.plan,name,o);
         p.dirty=settling;
       }

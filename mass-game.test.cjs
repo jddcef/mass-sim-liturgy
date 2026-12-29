@@ -1062,6 +1062,16 @@ const G=name=>run(name);
   // A slip or another look costs a point of that round only, and the round begins again.
   let s=make(1);const [a,b]=asked(s);s=tap(s,b);same([s.event,s.at,s.slips],['wrong',0,1]);s=tap(tap(s,a),b);same([s.event,s.points,s.slips],['round',1,0]);
   s=again(again(again(s)));for(const seat of asked(s))s=tap(s,seat);assert.equal(s.points,1);
+  // Each round is quicker than the last, in every level, but new words can still be read.
+  const speed=G('practiceClassSpeed'),seconds=G('practiceClassSeconds');
+  for(const rules of levels){
+    let r=make(4,rules);const speeds=[];while(!r.done){speeds.push(speed(r,rules.pace));for(const seat of asked(r))r=tap(r,seat);}
+    speeds.forEach((v,i)=>assert.ok(!i||v>speeds[i-1]));
+    for(const {parts} of Object.values(lessons))for(const text of parts){
+      const known=speeds.map(v=>seconds(text,v,false)),fresh=speeds.map(v=>seconds(text,v,true));
+      known.forEach((t,i)=>{assert.ok(t>=.35&&fresh[i]>=.4+text.length*.01&&fresh[i]>t,text);if(i)assert.ok(t<known[i-1]&&fresh[i]<fresh[i-1],text+' is quicker in round '+(i+1));});
+    }
+  }
   // A finished lesson makes way for the next.
   same([make(3).id,make(3,{},['cross']).id,make(3,{},['cross','marks']).id],['cross','marks','virtues']);assert.ok(lessons[make(3,{},['cross','marks','virtues']).id]);
   assert.equal(text('cross'),'In the name of the Father, and of the Son, and of the Holy Spirit. Amen.');

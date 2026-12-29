@@ -58,7 +58,7 @@ Object.assign(PracticeGames,(()=>{
   const lesson={
     how:['The children stand up one after the other, and each says a part of the lesson. Watch who stands up, and when.',
       'Then tap the same children in the same order. In every round more of them stand up.',
-      'With hints on, you see the words that come next. After a mistake, or with \u201CShow me again\u201D, the class shows it once more, but that costs a point.'],
+      'Every round is quicker than the one before. With hints on, you see the words that come next. After a mistake, or with \u201CShow me again\u201D, the class shows it once more, but that costs a point.'],
     note:'Each lesson has an order of its own. If you know it by heart, you only have to remember who says what.',
     hints:true,clock:true,quick:true,
     start(c){
@@ -99,6 +99,7 @@ Object.assign(PracticeGames,(()=>{
         }
         return best;
       }
+      const speed=()=>practiceClassSpeed(state,pace);
       const part=seat=>practiceClassPart(state,seat);
       function sit(child){
         if(!child)return;
@@ -115,7 +116,8 @@ Object.assign(PracticeGames,(()=>{
 
       // ---------- the class shows it ----------
       function show(){
-        mode='show';shown=0;c.progress(state.round,state.steps.length);place.board.redraw(practiceClassAsked(state).length);
+        mode='show';shown=0;for(const child of children)child.p.brisk=1.1*speed();
+        c.progress(state.round,state.steps.length);place.board.redraw(practiceClassAsked(state).length);
         for(const child of children)child.tag.mark('glow',false);
         c.task('Watch: who stands up, and when?',words.title+(state.round?', with '+practiceClassAsked(state).length+' children':''));rest();
         c.later(state.round||state.slips?500:350,showNext);
@@ -125,7 +127,7 @@ Object.assign(PracticeGames,(()=>{
         if(shown===asked.length){sit(now);c.later(250,ask);return;}
         const seat=asked[shown],text=part(seat);
         // What is new, or shown again after a mistake, stays long enough to be read.
-        const seconds=(shown>=known||state.slips?.95+text.length*.03:.8+text.length*.012)/pace;
+        const seconds=practiceClassSeconds(text,speed(),shown>=known||state.slips>0);
         stand(seat,seconds+.4);shown++;c.later(seconds*1000,showNext);
       }
 
