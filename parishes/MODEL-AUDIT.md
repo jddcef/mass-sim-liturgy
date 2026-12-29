@@ -9,8 +9,8 @@ This directory stores supplementary reference and review artifacts; raw Google M
 | --- | ---: |
 | Total parishes audited | 124 |
 | High priority review | 15 |
-| Medium priority review | 56 |
-| Low priority review | 53 |
+| Medium priority review | 52 |
+| Low priority review | 57 |
 | OpenStreetMap footprints (`osm_building`) | 100 |
 | Footprints traced by hand from a satellite photo (`satellite_traced`) | 1 |
 | Satellite-segmented footprints (`satellite_segmentation`) | 23 |
@@ -30,13 +30,13 @@ This directory stores supplementary reference and review artifacts; raw Google M
 | `satellite-footprint` | medium | 23 | Footprint came from satellite segmentation rather than an OpenStreetMap building outline. |
 | `complex-footprint-wings` | medium | 5 | Low rectangular fill ratio (<0.55); footprint may merge church nave with parish hall or presbytery. |
 | `area-outlier` | medium | 8 | Unusually small chapel (<120 m2) or very large footprint (>1100 m2) worth verifying against aerial view. |
-| `roof-height-delta` | medium | 27 | Measured GLB Exterior_Roof peak differs from specs.ridgeH by more than 2.5 m. |
-| `lidar-height-delta` | medium | 11 | City of Cape Town 2023 LiDAR building height (at pin) differs from modeled eave/ridge midpoint by >3.0 m. |
+| `roof-height-delta` | medium | 21 | Measured GLB Exterior_Roof peak differs from specs.ridgeH by more than 2.5 m. |
+| `lidar-height-delta` | medium | 10 | City of Cape Town 2023 LiDAR building height (at pin) differs from modeled eave/ridge midpoint by >3.0 m. |
 | `lidar-area-mismatch` | medium | 31 | City of Cape Town 2023 LiDAR building area differs by >45% or <0.65x from modeled polygon area (missing wing or merged hall). |
 | `pin-off-building` | medium | 16 | Parish lat/lon falls outside all returned CCT LiDAR, CCT Photogrammetry, and OSM building polygons. |
 | `default-bearing-90` | low | 16 | Bearing is exactly 90.0 deg (common on unoriented fallback footprints; verify sanctuary/entrance direction). |
 | `simple-rect-footprint` | low | 42 | Footprint has <=4 vertices; check whether real building has apses, transepts, or side wings. |
-| `missing-interior-colors` | low | 51 | No interior wood/glass/floor/ceiling palette extracted in catalog colors object. |
+| `missing-interior-colors` | low | 45 | No interior wood/glass/floor/ceiling palette extracted in catalog colors object. |
 
 ## 2. High-Priority Geometric Defects
 
@@ -80,8 +80,8 @@ These parishes received an unoriented placeholder rectangle (`bearing = 90.0` or
 | --- | --- | ---: | ---: | --- | --- |
 | Constantia: Our Lady of the Visitation | `constantia_our_lady_of_the_visitation` | 1172.9 | 0.52 | yes | complex-footprint-wings, area-outlier, roof-height-delta |
 | Delft: Jubilee Church of St Lawrence | `delft_jubilee_church_of_st_lawrence` | 652.6 | 0.78 | no | bbox-center-outside, missing-interior-colors |
-| Montana: St Joseph's Home | `montana_st_joseph_s_home` | 504.6 | 0.54 | yes | complex-footprint-wings, roof-height-delta, lidar-height-delta, lidar-area-mismatch, missing-interior-colors |
-| Sea Point: Our Lady of Good Hope | `sea_point_our_lady_of_good_hope` | 1319 | 0.47 | yes | complex-footprint-wings, area-outlier, roof-height-delta, lidar-height-delta, lidar-area-mismatch |
+| Montana: St Joseph's Home | `montana_st_joseph_s_home` | 504.6 | 0.54 | yes | complex-footprint-wings, roof-height-delta, lidar-height-delta, lidar-area-mismatch |
+| Sea Point: Our Lady of Good Hope | `sea_point_our_lady_of_good_hope` | 1319 | 0.47 | yes | complex-footprint-wings, area-outlier, lidar-height-delta, lidar-area-mismatch |
 | Stellenbosch: St Nicholas | `stellenbosch_st_nicholas` | 342.9 | 0.9 | no | bbox-center-outside, pin-off-building |
 | Vredenburg: St Jude | `vredenburg_st_jude` | 591.1 | 0.5 | yes | complex-footprint-wings |
 | Westridge: St John Bosco | `westridge_st_john_bosco` | 782.5 | 0.49 | no | bbox-center-outside, complex-footprint-wings, lidar-height-delta, lidar-area-mismatch, missing-interior-colors |
@@ -121,11 +121,10 @@ Cross-checked against City of Cape Town Layer 11 (2023 LiDAR nDSM), Layer 2 (Pho
 | Parish | Slug | Modeled Eave / Ridge (m) | 2023 LiDAR H (m) | Delta vs Mid (m) |
 | --- | --- | --- | ---: | ---: |
 | Sea Point: Our Lady of Good Hope | `sea_point_our_lady_of_good_hope` | 6.5 / 11.5 | 25.1 | 16.1 |
-| Tamboerskloof: Villa Maria | `tamboerskloof_villa_maria` | 4.5 / 7.2 | 11.5 | 5.65 |
+| Tamboerskloof: Villa Maria | `tamboerskloof_villa_maria` | 3.4 / 8.6 | 11.5 | 5.5 |
 | Vredehoek: Most Sacred Heart of Jesus (Nazareth House) | `vredehoek_most_sacred_heart_of_jesus_nazareth_house` | 6.5 / 10.5 | 12.7 | 4.2 |
 | Goodwood: St Joseph | `goodwood_st_joseph` | 6.2 / 11.5 | 5.1 | -3.75 |
 | Montana: St Joseph's Home | `montana_st_joseph_s_home` | 5.8 / 9.2 | 3.8 | -3.7 |
-| Mowbray: St Patrick | `mowbray_st_patrick` | 6.8 / 11.2 | 5.3 | -3.7 |
 | Somerset West: St Paul | `somerset_west_st_paul` | 6.5 / 11 | 5.1 | -3.65 |
 | Kommetjie: St Norbert | `kommetjie_st_norbert` | 5.8 / 9.2 | 11 | 3.5 |
 | Matroosfontein: Holy Trinity | `matroosfontein_holy_trinity` | 6.5 / 11.5 | 5.5 | -3.5 |
@@ -134,12 +133,13 @@ Cross-checked against City of Cape Town Layer 11 (2023 LiDAR nDSM), Layer 2 (Pho
 | Hanover Park: Our Lady of the Rosary | `hanover_park_our_lady_of_the_rosary` | 5.2 / 9.8 | 4.5 | -3 |
 | Constantia: Our Lady of the Visitation | `constantia_our_lady_of_the_visitation` | 5.5 / 11 | 5.3 | -2.95 |
 | Retreat: Our Lady of Perpetual Help | `retreat_our_lady_of_perpetual_help` | 6.5 / 11 | 5.8 | -2.95 |
-| Plumstead: St Pius X | `plumstead_st_pius_x` | 5.8 / 11.2 | 5.6 | -2.9 |
 | Tableview: Church of the Resurrection | `tableview_church_of_the_resurrection` | 5.8 / 9.2 | 4.6 | -2.9 |
 | Belgravia: Regina Caeli | `belgravia_regina_caeli` | 5.5 / 9 | 4.5 | -2.75 |
 | Maitland: St John's | `maitland_st_john_s` | 5.5 / 9 | 4.5 | -2.75 |
 | Bothasig: Good Shepherd | `bothasig_good_shepherd` | 4.5 / 9.5 | 4.3 | -2.7 |
 | Kuils River: St Ninian | `kuils_river_st_ninian` | 5.2 / 9.8 | 4.9 | -2.6 |
+| Ruyterwacht: Our Lady of the Rosary | `ruyterwacht_our_lady_of_the_rosary` | 5.5 / 9 | 4.7 | -2.55 |
+| Claremont: St Ignatius | `claremont_st_ignatius` | 6.5 / 10.5 | 6 | -2.5 |
 
 ### 3b. Footprint Area Discrepancies vs 2023 LiDAR (31)
 
@@ -222,8 +222,8 @@ Only the **0 confirmed** outlines are safe to use as they are. The **7 unconfirm
 ## 4. Visual Thumbnail Spot-Check Notes
 
 Still open:
-- **Delft (`delft_jubilee_church_of_st_lawrence`)**: probably the wrong building. The outline is an unnamed U-shaped building 120 m from the parish pin; the parish photo shows one long gabled building beside a paved car park.
-- **Stellenbosch (`stellenbosch_st_nicholas`)**: the outline is an unnamed U-shaped building beside the pin. The grounds have several long white buildings; confirm which one is the church.
+- **Delft (`delft_jubilee_church_of_st_lawrence`)**: probably the wrong building. The outline is an unnamed U-shaped building 120 m from the parish pin; a parish film shows one long, low pink building with a gable roof. Its colours and roof are now used, but the right outline is still needed.
+- **Stellenbosch (`stellenbosch_st_nicholas`)**: the outline is an unnamed U-shaped building beside the pin. Visitors' photos show one long white Cape Dutch building with a dark thatched roof; its colours are now used, but which outline it is must still be confirmed.
 - **Constantia (`constantia_our_lady_of_the_visitation`)**: aligned to its walls, but the real roof is mostly flat with one raised, glazed hall.
 - **Camps Bay (`camps_bay_st_theresa`)**: one roof covers both the small gabled chapel and the modern hall beside it.
 - **Sea Point (`sea_point_our_lady_of_good_hope`)**: 1319.0 m2 multi-wing complex (`fillRatio` 0.47); check whether adjoining wings are parish hall / school buildings.

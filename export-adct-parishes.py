@@ -29,10 +29,26 @@ OUT_MANIFEST = os.path.join(OUT_ASSETS_DIR, "manifest.json")
 OUT_JS = os.path.join(REPO_ROOT, "parishes-adct.js")
 SHARED_BUILDINGS = os.path.join(REPO_ROOT, "parishes", "shared-buildings.json")
 
-STRIP_CUTAWAY_MATS = {"Mat_Wood", "Mat_Marble", "Mat_Altar", "Mat_Gold", "Mat_Cross"}
-CUTAWAY_FLOOR_MATS = {"Mat_Floor", "Mat_Foundation"}
-CUTAWAY_WALL_MATS = {"Mat_Walls", "Mat_Trim"}
+# What a parish's own inside looks like, by slug (written from public photos and videos).
+SOURCE_INTERIORS = os.path.join("v2_archive", "interior_details.json")
+
+# The game places its own altar, ambo, tabernacle, cross and benches, which can be moved. Rails, columns, statues and the
+# arch would stand where people walk or sit, and beams would hide the view from above.
+STRIP_CUTAWAY_MATS = {
+    "Mat_Wood", "Mat_Marble", "Mat_Altar", "Mat_AltarTop", "Mat_Cloth", "Mat_Ambo", "Mat_Tabernacle", "Mat_TabernacleStand",
+    "Mat_Gold", "Mat_Cross", "Mat_InsideCross", "Mat_Corpus", "Mat_Statue", "Mat_SanctuaryFloor",
+    "Mat_Rail", "Mat_Column", "Mat_Arch", "Mat_Beams",
+}
+CUTAWAY_FLOOR_MATS = {"Mat_Floor", "Mat_Foundation", "Mat_Carpet"}
+CUTAWAY_WALL_MATS = {"Mat_Walls", "Mat_Trim", "Mat_Inside", "Mat_SanctuaryWall"}
 CUTAWAY_GLASS_MATS = {"Mat_StainedGlass"}
+FLAT_BACKDROPS = {"panel", "curtain"}  # a reredos or canopy would stand in the tabernacle
+
+# Texture of each finish; None is a plain colour. The same table is in the archive's interior_details.py.
+FINISH_TEXTURES = {
+    "plaster": "wall_stucco", "brick": "wall_brick", "timber": "wood_grain", "stone": "wall_sandstone",
+    "tile": "floor_tile", "marble": "marble_vein", "carpet": None,
+}
 
 EXTERIOR_WALL_MATS = {"Mat_Walls", "Mat_Trim", "Mat_Glass", "Mat_Entrance", "Mat_Foundation"}
 EXTERIOR_ROOF_MATS = {"Mat_Roof"}
@@ -567,6 +583,17 @@ def extract_colors(pbr_by_cat: dict) -> dict:
     return out
 
 
+def interior_colors(colors: dict, detail: dict) -> dict:
+    """Colours seen in the church itself go before those guessed from its pictures."""
+    seen = {"wood": detail.get("pews"), "floor": detail.get("floor"), "sanctuary": detail.get("sanctuary_floor")}
+    return {**colors, **{k: part["color"] for k, part in seen.items() if part and part.get("color")}}
+
+
+def interior_textures(detail: dict) -> dict:
+    parts = {"wall": "walls", "sanctuaryWall": "sanctuary_wall", "floor": "floor", "sanctuaryFloor": "sanctuary_floor"}
+    return {k: FINISH_TEXTURES[detail[part]["finish"]] for k, part in parts.items() if detail.get(part, {}).get("finish")}
+
+
 def main() -> int:
     if not os.path.exists(SOURCE_MANIFEST):
         print(f"Missing source manifest: {SOURCE_MANIFEST}", file=sys.stderr)
@@ -576,6 +603,8 @@ def main() -> int:
         src = json.load(f)
     with open(SHARED_BUILDINGS, "r", encoding="utf-8") as f:
         shared_buildings = json.load(f)["parishes"]
+    with open(os.path.join(SOURCE_ARCHIVE_ROOT, SOURCE_INTERIORS), "r", encoding="utf-8") as f:
+        interiors = json.load(f)["churches"]
 
     os.makedirs(OUT_GLB_DIR, exist_ok=True)
     os.makedirs(OUT_TEX_DIR, exist_ok=True)
@@ -595,6 +624,8 @@ def main() -> int:
         slug = c["slug"]
         placement = c["placement"]
         specs_src = c.get("arch_specs", {})
+        interior = interiors.get(slug, {})
+        flat_backdrop = interior.get("backdrop", {}).get("form") in FLAT_BACKDROPS
 
         # Pre-rotate polygon 180 deg around Y so -Z is sanctuary and +Z is main entrance
         raw_poly = placement["local_polygon_m"]
@@ -616,14 +647,18 @@ def main() -> int:
 
         for p in cut_prims_raw:
             mname = p["mat_name"]
-            if mname in STRIP_CUTAWAY_MATS:
+            if mname in STRIP_CUTAWAY_MATS or (mname == "Mat_Backdrop" and not flat_backdrop):
                 continue
             tp = transform_prim(p, floor_y)
             if mname in CUTAWAY_FLOOR_MATS:
                 node_prims.setdefault("Cutaway_Floor", []).append(tp)
             elif mname in CUTAWAY_GLASS_MATS:
                 node_prims.setdefault("Cutaway_StainedGlass", []).append(tp)
-            elif mname in CUTAWAY_WALL_MATS:
+            elif mname == "Mat_Backdrop":
+                node_prims.setdefault("Cutaway_Wall_Back", []).append(tp)
+            elif mname not in CUTAWAY_WALL_MATS:
+                raise ValueError(f"{slug}: no rule for {mname} inside the church")
+            else:
                 for nname, bucket in split_prim_by_wall(tp, "Cutaway", cx_mid, cz_mid, half_w, half_l).items():
                     node_prims.setdefault(nname, []).append(bucket)
 
@@ -676,7 +711,10 @@ def main() -> int:
             "wall": tp.get("wall", "wall_stucco"),
             "roof": tp.get("roof", "roof_tiles"),
         }
-        colors = extract_colors(c.get("pbr_textures_by_category"))
+        inside_tex = interior_textures(interior)
+        if inside_tex:
+            tex_profile["inside"] = inside_tex
+        colors = interior_colors(extract_colors(c.get("pbr_textures_by_category")), interior)
 
         parishes_js.append(
             {

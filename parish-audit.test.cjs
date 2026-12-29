@@ -131,8 +131,8 @@ assert.deepEqual(
   [],
   'Roof crosses must touch the church: run python export-adct-parishes.py --reseat-crosses'
 );
-const grassyPark = audit.parishes.find(p => p.slug === 'grassy_park_our_lady_queen_of_peace');
-assert.equal(grassyPark.glbMetrics.crossCount, 2, 'Grassy Park has a cross and a hung bell');
+const idasValley = audit.parishes.find(p => p.slug === 'ida_s_valley_st_mark');
+assert.equal(idasValley.glbMetrics.crossCount, 2, "Ida's Valley has a cross and a hung bell");
 
 // A nearby outline is only a footprint candidate when it can be the right church.
 const candidateGrade = slug => audit.parishes.find(p => p.slug === slug).gis.footprintCandidate;
