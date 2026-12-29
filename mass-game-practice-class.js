@@ -57,8 +57,8 @@ Object.assign(PracticeGames,(()=>{
 
   const lesson={
     how:['The children stand up one after the other, and each says a part of the lesson. Watch who stands up, and when.',
-      'Then tap the same children in the same order. In every round more of them stand up.',
-      'Every round is quicker than the one before. With hints on, you see the words that come next. After a mistake, or with \u201CShow me again\u201D, the class shows it once more, but that costs a point.'],
+      'Then tap the same children in the same order. You may begin as soon as the last one stands up. In every round more of them stand up.',
+      'Every round is quicker than the one before. With hints on, you see the words that come next. After a mistake you keep your place and try another child. \u201CShow me again\u201D shows the round from the beginning. Either costs a point.'],
     note:'Each lesson has an order of its own. If you know it by heart, you only have to remember who says what.',
     hints:true,clock:true,quick:true,
     start(c){
@@ -110,7 +110,7 @@ Object.assign(PracticeGames,(()=>{
         const child=children[seat];if(now!==child)sit(now);
         now=child;child.left=seconds;child.tag.mark('chosen',!bad);
         if(!bad){child.p.set('stand');if(typeof GameAudio!=='undefined')try{GameAudio.chime(NOTES[state.children[seat].part]);}catch{}}
-        bubbleAt.set(child.x,child.y+(bad?1.25:1.62),child.z);bubble.say(text);bubble.mark('off',false).mark('no',bad);
+        bubbleAt.set(child.x,child.y+(child.p.posture==='sit'?1.25:1.62),child.z);bubble.say(text);bubble.mark('off',false).mark('no',bad);
         spoken.textContent=child.name+': '+text;
       }
 
@@ -124,33 +124,37 @@ Object.assign(PracticeGames,(()=>{
       }
       function showNext(){
         const asked=practiceClassAsked(state);
-        if(shown===asked.length){sit(now);c.later(250,ask);return;}
         const seat=asked[shown],text=part(seat);
-        // What is new, or shown again after a mistake, stays long enough to be read.
+        // What is new, or shown again, stays long enough to be read.
         const seconds=practiceClassSeconds(text,speed(),shown>=known||state.slips>0);
-        stand(seat,seconds+.4);shown++;c.later(seconds*1000,showNext);
+        stand(seat,seconds+.4);shown++;
+        // The player may begin while the last child is still getting up.
+        if(shown===asked.length)ask();else c.later(seconds*1000,showNext);
       }
 
       // ---------- the player repeats it ----------
       function ask(){
-        mode='ask';known=practiceClassAsked(state).length;tell();c.say('');
-        c.dock([{text:'Show me again',act:()=>{if(mode!=='ask')return;state=practiceClassAgain(state);c.cue('tick');show();}}],{columns:1});
+        mode='ask';known=practiceClassAsked(state).length;tell();
+        c.dock([{text:'Show me again',act:()=>{if(mode!=='ask')return;sit(now);state=practiceClassAgain(state);c.cue('tick');show();}}],{columns:1});
       }
-      function tell(){
+      // `wrong`: the child that was tapped by mistake. It is said here, where the player looks, and covers nobody.
+      function tell(wrong=null){
         const asked=practiceClassAsked(state),seat=asked[state.at];
-        c.task(state.at?'Who is next?':'Tap the children in the same order.',
+        c.task(wrong?'Not '+wrong.name+' yet. Try again.':state.at?'Who is next?':'Tap the children in the same order.',
           c.hints?(state.at?'Next: ':'First: ')+'\u201C'+part(seat)+'\u201D':(state.at+1)+' of '+asked.length);
-        // Nobody gets stuck: after a second mistake the right name lights up.
-        for(const child of children)child.tag.mark('glow',state.slips>1&&child.seat===seat);
+        // Nobody gets stuck: after a second mistake for the same place the right name lights up.
+        for(const child of children)child.tag.mark('glow',state.misses>1&&child.seat===seat);
       }
       function choose(seat){
         if(mode!=='ask')return;
         const before=state;state=practiceClassTap(state,seat);
         if(state.event==='wrong'){
-          mode='told';for(const child of children)child.tag.mark('glow',false);
-          c.cue('bad');stand(seat,1.3,'Not me yet!',true);children[seat].tag.mark('wrong');S.shake(children[seat].p.root);
-          c.say('Not yet. The class shows it once more.','bad');rest();
-          c.later(1500,()=>{children[seat].tag.mark('wrong',false);c.say('');show();});return;
+          const child=children[seat];
+          c.cue('bad');stand(seat,1.1,'Not me yet!',true);tell(child);
+          // Tapped twice quickly, it must not end up beside its place.
+          child.p.root.position.x=child.x;S.shake(child.p.root);
+          child.tag.mark('wrong');const id=child.miss=(child.miss||0)+1;c.later(900,()=>{if(child.miss===id)child.tag.mark('wrong',false);});
+          return;
         }
         const last=state.event!=='right';
         stand(seat,last?1.1:.9,PRACTICE_CLASS_LESSONS[before.id].parts[before.children[seat].part]);

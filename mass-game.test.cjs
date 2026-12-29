@@ -1059,8 +1059,9 @@ const G=name=>run(name);
     assert.equal(stars(result(s).correct,result(s).total),3);assert.equal(tap(s,0),s);
   }
   same([...used].sort(),Object.keys(lessons).sort(),'every lesson is used');
-  // A slip or another look costs a point of that round only, and the round begins again.
+  // A slip or another look costs a point of that round only.
   let s=make(1);const [a,b]=asked(s);s=tap(s,b);same([s.event,s.at,s.slips],['wrong',0,1]);s=tap(tap(s,a),b);same([s.event,s.points,s.slips],['round',1,0]);
+  {let r=make(1);const [x,y]=asked(r);r=tap(r,x);r=tap(tap(r,x),x);same([r.event,r.at,r.slips,r.misses],['wrong',1,2,2],'a slip keeps the place');same([again(r).at,again(r).misses],[0,0]);assert.equal(tap(r,y).event,'round');}
   s=again(again(again(s)));for(const seat of asked(s))s=tap(s,seat);assert.equal(s.points,1);
   // Each round is quicker than the last, in every level, but new words can still be read.
   const speed=G('practiceClassSpeed'),seconds=G('practiceClassSeconds');

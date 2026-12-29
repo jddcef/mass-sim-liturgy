@@ -1255,11 +1255,12 @@ question cards came. Its numbers clashed with later ones, so its decisions are n
 | R560 | What does the player do in MG29? | Children sit in catechism class and stand up one after the other. The player taps them in the same order, and in every round more of them stand up. | A quiz | User request |
 | R561 | What do the children say? | Each has one part of something that has an order of its own: a prayer, the sacraments, the gifts of the Holy Spirit, the commandments, the Mysteries of the Rosary. Playing it is learning it by heart. Where they sit is mixed every time. | An order without meaning, except in the last level | User request ("teaching kids catechism"); judgement call |
 | R562 | Which words are used? | Those of the Catechism and its Compendium, with South African spelling. Two long names of Mysteries are shortened: "The Proclamation of the Kingdom" and "The Coronation of Mary". | Simplified commandments | CCC 811, 1113, 1805, 1831, 2051; Compendium, Part Four and Appendix |
-| R563 | What happens after a mistake? | The child says "Not me yet!" and the class shows the round once more. After a second one the right name lights up. The game never ends early. | Game over at the first mistake | Judgement call |
+| R563 | What happens after a mistake? | The child says "Not me yet!" and the player goes on from the same place. Nothing is shown again unless "Show me again" is tapped. After a second mistake for the same child the right name lights up. The game never ends early. | Showing the round again by itself (first version); game over at the first mistake | User request |
 | R564 | What do hints show? | The words that come next, not the child. | The child who is next | Judgement call |
 | R565 | When does the class begin? | At the first tap, although there is no clock: otherwise the first child has stood up before the player looks. The next level begins at once. | Beginning as soon as the game opens | User (first tap); judgement call |
 | R566 | Which levels are there? | Four children, five, seven, a whole prayer, ten and quicker, and last in any order without hints. | One endless round | User (levels in every game); judgement call |
 | R571 | How does a level get harder from round to round? | More children, and each round a fifth quicker: they stand up, speak and sit down in less time. New words keep the time to be read. | The same speed in every round of a level (before) | User request |
+| R572 | When may the player begin? | As soon as the last child begins to stand up. The first tap makes that child sit down. | Waiting until the last child sits (before) | User request |
 
 ## Round 125: The churches as they are inside
 

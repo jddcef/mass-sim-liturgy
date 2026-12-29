@@ -4276,7 +4276,7 @@ function practiceClass(seed,rules={},met=[]){
     while(order.length<n+1){const seat=Math.floor(random()*n);if(!order.slice(-2).includes(seat))order.push(seat);}
   }
   const steps=PRACTICE_CLASS_STEPS[n].map((k,i,all)=>rules.mixed&&i===all.length-1?n+1:k);
-  return {id,children:seats.map((part,i)=>({name:names[i],part})),order,steps,round:0,at:0,slips:0,points:0,event:'',done:false};
+  return {id,children:seats.map((part,i)=>({name:names[i],part})),order,steps,round:0,at:0,slips:0,misses:0,points:0,event:'',done:false};
 }
 const practiceClassAsked=state=>state.order.slice(0,state.steps[state.round]);
 const practiceClassPart=(state,seat)=>PRACTICE_CLASS_LESSONS[state.id].parts[state.children[seat].part];
@@ -4284,16 +4284,17 @@ const practiceClassPart=(state,seat)=>PRACTICE_CLASS_LESSONS[state.id].parts[sta
 function practiceClassTap(state,seat){
   if(state.done)return state;
   const asked=practiceClassAsked(state);
-  if(asked[state.at]!==seat)return practiceClassAgain(state,'wrong');
-  if(state.at+1<asked.length)return {...state,at:state.at+1,event:'right'};
-  const next={...state,at:0,slips:0,round:state.round+1,points:state.points+Math.max(0,2-state.slips),event:'round'};
+  // The player keeps the place and tries another child. `misses` counts the wrong children for this one place.
+  if(asked[state.at]!==seat)return {...state,slips:state.slips+1,misses:state.misses+1,event:'wrong'};
+  if(state.at+1<asked.length)return {...state,at:state.at+1,misses:0,event:'right'};
+  const next={...state,at:0,slips:0,misses:0,round:state.round+1,points:state.points+Math.max(0,2-state.slips),event:'round'};
   return next.round<state.steps.length?next:{...next,event:'end',done:true};
 }
-// The class shows it once more, after a mistake or because the player asks. Either costs a point.
-const practiceClassAgain=(state,event='again')=>({...state,at:0,slips:state.slips+1,event});
+// The class shows it once more, only because the player asks. Like a mistake, it costs a point.
+const practiceClassAgain=state=>({...state,at:0,slips:state.slips+1,misses:0,event:'again'});
 // Every round is a fifth quicker than the one before. `pace` is that of the level.
 const practiceClassSpeed=(state,pace=1)=>pace*Math.pow(1.2,Math.min(state.round,state.steps.length-1));
-// How long one child has: words that are new, or shown again after a mistake, need time to be read.
+// How long one child has: words that are new, or shown again, need time to be read.
 const practiceClassSeconds=(text,speed,fresh)=>Math.max(fresh?.4+text.length*.01:.35,(fresh?.95+text.length*.03:.8+text.length*.012)/speed);
 const practiceClassResult=state=>({correct:state.points,total:state.steps.length*2});
 function practiceClassText(id){

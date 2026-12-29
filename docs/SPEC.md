@@ -325,8 +325,9 @@ cost one; the first is free. There is no timer, but warm wax slowly cools again.
 MG28 gives a point for each linen that is sorted right at the first try, two for the place of the
 first water, one for each linen without a scorch mark, and up to three for each folded linen: the
 side that is up, the order of the edges, and the size of the parts (one miss is free). No timer.
-MG29 gives two points for each round; every mistake and every "Show me again" in it costs one. After a
-second one the right name lights up. A finished lesson makes way for the next of its level. Each round
+MG29 gives two points for each round; every mistake and every "Show me again" in it costs one. A mistake
+keeps the player's place; after a second one for the same child the right name lights up. The player may
+begin as soon as the last child stands up. A finished lesson makes way for the next of its level. Each round
 is a fifth quicker than the one before (`practiceClassSpeed`). No timer,
 but the class waits for the first tap.
 MG09-MG12, MG14, MG16, MG17 and MG20 have Easy (default), Full speed and No timing modes;
