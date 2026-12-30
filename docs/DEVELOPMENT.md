@@ -106,11 +106,12 @@ The repository is `jddcef/mass-sim-liturgy`, renamed from
 and pull requests; do not commit directly to `main`. Consult the Magisterium MCP
 server for liturgical or Catholic questions and clarifications.
 
-**Next decision number: R573.** (R314 is free. R325-R329 were used by each of #44, #45 and #46, and R410-R415 by both #52
+**Next decision number: R578.** (R314 is free. R325-R329 were used by each of #44, #45 and #46, and R410-R415 by both #52
 and #54, because these were built side by side: name the round as well.)
 
 | Round | PR | Content |
 |---|---|---|
+| 126 | (this PR) | MG25 after trying it (R573-R577): a true girth hitch in `practiceDressCord` with a test that it holds, height and sliding (`practiceDressLevel`), finer cloth round the waist that pinches, coloured cincture and a veil behind, double tap to look closer (`S.zoomAt`) |
 | 125 | (this PR) | Churches as they are inside (R567-R570): all 124 GLBs rebuilt from the updated church archive with their own inside walls, floors, carpets, sanctuary windows and backdrops (`interior_details.json` read by `export-adct-parishes.py`, `tex.inside` and `colors` in `parishes-adct.js`), about half of them also corrected outside (towers, roofs, doors, colours); rear and right-hand towers and round and eight-sided caps in `mass-parish-shells.js` |
 | 124 | (this PR) | Mini-game MG29 Catechism class (R560-R566, R571, R572): lessons, order and score with tests in `mass-game-logic.js`/`mass-game.test.cjs`, scene in the new `mass-game-practice-class.js`; a scene that waits behind "Tap to start" takes its place at once; `p.brisk` lets a figure change its posture quicker |
 | 123 | [#68](https://github.com/jddcef/mass-sim-liturgy/pull/68) | After trying #67 (R553-R559): candles out in MG08, wider Roman chasuble, larger preview and the Priest above the wardrobe in MG15, one offering of the bread in MG13, ring and close view of the coal (`Props.ember`) in MG12 |

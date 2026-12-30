@@ -6,9 +6,9 @@ Object.assign(PracticeGames,(()=>{
   const {cite}=PracticeGames,{Props:P}=PracticeStage;
   const TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,k)=>a+(b-a)*k;
   const smooth=k=>{k=clamp(k,0,1);return k*k*(3-2*k);},bell=(d,s)=>Math.exp(-d*d/(2*s*s));
-  const WAIST=1.02,HEM=.08,NECK=1.53,AMBER='#ff9d1e';
+  const WAIST=1.07,HEM=.08,NECK=1.53,AMBER='#ff9d1e';
   // Where each place is on a server, in the figure's own space.
-  const PLACE={hair:[0,1.83,.05],neck:[0,1.53,.1],alb:[0,1.27,.18],sleeves:[.24,1.06,.1],cincture:[0,1.0,.2],hem:[0,.16,.24]};
+  const PLACE={hair:[0,1.83,.05],neck:[0,1.53,.1],alb:[0,1.27,.18],sleeves:[.24,1.06,.1],cincture:[0,1.05,.2],hem:[0,.16,.24]};
   // Where the hands go, written for the left hand like the poses in mass-people.js.
   const HANDS={easy:[[.29,.95,.07],[.1,-1,.12],[-1,0,.15],.3],prayer:[[.028,1.2,.2],[-.05,.8,.6],[-1,0,0],.05],
     cord:[[.3,1.57,.27],[.05,.5,.85],[-1,0,0],1.1],sleeve:[[.34,1.06,.16],[.1,-.9,.45],[-1,0,.15],.3]};
@@ -42,7 +42,7 @@ Object.assign(PracticeGames,(()=>{
   }
 
   // ---------- one server: the figure with an alb, a cincture and hair that can be put right ----------
-  function makeServer(S,data,x,seed){
+  function makeServer(S,data,x,seed,dye){
     const scale=data.size,look=PeopleModels.appearance({seed:'dress-'+seed+data.name,vest:'lay',child:true,sex:data.sex});
     if(data.long)look.hair.style='short';
     else if(!['short','sidePart','buzz','curly','pixie','afro'].includes(look.hair.style))look.hair.style='pixie';
@@ -53,14 +53,18 @@ Object.assign(PracticeGames,(()=>{
     // Of a pushed-up sleeve only the lower arm shows.
     if(lay&&!data.faults.includes('alb'))for(const mesh of lay.figure.meshes){
       const part=mesh.userData.peoplePart,a=part.geometry?.attributes.position;if(part.region!=='limbs'||!a)continue;
-      for(let i=0;i<a.count;i++)if(a.getY(i)>1.17||a.getY(i)<.7||Math.sign(a.getX(i))!==data.arm||Math.abs(a.getX(i))<.1)a.setXYZ(i,data.arm*lay.figure._rig.sx,1.17,0);
+      // The arms are the pieces that reach up to the shoulder; the legs stay under the alb.
+      const top=Float32Array.from({length:a.count},(_,i)=>a.getY(i)),index=part.geometry.index.array;
+      for(let more=true;more;){more=false;for(let t=0;t<index.length;t+=3){const h=Math.max(top[index[t]],top[index[t+1]],top[index[t+2]]);for(let e=0;e<3;e++)if(top[index[t+e]]<h){top[index[t+e]]=h;more=true;}}}
+      for(let i=0;i<a.count;i++)if(top[i]<1.3||a.getY(i)>1.17||a.getY(i)<.7||Math.sign(a.getX(i))!==data.arm||Math.abs(a.getX(i))<.1)a.setXYZ(i,data.arm*lay.figure._rig.sx,1.17,0);
     }
     const body=S.group(p.root),faults=data.faults.slice();
     const m={put:faults.includes('alb')?-1:1,twist:faults.includes('twist')?data.start.twist:0,long:faults.includes('long')?data.start.long:1,
       neck:faults.includes('neck')?0:1,sleeve:faults.includes('sleeve')?0:1,gather:faults.includes('hair')?0:1,band:faults.includes('hair')?0:1,
-      off:0,fold:1,at:1,round:1,thread:1,snug:.96,side:.62,cord:0};
-    if(faults.includes('tie'))Object.assign(m,{off:data.start.middle,fold:0,at:0,round:0,thread:0,snug:.3,side:0});
+      off:0,fold:1,at:1,round:1,thread:1,snug:.96,side:.62,cord:0,height:0,drop:1};
+    if(faults.includes('tie'))Object.assign(m,{off:data.start.middle,fold:0,at:0,round:0,thread:0,snug:.3,side:0,height:data.start.height,drop:0});
     if(faults.includes('loose'))m.snug=data.start.snug;
+    if(faults.includes('height'))m.height=data.start.height;
     if(faults.includes('side'))m.side=data.start.side;
     const me={data,p,lay,m,faults,name:data.name,x,scale,checked:false,hands:{'1':'easy','-1':'easy'},turn:0};
 
@@ -72,7 +76,7 @@ Object.assign(PracticeGames,(()=>{
       const from=a.array.slice(),mine=new Set(part.main);
       // The lining behind the hem stays well inside the cloth.
       part.main.forEach((i,n)=>{if(part.region==='body'&&part.shade[n]<.6&&from[i*3+1]<.3){const l=Math.hypot(from[i*3],from[i*3+2]),k=(l-.035)/l;from[i*3]*=k;from[i*3+2]*=k;}});
-      cloth.push({limb:part.region==='limbs',a,from,main:part.main,skin:Array.from({length:a.count},(_,i)=>i).filter(i=>!mine.has(i))});
+      cloth.push({limb:part.region==='limbs',a,from,index:part.geometry.index.array,main:part.main,skin:Array.from({length:a.count},(_,i)=>i).filter(i=>!mine.has(i))});
     }
     // How far out the alb is at each angle and height, measured once.
     const ANGLES=36,LEVELS=13,far=new Float32Array(ANGLES*LEVELS),levelY=i=>.06+i*.12;
@@ -95,16 +99,57 @@ Object.assign(PracticeGames,(()=>{
         }});
       }
     }
+    // Round the waist it is measured finely, on the cloth itself, because the cincture and the folds lie there.
+    const AROUND=112,ROWS=48,LOW=.8,HIGH=1.35,closeBy=new Float32Array(AROUND*ROWS);
+    for(const c of cloth){
+      if(c.limb)continue;
+      const mine=new Set(c.main),index=c.index,at=c.from;
+      for(let t=0;t<index.length;t+=3){
+        const v=[index[t],index[t+1],index[t+2]];if(!v.every(i=>mine.has(i)))continue;
+        const p=v.map(i=>[at[i*3],at[i*3+1],at[i*3+2]]);
+        const y0=Math.min(...p.map(q=>q[1])),y1=Math.max(...p.map(q=>q[1]));
+        for(let j=Math.max(0,Math.ceil((y0-LOW)/(HIGH-LOW)*(ROWS-1)));j<ROWS;j++){
+          const y=LOW+(HIGH-LOW)*j/(ROWS-1);if(y>y1)break;
+          // Where this height cuts the triangle: a short line, seen from the middle of the body.
+          const ends=[];for(let e=0;e<3;e++){const a=p[e],b=p[(e+1)%3];if((a[1]-y)*(b[1]-y)>0||a[1]===b[1])continue;const f=(y-a[1])/(b[1]-a[1]);ends.push([mix(a[0],b[0],f),mix(a[2],b[2],f)]);}
+          if(ends.length<2)continue;
+          const [a,b]=[ends[0],ends[ends.length-1]],from=Math.atan2(a[0],a[1]);let turn=Math.atan2(b[0],b[1])-from;turn-=TAU*Math.round(turn/TAU);
+          const lo=Math.min(from,from+turn),hi=Math.max(from,from+turn);
+          for(let i=Math.ceil(lo/TAU*AROUND);i<=hi/TAU*AROUND;i++){
+            const w=i/AROUND*TAU,dx=Math.sin(w),dz=Math.cos(w),ex=b[0]-a[0],ez=b[1]-a[1],det=dx*ez-dz*ex;if(Math.abs(det)<1e-9)continue;
+            const l=(a[0]*ez-a[1]*ex)/det,o=j*AROUND+(i%AROUND+AROUND)%AROUND;if(l>closeBy[o])closeBy[o]=l;
+          }
+        }
+      }
+    }
+    for(let pass=0;pass<3;pass++){
+      const old=closeBy.slice(),q=(i,j)=>old[clamp(j,0,ROWS-1)*AROUND+(i+AROUND)%AROUND];
+      for(let j=0;j<ROWS;j++)for(let i=0;i<AROUND;i++){
+        let sum=0,n=0;for(const [di,dj,w] of [[0,0,2],[1,0,1],[-1,0,1],[2,0,.6],[-2,0,.6],[0,1,1],[0,-1,1]]){const l=q(i+di,j+dj);if(l>.03){sum+=l*w;n+=w;}}
+        if(n)closeBy[j*AROUND+i]=sum/n;
+      }
+    }
     const cut=(a,y)=>{
+      const k=smooth((y-LOW)/.05)*smooth((HIGH-y)/.05);if(k<=0)return roughly(a,y);
+      const u=((a/TAU*AROUND)%AROUND+AROUND)%AROUND,i=Math.floor(u),f=u-i,v=clamp((y-LOW)/(HIGH-LOW)*(ROWS-1),0,ROWS-1.001),j=Math.floor(v),q=(n,o)=>closeBy[o*AROUND+n%AROUND];
+      const l=mix(mix(q(i,j),q(i+1,j),f),mix(q(i,j+1),q(i+1,j+1),f),v-j);return k>=1?l:mix(roughly(a,y),l,k);
+    };
+    const roughly=(a,y)=>{
       const u=((a/TAU*ANGLES)%ANGLES+ANGLES)%ANGLES,i=Math.floor(u),f=u-i,v=clamp((y-.06)/.12,0,LEVELS-1.001),l=Math.floor(v),g=v-l,q=(n,o)=>far[(n%ANGLES)*LEVELS+o];
       return mix(mix(q(i,l),q(i+1,l),f),mix(q(i,l+1),q(i+1,l+1),f),g);
     };
-    // Without the cincture the alb hangs straight; the cincture gathers it, and too tight it pinches.
-    const tied=()=>smooth(m.round*4-3)*(m.snug<1?.45+.55*m.snug:m.snug);
-    const wideAt=(y,a)=>.052*(1-Math.min(1,tied()))*bell(y-WAIST,.13)-.03*Math.max(0,tied()-1)*bell(y-WAIST,.05)
-      +(tied()>.5&&m.long>0?.02*Math.min(1.4,m.long)*bell(y-1.085,.04)*(.8+.2*Math.sin(a*7)):0);
+    // Without the cincture the alb hangs straight. The cincture draws it in where it lies, with some cloth falling over
+    // it. Too tight, it cuts in: the cloth is squeezed into sharp folds and swells above and below.
+    const tied=()=>smooth(m.round*4-3)*(.35+.65*Math.min(1,m.snug)),squeeze=()=>clamp((m.snug-1)/.27,0,1)*smooth(m.round*4-3);
+    const wideAt=(y,a)=>{
+      const g=tied(),p=squeeze(),d=y-practiceDressLevel(m,WAIST,a);
+      return .045*(1-g)*bell(y-WAIST+.03,.15)-(.006*g+.036*p)*bell(d,.03+.012*p)+.012*g*bell(d-.055,.035)
+        +.019*p*(bell(d-.08,.034)+bell(d+.085,.04))
+        +(.0022*g+.0125*p)*Math.cos(13*a+1.3*Math.sin(2*a))*bell(d,.055+.04*p)*(1-.8*bell(d,.012))
+        +(g>.4&&m.long>0?.02*Math.min(1.4,m.long)*bell(d-.065,.04)*(.8+.2*Math.sin(a*7)):0);
+    };
     const robeAt=(a,y)=>cut(a,y)+wideAt(y,a);
-    const sx=p.figure._rig.sx,spare=[0,0,0];
+    const sx=p.figure._rig.sx,spare=[0,0,0];let sunk=0;
     function warp(px,py,pz,limb){
       let x1=px,y1=py,z1=pz;
       if(limb){
@@ -120,7 +165,7 @@ Object.assign(PracticeGames,(()=>{
           const long=(1-m.long)*.085+(Math.min(0,1-m.long))*.06,k=(1-py)/(1-HEM);
           y1=py-long*k+.05*Math.sin(a)*m.twist*k;q+=Math.max(0,long)*k*(.1+.25*Math.sin(a*9));y1=Math.max(.012,y1);
         }
-        x1=Math.sin(a)*q;z1=Math.cos(a)*q;
+        q-=sunk*smooth((py-LOW)/.06)*smooth((HIGH-py)/.06);x1=Math.sin(a)*q;z1=Math.cos(a)*q;
       }
       if(m.put<.9999){
         // From the stand (-1) over the head (0) down to the feet (1).
@@ -142,8 +187,29 @@ Object.assign(PracticeGames,(()=>{
       }
       spare[0]=x1;spare[1]=y1;spare[2]=z1;return spare;
     }
+    // Round the waist the cloth is woven finer, so that its folds can be seen. The figure's own cloth lies just under it.
+    const fine=S.own(new THREE.BufferGeometry()),fineAt=new Float32Array((AROUND+1)*ROWS*3);
+    {
+      const index=[];
+      for(let j=0;j<ROWS-1;j++)for(let i=0;i<AROUND;i++){const o=j*(AROUND+1)+i;index.push(o,o+1,o+AROUND+1,o+1,o+AROUND+2,o+AROUND+1);}
+      fine.setAttribute('position',new THREE.BufferAttribute(fineAt,3));fine.setIndex(index);
+    }
+    const fineMesh=new THREE.Mesh(fine,S.ownMat({color:'#f7f5ee',roughness:.85,side:THREE.DoubleSide},false));
+    fineMesh.frustumCulled=false;fineMesh.castShadow=fineMesh.receiveShadow=true;body.add(fineMesh);
+    function drawFine(){
+      let o=0;
+      for(let j=0;j<ROWS;j++){
+        const y=mix(LOW,HIGH,j/(ROWS-1)),edge=.0015;
+        for(let i=0;i<=AROUND;i++){const a=i%AROUND/AROUND*TAU,l=closeBy[j*AROUND+i%AROUND]+edge,q=warp(Math.sin(a)*l,y,Math.cos(a)*l,false);fineAt[o++]=q[0];fineAt[o++]=q[1];fineAt[o++]=q[2];}
+      }
+      fine.attributes.position.needsUpdate=true;fine.computeVertexNormals();
+      const n=fine.attributes.normal;
+      for(let j=0;j<ROWS;j++){const a=j*(AROUND+1),b=a+AROUND,x=n.getX(a)+n.getX(b),y=n.getY(a)+n.getY(b),z=n.getZ(a)+n.getZ(b),l=Math.hypot(x,y,z)||1;n.setXYZ(a,x/l,y/l,z/l);n.setXYZ(b,x/l,y/l,z/l);}
+      // Its edges slip just under the cloth above and below.
+      for(let i=0;i<=AROUND;i++)for(const j of [0,1,ROWS-2,ROWS-1]){const o=j*(AROUND+1)+i,d=j%(ROWS-1)?.0015:.004;fineAt[o*3]-=n.getX(o)*d;fineAt[o*3+2]-=n.getZ(o)*d;}
+    }
     // The middle seam of the alb with a small cross on the chest: they show whether it sits straight.
-    const seamRows=26,seam=S.own(new THREE.BufferGeometry()),seamAt=new Float32Array(seamRows*2*3),seamIndex=[];
+    const seamRows=70,seam=S.own(new THREE.BufferGeometry()),seamAt=new Float32Array(seamRows*2*3),seamIndex=[];
     for(let i=0;i<seamRows-1;i++){const a=i*2;seamIndex.push(a,a+2,a+1,a+1,a+2,a+3);}
     seam.setAttribute('position',new THREE.BufferAttribute(seamAt,3));seam.setIndex(seamIndex);
     const seamMesh=new THREE.Mesh(seam,S.ownMat({color:'#b9a67e',side:THREE.DoubleSide}));seamMesh.frustumCulled=false;body.add(seamMesh);
@@ -174,7 +240,7 @@ Object.assign(PracticeGames,(()=>{
       }
     }
     function drawCloth(){
-      const on=m.put>=.9999;
+      const on=m.put>=.9999;sunk=on?.02:0;
       for(const c of cloth){
         for(const i of c.main){const q=warp(c.from[i*3],c.from[i*3+1],c.from[i*3+2],c.limb);c.a.array[i*3]=q[0];c.a.array[i*3+1]=q[1];c.a.array[i*3+2]=q[2];}
         // Until the alb is on, neck, hands and shoes are those of the figure underneath: these fold away into the cloth.
@@ -188,31 +254,32 @@ Object.assign(PracticeGames,(()=>{
       }
       p.figure.head.visible=on;
       if(lay){lay.figure.head.visible=!on;lay.figure.body.visible=!on;lay.figure.limbs.visible=!on||m.sleeve<.999;}
+      sunk=0;fineMesh.visible=on;if(on)drawFine();
       drawSeam();
       const t=smooth(m.neck);shirt.visible=on&&t<.995;shirt.position.y=-.075*t;shirt.scale.set(1-.3*t,1,1-.3*t);
     }
 
     // ---- the cincture ----
     const cordCloth=S.picture(32,512,(g,w,h)=>{
-      g.fillStyle='#fbf7ea';g.fillRect(0,0,w,h);g.strokeStyle='#b7a67f';g.lineWidth=2.4;
+      g.fillStyle='#ffffff';g.fillRect(0,0,w,h);g.strokeStyle='#858585';g.lineWidth=2.2;
       for(let y=-w;y<h+w;y+=8){g.beginPath();g.moveTo(0,y);g.lineTo(w,y+w*.6);g.stroke();}
     });
-    cordCloth.wrapS=cordCloth.wrapT=THREE.RepeatWrapping;
-    const cordMat=S.ownMat({map:cordCloth,roughness:.9},false),POINTS=150,cord=tubes(S,body,2,POINTS,7,cordMat);
+    cordCloth.wrapS=cordCloth.wrapT=THREE.RepeatWrapping;cordCloth.repeat.set(1,2.2);
+    const cordMat=S.ownMat({map:cordCloth,color:dye,roughness:.9},false),POINTS=PRACTICE_DRESS_POINTS,cord=tubes(S,body,2,POINTS,7,cordMat);
     const tassels=[0,1].map(()=>{
-      const g=S.group(body),c=S.mat('#fbf7ea','cloth');
+      const g=S.group(body),c=S.mat(dye,'cloth');
       S.ball(g,.0145,c,0,0,0);S.tube(g,.009,.02,.07,c,0,-.042,0);S.tube(g,.0115,.0115,.008,S.mat('#d9c48a','matt'),0,-.014,0);return g;
     });
     const down=S.V(0,-1,0),way=S.V();
     let round=0;for(let i=0;i<48;i++)round+=cut(i/48*TAU,WAIST)*TAU/48;
-    const shape={y:WAIST,half:round+.8,hold:[-.3,1.69,.33],waist:a=>robeAt(a,WAIST),robe:(a,y)=>robeAt(a,Math.max(.06,y))};
+    const shape={y:WAIST,half:round+.95,hold:[-.3,1.69,.33],robe:(a,y)=>robeAt(a,Math.max(.06,y))};
     const holdAt=()=>{const k=smooth(m.cord);return faults.includes('alb')||m.cord<1&&me.stand?[mix(STAND[0],-.3,k),mix(1.72,1.69,k)+.1*Math.sin(Math.PI*k),mix(STAND[2]+.12,.33,k)]:[-.3,1.69,.33];};
     me.stand=faults.includes('alb');
     function drawCord(){
       shape.hold=holdAt();
       practiceDressCord(m,shape).forEach((line,i)=>{
-        cord.set(i,line,()=>.0066);
-        const e=line[POINTS-1],b=line[POINTS-5];way.set(e[0]-b[0],e[1]-b[1],e[2]-b[2]);if(way.lengthSq()<1e-10)way.copy(down);
+        cord.set(i,line,()=>PRACTICE_DRESS_ROPE);
+        const e=line[POINTS-1],b=line[POINTS-13];way.set(e[0]-b[0],e[1]-b[1],e[2]-b[2]);if(way.lengthSq()<1e-10)way.copy(down);
         way.normalize();if(e[1]>.09&&m.thread>=.999)way.lerp(down,.7).normalize();
         tassels[i].position.set(...e);tassels[i].quaternion.setFromUnitVectors(down,way);
       });
@@ -294,6 +361,8 @@ Object.assign(PracticeGames,(()=>{
     if(faults.includes('sleeve'))me.hands[data.arm]='sleeve';
     return me;
   }
+  // Clear colours against white cloth.
+  const PRACTICE_DRESS_DYES=['#b3262d','#6a3d8f','#1f7a4a'];
   // The stand beside the last server, where the alb hangs before it is put on.
   const STAND=[.62,.2,-.1];
 
@@ -310,6 +379,7 @@ Object.assign(PracticeGames,(()=>{
     thread:{key:'thread',from:0,to:1,dir:[-1,1],what:['cord'],slow:true},
     middle:{key:'off',dir:[0,1],what:['cord'],span:1},
     twist:{key:'twist',dir:[1,0],what:['cloth','cord'],span:2.6,task:'Turn the alb until it sits straight.',detail:'The middle seam goes straight down from under the chin.'},
+    height:{key:'height',dir:[0,-1],what:['cloth','cord'],span:.8},
     snug:{key:'snug',dir:[0,1],what:['cloth','cord'],span:1.5},
     side:{key:'side',dir:[1,0],what:['cord'],span:2.6},
     long:{key:'long',dir:[0,-1],what:['cloth','cord'],span:2.4,task:'Pull some cloth up over the cincture.',detail:'The hem comes up with it, until it is just above the shoes.'}
@@ -318,8 +388,8 @@ Object.assign(PracticeGames,(()=>{
 
   const dress={
     hints:true,
-    how:['Tap a server to look closely.','Drag what is not right with your finger: the alb, the cincture, the hair.','Look at the whole group, until everyone is ready.'],
-    note:'The cincture (girdle) is tied with a girth hitch, as servers commonly do. Try it afterwards with a real one. Some parishes tie it at the right side, use another knot, or wear cassock and surplice.',
+    how:['Tap a server to look closely. Two quick taps look closer at that place, and two more go back.','Drag what is not right with your finger: the alb, the cincture, the hair.','Look at the whole group, until everyone is ready.'],
+    note:'The cincture (girdle) is tied with a girth hitch, as servers commonly do. It may be white or coloured. Try it afterwards with a real one. Some parishes tie it at the right side, use another knot, or wear cassock and surplice.',
     start(c){
       const S=c.S,V=S.V,list=practiceDressRound(c.seed,c.rules),marks=[],hints=()=>c.hints!==false;
       const GAP=.66,X=i=>(i-(list.length-1)/2)*GAP-.2;
@@ -336,7 +406,9 @@ Object.assign(PracticeGames,(()=>{
       });
       S.box(S.scene,.95,.8,.5,wood,1.55,.4,-1.6);S.box(S.scene,1.02,.05,.56,dark,1.55,.82,-1.6);
       const cross=P.altarCross(S);cross.position.set(1.55,.845,-1.6);cross.scale.setScalar(1.25);S.scene.add(cross);
-      const servers=list.map((d,i)=>makeServer(S,d,X(i),c.seed));
+      // A coloured cincture stands out from the white alb. Everyone in the group wears the same.
+      const dye=PRACTICE_DRESS_DYES[Math.floor(seededRandom(c.seed+'|dye')()*PRACTICE_DRESS_DYES.length)];
+      const servers=list.map((d,i)=>makeServer(S,d,X(i),c.seed,dye));
       const last=servers.find(s=>s.stand);
       {
         // A clothes stand for the alb that is not on yet.
@@ -344,9 +416,23 @@ Object.assign(PracticeGames,(()=>{
         S.tube(g,.14,.17,.03,dark,0,.015,0);S.tube(g,.014,.014,1.5,wood,0,.75,-.03);S.tube(g,.01,.01,.24,wood,0,1.46,0,0,0,Math.PI/2);S.ball(g,.025,wood,0,1.52,-.02);
       }
       S.orbit.maxYaw=.7;S.orbit.maxPitch=.16;
+      // While one server is dressed, a plain cloth of light hangs behind, so that what is worked on stands out: light
+      // behind the hair and the cord in the hand, darker behind the white alb.
+      const veilMat=S.ownMat({map:S.picture(64,256,(g,w,h)=>{
+        const paint=(x1,y1,x2,y2,stops)=>{const f=g.createLinearGradient(x1,y1,x2,y2);for(const [k,o] of stops)f.addColorStop(k,'rgba(255,255,255,'+o+')');return f;};
+        g.fillStyle=paint(0,0,0,h,[[0,0],[.12,1],[.93,1],[1,0]]);g.fillRect(0,0,w,h);
+        g.globalCompositeOperation='destination-in';g.fillStyle=paint(0,0,w,0,[[0,0],[.2,1],[.8,1],[1,0]]);g.fillRect(0,0,w,h);
+      }),transparent:true,opacity:0,depthWrite:false}),veil=S.part(S.scene,new THREE.PlaneGeometry(3.4,2.7),veilMat,0,1.35,-.5);
+      veil.castShadow=veil.receiveShadow=false;veil.visible=false;
+      const LIGHT=S.tint('#e4e6e2'),DARK=S.tint('#566472'),MIDDLE=S.tint('#8a97a2');
+      function hang(dt){
+        const id=step?.id||steps[at],bright=stage==='look'?MIDDLE:['gather','band','middle','fold'].includes(id)?LIGHT:DARK,k=1-Math.exp(-dt*4);
+        const goal=me?.9:0;if(me&&veilMat.opacity<.02){veil.position.x=me.x;veilMat.color.copy(bright);}
+        veilMat.color.lerp(bright,k);veilMat.opacity+=(goal-veilMat.opacity)*k;veil.visible=veilMat.opacity>.01;
+      }
 
       // ---------- where we are ----------
-      let me=null,stage='group',steps=[],at=0,step=null,busy=false,press=null,goal=0,auto=false,tries=0,clock=0,quiet=0,tellTag=null,finished=false,early=false;
+      let me=null,stage='group',steps=[],at=0,step=null,busy=false,press=null,goal=0,auto=false,tries=0,clock=0,quiet=0,tellTag=null,finished=false,early=false,told=false;
       const total=servers.length,tags=servers.map(s=>{
         const spot=S.spot(V(s.x,2.06*s.scale,0),s.name,()=>open(s),{kind:'place'});return spot;
       });
@@ -392,7 +478,7 @@ Object.assign(PracticeGames,(()=>{
       function inspect(){
         stage='look';step=null;busy=false;press=null;dropTag();me.turn=0;lookAt();
         const n=me.faults.length;
-        c.task(me.name,!n&&me.fixed?'Look once more from top to bottom.':hints()?n?(n===1?'One thing':['','','Two','Three','Four'][n]+' things')+' to put right.':'Look from top to bottom.':'What needs to be put right?');
+        c.task(me.name,(!n&&me.fixed?'Look once more from top to bottom.':hints()?n?(n===1?'One thing':['','','Two','Three','Four'][n]+' things')+' to put right.':'Look from top to bottom.':'What needs to be put right?')+(told?'':' Tap twice to zoom in.'));told=true;
         const here=new Set(hints()?me.faults.filter(f=>practiceDressAt(me.faults,PRACTICE_DRESS_FAULTS[f].place).fault===f).map(f=>PRACTICE_DRESS_FAULTS[f].place):[]);
         c.dock([...PRACTICE_DRESS_PLACES.map(([id,name])=>({text:name,kind:here.has(id)?'chosen':'',act:()=>touch(id)})),
           {text:me.name+' is ready',kind:'wide'+(hints()&&n?'':' primary'),act:done}],{columns:3});
@@ -420,16 +506,17 @@ Object.assign(PracticeGames,(()=>{
 
       // ---------- step by step ----------
       function view(ms=950){
-        const k=me.scale,x=me.x,s=steps[at],v=(y,w,h,dx=0,dir=[0,.12,1])=>S.view({at:[x+dx*k,y*k,0],dir,w:w*k,h:h*k,d:.2},ms);
+        const k=me.scale,x=me.x,s=steps[at],up=me.m.height,v=(y,w,h,dx=0,dir=[0,.12,1])=>S.view({at:[x+dx*k,y*k,0],dir,w:w*k,h:h*k,d:.2},ms);
         if(s==='alb')return v(1.12,1.15,2.35,.15,[0,.05,1]);
         if(s==='neck')return v(1.52,.5,.62);
         if(s==='sleeve')return v(1.12,.75,.95,me.data.arm*.12);
         if(s==='gather'||s==='band')return v(1.62,.55,.8);
         if(s==='middle')return v(.84,.75,1.8,-.14,[-.12,.05,1]);
         if(s==='fold')return v(1.7,.3,.42,-.29,[.1,.12,1]);
-        if(s==='round')return v(.92,.75,1.15,0,[.15,.28,1]);
-        if(s==='thread')return v(.94,.42,.68,.05,[.18,.3,1]);
-        if(s==='snug')return v(.93,.5,.75,0,[.12,.2,1]);
+        if(s==='round')return v(1.0+up*.5,.75,1.15,0,[.15,.28,1]);
+        if(s==='thread')return v(1.05+up,.34,.5,.05,[.12,.75,1]);
+        if(s==='height')return v(1.02,.7,1,0,[.1,.12,1]);
+        if(s==='snug')return v(.99,.5,.66,0,[.12,.2,1]);
         if(s==='side')return v(.9,.6,.95,.04,[.25,.16,1]);
         if(s==='long')return v(.62,.8,1.35,0,[.1,.12,1]);
         return v(.97,.8,2.02);
@@ -444,6 +531,7 @@ Object.assign(PracticeGames,(()=>{
         const lead=(key,from,to,ms,what,after=go)=>S.tween(ms,k=>{me.m[key]=mix(from,to,smooth(k));me.touch(...what);},after);
         if(id==='alb')lead('put',-1,0,1500,['cloth','cord']);
         else if(id==='middle'&&me.m.cord<1)lead('cord',0,1,1100,['cord']);
+        else if(id==='snug'&&tie)lead('drop',0,1,1000,['cloth','cord'],()=>{if(hints())c.say('Loose, it slides down.','hint');go();});
         else if(id==='round')lead('at',0,1,1100,['cord']);
         else go();
       }
@@ -470,7 +558,7 @@ Object.assign(PracticeGames,(()=>{
       const rustle=()=>{if(typeof GameAudio!=='undefined')try{GameAudio.cloth();}catch{}};
       function dropTag(){if(tellTag)tellTag.remove();tellTag=null;}
       // While hints are on, a small word beside the thing says how it is.
-      const TAG={middle:()=>[-.3,.95,.36],twist:()=>[.27,1.56,.1],snug:()=>[-.12,1.13,.2],side:()=>[-.05,1.16,.22],long:()=>[0,.32,.36]};
+      const TAG={middle:()=>[-.3,.95,.36],twist:()=>[.27,1.56,.1],height:()=>[-.13,1.24,.2],snug:()=>[-.12,1.21,.2],side:()=>[-.05,1.21,.22],long:()=>[0,.32,.36]};
       function show(){
         if(!tellTag||!step)return;
         const j=practiceDressJudge(step.id,me.m[step.key]);
@@ -501,7 +589,7 @@ Object.assign(PracticeGames,(()=>{
       const finger=S.group(),tip=S.ownMat({color:'#ffffff',transparent:true,opacity:0,depthTest:false}),rim=S.ownMat({color:'#1e569c',transparent:true,opacity:0,depthTest:false});
       const disc=S.part(finger,new THREE.CircleGeometry(.03,26),tip),edge=S.part(finger,new THREE.RingGeometry(.03,.041,30),rim);disc.renderOrder=20;edge.renderOrder=21;
       const WAY={alb:[[.12,2],[.12,1.2]],neck:[[.03,1.58],[.03,1.44]],sleeve:[0,0],gather:[[.1,1.38],[.02,1.72]],band:[[.06,1.4],[.06,1.75]],middle:0,twist:0,
-        fold:[[-.26,1.88],[-.26,1.66]],round:[[.18,.98],[-.24,.98]],thread:[[.17,1.02],[.03,.9]],snug:[[.05,.92],[.05,.74]],side:0,long:[[.06,.98],[.06,1.14]]};
+        fold:[[-.26,1.88],[-.26,1.66]],round:[[.18,1.0],[-.24,1.0]],thread:[[.15,1.1],[.03,.92]],height:0,snug:[[.05,.95],[.05,.8]],side:0,long:[[.06,1.02],[.06,1.18]]};
       const spare=V(),cordAt=()=>me.m.cord<.5?[STAND[0],1.72,STAND[2]+.12]:[-.3,1.69,.33];
       function guide(dt){
         ringMat.opacity=.55+.4*Math.sin(clock*4);
@@ -523,12 +611,13 @@ Object.assign(PracticeGames,(()=>{
           const d=-j.at*.14;
           if(step.id==='middle'){const t=j.at<0?1:0;w=[[t?-.25:-.35,.7],[t?-.25:-.35,.7-.16]];}
           else if(step.id==='twist')w=[[-d,1.25],[d,1.25]];
-          else w=[[.05-d,.95],[.05+d,.95]];
+          else if(step.id==='height')w=[[.1,1.0-d*.7],[.1,1.0+d*.7]];
+          else w=[[.05-d,.98],[.05+d,.98]];
         }
         if(step.id==='snug'&&me.m.snug>1.04||step.id==='long'&&me.m.long>1.16)w=[w[1],w[0]];
         // On the back the picture is the other way round.
         const px=mix(w[0][0],w[1][0],e),py=mix(w[0][1],w[1][1],e);
-        finger.position.set(me.x+px*me.scale,py*me.scale,.4);finger.quaternion.copy(S.cam.quaternion);finger.scale.setScalar(S.cam.position.distanceTo(finger.position)*.36);
+        finger.position.set(me.x+px*me.scale,py*me.scale,.4);finger.quaternion.copy(S.cam.quaternion);finger.scale.setScalar(S.cam.position.distanceTo(finger.position)*.36/S.zoom);
       }
 
       // ---------- the finger of the player ----------
@@ -541,6 +630,13 @@ Object.assign(PracticeGames,(()=>{
         }
         return near<Math.min(S.size.h*.16,120)?best:null;
       }
+      // Two quick taps look closer at that place, and two more go back. A single tap waits a moment to see which it is.
+      let tapped=null;
+      function tapAt(x,y,once){
+        const now=performance.now(),two=tapped&&now-tapped.at<330&&Math.hypot(x-tapped.x,y-tapped.y)<34;
+        if(two){const opened=tapped.open;tapped=null;if(opened)return;S.zoomAt(x,y,stage==='look'?2.8:2);c.cue('tick');return;}
+        const mine=tapped={at:now,x,y};c.later(340,()=>{if(tapped===mine){tapped=null;once?.();}});
+      }
       const need=()=>{const w=S.size.w-S.free.l-S.free.r,h=S.size.h-S.free.t-S.free.b;return clamp(Math.min(w,h)*.5,110,300);};
       group(1);
       return {
@@ -552,8 +648,8 @@ Object.assign(PracticeGames,(()=>{
             press={x,y,pick:near<S.size.w*.16?best:null};return true;
           }
           if(stage==='look'){press={x,y,place:placeAt(x,y)};return true;}
-          if(stage==='ask'){c.say('Choose what comes next.','hint');return true;}
-          if(stage!=='step'||busy||!step||auto)return true;
+          if(stage==='ask'||stage==='step'&&(busy||!step||auto)){press={x,y,still:true};return true;}
+          if(stage!=='step')return true;
           press={x,y,from:goal,moved:false,sign:1};
           if(step.id==='middle'){
             // The tail under the finger is the one that is pulled.
@@ -564,6 +660,12 @@ Object.assign(PracticeGames,(()=>{
         move(x,y){
           if(!press)return;
           const dx=x-press.x,dy=y-press.y,far=Math.hypot(dx,dy);
+          if(press.still){if(far>10)press.far=true;return;}
+          if(stage==='look'&&S.zoom>1.05&&!press.starts){
+            // Seen from close by, a drag moves the picture, unless it begins on something to be put right.
+            if(far>10&&press.place&&practiceDressAt(me.faults,press.place).fault)press.starts=true;
+            else{if(far>10)press.far=true;if(press.far){S.zoomPan(x-(press.lx??press.x),y-(press.ly??press.y));}press.lx=x;press.ly=y;return;}
+          }
           if(stage==='look'){
             // A drag that begins on something to be put right leads straight to it.
             if(far>10&&press.place){const place=press.place;press=null;touch(place);}
@@ -578,13 +680,14 @@ Object.assign(PracticeGames,(()=>{
             const pull=step.id==='gather'?Math.max(along,Math.abs(dx)):along;
             goal=clamp(press.from+pull/need(),0,1);
             if(pull<-50&&!press.told){press.told=true;c.say('The other way.','hint');}
-          }else goal=clamp(press.from+press.sign*along/need()*step.span*.42,...PRACTICE_DRESS_MEASURE[step.id].range);
+          }else goal=clamp(press.from+press.sign*along/need()/S.zoom*step.span*.42,...PRACTICE_DRESS_MEASURE[step.id].range);
         },
         up(){
           const p=press;press=null;if(!p)return;
-          if(stage==='group'){if(p.pick)open(p.pick);return;}
-          if(stage==='look'){if(p.place)touch(p.place);return;}
-          if(!step||busy||!p.moved)return;
+          if(stage==='group'){if(p.pick){tapped={at:performance.now(),x:p.x,y:p.y,open:true};open(p.pick);}return;}
+          if(stage==='look'){if(!p.far)tapAt(p.x,p.y,p.place&&(()=>touch(p.place)));return;}
+          if(p.still||!p.moved){if(!p.far)tapAt(p.x,p.y,stage==='ask'&&(()=>c.say('Choose what comes next.','hint')));return;}
+          if(!step||busy)return;
           if(step.to){if(goal>.42)auto=true;else goal=0;}else judge();
         },
         cancel(){const p=press;press=null;if(p&&step?.to&&stage==='step')goal=0;},
@@ -612,7 +715,7 @@ Object.assign(PracticeGames,(()=>{
             show();
           }
           for(const s of servers)s.update(dt);
-          guide(dt);
+          hang(dt);guide(dt);
         }
       };
     }
