@@ -177,7 +177,7 @@ computer copies the link.
   what is not: pull the alb on and turn it straight, tuck in a collar, pull down a sleeve,
   tie back long hair, tie the cincture step by step at the right height, neither loose nor too tight, and lift a hem that is too long. The group
   is ready when everyone is. Without hints, you find the faults and say how the cincture goes on.
-  Tap twice to look closer.
+  Tap twice to look closer, and swipe to go to the next server.
 - **Open the church** (MG26): open the gate with the remote, then find the right key on a full
   bunch for the sacristy and for the big church doors, where bolts and heavy bars must go too.
   Swipe to turn the bunch, drag the key to the keyhole and turn it with your finger. The lock

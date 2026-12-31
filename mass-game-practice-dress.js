@@ -387,8 +387,8 @@ Object.assign(PracticeGames,(()=>{
   for(const s of PRACTICE_DRESS_TIE)Object.assign(STEPS[s.id],{task:s.task,detail:s.detail,move:s.move});
 
   const dress={
-    hints:true,
-    how:['Tap a server to look closely. Two quick taps look closer at that place, and two more go back.','Drag what is not right with your finger: the alb, the cincture, the hair.','Look at the whole group, until everyone is ready.'],
+    hints:true,slim:true,
+    how:['Tap a server to look closely. Two quick taps look closer at that place, and two more go back.','Swipe left or right to go to the next server.','Drag what is not right with your finger: the alb, the cincture, the hair.','Look at the whole group, until everyone is ready.'],
     note:'The cincture (girdle) is tied with a girth hitch, as servers commonly do. It may be white or coloured. Try it afterwards with a real one. Some parishes tie it at the right side, use another knot, or wear cassock and surplice.',
     start(c){
       const S=c.S,V=S.V,list=practiceDressRound(c.seed,c.rules),marks=[],hints=()=>c.hints!==false;
@@ -428,7 +428,7 @@ Object.assign(PracticeGames,(()=>{
       function hang(dt){
         const id=step?.id||steps[at],bright=stage==='look'?MIDDLE:['gather','band','middle','fold'].includes(id)?LIGHT:DARK,k=1-Math.exp(-dt*4);
         const goal=me?.9:0;if(me&&veilMat.opacity<.02){veil.position.x=me.x;veilMat.color.copy(bright);}
-        veilMat.color.lerp(bright,k);veilMat.opacity+=(goal-veilMat.opacity)*k;veil.visible=veilMat.opacity>.01;
+        if(me)veil.position.x+=(me.x-veil.position.x)*k;veilMat.color.lerp(bright,k);veilMat.opacity+=(goal-veilMat.opacity)*k;veil.visible=veilMat.opacity>.01;
       }
 
       // ---------- where we are ----------
@@ -470,18 +470,25 @@ Object.assign(PracticeGames,(()=>{
       // ---------- one server ----------
       function open(s){
         if(stage!=='group'||finished)return;
-        me=s;stage='look';s.wrong=0;c.say('');for(const t of tags)t.mark('off');inspect();
+        c.say('');for(const t of tags)t.mark('off');turnTo(s);
+        if(!told){told=true;c.say('Tap twice to zoom in. Swipe to go to the next server.','hint');}
       }
-      function lookAt(ms=900){
-        const k=me.scale;S.view({at:[me.x+(me.faults.includes('alb')?.2:0),.97*k,0],dir:[0,.06,1],w:(me.faults.includes('alb')?1.15:.8)*k,h:2.02*k,d:.3},ms);
+      function turnTo(s){me=s;s.wrong=s.wrong||0;inspect();}
+      // A swipe brings the next server in that direction; at the end of the row the picture springs back.
+      function swipe(by){
+        const next=servers[servers.indexOf(me)+by];if(!next){lookAt(350);return;}
+        c.say('');c.cue('tick');turnTo(next);lookAt(520);
+      }
+      function lookAt(ms=900,aside=0){
+        const k=me.scale;S.view({at:[me.x+aside+(me.faults.includes('alb')?.2:0),.97*k,0],dir:[0,.06,1],w:(me.faults.includes('alb')?1.15:.8)*k,h:2.02*k,d:.3},ms);
       }
       function inspect(){
         stage='look';step=null;busy=false;press=null;dropTag();me.turn=0;lookAt();
         const n=me.faults.length;
-        c.task(me.name,(!n&&me.fixed?'Look once more from top to bottom.':hints()?n?(n===1?'One thing':['','','Two','Three','Four'][n]+' things')+' to put right.':'Look from top to bottom.':'What needs to be put right?')+(told?'':' Tap twice to zoom in.'));told=true;
+        c.task(me.name,!n&&me.fixed?'Look once more from top to bottom.':hints()?n?(n===1?'One thing':['','','Two','Three','Four'][n]+' things')+' to put right.':'Look from top to bottom.':'What needs to be put right?',{line:true});
         const here=new Set(hints()?me.faults.filter(f=>practiceDressAt(me.faults,PRACTICE_DRESS_FAULTS[f].place).fault===f).map(f=>PRACTICE_DRESS_FAULTS[f].place):[]);
         c.dock([...PRACTICE_DRESS_PLACES.map(([id,name])=>({text:name,kind:here.has(id)?'chosen':'',act:()=>touch(id)})),
-          {text:me.name+' is ready',kind:'wide'+(hints()&&n?'':' primary'),act:done}],{columns:3});
+          {text:me.name+' is ready',kind:'wide'+(hints()&&n?'':' primary'),act:done}],{columns:'row'});
       }
       // Returns true when there is something to do there.
       function touch(place){
@@ -667,7 +674,13 @@ Object.assign(PracticeGames,(()=>{
             else{if(far>10)press.far=true;if(press.far){S.zoomPan(x-(press.lx??press.x),y-(press.ly??press.y));}press.lx=x;press.ly=y;return;}
           }
           if(stage==='look'){
-            // A drag that begins on something to be put right leads straight to it.
+            // Sideways it goes to the next server, and the picture follows the finger. Up or down on something to be put
+            // right leads straight to that.
+            if(!press.starts&&(press.swipe||far>10&&Math.abs(dx)>Math.abs(dy)*1.2)){
+              if(!press.swipe)press.swipe=onScreen([1,1,0])[0]-onScreen([0,1,0])[0];
+              press.dx=dx;const i=servers.indexOf(me),end=dx<0?i===servers.length-1:!i;
+              lookAt(1,-dx/press.swipe*me.scale*(end?.25:1));return;
+            }
             if(far>10&&press.place){const place=press.place;press=null;touch(place);}
             return;
           }
@@ -685,15 +698,17 @@ Object.assign(PracticeGames,(()=>{
         up(){
           const p=press;press=null;if(!p)return;
           if(stage==='group'){if(p.pick){tapped={at:performance.now(),x:p.x,y:p.y,open:true};open(p.pick);}return;}
+          if(stage==='look'&&p.swipe){if(Math.abs(p.dx)>45)swipe(p.dx<0?1:-1);else lookAt(300);return;}
           if(stage==='look'){if(!p.far)tapAt(p.x,p.y,p.place&&(()=>touch(p.place)));return;}
           if(p.still||!p.moved){if(!p.far)tapAt(p.x,p.y,stage==='ask'&&(()=>c.say('Choose what comes next.','hint')));return;}
           if(!step||busy)return;
           if(step.to){if(goal>.42)auto=true;else goal=0;}else judge();
         },
-        cancel(){const p=press;press=null;if(p&&step?.to&&stage==='step')goal=0;},
+        cancel(){const p=press;press=null;if(p?.swipe&&stage==='look')lookAt(300);if(p&&step?.to&&stage==='step')goal=0;},
         leave(){this.cancel();},
         key(k){
           const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[k];
+          if(d&&d[0]&&stage==='look'&&!press){swipe(d[0]);return true;}
           if(!d||stage!=='step'||busy||!step||step.to)return false;
           const by=d[0]*step.dir[0]+d[1]*step.dir[1];if(!by)return false;
           const m=PRACTICE_DRESS_MEASURE[step.id];goal=clamp(goal+by*(m.right[1]-m.right[0])*.4,...m.range);return true;

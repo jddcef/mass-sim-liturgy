@@ -3609,7 +3609,7 @@ function practiceTriviaResult(round,answers,players=1){
 // What can be out of order, where it is seen, and the steps that put it right.
 const PRACTICE_DRESS_FAULTS={
   alb:{place:'alb',name:'The alb is not on yet',steps:['alb'],why:'The alb goes on over everyday clothes.',ref:'GIRM 119, 336'},
-  neck:{place:'neck',name:'Everyday clothes show at the neck',steps:['neck'],why:'Everyday clothes should not show at the neck of the alb. Where they do, an amice is worn.',ref:'GIRM 336'},
+  neck:{place:'neck',name:'The everyday collar shows',steps:['neck'],why:'Everyday clothes should not show at the neck of the alb. Where they do, an amice is worn.',ref:'GIRM 336'},
   twist:{place:'alb',name:'The alb sits crooked',steps:['twist'],why:'The alb hangs evenly all round.'},
   sleeve:{place:'sleeves',name:'One sleeve is pushed up',steps:['sleeve'],why:'Both sleeves reach the wrists.'},
   tie:{place:'cincture',name:'The cincture is not tied',steps:['middle','fold','round','thread','height','snug','side'],why:'The alb is tied at the waist with a cincture, unless it is made to fit without one.',ref:'GIRM 119, 336'},
@@ -3619,7 +3619,7 @@ const PRACTICE_DRESS_FAULTS={
   long:{place:'hem',name:'The alb is too long',steps:['long'],why:'The hem ends just above the shoes, so that nobody trips on the steps.'},
   hair:{place:'hair',name:'Long hair hangs loose',steps:['gather','band'],why:'Long hair is tied back. It stays clear of the candles and out of the eyes.'}
 };
-const PRACTICE_DRESS_PLACES=[['hair','Hair','neat'],['neck','Neck','neat'],['alb','Alb','straight'],['sleeves','Sleeves','even'],['cincture','Cincture','well tied'],['hem','Hem','just right']];
+const PRACTICE_DRESS_PLACES=[['hair','Hair','neat'],['neck','Collar','neat'],['alb','Alb','straight'],['sleeves','Sleeves','even'],['cincture','Cincture','well tied'],['hem','Hem','just right']];
 // The cincture is doubled and tied with a girth hitch, as servers commonly do.
 const PRACTICE_DRESS_TIE=[
   {id:'middle',move:'Make the tassels level',task:'Make the two tassels level.',detail:'The cord hangs over the hand. Pull one end: when both hang level, the hand holds the middle.'},

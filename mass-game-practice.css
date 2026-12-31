@@ -260,6 +260,23 @@
 .practiceReview li { padding:7px 10px; border-left:4px solid #c58a12; border-radius:6px; background:#f7efdd; font-size:.86rem; line-height:1.35; }
 .practiceWarning { color:#9a2c18; font-weight:700; margin-top:8px !important; font-size:.88rem; }
 
+/* A game that needs the height for its scene (`slim`): a smaller instruction and lower buttons. */
+#practiceDock.slim { gap:6px; }
+#practiceDock.slim #practiceTask { padding:4px 12px 5px; border-width:1px; border-radius:12px; }
+#practiceDock.slim #practiceInstruction { font-size:1rem; line-height:1.2; }
+#practiceDock.slim #practiceDetail { margin-top:1px; font-size:.82rem; line-height:1.25; }
+#practiceDock.slim #practiceFeedback { padding:6px 12px; font-size:.88rem; line-height:1.3; }
+#practiceDock.slim #practiceTask.line :is(#practiceInstruction,#practiceDetail:not([hidden])) { display:inline; }
+#practiceDock.slim #practiceTask.line #practiceDetail { margin-left:7px; }
+#practiceDock.slim #practiceChoices { gap:6px; }
+#practiceRoom #practiceDock.slim #practiceChoices button { min-height:44px; padding:4px 8px; border-radius:12px; }
+/* Short words side by side, each as wide as it needs. */
+@media (orientation:portrait), (min-height:521px) {
+  #practiceDock.slim #practiceChoices[data-columns=row] { display:flex; flex-wrap:wrap; gap:6px 4px; }
+  #practiceRoom #practiceDock.slim #practiceChoices[data-columns=row] button { flex:1 0 auto; padding:4px 5px; font-size:.82rem; }
+  #practiceRoom #practiceDock.slim #practiceChoices[data-columns=row] button.wide { flex-basis:100%; font-size:.95rem; }
+}
+
 /* Room for the level beside the other round buttons. */
 @media (max-width:420px) {
   #practiceBar { gap:4px; }
