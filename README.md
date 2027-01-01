@@ -196,6 +196,10 @@ computer copies the link.
   lesson, such as the seven sacraments, the Ten Commandments or the Hail Mary. Tap them in the
   same order; in every round more of them stand up, and quicker. With hints on you see the words that come
   next. Six levels, from four children to ten; in the last one they stand up in any order.
+- **Handle the thurible** (MG30): the parts of the thurible and where each hand goes. Take it off
+  its stand, slide the ring up, raise the lid with the middle chain, hold it at the right height
+  while the Priest puts in the incense, close it, take the chains near the lid and swing. The bowl
+  and the lid are hot, and a hand that touches them draws back. Four levels, the last from memory.
 
 **Side quests:** one of these games may also be offered in the main game, just before Mass and just
 after it, to suit your role. The altar server can also watch for the Priest's signs during the

@@ -489,3 +489,15 @@ Round 124 (Catechism class, MG29), read on 27 December 2026: the Catechism of th
 traditional catechetical formula), and the
 [Compendium](https://www.vatican.va/archive/compendium_ccc/documents/archive_2005_compendium-ccc_en.html) for the
 prayers, the Mysteries of the Rosary and the cardinal virtues.
+
+Round 127 (Handle the thurible, MG30), read on 1 January 2027: General Instruction of the Roman Missal
+[277](https://www.magisterium.com/docs/db52efa7-5906-412d-b27c-ca92e0ce6c86/ref/277) (the Priest blesses the incense
+with the Sign of the Cross, without saying anything; three swings); footnote 75 of the Ceremonial of Bishops (left hand at
+the top of the chains and near the breast, right hand near the censer, head and body still) and P. J. Elliott,
+Ceremonies of the Modern Roman Rite 216-220, both as quoted by
+[EWTN](https://www.ewtn.com/catholicism/library/incensing-the-host-altars-etc-4325), not read in the books themselves;
+the [Catholic Encyclopedia](https://www.magisterium.com/docs/f2c979a8-871d-4f46-a059-320d3b837a76/ref/Censer) (parts of
+the censer: three chains from the bowl to the disc, and a fourth through the disc that raises the lid). That the left hand
+stays on the disc while the right opens the lid about 15 cm, and that the forearm of the Priest should be level, follow
+the notes of [one parish](https://latinmassomaha.org/wp-content/uploads/2023/06/Sung-Mass-Thurifer.pdf) for the older form
+of the Mass; the sliding ring, and when it goes up and down, is common custom. None of this is a rubric.

@@ -1109,6 +1109,46 @@ const G=name=>run(name);
   assert.throws(()=>make(1,{lessons:['none']}),/Unsupported/);
 }
 
+// MG30: handling the thurible
+{
+  const make=G('practiceThurible'),touch=G('practiceThuribleTouch'),move=G('practiceThuribleMove'),hold=G('practiceThuribleHold'),level=G('practiceThuribleHeight'),near=G('practiceThuribleNear'),fingers=G('practiceThuribleFingers'),swing=G('practiceThuribleSwing'),result=G('practiceThuribleResult');
+  const steps=G('PRACTICE_THURIBLE_STEPS'),parts=G('PRACTICE_THURIBLE_PARTS'),rules=G('PRACTICE_THURIBLE'),choices=G('PRACTICE_THURIBLE_FINGERS'),step=s=>steps[s.at]?.id;
+  for(const s of steps){assert.ok(s.ask&&s.hint&&s.cue&&s.why&&s.ref,s.id+' needs its words');if(s.part)assert.ok(parts[s.part]&&!parts[s.part].hot,s.id+' never asks for a hot part');}
+  assert.equal(choices.filter(f=>f.right).length,1);
+  const fill=s=>{let n=0;while(step(s)==='height'&&n++<5000)s=hold(s,level(s),1/60);return s;};
+  const play=(r,until='')=>{
+    let s=make(r);
+    while(!s.done&&step(s)!==until){
+      const x=steps[s.at];
+      if(x.id==='height')s=fill(s);else if(x.id==='near')s=near(s,.1);else if(x.id==='fingers')s=fingers(s,'between');else if(x.id==='swing')s=swing(s,.6);
+      else{s=touch(s,x.hand,x.part);if(x.move){assert.equal(s.event,'hold');s=move(s,x.move>0?1:0,1);}}
+    }
+    return s;
+  };
+  for(const r of G('PRACTICE_LEVELS').MG30){const s=play(r);assert.ok(s.done);same([result(s).correct,result(s).total],[steps.length*2,steps.length*2]);assert.equal(s.given,r.spoons||2);}
+  // Either hand may come first, but the left belongs at the top and the right lower down.
+  let s=touch(make(),'right','chains');assert.equal(s.event,'ahead');s=touch(s,'left','disc');assert.equal(step(s),'free');same(s.slips,steps.map(()=>0));
+  assert.equal(touch(make(),'right','disc').event,'wrong');assert.equal(touch(make(),'left','chains').event,'wrong');
+  // Nobody may ever touch the lid or the bowl, and no wrong part is without an explanation.
+  for(const x of steps)if(x.hand)for(const part of Object.keys(parts))for(const hand of ['left','right']){
+    const before=play({},x.id),after=touch(before,hand,part);
+    if(parts[part].hot)same([after.event,after.hot,after.at],['hot',1,before.at]);
+    else if(after.event==='wrong'){assert.ok(after.text,x.id+' '+part);assert.equal(after.at,before.at);assert.equal(after.slips[before.at],1);}
+  }
+  // The lid opens only after the sliding ring, and bangs when it is dropped.
+  assert.match(touch(play({},'free'),'right','pull').text,/ring is still down/);
+  s=touch(play({},'close'),'right','pull');assert.equal(move(s,.5,1),s);assert.equal(move(s,0,1).event,'step');
+  {const bang=move(s,0,rules.fast+1);same([bang.event,step(bang),result({...bang}).details.length],['bang','lock',1]);}
+  // Too low or too high the Priest waits; incense that is on its way is spilled.
+  s=play({},'height');assert.equal(hold(s,level(s)-.2,1).side,'low');assert.equal(hold(s,level(s)+.2,1).side,'high');assert.equal(hold(s,level(s)+.2,1).slips[s.at],0);
+  {const pouring={...s,spoon:.5},lost=hold(pouring,level(s)-.2,1/60);same([lost.event,lost.spoon,lost.slips[s.at],lost.given],['spilled',0,1,0]);}
+  assert.ok(level(make({tall:1.07}))>level(make())&&level(make())>level(make({tall:.93})));
+  // The right hand for the swing: near the lid, but not on it.
+  s=play({},'near');for(const gap of [0,.03,.25])assert.equal(near(s,gap).event,'wrong');assert.equal(step(near(s,.1)),'fingers');
+  s=play({},'fingers');for(const f of choices)assert.equal(fingers(s,f.id).at>s.at,!!f.right);
+  s=play({},'swing');same([swing(s,.1).event,swing(s,.1).slips[s.at],swing(s,1.1).event,swing(s,1.1).slips[s.at],swing(s,.5).swings],['small',0,'wild',1,1]);
+}
+
 // MG28: the altar linens
 {
   const linens=G('PRACTICE_LINENS'),make=G('practiceLinen'),next=G('practiceLinenNext'),sideOk=G('practiceLinenSideOk'),way=G('practiceLinenWay'),fold=G('practiceLinenFold'),add=G('practiceLinenAdd'),place=G('practiceLinenPlace'),at=G('practiceLinenPoint'),roll=G('practiceLinenRoll'),rinse=G('linenRinse'),pour=G('PRACTICE_LINEN_POUR');
@@ -1239,7 +1279,7 @@ const G=name=>run(name);
 // MG04, MG05, MG08, MG13 and expanded practice metadata
 {
   const games=G('PRACTICE_GAMES'),meta=G('PRACTICE_GAME_META'),icons=G('GameIcons').PATHS;
-  same(games.map(g=>g[0]),['MG01','MG02','MG03','MG04','MG05','MG06','MG07','MG08','MG09','MG10','MG11','MG12','MG13','MG14','MG15','MG16','MG17','MG18','MG19','MG20','MG21','MG22','MG23','MG24','MG25','MG26','MG27','MG28','MG29']);
+  same(games.map(g=>g[0]),['MG01','MG02','MG03','MG04','MG05','MG06','MG07','MG08','MG09','MG10','MG11','MG12','MG13','MG14','MG15','MG16','MG17','MG18','MG19','MG20','MG21','MG22','MG23','MG24','MG25','MG26','MG27','MG28','MG29','MG30']);
   for(const [id] of games){
     assert.ok(meta[id]&&meta[id].tagline&&meta[id].modeLabel&&!meta[id].duration&&icons[meta[id].icon],id+' metadata and icon exist');
   }
@@ -3827,7 +3867,7 @@ console.log('mass-game tests passed');
   assert.equal(choices('D',base,'guided','before').find(c=>c.id==='MG13').option,'prep','the breaking of the Host is no side quest');
   assert.equal(pick([],{games:{}}),null);
   const two=choices('T',base,'guided','before');
-  assert.equal(pick(two,{games:{}}).id,'MG12');assert.equal(pick(two,{games:{MG12:{completed:1,stars:2}}}).id,'MG10');
+  assert.equal(pick(two,{games:{}}).id,'MG12');assert.equal(pick(two,{games:{MG12:{completed:1,stars:2}}}).id,'MG30');
 
   const plan=G('sideWatchPlan'),steps=G('ORIGINAL_STEPS').map((s,key)=>({...s,key})),starts=[];
   let clock=0;for(const s of steps){starts.push(clock);clock+=s.dur;}
