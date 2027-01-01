@@ -76,6 +76,7 @@ Classic scripts load in this order and share globals:
 | `mass-game-practice-clean.js` | Mini-game MG27 Candles and brass: the tools, the shavings, the groove of the saw, and brass whose shine is drawn from a mask of tarnish and polish. It uses `waxSkin` of `mass-game-practice-candles.js`; the wax and brass grids (`practiceTrim...`, `practiceBrass...`) are in `mass-game-logic.js`. |
 | `mass-game-practice-linen.js` | Mini-game MG28 Care for the altar linens: the washing corner, the places to pour out the first water, the iron, and a cloth that is laid out again from `practiceLinenPoint` whenever a fold moves. The linens, their folds, the iron and the stains (`PRACTICE_LINENS`, `practiceLinen...`, `practiceIron...`, `practiceStain...`) are in `mass-game-logic.js`. |
 | `mass-game-practice-class.js` | Mini-game MG29 Catechism class: benches, blackboard, children and what they say. A touch goes to the child nearest to it on the screen. Lessons, order and score (`PRACTICE_CLASS_LESSONS`, `practiceClass...`) are in `mass-game-logic.js`. |
+| `mass-game-practice-thurible.js` | Mini-game MG30 Handle the thurible: two hands with fingers that close (`handModel`), chains laid link by link along a line (`chainModel`), the thurible and the Priest with spoon and boat. Parts, order, heights and score (`PRACTICE_THURIBLE...`, `practiceThurible...`) are in `mass-game-logic.js`. |
 | `mass-game-practice-dress.js` | Mini-game MG25 Dress the altar servers: the figures' own alb moved point by point (`warp`), the cincture from `practiceDressCord`, and locks of hair. |
 | `mass-game-practice-keys.js` | Mini-game MG26 Open the church: the bunch of keys (in the hand, on its way to the lock and hanging from it), locks, bolts, bars and doors. Keys, locks, levels and score are in `mass-game-logic.js`. |
 | `mass-game-ui.js` | Hover tips, search and index card, feedback dialog. |
@@ -330,6 +331,9 @@ keeps the player's place; after a second one for the same child the right name l
 begin as soon as the last child stands up. A finished lesson makes way for the next of its level. Each round
 is a fifth quicker than the one before (`practiceClassSpeed`). No timer,
 but the class waits for the first tap.
+MG30 gives two points for each of its eleven steps; every wrong part, hot touch, spilled spoonful, dropped
+lid, wrong grip and wild swing in a step costs one of them. Waiting at a wrong height costs nothing as long
+as no incense is on its way. No timer.
 MG09-MG12, MG14, MG16, MG17 and MG20 have Easy (default), Full speed and No timing modes;
 the pace does not cap stars. Games add no animation loops of their own and pause while a card is open.
 Finishing always counts as completion; performance

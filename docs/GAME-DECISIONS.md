@@ -1287,3 +1287,22 @@ R560-R566 are used by round 124, which was built side by side.
 | R578 | How does the player get from one server to the next? | A swipe to the left or right while looking at a server; the picture follows the finger and springs back at the end of the row. Nothing has to be finished first. The left and right arrow keys do the same. A drag up or down still leads to what is not right; what turns sideways (a crooked alb, the knot) is opened with a tap. | Always going back to the group | User request |
 | R579 | How large are the instruction and the buttons on a phone? | `slim`: the name and what is left to do on one line, the six places side by side in one row, and buttons 44 px high, which a finger still hits well. Together they take about half the height they had. Only MG25 uses it so far. | Smaller type everywhere; hiding the buttons | User request |
 | R580 | Neck or collar? | Collar: the game looks at what is worn, not at the body. | Neck | User request |
+
+## Round 127: Handling the thurible (MG30)
+
+> A mini-game about the thurible: the middle chain that controls the lid, the three chains that hold the base, the ring over the chains. How to pick it up and adjust it, which hand goes where, not touching base or lid, holding it high enough for the Priest to put in incense, and how to grip the chain for swinging. We have a game about swinging, maybe it can be combined.
+
+| # | Question | Choice | Alternatives considered | Source |
+|---|---|---|---|---|
+| R581 | Is it one game with Swing the thurible (MG10)? | A game of its own. It ends with three gentle swings and then offers MG10, which trains the timing. MG10 and its link stay as they are. | Replacing MG10, which would break its link; a level inside MG10, where the other half of the work would be hard to find | User request (maybe combined); judgement call |
+| R582 | How does the player handle it? | Two hands that are dragged to a part and then move it; a tap on the part, or the buttons and arrow keys, do the same. One finger or one mouse is enough. | Questions about the names; a bar to stop in time | User request |
+| R583 | Which hand goes where? | Left at the top of the chains, just under the disc; right lower down, and for everything that moves. Either may take hold first. | Free choice | Ceremonial of Bishops, footnote 75 (for incensing); taking it off the stand is common custom |
+| R584 | What is hot? | The bowl and the lid. A hand that touches them draws back, and it costs a point. A red glow warns before. | Ending the game | User request |
+| R585 | What does the sliding ring do? | Down, it keeps the lid shut; up, it sets the lid free. It goes down again before the swing. | Leaving it out, as thuribles differ | User request; common custom |
+| R586 | How high is high enough? | So high that the forearm of the Priest is level. He waits, and the game says whether he would have to bend down or reach up. From level 2 the arms sink slowly. | A fixed line for every Priest | [Sung Mass Thurifer](https://latinmassomaha.org/wp-content/uploads/2023/06/Sung-Mass-Thurifer.pdf), custom of one parish |
+| R587 | How many spoonfuls? | Two in level 1, three later. | | Three are recommended in the Ceremonial of Bishops as quoted by [EWTN](https://www.ewtn.com/catholicism/library/incensing-the-host-altars-etc-4325); judgement call for two |
+| R588 | What does the Priest do then? | He blesses the incense with the Sign of the Cross, without saying anything, while the lid is still open. | After the lid is shut, as is done elsewhere | GIRM 277; the order with the lid is custom |
+| R589 | How is it held for swinging? | Right hand 4 to 16 cm above the lid, the chains between the first and the middle finger, the left hand at the breast. | A full fist, which some use | Ceremonial of Bishops, footnote 75; P. J. Elliott, Ceremonies of the Modern Roman Rite 216 |
+| R590 | How do thin chains stand out? | Real links in bright gold, the middle chain in silver, before a plain dark blue wall; the Priest wears violet and stands beside the thurible, not behind it. | The church as background | User request (contrast, from MG25) |
+| R591 | What do the levels bring? | A taller Priest, three spoonfuls and tired arms; then no hints; then no word about what comes next. | | User (levels in every game); judgement call |
+| R592 | Where else does it appear? | As a side quest for the thurifer, between the charcoal and the swing. | | Judgement call |

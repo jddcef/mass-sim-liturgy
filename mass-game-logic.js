@@ -1701,7 +1701,7 @@ const PRACTICE_GAMES=[
   ['MG20','Watch the Priest'],['MG21','Fold a palm cross'],
   ['MG22','Late for Mass!'],['MG23','Did you know?'],['MG24','Parish charades'],
   ['MG25','Dress the altar servers'],['MG26','Open the church'],['MG27','Candles and brass'],['MG28','Care for the altar linens'],
-  ['MG29','Catechism class']
+  ['MG29','Catechism class'],['MG30','Handle the thurible']
 ];
 const PRACTICE_GAME_META={
   MG01:{id:'MG01',category:'orientation',categoryLabel:'Church & Order',icon:'church',modeLabel:'Explore',tagline:'Fly around the church and find what you are asked for.'},
@@ -1732,7 +1732,8 @@ const PRACTICE_GAME_META={
   MG26:{id:'MG26',category:'handson',categoryLabel:'Virtual Coordination',icon:'key',modeLabel:'Find the key',tagline:'One bunch, far too many keys. Open the gate, the sacristy and the big church doors.'},
   MG27:{id:'MG27',category:'preparation',categoryLabel:'Preparation & Care',icon:'candle',modeLabel:'Trim & polish',tagline:'Trim the old wax, then rub the candlestick until you see the window in it.'},
   MG28:{id:'MG28',category:'preparation',categoryLabel:'Preparation & Care',icon:'vestment',modeLabel:'Wash, iron & fold',tagline:'Rinse, wash, iron and fold the corporal, the purificator and the finger towel.'},
-  MG29:{id:'MG29',category:'orientation',categoryLabel:'Church & Order',icon:'people',modeLabel:'Memory',tagline:'The children stand up one by one, each with a part of the lesson. Who stood up when?'}
+  MG29:{id:'MG29',category:'orientation',categoryLabel:'Church & Order',icon:'people',modeLabel:'Memory',tagline:'The children stand up one by one, each with a part of the lesson. Who stood up when?'},
+  MG30:{id:'MG30',category:'handson',categoryLabel:'Virtual Coordination',icon:'thurible',modeLabel:'Right grip',tagline:'Which hand goes where? Open the lid, hold it up for the Priest, and never touch the hot bowl.'}
 };
 // ---------- levels ----------
 // One settings object for each level of a game; the first is the game as it opens. `note` says what is new, `timed`
@@ -1780,7 +1781,11 @@ const PRACTICE_LEVELS={
   MG29:[{},{note:'Five children, and the Mysteries of the Rosary',lessons:['joyful','sorrowful','glorious','luminous']},
     {note:'Seven children, and lists of seven',lessons:['sacraments','gifts']},{note:'A whole prayer, line by line',lessons:['hailMary','gloryBe','ourFather']},
     {note:'Ten children, and they are quicker',lessons:['commandments'],pace:1.25},
-    {note:'In any order, without hints, and a child may stand up twice',lessons:['sacraments','gifts'],mixed:true,hints:false}]
+    {note:'In any order, without hints, and a child may stand up twice',lessons:['sacraments','gifts'],mixed:true,hints:false}],
+  // `tall`: how tall the Priest is; `tire`: how quickly the arms sink, in metres a second; `room`: how exactly the height must fit.
+  MG30:[{},{note:'A taller Priest, three spoonfuls, and your arms get tired',tall:1.07,spoons:3,tire:.03,room:.055},
+    {note:'From memory: nothing lights up',tall:.93,spoons:3,tire:.03,room:.05,hints:false},
+    {note:'From memory, and nobody tells you what comes next',tall:1.04,spoons:3,tire:.045,room:.045,hints:false,memory:true}]
 };
 // What a game asks about first (which Mass, whose book, which tune) changes by itself from level to level.
 const PRACTICE_TURNS={
@@ -3272,14 +3277,14 @@ function practiceWatchResult(state){
 // ---------- side quests: a mini-game offered beside the Mass ----------
 // Which mini-games suit which role while everybody waits for the procession.
 const SIDE_QUESTS_BEFORE={
-  P:['MG15','MG05'],D:['MG05','MG13'],S:['MG16','MG07'],T:['MG12','MG10'],C1:['MG11','MG17'],X:['MG03'],MB:['MG03'],CB:['MG03'],
+  P:['MG15','MG05'],D:['MG05','MG13'],S:['MG16','MG07'],T:['MG12','MG30','MG10'],C1:['MG11','MG17'],X:['MG03'],MB:['MG03'],CB:['MG03'],
   MC:['MG06','MG03'],SAC:['MG14'],AV:['MG09'],L:['MG07'],L2:['MG07'],U:['MG07'],E:['MG07'],PEW:['MG01']
 };
 const SIDE_QUEST_ASKS={
   MG01:'Look around and get to know the church?',MG03:'Line up the procession?',MG04:'Do you remember what comes next at Mass?',
   MG05:'Mark the pages of the book?',MG06:'Check that everything is in its place?',MG07:'Practise finding your way through the church?',
   MG08:'Help to pack everything away?',MG09:'Try out the sound desk?',MG10:'Practise swinging the thurible?',MG11:'Light the candles?',
-  MG12:'Light the charcoal for the thurible?',MG13:'Practise preparing the altar?',MG14:'Ring the tower bells to call the people?',
+  MG12:'Light the charcoal for the thurible?',MG30:'Practise holding the thurible for the Priest?',MG13:'Practise preparing the altar?',MG14:'Ring the tower bells to call the people?',
   MG15:'Practise putting on the vestments?',MG16:'Practise ringing the altar bell?',MG17:'Practise carrying the candle?',
   MG18:'Build the nativity scene?',MG19:'Decorate the Christmas tree?'
 };
@@ -3293,7 +3298,7 @@ function sideQuestChoices(role,options,level,when){
   const weekday=!options.secondReading&&!options.creed,team=weekday?'weekday':options.incense?'incense':'sunday';
   const own={MG03:options.lectorProcession&&!options.incense?'lector':team,MG04:team,MG08:team,MG05:role==='D'?'D':weekday?'P_WEEKDAY':'P',
     MG13:'prep',MG15:'dress',MG16:options.eucharisticPrayer==='III'?'iii':'ii'};
-  const usable={MG10:options.incense,MG12:options.incense,MG14:options.bells?.start&&!options.holyThursday,MG16:options.bells?.epiclesis||options.bells?.elevation};
+  const usable={MG10:options.incense,MG12:options.incense,MG30:options.incense,MG14:options.bells?.start&&!options.holyThursday,MG16:options.bells?.epiclesis||options.bells?.elevation};
   const ids=when==='before'?SIDE_QUESTS_BEFORE[role]||[]
     :options.nativity?['MG18','MG19']:['S','X','C1','T','MB','CB'].includes(role)?['MG08']:['MG04'];
   return ids.filter(id=>!(id in usable)||usable[id]).map(id=>({id,ask:SIDE_QUEST_ASKS[id],...(own[id]?{option:own[id]}:{})}));
@@ -4328,6 +4333,127 @@ const practiceClassResult=state=>({correct:state.points,total:state.steps.length
 function practiceClassText(id){
   const {parts,say}=PRACTICE_CLASS_LESSONS[id];
   return say==='number'?parts.map((p,i)=>(i+1)+'. '+p).join(' '):say?parts.join(say):parts.map((p,i)=>i?p.replace(/^The /,'the '):p).join(', ')+'.';
+}
+// MG30: Handling the thurible. Which hand holds which part, and in what order. Lengths are in metres; the lid and the
+// sliding ring go from 0 (down) to 1 (up). `ref` is given only where a document says it; the rest is common practice.
+const THURIBLE_GRIP='Ceremonial of Bishops, footnote 75',THURIBLE_CUSTOM='Judgement call (common custom)';
+const PRACTICE_THURIBLE={chain:.7,lidTop:.15,lift:.17,ring:.56,near:[.045,.16],swing:[.3,.85],open:.8,fast:4.5,spoon:1.7,swings:3};
+const PRACTICE_THURIBLE_PARTS={
+  disc:{name:'Disc',text:'The disc at the top. All the chains meet here, and the left hand holds them just under it.'},
+  pull:{name:'Middle chain',text:'The chain in the middle, with a small ring on top. It raises the lid.'},
+  slide:{name:'Sliding ring',text:'It goes over all the chains. Down, it keeps the lid shut. Up, it sets the lid free.'},
+  chains:{name:'Three chains',text:'They carry the bowl. The right hand holds them above the lid.'},
+  lid:{name:'Lid: hot!',hot:true},
+  bowl:{name:'Bowl: hot!',hot:true}
+};
+// move: the hand takes the part and then brings it up or down. cue: what the player who knows the order is told instead.
+const PRACTICE_THURIBLE_STEPS=[
+  {id:'top',hand:'left',part:'disc',ask:'Take the thurible off its stand.',hint:'Left hand: at the top, just under the disc.',cue:'The Priest is coming with the incense.',
+    why:'The left hand holds the top of the chains, just under the disc.',ref:THURIBLE_GRIP},
+  {id:'low',hand:'right',part:'chains',ask:'Now the other hand.',hint:'Right hand: on the chains, above the lid.',cue:'The Priest is coming with the incense.',
+    why:'The right hand holds the chains lower down, above the hot lid.',ref:THURIBLE_GRIP},
+  {id:'free',hand:'right',part:'slide',move:1,ask:'Slide the ring up the chains.',hint:'As long as it is down, the lid stays shut.',cue:'The Priest is coming with the incense.',
+    why:'First the sliding ring goes up. Then the lid can open.',ref:THURIBLE_CUSTOM},
+  {id:'open',hand:'right',part:'pull',move:1,ask:'Pull up the middle chain.',hint:'Take it by its small ring. It raises the lid.',cue:'The Priest is coming with the incense.',
+    why:'The middle chain raises the lid. Nobody touches the lid itself.',ref:THURIBLE_CUSTOM},
+  {id:'under',hand:'right',part:'chains',ask:'Right hand back on the three chains.',hint:'Above the open lid. The left hand now keeps the lid open.',cue:'The Priest is coming with the incense.',
+    why:'The left hand keeps the lid open. The right hand steadies the chains above it.',ref:THURIBLE_CUSTOM},
+  {id:'height',hand:'right',part:'chains',move:1,ask:'Hold it up for the Priest.',hint:'So high that his forearm is level.',cue:'The Priest is ready.',
+    why:'Hold the bowl so high that the Priest neither bends down nor reaches up.',ref:THURIBLE_CUSTOM},
+  {id:'close',hand:'right',part:'pull',move:-1,ask:'Let the lid down gently.',hint:'With the small ring of the middle chain.',cue:'He has blessed the incense.',
+    why:'Let the lid down gently with the middle chain, so that it does not bang.',ref:THURIBLE_CUSTOM},
+  {id:'lock',hand:'right',part:'slide',move:-1,ask:'Slide the ring down again.',hint:'Now the lid cannot open during the swing.',cue:'He has blessed the incense.',
+    why:'The sliding ring goes down again, so that the lid stays shut.',ref:THURIBLE_CUSTOM},
+  {id:'near',hand:'right',part:'chains',ask:'Make ready to swing.',hint:'Right hand on the chains, a hand above the lid.',cue:'Make ready to swing.',
+    why:'To swing it, the right hand holds the chains near the lid, but not on it.',ref:THURIBLE_GRIP},
+  {id:'fingers',ask:'How do your fingers hold the chains?',hint:'Look at the hand.',cue:'How do your fingers hold the chains?',
+    why:'All the chains go between the first and the middle finger, and the hand closes round them.',ref:'Peter J. Elliott, Ceremonies of the Modern Roman Rite 216'},
+  {id:'swing',ask:'Swing it gently, three times.',hint:'Pull it to the right and let go. The left hand rests on your breast.',cue:'Swing it gently, three times.',
+    why:'Swing gently and evenly. Only the arm moves, not the head or the body.',ref:THURIBLE_GRIP}
+];
+const PRACTICE_THURIBLE_FINGERS=[
+  {id:'between',text:'All chains between two fingers',right:true,why:'Yes. So it hangs safely, and the hand can guide it.'},
+  {id:'middle',text:'Only the middle chain',why:'That chain only pulls at the lid. The three others carry the bowl.'},
+  {id:'tips',text:'With the fingertips',why:'The chains slip through. Close your hand round them.'}
+];
+// Each step is worth two points. `slips` counts what went wrong in each of them.
+function practiceThurible(rules={}){
+  return {at:0,ahead:false,slips:PRACTICE_THURIBLE_STEPS.map(()=>0),hot:0,spoons:rules.spoons||2,room:rules.room||.065,tall:rules.tall||1,tire:rules.tire||0,
+    given:0,spoon:0,swings:0,event:'',text:'',done:false};
+}
+const practiceThuribleStep=state=>PRACTICE_THURIBLE_STEPS[state.at]||null;
+function practiceThuribleSlip(state,text,event='wrong'){
+  return {...state,slips:state.slips.map((n,i)=>i===state.at?n+1:n),hot:state.hot+(event==='hot'?1:0),event,text};
+}
+function practiceThuribleNext(state){
+  // The two hands may take hold in either order.
+  const at=state.at+(state.at===0&&state.ahead?2:1);
+  return {...state,at,ahead:false,event:'step',text:'',done:at>=PRACTICE_THURIBLE_STEPS.length};
+}
+// A hand touches a part. 'step': right, and nothing more to do. 'hold': right, now move it. 'ahead': the right hand came first.
+function practiceThuribleTouch(state,hand,part){
+  const step=practiceThuribleStep(state);if(!step||!step.hand)return state;
+  if(PRACTICE_THURIBLE_PARTS[part].hot)return practiceThuribleSlip(state,part==='lid'?'Hot! Never touch the lid. The middle chain raises it.':'Hot! Never touch the bowl. Hold only the chains.','hot');
+  if(state.at===0&&hand==='right'&&part==='chains')return {...state,ahead:true,event:'ahead',text:''};
+  if(hand===step.hand&&part===step.part)return step.move?{...state,event:'hold',text:''}:practiceThuribleNext(state);
+  if(hand==='left')return practiceThuribleSlip(state,'The left hand goes to the top, just under the disc.');
+  if(part==='disc')return practiceThuribleSlip(state,state.at<2?'The left hand holds the top. The right hand goes lower down.':'The left hand is there already.');
+  return practiceThuribleSlip(state,{
+    top:'Not yet. First hold it safely with both hands.',low:'Not yet. First hold it safely with both hands.',
+    free:part==='pull'?'The sliding ring is still down, so the lid cannot open.':'You hold the chains already. Something still keeps the lid shut.',
+    open:part==='slide'?'The ring is up already. Now the lid itself.':'The lid is still shut. What raises it?',
+    under:'Leave that now. The right hand steadies the three chains.',height:'Leave that now. Hold the three chains.',
+    close:part==='slide'?'The lid is still open. Let it down first.':'The lid is still open.',
+    lock:part==='pull'?'The lid is down already. What keeps it shut?':'Not yet. What keeps the lid shut?',
+    near:part==='slide'?'Leave the ring there. It keeps the lid shut.':'Leave that one. It would open the lid.'}[step.id]);
+}
+// The part in the hand has come to `k` (0 down, 1 up); `speed` is how fast the lid came down, in lids a second.
+function practiceThuribleMove(state,k,speed=0){
+  const step=practiceThuribleStep(state);
+  if(!step?.move||step.id==='height'||(step.move>0?k<(step.id==='open'?PRACTICE_THURIBLE.open:.92):k>.03))return state;
+  const bang=step.id==='close'&&speed>PRACTICE_THURIBLE.fast;
+  const next=practiceThuribleNext(bang?practiceThuribleSlip(state,''):state);
+  return bang?{...next,event:'bang',text:'Bang! Let it down more gently next time.'}:next;
+}
+// The height of the rim of the bowl at which the Priest's forearm is level.
+const practiceThuribleHeight=state=>1.06*state.tall;
+// The Priest puts in the incense, as long as the bowl is at the right height. spoon: 0 to 1, one spoonful.
+function practiceThuribleHold(state,height,seconds){
+  if(practiceThuribleStep(state)?.id!=='height')return state;
+  const off=height-practiceThuribleHeight(state);
+  if(Math.abs(off)>state.room){
+    const side=off<0?'low':'high';
+    // Only incense that was already on its way is spilled.
+    return state.spoon>.3&&state.spoon<.62?{...practiceThuribleSlip(state,off<0?'Too low! Some incense fell beside it.':'Too high! Some incense fell beside it.','spilled'),spoon:0,side}:{...state,spoon:state.spoon>=.62?state.spoon:0,event:'',side};
+  }
+  const spoon=state.spoon+seconds/PRACTICE_THURIBLE.spoon,given=spoon>=1?state.given+1:state.given;
+  const next={...state,spoon:spoon>=1?0:spoon,given,side:'',event:state.spoon<.62&&spoon>=.62?'incense':''};
+  return given>=state.spoons?practiceThuribleNext(next):next;
+}
+// Where the right hand took the chains, measured up from the top of the lid.
+function practiceThuribleNear(state,gap){
+  const [low,high]=PRACTICE_THURIBLE.near;
+  if(gap<low)return practiceThuribleSlip(state,'Too near the hot lid. Go a little higher.');
+  if(gap>high)return practiceThuribleSlip(state,'Too far up: the bowl would swing about. Go lower, nearer to the lid.');
+  return practiceThuribleNext(state);
+}
+function practiceThuribleFingers(state,id){
+  const f=PRACTICE_THURIBLE_FINGERS.find(x=>x.id===id);
+  return f.right?practiceThuribleNext(state):practiceThuribleSlip(state,f.why);
+}
+// One swing, by how far out the bowl went, in radians.
+function practiceThuribleSwing(state,angle){
+  const [low,high]=PRACTICE_THURIBLE.swing;
+  if(practiceThuribleStep(state)?.id!=='swing')return state;
+  if(angle<low)return {...state,event:'small',text:'A little further out.'};
+  if(angle>high)return practiceThuribleSlip(state,'Too far! Hot coals could fall out.','wild');
+  const swings=state.swings+1;
+  return swings>=PRACTICE_THURIBLE.swings?{...practiceThuribleNext(state),swings}:{...state,swings,event:'swing',text:''};
+}
+function practiceThuribleResult(state){
+  const points=state.slips.map(n=>Math.max(0,2-n));
+  return {correct:points.reduce((a,b)=>a+b,0),total:points.length*2,
+    details:PRACTICE_THURIBLE_STEPS.map((s,i)=>({correct:!state.slips[i],text:s.why,ref:s.ref})).filter(d=>!d.correct)};
 }
 // MG28: washing, ironing and folding the altar linens.
 // What the Church says and what is only custom are kept apart: `ref` names the document, and `custom` marks what a parish
