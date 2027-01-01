@@ -91,7 +91,19 @@ const PracticeStage=(()=>{
     function view(v,ms=900){
       const next={at:V(...v.at),dir:V(...v.dir).normalize(),w:v.w,h:v.h,d:v.d||0};
       from=to?current():next;to=next;glide=0;glideMs=calm()?1:Math.max(1,ms);
-      orbit.yaw=orbit.pitch=0;
+      orbit.yaw=orbit.pitch=0;zoomOut();
+    }
+    // Looking closer at a place on the screen: the picture itself grows round that place until it is in the middle.
+    // It is drawn afresh at that size, and labels, taps and drags stay where things are seen.
+    const near={k:0,to:0,x:0,y:0,by:1};
+    function zoomAt(x,y,by=2.4){
+      if(near.k>.001){zoomOut();return;}
+      Object.assign(near,{x,y,by,to:1});
+    }
+    function zoomOut(){near.to=0;}
+    const zoomNow=()=>1+(near.by-1)*ease(near.k);
+    function zoomPan(dx,dy){
+      const z=zoomNow();near.x=clamp(near.x-dx/z,0,size.w);near.y=clamp(near.y-dy/z,0,size.h);
     }
     function current(){
       const e=ease(clamp(glide,0,1)),mix=(a,b)=>a+(b-a)*e;
@@ -108,7 +120,8 @@ const PracticeStage=(()=>{
       s.phi=clamp(s.phi+orbit.pitch,.12,Math.max(1.52,s.phi));
       cam.position.copy(v.at).add(V().setFromSpherical(s).multiplyScalar(need));
       cam.aspect=W/H;cam.lookAt(v.at);
-      cam.setViewOffset(W,H,-(free.l-free.r)/2,-(free.t-free.b)/2,W,H);
+      const z=zoomNow(),e=ease(near.k),part=(at,middle)=>z>1?at-(at+(middle-at)*e)/z:0;
+      cam.setViewOffset(W,H,-(free.l-free.r)/2+part(near.x,free.l+fw/2),-(free.t-free.b)/2+part(near.y,free.t+fh/2),W/z,H/z);
       cam.updateMatrixWorld(true);
       if(church)church.target.copy(v.at);
     }
@@ -268,6 +281,7 @@ const PracticeStage=(()=>{
       const settle=clock?Math.min(1,dt*8):1;
       free=Object.fromEntries(Object.keys(freeTo).map(k=>[k,free[k]+(freeTo[k]-free[k])*settle]));
       if(glide<1)glide=Math.min(1,glide+dt*1000/glideMs);
+      if(near.k!==near.to)near.k=calm()?near.to:near.to?Math.min(1,near.k+dt*3):Math.max(0,near.k-dt*3);
       aim();
       const run=tweens;tweens=[];
       for(const t of run){
@@ -297,9 +311,9 @@ const PracticeStage=(()=>{
       else if(scene.userData.lights){const s=scene.userData.lights.sun.shadow;s.map&&s.map.dispose();}
       for(const x of owned)x.dispose();
     }
-    const S={scene,cam,V,own,mat,ownMat,part,box,tube,ball,ring,lathe,group,picture,tint,tween,fly,shake,view,orbit,inFront,onPlane,
+    const S={scene,cam,V,own,mat,ownMat,part,box,tube,ball,ring,lathe,group,picture,tint,tween,fly,shake,view,zoomAt,zoomOut,zoomPan,orbit,inFront,onPlane,
       tap,untap,hitAt,spot,clearSpots,bit,burst,puff,person,dusk,resize,update,render,dispose,
-      get size(){return size;},get free(){return free;},get clock(){return clock;},get disposed(){return disposed;}};
+      get size(){return size;},get free(){return free;},get clock(){return clock;},get zoom(){return zoomNow();},get disposed(){return disposed;}};
     return S;
   }
 

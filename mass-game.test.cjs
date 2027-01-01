@@ -960,7 +960,7 @@ const G=name=>run(name);
   const faults=G('PRACTICE_DRESS_FAULTS'),places=G('PRACTICE_DRESS_PLACES').map(p=>p[0]),tie=G('PRACTICE_DRESS_TIE'),measure=G('PRACTICE_DRESS_MEASURE');
   const round=G('practiceDressRound'),judge=G('practiceDressJudge'),at=G('practiceDressAt'),choices=G('practiceDressChoices'),result=G('practiceDressResult');
   for(const [id,f] of Object.entries(faults))assert.ok(places.includes(f.place)&&f.name&&f.why&&f.steps.length,id);
-  same(tie.map(s=>s.id),['middle','fold','round','thread','snug','side']);same(faults.tie.steps,tie.map(s=>s.id));
+  same(tie.map(s=>s.id),['middle','fold','round','thread','height','snug','side']);same(faults.tie.steps,tie.map(s=>s.id));
   const seen=new Set();
   for(let seed=0;seed<60;seed++){
     const list=round(seed);same(list,round(seed));assert.equal(list.length,4);
@@ -981,7 +981,7 @@ const G=name=>run(name);
   }
   assert.equal(seen.size,Object.keys(faults).length,'every fault comes up');
   same(at(['alb','tie'],'cincture'),{wait:'First the alb.'});same(at(['loose','long'],'hem'),{wait:'First the cincture, then the hem.'});
-  same(at(['long'],'hem'),{fault:'long'});same(at(['long'],'neck'),{});
+  same(at(['height','long'],'hem'),{wait:'First the cincture, then the hem.'});same(at(['long'],'hem'),{fault:'long'});same(at(['long'],'neck'),{});
   for(const [id,m] of Object.entries(measure)){
     const [low,high]=m.right;assert.ok(m.range[0]<low&&high<m.range[1]);
     same([judge(id,m.range[0]).at,judge(id,(low+high)/2).at,judge(id,m.range[1]).at],[-1,0,1],id);
@@ -990,26 +990,54 @@ const G=name=>run(name);
   same([result([{correct:true},{correct:false,text:'x'}]).correct,result([{correct:true},{correct:false,text:'x'}]).total],[1,2]);
 
   // The cord keeps its length and never jumps, from the hand to the finished knot.
-  const cord=G('practiceDressCord'),waist=.15,shape={y:1.02,half:1.75,hold:[-.3,1.69,.33],waist:()=>waist,robe:(a,y)=>waist+(1.02-y)*.09};
+  const cord=G('practiceDressCord'),waist=.15,shape={y:1.07,half:1.8,hold:[-.3,1.69,.33],robe:(a,y)=>waist+Math.max(0,1.07-y)*.09};
   const length=l=>l.slice(1).reduce((sum,p,i)=>sum+Math.hypot(...p.map((v,j)=>v-l[i][j])),0);
-  const state={off:.12,fold:0,at:0,round:0,thread:0,snug:.3,side:0};let last=null;
-  for(const [key,to] of [['off',.02],['fold',1],['at',1],['round',1],['thread',1],['snug',1],['side',.62]]){
+  // The knot would hold: each tassel goes through each of the two loops, exactly once, before and after it is pulled.
+  function holds(lines,when){
+    const middle=lines[0][0];
+    for(const [k,loop] of lines.entries()){
+      // A loop: from the middle of the cord out and back until it passes behind that same middle part.
+      const flat=p=>[p[0]*Math.cos(state.side)-p[2]*Math.sin(state.side),p[1],p[0]*Math.sin(state.side)+p[2]*Math.cos(state.side)],ring=[];
+      const start=flat(middle)[0];let out=false;
+      for(const p of loop){const q=flat(p);ring.push(q);if(q[0]>start+.02)out=true;if(out&&q[0]<start)break;}
+      const height=ring.reduce((sum,q)=>sum+q[1],0)/ring.length;
+      for(const tail of lines){
+        let through=0;
+        // Only the part after the way round the body.
+        const line=tail.slice(Math.floor(tail.length*.35)).map(flat);
+        for(let i=1;i<line.length;i++){
+          const a=line[i-1],b=line[i];if((a[1]-height)*(b[1]-height)>=0||b[2]<0)continue;
+          const f=(height-a[1])/(b[1]-a[1]),x=a[0]+(b[0]-a[0])*f,z=a[2]+(b[2]-a[2])*f;let inside=false;
+          for(let m=0,n=ring.length-1;m<ring.length;n=m++){const p=ring[m],q=ring[n];if((p[2]>z)!==(q[2]>z)&&x<(q[0]-p[0])*(z-p[2])/(q[2]-p[2])+p[0])inside=!inside;}
+          if(inside)through+=Math.sign(a[1]-b[1]);
+        }
+        assert.equal(through,1,'the tassels pass through loop '+k+' ('+when+')');
+      }
+    }
+  }
+  const state={off:.12,fold:0,at:0,round:0,thread:0,snug:.3,side:0,height:-.1,drop:0};let last=null;
+  for(const [key,to] of [['off',.02],['fold',1],['at',1],['round',1],['thread',1],['height',0],['drop',1],['snug',1.27],['snug',1],['side',.62]]){
     const from=state[key];
     for(let i=0;i<=60;i++){
       state[key]=from+(to-from)*i/60;const lines=cord(state,shape);
       lines.forEach((line,k)=>{
         assert.ok(line.flat().every(Number.isFinite));assert.ok(line.every(p=>p[1]>0),'nothing below the floor');
-        assert.ok(Math.abs(length(line)/(1.75+(k?1:-1)*state.off)-1)<.06,key+' '+i+' '+length(line));
+        assert.ok(Math.abs(length(line)/(1.8+(k?1:-1)*state.off)-1)<.06,key+' '+i+' '+length(line));
         if(last)line.forEach((p,n)=>assert.ok(Math.hypot(...p.map((v,j)=>v-last[k][n][j]))<.16,key+' '+i+' moves smoothly'));
       });
       last=lines;
     }
+    if(key==='thread'||state.thread)holds(last,key);
   }
   // At the end both tassels hang at the side, level and well above the shoes.
   const ends=last.map(l=>l[l.length-1]);
   assert.ok(ends.every(p=>p[0]>.05&&p[1]>.25&&p[1]<.8),JSON.stringify(ends));assert.ok(Math.abs(ends[0][1]-ends[1][1])<.08);
+  // Loose, it slides down; at the right measure it stays where it was put; hands hold it up.
+  const level=G('practiceDressLevel');
+  assert.ok(level({snug:.3,drop:1},1.07)<.98);assert.equal(level({snug:.95,drop:1},1.07),1.07);assert.ok(Math.abs(level({snug:.3,drop:0,height:.1},1.07)-1.17)<1e-9);
+  for(let i=20;i<90;i++)assert.ok(level({snug:i/100,drop:1},1.07)<=level({snug:i/100+.01,drop:1},1.07),'the tighter, the higher');
   // Round the body, not through it.
-  for(const line of last)for(const p of line)if(Math.abs(p[1]-1.02)<.02)assert.ok(Math.hypot(p[0],p[2])>waist);
+  for(const line of last)for(const p of line)if(Math.abs(p[1]-1.07)<.02)assert.ok(Math.hypot(p[0],p[2])>waist);
 }
 
 // MG26: the keys of the church
