@@ -30,7 +30,7 @@ This directory stores supplementary reference and review artifacts; raw Google M
 | `satellite-footprint` | medium | 23 | Footprint came from satellite segmentation rather than an OpenStreetMap building outline. |
 | `complex-footprint-wings` | medium | 5 | Low rectangular fill ratio (<0.55); footprint may merge church nave with parish hall or presbytery. |
 | `area-outlier` | medium | 8 | Unusually small chapel (<120 m2) or very large footprint (>1100 m2) worth verifying against aerial view. |
-| `roof-height-delta` | medium | 21 | Measured GLB Exterior_Roof peak differs from specs.ridgeH by more than 2.5 m. |
+| `roof-height-delta` | medium | 20 | Measured GLB Exterior_Roof peak differs from specs.ridgeH by more than 2.5 m. |
 | `lidar-height-delta` | medium | 10 | City of Cape Town 2023 LiDAR building height (at pin) differs from modeled eave/ridge midpoint by >3.0 m. |
 | `lidar-area-mismatch` | medium | 31 | City of Cape Town 2023 LiDAR building area differs by >45% or <0.65x from modeled polygon area (missing wing or merged hall). |
 | `pin-off-building` | medium | 16 | Parish lat/lon falls outside all returned CCT LiDAR, CCT Photogrammetry, and OSM building polygons. |

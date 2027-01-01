@@ -186,6 +186,9 @@ const RealParishShells=(()=>{
 
   function buildSanctuaryDais(space,parish=activeParish){
     const colour=parish?.colors?.sanctuary,seen=parish?.tex?.inside?.sanctuaryFloor;
+    // A plain floor (a carpet) gets no surface finish, which is where colours are turned into light values. Without that
+    // the renderer pales them, and a dark red carpet comes out pink.
+    const plain=!!colour&&seen===null;
     const dais=new THREE.Group();
     dais.name='Real_SanctuaryDais';
     const d=Math.max(2.0,space.zStep-space.zBack);
@@ -199,6 +202,7 @@ const RealParishShells=(()=>{
     dais.add(topMesh);
 
     const stepMesh=new THREE.Mesh(new THREE.BoxGeometry(w,0.16,0.38),makeMat(colour||'#c6b99e',0.76));
+    if(plain)for(const mesh of [topMesh,stepMesh])mesh.material.color.convertSRGBToLinear();
     stepMesh.position.set(space.sancCenterX,0.08,space.zStep+0.19);
     stepMesh.receiveShadow=true;
     dais.add(stepMesh);
