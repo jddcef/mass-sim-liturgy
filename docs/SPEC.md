@@ -311,7 +311,7 @@ because they belong to one player. The 30-second clock starts after a tap, stops
 answer is explained, and can be switched off. Each question keeps its source (`ref`), shown only with
 "Show sources" (PR #46).
 MG25 gives a point for each server looked over well, one for calling the group ready only when it is, for each measure that is right without
-going past it (level tassels, straight alb, snug cincture, knot at the side, length of the hem)
+going past it (level tassels, straight alb, cincture at the waist, snug, knot at the side, length of the hem)
 and, with hints off, for each step of tying chosen at the first try. The hem waits for the
 cincture, and everything waits for the alb.
 MG26 gives one point at the gate (first try), two each for the sacristy and church keys (one at

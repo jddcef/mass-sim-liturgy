@@ -3609,30 +3609,33 @@ function practiceTriviaResult(round,answers,players=1){
 // What can be out of order, where it is seen, and the steps that put it right.
 const PRACTICE_DRESS_FAULTS={
   alb:{place:'alb',name:'The alb is not on yet',steps:['alb'],why:'The alb goes on over everyday clothes.',ref:'GIRM 119, 336'},
-  neck:{place:'neck',name:'Everyday clothes show at the neck',steps:['neck'],why:'Everyday clothes should not show at the neck of the alb. Where they do, an amice is worn.',ref:'GIRM 336'},
+  neck:{place:'neck',name:'The everyday collar shows',steps:['neck'],why:'Everyday clothes should not show at the neck of the alb. Where they do, an amice is worn.',ref:'GIRM 336'},
   twist:{place:'alb',name:'The alb sits crooked',steps:['twist'],why:'The alb hangs evenly all round.'},
   sleeve:{place:'sleeves',name:'One sleeve is pushed up',steps:['sleeve'],why:'Both sleeves reach the wrists.'},
-  tie:{place:'cincture',name:'The cincture is not tied',steps:['middle','fold','round','thread','snug','side'],why:'The alb is tied at the waist with a cincture, unless it is made to fit without one.',ref:'GIRM 119, 336'},
+  tie:{place:'cincture',name:'The cincture is not tied',steps:['middle','fold','round','thread','height','snug','side'],why:'The alb is tied at the waist with a cincture, unless it is made to fit without one.',ref:'GIRM 119, 336'},
   loose:{place:'cincture',name:'The cincture is loose',steps:['snug'],why:'So the cincture does not slip down during Mass.'},
+  height:{place:'cincture',name:'The cincture is not at the waist',steps:['height'],why:'The cincture sits at the waist, above the hips.'},
   side:{place:'cincture',name:'The knot is in the wrong place',steps:['side'],why:'The tassels hang at one side, and at the same side for everyone.'},
   long:{place:'hem',name:'The alb is too long',steps:['long'],why:'The hem ends just above the shoes, so that nobody trips on the steps.'},
   hair:{place:'hair',name:'Long hair hangs loose',steps:['gather','band'],why:'Long hair is tied back. It stays clear of the candles and out of the eyes.'}
 };
-const PRACTICE_DRESS_PLACES=[['hair','Hair','neat'],['neck','Neck','neat'],['alb','Alb','straight'],['sleeves','Sleeves','even'],['cincture','Cincture','well tied'],['hem','Hem','just right']];
+const PRACTICE_DRESS_PLACES=[['hair','Hair','neat'],['neck','Collar','neat'],['alb','Alb','straight'],['sleeves','Sleeves','even'],['cincture','Cincture','well tied'],['hem','Hem','just right']];
 // The cincture is doubled and tied with a girth hitch, as servers commonly do.
 const PRACTICE_DRESS_TIE=[
   {id:'middle',move:'Make the tassels level',task:'Make the two tassels level.',detail:'The cord hangs over the hand. Pull one end: when both hang level, the hand holds the middle.'},
-  {id:'fold',move:'Fold the loop over',task:'Fold the loop down over the cord.',detail:'That makes two small loops, side by side.'},
+  {id:'fold',move:'Fold the loop over',task:'Fold the loop down over the cord.',detail:'That makes two small loops, side by side, with the cord crossing in front of both.'},
   {id:'round',move:'Take the tassels round the waist',task:'Take the tassels round the waist.',detail:'The loops stay in front. The tassels go round the back and come to the front again.'},
-  {id:'thread',move:'Pass the tassels through the loops',task:'Pass both tassels through the two loops.',detail:''},
-  {id:'snug',move:'Pull it snug',task:'Pull the tassels until the cincture sits snug.',detail:'It should not slip, and it should not pinch.'},
+  {id:'thread',move:'Pass the tassels through the loops',task:'Pass both tassels through the two loops.',detail:'The loops close round them when the cord is pulled, and that holds the knot.'},
+  {id:'height',move:'Bring it to the waist',task:'Bring the cincture to the waist.',detail:'Not on the hips, and not under the chest.'},
+  {id:'snug',move:'Pull it snug',task:'Pull the tassels until the cincture sits snug.',detail:'Loose, it slides down. Too tight, the alb is pinched into sharp folds.'},
   {id:'side',move:'Slide the knot to the side',task:'Slide the knot to the side.',detail:'The tassels hang beside the leg, not in the middle.'}
 ];
 // Steps with a right measure. right: what counts as right; below and above: what is said otherwise.
 const PRACTICE_DRESS_MEASURE={
   middle:{range:[-.3,.3],right:[-.035,.035],below:'The tassel on the left hangs lower.',above:'The tassel on the right hangs lower.',words:['Left is lower','Level','Right is lower'],good:'Level. The hand holds the middle of the cord.'},
   twist:{range:[-.9,.9],right:[-.09,.09],below:'A little more to the right.',above:'A little more to the left.',words:['Too far left','Straight','Too far right'],good:'Straight, from the chin to the hem.'},
-  snug:{range:[.2,1.3],right:[.85,1.04],below:'Still loose. It would slip down during Mass.',above:'That pinches. Let it out a little.',words:['Loose','Snug','Too tight'],good:'Snug, and still easy to breathe.'},
+  height:{range:[-.15,.15],right:[-.028,.028],below:'It sits on the hips. A little higher.',above:'It sits under the chest. A little lower.',words:['Too low','At the waist','Too high'],good:'At the waist, above the hips.'},
+  snug:{range:[.2,1.3],right:[.87,1.04],below:'Still loose. See, it slides down.',above:'That pinches: the alb is squeezed into folds. Let it out a little.',words:['Loose','Snug','Too tight'],good:'Snug, and still easy to breathe.'},
   side:{range:[-1.3,1.3],right:[.45,.85],below:'A little more to the side.',above:'That is too far round.',words:['Not yet','At the side','Too far'],good:'The knot is at the side, and the tassels hang beside the leg.'},
   long:{range:[-.1,1.7],right:[.82,1.16],below:'The hem still reaches the shoes.',above:'Now it is too short.',words:['Too long','Just right','Too short'],good:'The extra cloth falls over the cincture.'}
 };
@@ -3642,13 +3645,13 @@ const PRACTICE_DRESS_NAMES=['Thandi','Liam','Naledi','Daniel','Grace','Sipho','A
 // `busy`: nobody is ready yet. `servers`: four or five.
 function practiceDressRound(seed,{servers:count=4,busy=false}={}){
   const random=seededRandom(seed+'|dress'),names=shuffled(PRACTICE_DRESS_NAMES,random),pick=list=>list[Math.floor(random()*list.length)];
-  const lists=[['alb','twist','tie'],['tie',pick(['sleeve','neck'])],[pick(['loose','side']),'long'],busy?[pick(['neck','sleeve'])]:[]];
-  if(count>4)lists.push([pick(['loose','side']),pick(['neck','sleeve'])]);
+  const lists=[['alb','twist','tie'],['tie',pick(['sleeve','neck'])],[pick(['loose','side','height']),'long'],busy?[pick(['neck','sleeve'])]:[]];
+  if(count>4)lists.push([pick(['loose','side','height']),pick(['neck','sleeve'])]);
   const loose=Math.floor(random()*3);lists[loose].push('hair');
   const servers=lists.map((faults,i)=>{
     const sign=random()<.5?-1:1;
     return {name:names[i],faults,long:i===loose||i===3&&random()<.6,sex:random()<.5?'female':'male',size:.8+random()*.13,arm:sign,
-      start:{middle:-sign*(.11+random()*.12),twist:sign*(.38+random()*.2),snug:.35+random()*.12,side:-(.15+random()*.5),long:0}};
+      start:{middle:-sign*(.11+random()*.12),twist:sign*(.38+random()*.2),snug:.35+random()*.12,side:-(.15+random()*.5),long:0,height:(random()<.5?-1:1)*(.085+random()*.045)}};
   });
   return [...shuffled(servers.slice(1),random),servers[0]];
 }
@@ -3661,7 +3664,7 @@ function practiceDressJudge(step,value){
 function practiceDressAt(faults,place){
   const here=faults.find(f=>PRACTICE_DRESS_FAULTS[f].place===place);
   if(faults.includes('alb')&&place!=='alb'&&place!=='hair')return {wait:'First the alb.'};
-  if(here==='long'&&faults.some(f=>f==='tie'||f==='loose'))return {wait:'First the cincture, then the hem.'};
+  if(here==='long'&&faults.some(f=>f==='tie'||f==='loose'||f==='height'))return {wait:'First the cincture, then the hem.'};
   return here?{fault:here}:{};
 }
 // Without hints the player says what comes next in tying: the right step among three.
@@ -3672,33 +3675,54 @@ function practiceDressChoices(step,seed){
 function practiceDressResult(marks){
   return {correct:marks.filter(m=>m.correct).length,total:marks.length,details:marks};
 }
+// How high the cincture lies at an angle. Too loose, it slides down over the hips and hangs lower in front.
+// m.height: how far from the waist it was put; m.drop 0..1: 0 while hands hold it up.
+function practiceDressLevel(m,waist,angle=0){
+  const loose=Math.max(0,Math.min(1,(.9-m.snug)/.6))*(m.drop||0);
+  return waist+(m.height||0)-loose*(.115+.022*Math.cos(angle-(m.side||0)));
+}
+const PRACTICE_DRESS_ROPE=.0072;
 // The cincture as two strands, each a line of points from the middle of the cord to its tassel, in the figure's own
 // space (metres, the figure faces +z; angle 0 is the front, a quarter turn is its left side).
 // m: {off: how far the middle is from the hand, fold 0..1, at: 0 in the hand .. 1 at the waist, round 0..1, thread 0..1,
-// snug 0..1.3, side: the angle of the knot}. shape: {y: height of the waist, half: half the length of the cord,
-// hold: the hand, waist(angle), robe(angle, y): how far out the alb is}.
+// snug 0..1.3, side: the angle of the knot, height, drop}. shape: {y: height of the waist, half: half the length of the
+// cord, hold: the hand, robe(angle, y): how far out the alb is}.
+// The knot is a real girth hitch: the doubled cord folds over into two loops, its middle crosses in front of both strands,
+// and the tassels go down through both loops, so that a pull closes the loops round them.
 // The cord keeps its length in every state: what the loops and the waist do not need hangs down.
 function practiceDressCord(m,shape){
-  const mix=(a,b,k)=>a+(b-a)*k,smooth=k=>{k=Math.max(0,Math.min(1,k));return k*k*(3-2*k);},TAU=Math.PI*2;
-  const snug=Math.min(1,m.snug),pinch=Math.max(0,m.snug-1),slack=.028*(1-snug)-.03*pinch,yw=shape.y-.05*(1-snug)*smooth(m.round);
-  const H=mix(.2,.105,smooth(snug)),phi=m.side,r=a=>shape.waist(a)+.012+slack,near=r(phi);
-  const at=smooth(m.at),turn=Math.PI/2*smooth(m.round/.12),c=Math.cos(turn),s=Math.sin(turn);
+  const mix=(a,b,k)=>a+(b-a)*k,clamp=k=>Math.max(0,Math.min(1,k)),smooth=k=>{k=clamp(k);return k*k*(3-2*k);},TAU=Math.PI*2,R=PRACTICE_DRESS_ROPE;
+  const snug=Math.min(1,m.snug),tight=smooth((snug-.3)/.62),slack=.02*(1-smooth((snug-.3)/.55))*(1-.5*(m.drop||0));
+  const level=a=>practiceDressLevel(m,shape.y,a),r=a=>shape.robe(a,level(a))+R+.001+slack;
+  const phi=m.side,yw=level(phi),near=r(phi),at=smooth(m.at),fold=clamp(m.fold);
+  // Two loops, each long L and wide W; v0: how far each strand is from the middle of the knot.
+  const L=mix(.105,.058,tight),W=mix(.05,4.6*R,tight),v0=mix(mix(.013,.02,at),R*1.1,tight);
+  const roll=Math.PI*.47*at,cr=Math.cos(roll),sr=Math.sin(roll);
+  const turn=Math.PI/2*smooth(m.round/.12),c=Math.cos(turn),s=Math.sin(turn);
   const face=phi*at,side=[Math.cos(face),0,-Math.sin(face)],out=[Math.sin(face),0,Math.cos(face)];
-  const C=[mix(shape.hold[0],Math.sin(phi)*near,at),mix(shape.hold[1],yw,at),mix(shape.hold[2],Math.cos(phi)*near,at)+.12*Math.sin(Math.PI*at)];
-  // u: away from where the strands leave; v: across; n: towards the viewer.
+  const lift=(W+R)*at,stand=near+lift;
+  const C=[mix(shape.hold[0],Math.sin(phi)*stand,at),mix(shape.hold[1],yw,at),mix(shape.hold[2],Math.cos(phi)*stand,at)+.12*Math.sin(Math.PI*at)];
+  // u: along the cord, away from where the strands leave; v: across; n: towards the viewer.
   const place=(u,v,n)=>[0,1,2].map(i=>C[i]+side[i]*(u*s+v*c)+out[i]*n+(i===1?u*c-v*s:0));
-  const BIGHT=[[1,0],[.985,.012],[.94,.024],[.86,.033],[.75,.038],[.62,.04],[.5,.04],[.36,.037],[.2,.028],[.08,.016],[0,.011]];
-  const gap=mix(.032,.014,smooth(snug)),fold=Math.PI*Math.max(0,Math.min(1,m.fold));
-  const wide=mix(1,.62,smooth(snug)),reach=(H/2+.045)/near,wrap=m.round*(TAU-reach);
-  const lay=(a,y,more=0)=>{const k=shape.robe(a,y)+.012+more;return [Math.sin(a)*k,Math.max(.014,y),Math.cos(a)*k];};
+  const mid=L*.55,apex=L,cross=L*.1;
+  // The way round one loop from its strand: [u, w away from the strand, e in front of it].
+  const LOOP=[[0,0,0],[L*.2,0,0],[L*.4,0,0]];
+  for(let i=0;i<=8;i++){const a=Math.PI*i/8;LOOP.push([mid+(apex-mid)*Math.sin(a),W/2*(1-Math.cos(a)),0]);}
+  LOOP.push([L*.38,W,.2*R],[L*.24,W*.92,1.1*R],[L*.14,W*.68,2*R],[cross,W*.36,2.3*R]);
+  const half=LOOP.length;
+  const wrap=m.round*(TAU-(L+.035)/near),lay=(a,y,more=0)=>{const k=shape.robe(a,y)+R+.001+more;return [Math.sin(a)*k,Math.max(.014,y),Math.cos(a)*k];};
   return [-1,1].map(k=>{
-    const line=BIGHT.map(([q,v])=>{
-      const u=q*H;if(u<=H/2)return place(u,k*v*wide,0);
-      const d=u-H/2;return place(H/2+d*Math.cos(fold),k*v*wide,Math.sin(fold)*d+gap*smooth(m.fold)*smooth(d/(H*.16)));
+    const line=LOOP.map(([u,w,e],i)=>{
+      let lean=0;
+      if(i>=7){const d=apex-u;u=apex+d*Math.cos(Math.PI*fold);lean=Math.sin(Math.PI*fold)*d;w*=mix(.62,1,fold);e*=smooth(fold*2-1);}
+      return place(u,k*(v0+w*cr+e*sr),e*cr-w*sr+lean);
     });
-    // Round the waist, away from the loops.
-    const steps=Math.ceil(wrap/.09);
-    for(let i=1;i<=steps;i++){const a=phi-wrap*i/steps,q=r(a)+.002*k;line.push([Math.sin(a)*q,yw-k*.007,Math.cos(a)*q]);}
+    // The middle of the cord crosses in front of both strands.
+    const d=apex-cross,u=apex+(d+.012*(1-fold))*Math.cos(Math.PI*fold),n=Math.sin(Math.PI*fold)*d+2.3*R*smooth(fold*2-1);
+    line.push(place(u,k*(v0+.9*R*sr),n),place(u,k*v0*.5,n),place(u,0,n));line.reverse();
+    // Round the waist, away from the loops: from the knot, which stands a little out, back onto the alb.
+    const steps=Math.ceil(wrap/.07);
+    for(let i=1;i<=steps;i++){const w=wrap*i/steps,a=phi-w,q=r(a)+.001*k+lift*(1-smooth(w*near/.07));line.push([Math.sin(a)*q,level(a)-k*mix(v0,R,smooth(w/.4)),Math.cos(a)*q]);}
     let long=0;for(let i=1;i<line.length;i++)long+=Math.hypot(...line[i].map((v,j)=>v-line[i-1][j]));
     const whole=shape.half+k*m.off,tail=Math.max(.02,shape.half-long),end=line[line.length-1];
     // Straight down from the hand; at the waist it lies on the alb. What is too long lies on the floor.
@@ -3707,17 +3731,21 @@ function practiceDressCord(m,shape){
     for(let i=1;i<=12;i++)line.push(down(mix(end[1],low,i/12)));
     if(m.thread<=0){const p=line[line.length-1],a=mix(k*.4,from,lies);line.push([p[0]+Math.sin(a)*2,.014,p[2]+Math.cos(a)*2]);}
     else{
-      // Up again beside the loops, through both of them and down: the less hangs in the bend, the further it is through.
-      const up=phi+(H/2+.018)/near,mid=phi+(H*.27+k*.006)/near;
-      const over=(a,y,n)=>{const q=near+n;return [Math.sin(a)*q,yw+y,Math.cos(a)*q];};
-      for(let i=0;i<=12;i++)line.push(lay(up,mix(low,yw,i/12),.03+.012*Math.sin(Math.PI*i/12)));
-      line.push(over(mix(up,mid,.35),.05,.034),over(mid,.062,.026),over(mid,.03,gap*.5),over(mid,0,gap*.5),over(mid,-.035,gap*.5+.004));
-      for(let y=yw-.07;y>.02;y-=.05)line.push(lay(mid,y,.004+.006*k));
-      const last=lay(mid,.014,1);line.push(last);
+      // Up again beside the loops, over, and down through both of them: the less hangs in the bend, the further it is through.
+      const up=phi+(L+.03)/near,through=stand-W*.5,hole=mix(L*.6,L*.56,tight)+k*R*1.03,arch=mix(.055,.024,tight);
+      const knot=(u,y,q)=>[Math.sin(phi)*q+Math.cos(phi)*u,yw+y,Math.cos(phi)*q-Math.sin(phi)*u];
+      for(let i=0;i<=12;i++)line.push(lay(up,mix(low,yw,i/12),mix(.01,.03,Math.sin(Math.PI*i/12))));
+      line.push(knot(L+.012+k*R*.6,arch*.75,through),knot(L*.8+k*R*.9,arch+R*2,through),knot(hole,arch,through));
+      for(let y=arch-.012;y>-arch;y-=.012)line.push(knot(hole,y,through));
+      const a=phi+hole/near;
+      for(let y=yw-arch-.02;y>.02;y-=.03){const p=lay(a,y,.004),q=knot(hole,0,through),e=smooth((yw-arch-y)/.16),x=mix(q[0],p[0],e),z=mix(q[2],p[2],e);
+        line.push([x,y,z].map((v,j)=>j===1?v:v*Math.max(1,Math.hypot(p[0],p[2])/Math.hypot(x,z))));}
+      line.push(lay(a,.014,1));
     }
-    return dressEven(line,whole,150);
+    return dressEven(line,whole,PRACTICE_DRESS_POINTS);
   });
 }
+const PRACTICE_DRESS_POINTS=380;
 // The first `length` metres of a line, as `count` points at even distances, with its corners rounded.
 function dressEven(line,length,count){
   const out=[line[0].slice()],step=length/(count-1);
@@ -5452,7 +5480,7 @@ if(typeof module!=='undefined')Object.assign(module.exports,{PRACTICE_STORAGE_KE
   withoutSources,PRACTICE_DESK_CHANNELS,PRACTICE_DESK_MOMENTS,practiceDeskRound,practiceDeskAnswer,
   PRACTICE_CRIB_PLACES,PRACTICE_CRIB_FIGURES,PRACTICE_CRIB_GIFTS,PRACTICE_CRIB_VISITORS,practiceCribRound,practiceCribAnswer,practiceCribGifts,
   PRACTICE_TREE,PRACTICE_TREE_SIGNS,PRACTICE_TREE_GIFTS,PRACTICE_TREE_GIFT,practiceTreeRound,practiceTreeParts,practiceTreeHang,practiceTreeFree,practiceTreeResult,
-  PRACTICE_DRESS_FAULTS,PRACTICE_DRESS_PLACES,PRACTICE_DRESS_TIE,PRACTICE_DRESS_MEASURE,practiceDressRound,practiceDressJudge,practiceDressAt,practiceDressChoices,practiceDressResult,practiceDressCord,
+  PRACTICE_DRESS_FAULTS,PRACTICE_DRESS_PLACES,PRACTICE_DRESS_TIE,PRACTICE_DRESS_MEASURE,practiceDressRound,practiceDressJudge,practiceDressAt,practiceDressChoices,practiceDressResult,practiceDressCord,practiceDressLevel,
   PRACTICE_KEY_HEADS,PRACTICE_KEY_METALS,PRACTICE_KEY_COLOURS,PRACTICE_KEY_SIGNS,PRACTICE_KEY_PLACES,PRACTICE_KEY_MYSTERY,practiceKeysLevel,practiceKeysRound,practiceKeysTell,practiceKeysTry,PRACTICE_BAR_CLEAR,practiceBarLift,practiceBarRest,practiceBarFree,practiceKeysResult,
   PRACTICE_TRIVIA,PRACTICE_TRIVIA_TOPICS,PRACTICE_TRIVIA_PLAYERS,PRACTICE_TRIVIA_SECONDS,practiceTriviaTurns,practiceTriviaRound,practiceTriviaSeen,practiceTriviaResult,
   PRACTICE_CLASS_LESSONS,PRACTICE_CLASS_NAMES,PRACTICE_CLASS_STEPS,practiceClass,practiceClassAsked,practiceClassPart,practiceClassTap,practiceClassAgain,practiceClassSpeed,practiceClassSeconds,practiceClassResult,practiceClassText,

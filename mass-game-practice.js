@@ -372,7 +372,7 @@ const PracticeRoom=(()=>{
       },
       finish:result=>finish(result)
     })||{};
-    layout();
+    byId('practiceDock').classList.toggle('slim',!!game.slim);layout();
     if(intro&&asks(game))howTo(true);
     else if(game.clock||questionsOf(game).some(q=>q.pace))getReady(me);
     else{voice.unlock();byId('practiceTask').focus({preventScroll:true});}
@@ -386,7 +386,9 @@ const PracticeRoom=(()=>{
     if(had)t.focus({preventScroll:true});
     layoutDirty=true;
   }
-  function task(text,detail=''){
+  // `line`: a short instruction on one line, for a scene that needs the height of a phone.
+  function task(text,detail='',{line=false}={}){
+    byId('practiceTask').classList.toggle('line',line);
     byId('practiceInstruction').textContent=text;
     const d=byId('practiceDetail');d.textContent=detail;d.hidden=!detail;
     byId('practiceTask').hidden=!text;

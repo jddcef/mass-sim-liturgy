@@ -175,8 +175,9 @@ computer copies the link.
   harder; or choose one of eight packs. Up to four teams, 60 or 90 seconds.
 - **Dress the altar servers** (MG25): look at each server from top to bottom and put right
   what is not: pull the alb on and turn it straight, tuck in a collar, pull down a sleeve,
-  tie back long hair, tie the cincture step by step and lift a hem that is too long. The group
+  tie back long hair, tie the cincture step by step at the right height, neither loose nor too tight, and lift a hem that is too long. The group
   is ready when everyone is. Without hints, you find the faults and say how the cincture goes on.
+  Tap twice to look closer, and swipe to go to the next server.
 - **Open the church** (MG26): open the gate with the remote, then find the right key on a full
   bunch for the sacristy and for the big church doors, where bolts and heavy bars must go too.
   Swipe to turn the bunch, drag the key to the keyhole and turn it with your finger. The lock
