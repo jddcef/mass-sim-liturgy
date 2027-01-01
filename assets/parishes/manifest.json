@@ -1775,7 +1775,7 @@
       "name": "Kommetjie: St Norbert",
       "deanery": "Peninsula",
       "glb": "assets/parishes/glb/kommetjie_st_norbert.glb",
-      "bytes": 271324,
+      "bytes": 272056,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
@@ -1798,7 +1798,7 @@
         ],
         "max": [
           8.998,
-          22.808,
+          10.88,
           15.437
         ]
       }
@@ -1872,14 +1872,13 @@
       "name": "Laaiplek: St Helena",
       "deanery": "West Coast",
       "glb": "assets/parishes/glb/laaiplek_st_helena.glb",
-      "bytes": 229948,
+      "bytes": 229208,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
         "Cutaway_Wall_Front",
         "Cutaway_Wall_Left",
         "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
         "Exterior_Wall_Back",
         "Exterior_Wall_Front",
         "Exterior_Wall_Left",
@@ -1937,14 +1936,13 @@
       "name": "Lambert's Bay: St Bartholomew",
       "deanery": "West Coast",
       "glb": "assets/parishes/glb/lambert_s_bay_st_bartholomew.glb",
-      "bytes": 180692,
+      "bytes": 178956,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
         "Cutaway_Wall_Front",
         "Cutaway_Wall_Left",
         "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
         "Exterior_Wall_Back",
         "Exterior_Wall_Front",
         "Exterior_Wall_Left",
@@ -3342,14 +3340,13 @@
       "name": "Sea Point: Our Lady of Good Hope",
       "deanery": "City Bowl",
       "glb": "assets/parishes/glb/sea_point_our_lady_of_good_hope.glb",
-      "bytes": 595560,
+      "bytes": 594812,
       "nodes": [
         "Cutaway_Floor",
         "Cutaway_Wall_Back",
         "Cutaway_Wall_Front",
         "Cutaway_Wall_Left",
         "Cutaway_Wall_Right",
-        "Cutaway_StainedGlass",
         "Exterior_Wall_Back",
         "Exterior_Wall_Front",
         "Exterior_Wall_Left",
@@ -3758,7 +3755,7 @@
         "max": [
           5.222,
           10.86,
-          6.673
+          6.378
         ]
       }
     },

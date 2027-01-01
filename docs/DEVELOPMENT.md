@@ -111,6 +111,7 @@ and #54, because these were built side by side: name the round as well.)
 
 | Round | PR | Content |
 |---|---|---|
+| 127 | (this PR) | Inside of four more churches (Kommetjie St Norbert, Laaiplek, Lambert's Bay, Sea Point) from the updated church archive, and Kommetjie St Norbert without its tower; a plain sanctuary carpet keeps its colour in `mass-parish-shells.js` (dark red was shown pink) |
 | 126 | (this PR) | MG25 after trying it (R573-R580): a true girth hitch in `practiceDressCord` with a test that it holds, height and sliding (`practiceDressLevel`), finer cloth round the waist that pinches, coloured cincture and a veil behind, double tap to look closer (`S.zoomAt`), swipe between servers, low instruction and buttons (`slim`) |
 | 125 | (this PR) | Churches as they are inside (R567-R570): all 124 GLBs rebuilt from the updated church archive with their own inside walls, floors, carpets, sanctuary windows and backdrops (`interior_details.json` read by `export-adct-parishes.py`, `tex.inside` and `colors` in `parishes-adct.js`), about half of them also corrected outside (towers, roofs, doors, colours); rear and right-hand towers and round and eight-sided caps in `mass-parish-shells.js` |
 | 124 | (this PR) | Mini-game MG29 Catechism class (R560-R566, R571, R572): lessons, order and score with tests in `mass-game-logic.js`/`mass-game.test.cjs`, scene in the new `mass-game-practice-class.js`; a scene that waits behind "Tap to start" takes its place at once; `p.brisk` lets a figure change its posture quicker |

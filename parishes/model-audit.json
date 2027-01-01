@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-29T14:34:32.443Z",
+  "generatedAt": "2027-01-01T07:14:28.765Z",
   "summary": {
     "totalChurches": 124,
     "byPriority": {
@@ -14,7 +14,7 @@
       "satellite_segmentation": 23
     },
     "byFlag": {
-      "roof-height-delta": 21,
+      "roof-height-delta": 20,
       "lidar-area-mismatch": 31,
       "missing-interior-colors": 45,
       "simple-rect-footprint": 42,
@@ -5372,10 +5372,10 @@
         "pitch": 22,
         "eaveH": 5.8,
         "ridgeH": 9.2,
-        "tower": true,
-        "towerShape": "square_pyramidal",
-        "towerPos": "front_right",
-        "towerH": 18,
+        "tower": false,
+        "towerShape": "none",
+        "towerPos": "none",
+        "towerH": 0,
         "parapet": false,
         "winStyle": "arched_trimmed",
         "porch": false,
@@ -5383,12 +5383,12 @@
         "roof": "#a64a2e",
         "trim": "#ffffff"
       },
-      "glbBytes": 271324,
+      "glbBytes": 272056,
       "glbMetrics": {
-        "roofMaxY": 20.81,
-        "wallMaxY": 16.43,
-        "towerMaxY": 17.53,
-        "totalMaxY": 22.81,
+        "roofMaxY": 9.18,
+        "wallMaxY": 9.3,
+        "towerMaxY": null,
+        "totalMaxY": 10.88,
         "crossCount": 1,
         "crossesOutsidePolygon": 0,
         "floatingCrosses": [],
@@ -5438,7 +5438,6 @@
         "fetchedAt": "2026-12-06T08:23:25.194Z"
       },
       "flags": [
-        "roof-height-delta",
         "lidar-height-delta",
         "lidar-area-mismatch",
         "simple-rect-footprint"
@@ -5680,7 +5679,7 @@
         "roof": "#c46a4d",
         "trim": "#8b4513"
       },
-      "glbBytes": 229948,
+      "glbBytes": 229208,
       "glbMetrics": {
         "roofMaxY": 6.98,
         "wallMaxY": 7.1,
@@ -5883,7 +5882,7 @@
         "roof": "#4a6fa5",
         "trim": "#003366"
       },
-      "glbBytes": 180692,
+      "glbBytes": 178956,
       "glbMetrics": {
         "roofMaxY": 7.78,
         "wallMaxY": 7.9,
@@ -10117,7 +10116,7 @@
         "roof": "#c05a3a",
         "trim": "#d4c9b8"
       },
-      "glbBytes": 595560,
+      "glbBytes": 594812,
       "glbMetrics": {
         "roofMaxY": 13.03,
         "wallMaxY": 10.45,
